@@ -1,0 +1,73 @@
+{
+  "sample_id": "dior-center-20496",
+  "image_id": "20496",
+  "question": "找到那块田径场左侧最近的两块棒球场。",
+  "task_type": "directional_distance_top_k",
+  "answer": {
+    "target_ids": [
+      "o013",
+      "o012"
+    ],
+    "count": 2,
+    "objects": [
+      {
+        "id": "o013",
+        "category": "baseballfield",
+        "bbox": [
+          79.0,
+          252.0,
+          186.0,
+          360.0
+        ],
+        "center": [
+          132.5,
+          306.0
+        ]
+      },
+      {
+        "id": "o012",
+        "category": "baseballfield",
+        "bbox": [
+          68.0,
+          116.0,
+          151.0,
+          198.0
+        ],
+        "center": [
+          109.5,
+          157.0
+        ]
+      }
+    ],
+    "text": "按距离从近到远，边界框为[79,252,186,360]、[68,116,151,198]。"
+  },
+  "reference": {
+    "id": "o001",
+    "category": "groundtrackfield",
+    "bbox": [
+      416.0,
+      77.0,
+      638.0,
+      484.0
+    ],
+    "center": [
+      527.0,
+      280.5
+    ],
+    "query_description": "unique"
+  },
+  "selection_rule": {
+    "geometry_semantics": "center_v1",
+    "direction": "left",
+    "candidate_category": "baseballfield",
+    "distance_metric": "center_to_center_euclidean_px",
+    "rank": "nearest",
+    "top_k": 2,
+    "exclude_reference_itself": true
+  },
+  "sources": {
+    "image": "/data/lz/DIOR/JPEGImages-test/20496.jpg",
+    "annotation": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/20496.xml",
+    "split": "DIOR native test"
+  }
+}

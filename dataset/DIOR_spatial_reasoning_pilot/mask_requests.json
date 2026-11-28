@@ -1,0 +1,578 @@
+{
+  "dataset_version": "0.3.0-user-question-sync",
+  "source": "user-provided independent object/region masks",
+  "required_mask_count": 25,
+  "required_mask_image_count": 7,
+  "supplemental_region_count": 2,
+  "new_region_categories": [
+    "river_corridor"
+  ],
+  "preferred_encoding": "single-channel binary PNG, original width/height, 0 background and 1 or 255 foreground",
+  "other_formats": "RLE/polygons may be supplied; a format-specific importer must be aligned before use",
+  "area_definition": "foreground-pixel count, square pixels; court extent is its complete playing boundary",
+  "regions": "complete functional/projected regions, including internal objects or occluding bridge pixels; masks may overlap",
+  "guide_boxes": "localization hints only; never use them as masks, GT region bboxes, areas or topological truth",
+  "source_example_12746": "format example only; excluded from all GT",
+  "ambiguity": "unclear boundaries, instance granularity, occlusion or non-supported intended relations require correction or scene replacement",
+  "requests": [
+    {
+      "image_id": "03308",
+      "object_id": "o001",
+      "category": "storagetank",
+      "category_zh": "储罐",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "储罐",
+      "bbox_hint_only": [
+        232.0,
+        192.0,
+        312.0,
+        271.0
+      ],
+      "image": "samples/03308/original.jpg",
+      "suggested_mask_path": "masks/03308/o001.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注可见罐体完整本体，排除投影、连接管道和周边地面；保持原 XML 实例粒度。",
+      "used_by_task_ids": [
+        "SR01",
+        "SR02"
+      ]
+    },
+    {
+      "image_id": "03308",
+      "object_id": "o002",
+      "category": "storagetank",
+      "category_zh": "储罐",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "储罐",
+      "bbox_hint_only": [
+        351.0,
+        627.0,
+        500.0,
+        772.0
+      ],
+      "image": "samples/03308/original.jpg",
+      "suggested_mask_path": "masks/03308/o002.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注可见罐体完整本体，排除投影、连接管道和周边地面；保持原 XML 实例粒度。",
+      "used_by_task_ids": [
+        "SR01",
+        "SR02"
+      ]
+    },
+    {
+      "image_id": "06967",
+      "object_id": "o002",
+      "category": "bridge",
+      "category_zh": "桥梁",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "桥梁",
+      "bbox_hint_only": [
+        231.0,
+        212.0,
+        628.0,
+        474.0
+      ],
+      "image": "samples/06967/original.jpg",
+      "suggested_mask_path": "masks/06967/o002.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注该实例可见本体的完整投影，排除阴影与相邻物体；跨路设施包括属于同一整体的可见桥端结构。实例或边界不能确定时反馈换图。",
+      "used_by_task_ids": [
+        "SR07",
+        "SR08"
+      ]
+    },
+    {
+      "image_id": "06967",
+      "object_id": "r001",
+      "category": "river_corridor",
+      "category_zh": "河道范围",
+      "annotation_kind": "supplemental_region",
+      "mask_kind": "functional_region",
+      "description": "水坝上方、被桥梁跨越的完整河道平面范围，按河岸为界，包含河床和桥下遮挡段",
+      "bbox_hint_only": [
+        275,
+        0,
+        615,
+        500
+      ],
+      "image": "samples/06967/original.jpg",
+      "suggested_mask_path": "masks/06967/r001.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "沿可辨认河岸标注图内完整河道平面范围，含河床、河中沙洲及桥梁遮挡的河道段；不要把桥梁像素从河道范围扣除。仅在两侧岸线连续性能够确定时补全桥下范围，无法确定则反馈换图。虚线框不是边界真值。",
+      "used_by_task_ids": [
+        "SR07",
+        "SR08"
+      ]
+    },
+    {
+      "image_id": "07674",
+      "object_id": "o001",
+      "category": "bridge",
+      "category_zh": "桥梁",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "桥梁",
+      "bbox_hint_only": [
+        102.0,
+        169.0,
+        669.0,
+        606.0
+      ],
+      "image": "samples/07674/original.jpg",
+      "suggested_mask_path": "masks/07674/o001.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注该实例可见本体的完整投影，排除阴影与相邻物体；跨路设施包括属于同一整体的可见桥端结构。实例或边界不能确定时反馈换图。",
+      "used_by_task_ids": [
+        "SR09"
+      ]
+    },
+    {
+      "image_id": "07674",
+      "object_id": "o003",
+      "category": "bridge",
+      "category_zh": "桥梁",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "桥梁",
+      "bbox_hint_only": [
+        331.0,
+        379.0,
+        780.0,
+        744.0
+      ],
+      "image": "samples/07674/original.jpg",
+      "suggested_mask_path": "masks/07674/o003.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注该实例可见本体的完整投影，排除阴影与相邻物体；跨路设施包括属于同一整体的可见桥端结构。实例或边界不能确定时反馈换图。",
+      "used_by_task_ids": [
+        "SR09"
+      ]
+    },
+    {
+      "image_id": "07674",
+      "object_id": "r001",
+      "category": "river_corridor",
+      "category_zh": "河道范围",
+      "annotation_kind": "supplemental_region",
+      "mask_kind": "functional_region",
+      "description": "水坝右下方、被下方桥梁跨越的完整河道平面范围，按河岸为界，包含桥下遮挡段",
+      "bbox_hint_only": [
+        300,
+        390,
+        800,
+        800
+      ],
+      "image": "samples/07674/original.jpg",
+      "suggested_mask_path": "masks/07674/r001.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "沿可辨认河岸标注图内完整河道平面范围，含河床、河中沙洲及桥梁遮挡的河道段；不要把桥梁像素从河道范围扣除。仅在两侧岸线连续性能够确定时补全桥下范围，无法确定则反馈换图。虚线框不是边界真值。",
+      "used_by_task_ids": [
+        "SR09"
+      ]
+    },
+    {
+      "image_id": "12011",
+      "object_id": "o001",
+      "category": "baseballfield",
+      "category_zh": "棒球场",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "棒球场",
+      "bbox_hint_only": [
+        146.0,
+        99.0,
+        271.0,
+        221.0
+      ],
+      "image": "samples/12011/original.jpg",
+      "suggested_mask_path": "masks/12011/o001.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按完整比赛区域标注，包括内场和外场，不得只圈裸土内场。若场地被图像裁切或外场边界无法确定，请标记人工复核并反馈换图，不用原 HBB 矩形替代场地掩码。",
+      "used_by_task_ids": [
+        "SR12"
+      ]
+    },
+    {
+      "image_id": "12011",
+      "object_id": "o002",
+      "category": "baseballfield",
+      "category_zh": "棒球场",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "棒球场",
+      "bbox_hint_only": [
+        331.0,
+        116.0,
+        452.0,
+        237.0
+      ],
+      "image": "samples/12011/original.jpg",
+      "suggested_mask_path": "masks/12011/o002.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按完整比赛区域标注，包括内场和外场，不得只圈裸土内场。若场地被图像裁切或外场边界无法确定，请标记人工复核并反馈换图，不用原 HBB 矩形替代场地掩码。",
+      "used_by_task_ids": [
+        "SR12"
+      ]
+    },
+    {
+      "image_id": "12011",
+      "object_id": "o003",
+      "category": "baseballfield",
+      "category_zh": "棒球场",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "棒球场",
+      "bbox_hint_only": [
+        146.0,
+        261.0,
+        241.0,
+        360.0
+      ],
+      "image": "samples/12011/original.jpg",
+      "suggested_mask_path": "masks/12011/o003.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按完整比赛区域标注，包括内场和外场，不得只圈裸土内场。若场地被图像裁切或外场边界无法确定，请标记人工复核并反馈换图，不用原 HBB 矩形替代场地掩码。",
+      "used_by_task_ids": [
+        "SR12"
+      ]
+    },
+    {
+      "image_id": "12011",
+      "object_id": "o005",
+      "category": "baseballfield",
+      "category_zh": "棒球场",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "棒球场",
+      "bbox_hint_only": [
+        86.0,
+        523.0,
+        194.0,
+        617.0
+      ],
+      "image": "samples/12011/original.jpg",
+      "suggested_mask_path": "masks/12011/o005.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按完整比赛区域标注，包括内场和外场，不得只圈裸土内场。若场地被图像裁切或外场边界无法确定，请标记人工复核并反馈换图，不用原 HBB 矩形替代场地掩码。",
+      "used_by_task_ids": [
+        "SR12"
+      ]
+    },
+    {
+      "image_id": "12129",
+      "object_id": "o001",
+      "category": "ship",
+      "category_zh": "船",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "船",
+      "bbox_hint_only": [
+        55.0,
+        189.0,
+        186.0,
+        462.0
+      ],
+      "image": "samples/12129/original.jpg",
+      "suggested_mask_path": "masks/12129/o001.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注该实例可见本体的完整投影，排除阴影与相邻物体；跨路设施包括属于同一整体的可见桥端结构。实例或边界不能确定时反馈换图。",
+      "used_by_task_ids": [
+        "SR15"
+      ]
+    },
+    {
+      "image_id": "12129",
+      "object_id": "o002",
+      "category": "ship",
+      "category_zh": "船",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "船",
+      "bbox_hint_only": [
+        188.0,
+        258.0,
+        348.0,
+        620.0
+      ],
+      "image": "samples/12129/original.jpg",
+      "suggested_mask_path": "masks/12129/o002.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注该实例可见本体的完整投影，排除阴影与相邻物体；跨路设施包括属于同一整体的可见桥端结构。实例或边界不能确定时反馈换图。",
+      "used_by_task_ids": [
+        "SR15"
+      ]
+    },
+    {
+      "image_id": "12129",
+      "object_id": "o003",
+      "category": "ship",
+      "category_zh": "船",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "船",
+      "bbox_hint_only": [
+        433.0,
+        396.0,
+        752.0,
+        498.0
+      ],
+      "image": "samples/12129/original.jpg",
+      "suggested_mask_path": "masks/12129/o003.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注该实例可见本体的完整投影，排除阴影与相邻物体；跨路设施包括属于同一整体的可见桥端结构。实例或边界不能确定时反馈换图。",
+      "used_by_task_ids": [
+        "SR15"
+      ]
+    },
+    {
+      "image_id": "12129",
+      "object_id": "o004",
+      "category": "ship",
+      "category_zh": "船",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "船",
+      "bbox_hint_only": [
+        385.0,
+        469.0,
+        653.0,
+        556.0
+      ],
+      "image": "samples/12129/original.jpg",
+      "suggested_mask_path": "masks/12129/o004.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注该实例可见本体的完整投影，排除阴影与相邻物体；跨路设施包括属于同一整体的可见桥端结构。实例或边界不能确定时反馈换图。",
+      "used_by_task_ids": [
+        "SR15"
+      ]
+    },
+    {
+      "image_id": "12996",
+      "object_id": "o001",
+      "category": "storagetank",
+      "category_zh": "储罐",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "储罐",
+      "bbox_hint_only": [
+        4.0,
+        157.0,
+        195.0,
+        323.0
+      ],
+      "image": "samples/12996/original.jpg",
+      "suggested_mask_path": "masks/12996/o001.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注可见罐体完整本体，排除投影、连接管道和周边地面；保持原 XML 实例粒度。",
+      "used_by_task_ids": [
+        "SR20"
+      ]
+    },
+    {
+      "image_id": "12996",
+      "object_id": "o002",
+      "category": "storagetank",
+      "category_zh": "储罐",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "储罐",
+      "bbox_hint_only": [
+        224.0,
+        158.0,
+        415.0,
+        324.0
+      ],
+      "image": "samples/12996/original.jpg",
+      "suggested_mask_path": "masks/12996/o002.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注可见罐体完整本体，排除投影、连接管道和周边地面；保持原 XML 实例粒度。",
+      "used_by_task_ids": [
+        "SR20"
+      ]
+    },
+    {
+      "image_id": "12996",
+      "object_id": "o003",
+      "category": "storagetank",
+      "category_zh": "储罐",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "储罐",
+      "bbox_hint_only": [
+        626.0,
+        250.0,
+        793.0,
+        399.0
+      ],
+      "image": "samples/12996/original.jpg",
+      "suggested_mask_path": "masks/12996/o003.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注可见罐体完整本体，排除投影、连接管道和周边地面；保持原 XML 实例粒度。",
+      "used_by_task_ids": [
+        "SR20"
+      ]
+    },
+    {
+      "image_id": "12996",
+      "object_id": "o004",
+      "category": "storagetank",
+      "category_zh": "储罐",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "储罐",
+      "bbox_hint_only": [
+        502.0,
+        573.0,
+        697.0,
+        756.0
+      ],
+      "image": "samples/12996/original.jpg",
+      "suggested_mask_path": "masks/12996/o004.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注可见罐体完整本体，排除投影、连接管道和周边地面；保持原 XML 实例粒度。",
+      "used_by_task_ids": [
+        "SR20"
+      ]
+    },
+    {
+      "image_id": "12996",
+      "object_id": "o005",
+      "category": "storagetank",
+      "category_zh": "储罐",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "储罐",
+      "bbox_hint_only": [
+        63.0,
+        508.0,
+        301.0,
+        706.0
+      ],
+      "image": "samples/12996/original.jpg",
+      "suggested_mask_path": "masks/12996/o005.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注可见罐体完整本体，排除投影、连接管道和周边地面；保持原 XML 实例粒度。",
+      "used_by_task_ids": [
+        "SR20"
+      ]
+    },
+    {
+      "image_id": "18404",
+      "object_id": "o001",
+      "category": "vehicle",
+      "category_zh": "车辆",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "车辆",
+      "bbox_hint_only": [
+        536.0,
+        260.0,
+        558.0,
+        284.0
+      ],
+      "image": "samples/18404/original.jpg",
+      "suggested_mask_path": "masks/18404/o001.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注该实例可见本体的完整投影，排除阴影与相邻物体；跨路设施包括属于同一整体的可见桥端结构。实例或边界不能确定时反馈换图。",
+      "used_by_task_ids": [
+        "SR29",
+        "SR30"
+      ]
+    },
+    {
+      "image_id": "18404",
+      "object_id": "o002",
+      "category": "vehicle",
+      "category_zh": "车辆",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "车辆",
+      "bbox_hint_only": [
+        522.0,
+        278.0,
+        536.0,
+        290.0
+      ],
+      "image": "samples/18404/original.jpg",
+      "suggested_mask_path": "masks/18404/o002.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注该实例可见本体的完整投影，排除阴影与相邻物体；跨路设施包括属于同一整体的可见桥端结构。实例或边界不能确定时反馈换图。",
+      "used_by_task_ids": [
+        "SR29",
+        "SR30"
+      ]
+    },
+    {
+      "image_id": "18404",
+      "object_id": "o003",
+      "category": "vehicle",
+      "category_zh": "车辆",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "object_footprint",
+      "description": "车辆",
+      "bbox_hint_only": [
+        510.0,
+        630.0,
+        541.0,
+        639.0
+      ],
+      "image": "samples/18404/original.jpg",
+      "suggested_mask_path": "masks/18404/o003.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注该实例可见本体的完整投影，排除阴影与相邻物体；跨路设施包括属于同一整体的可见桥端结构。实例或边界不能确定时反馈换图。",
+      "used_by_task_ids": [
+        "SR29",
+        "SR30"
+      ]
+    },
+    {
+      "image_id": "18404",
+      "object_id": "o004",
+      "category": "expresswayservicearea",
+      "category_zh": "高速公路服务区",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "functional_region",
+      "description": "高速公路服务区",
+      "bbox_hint_only": [
+        199.0,
+        111.0,
+        706.0,
+        416.0
+      ],
+      "image": "samples/18404/original.jpg",
+      "suggested_mask_path": "masks/18404/o004.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按可辨认围界、道路边缘和设施界限标注服务区完整功能区域，包含内部车辆、建筑和桥端等占据的位置。不能依据预期答案扩张边界。",
+      "used_by_task_ids": [
+        "SR29",
+        "SR30"
+      ]
+    },
+    {
+      "image_id": "18404",
+      "object_id": "o005",
+      "category": "expresswayservicearea",
+      "category_zh": "高速公路服务区",
+      "annotation_kind": "original_XML_instance",
+      "mask_kind": "functional_region",
+      "description": "高速公路服务区",
+      "bbox_hint_only": [
+        214.0,
+        436.0,
+        715.0,
+        722.0
+      ],
+      "image": "samples/18404/original.jpg",
+      "suggested_mask_path": "masks/18404/o005.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按可辨认围界、道路边缘和设施界限标注服务区完整功能区域，包含内部车辆、建筑和桥端等占据的位置。不能依据预期答案扩张边界。",
+      "used_by_task_ids": [
+        "SR29",
+        "SR30"
+      ]
+    }
+  ]
+}

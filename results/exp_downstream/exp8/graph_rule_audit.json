@@ -1,0 +1,148 @@
+{
+  "scope": "Post-generation audit, not input to LLM",
+  "question": "找到最上方那辆车左下方最远的一辆车。",
+  "reference_rule": "minimum vehicle center y",
+  "vehicle_candidates": [
+    {
+      "id": "o003",
+      "center": [
+        53.842652320861816,
+        537.8133544921875
+      ],
+      "bbox": [
+        17.588472366333008,
+        514.68701171875,
+        90.09683227539062,
+        560.939697265625
+      ]
+    },
+    {
+      "id": "o004",
+      "center": [
+        270.36978912353516,
+        598.9736938476562
+      ],
+      "bbox": [
+        231.7520294189453,
+        573.5065307617188,
+        308.987548828125,
+        624.4408569335938
+      ]
+    },
+    {
+      "id": "o005",
+      "center": [
+        755.9108276367188,
+        249.2152328491211
+      ],
+      "bbox": [
+        717.8303833007812,
+        224.92091369628906,
+        793.9912719726562,
+        273.5095520019531
+      ]
+    }
+  ],
+  "reference_id": "o005",
+  "reference_center": [
+    755.9108276367188,
+    249.2152328491211
+  ],
+  "reference_bbox": [
+    717.8303833007812,
+    224.92091369628906,
+    793.9912719726562,
+    273.5095520019531
+  ],
+  "spatial_filter": "vehicle center x < reference xmin AND vehicle center y > reference ymax",
+  "sort": "candidate-to-reference dist_box_px, descending; top 1",
+  "eligible_candidates": [
+    {
+      "id": "o003",
+      "center": [
+        53.842652320861816,
+        537.8133544921875
+      ],
+      "dist_box_px": 714.658105
+    },
+    {
+      "id": "o004",
+      "center": [
+        270.36978912353516,
+        598.9736938476562
+      ],
+      "dist_box_px": 553.306327
+    }
+  ],
+  "expected_target_ids": [
+    "o003"
+  ],
+  "graph_rule_matches_gold": true,
+  "rule_comparison": {
+    "sample_id": "dior-20702-distance_top_k",
+    "question": "找到最上方那辆车左下方最远的一辆车。",
+    "status": "valid",
+    "pred_target_ids": [
+      "o003"
+    ],
+    "predicted_objects": [
+      {
+        "id": "o003",
+        "category": "车",
+        "bbox": [
+          17.588472366333008,
+          514.68701171875,
+          90.09683227539062,
+          560.939697265625
+        ]
+      }
+    ],
+    "predicted_count": 1,
+    "gold_count": 1,
+    "gold_answer": {
+      "text": "边界框为[22, 518, 84, 557]。",
+      "count": 1,
+      "objects": [
+        {
+          "category": "vehicle",
+          "bbox": [
+            22,
+            518,
+            84,
+            557
+          ]
+        }
+      ]
+    },
+    "matches": [
+      {
+        "pred_index": 0,
+        "gold_index": 0,
+        "iou": 0.7209933527115696
+      }
+    ],
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "answer_set_correct": true,
+    "count_correct": true,
+    "graph_answer_coverage": {
+      "matched_gold_objects": 1,
+      "gold_objects": 1,
+      "recall": 1.0,
+      "all_gold_answer_nodes_available": true,
+      "matches": [
+        {
+          "graph_index": 0,
+          "gold_index": 0,
+          "iou": 0.7209933527115696
+        }
+      ],
+      "scope": "answer_node_availability_only_not_solvability"
+    },
+    "reason": "answer_set_matched"
+  }
+}

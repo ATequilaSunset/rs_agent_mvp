@@ -1,0 +1,88 @@
+{
+  "sample_id": "dior-center-19963",
+  "image_id": "19963",
+  "question": "找到最左侧那座储罐下方最远的三辆车。",
+  "task_type": "directional_distance_top_k",
+  "answer": {
+    "target_ids": [
+      "o010",
+      "o009",
+      "o008"
+    ],
+    "count": 3,
+    "objects": [
+      {
+        "id": "o010",
+        "category": "vehicle",
+        "bbox": [
+          530.0,
+          674.0,
+          543.0,
+          707.0
+        ],
+        "center": [
+          536.5,
+          690.5
+        ]
+      },
+      {
+        "id": "o009",
+        "category": "vehicle",
+        "bbox": [
+          504.0,
+          677.0,
+          520.0,
+          716.0
+        ],
+        "center": [
+          512.0,
+          696.5
+        ]
+      },
+      {
+        "id": "o008",
+        "category": "vehicle",
+        "bbox": [
+          445.0,
+          677.0,
+          461.0,
+          713.0
+        ],
+        "center": [
+          453.0,
+          695.0
+        ]
+      }
+    ],
+    "text": "按距离从远到近，边界框为[530,674,543,707]、[504,677,520,716]、[445,677,461,713]。"
+  },
+  "reference": {
+    "id": "o001",
+    "category": "storagetank",
+    "bbox": [
+      133.0,
+      426.0,
+      193.0,
+      486.0
+    ],
+    "center": [
+      163.0,
+      456.0
+    ],
+    "query_description": "leftmost"
+  },
+  "selection_rule": {
+    "geometry_semantics": "center_v1",
+    "direction": "below",
+    "candidate_category": "vehicle",
+    "distance_metric": "center_to_center_euclidean_px",
+    "rank": "farthest",
+    "top_k": 3,
+    "exclude_reference_itself": true
+  },
+  "sources": {
+    "image": "/data/lz/DIOR/JPEGImages-test/19963.jpg",
+    "annotation": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/19963.xml",
+    "split": "DIOR native test"
+  }
+}

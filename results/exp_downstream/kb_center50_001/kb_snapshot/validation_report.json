@@ -1,0 +1,877 @@
+{
+  "passed": true,
+  "task_id": "rs_graph_qa_center",
+  "kb_version": "v0.2.0_center",
+  "entry_count": 25,
+  "source_count": 8,
+  "entry_IDs_unique": true,
+  "required_fields_passed": true,
+  "acyclic_dependencies": true,
+  "sources": [
+    {
+      "id": "SRC-SPEC",
+      "live_hash_verified": true,
+      "source_segments_and_snapshot_verified": true,
+      "sample_content_used": false
+    },
+    {
+      "id": "SRC-SYSTEM",
+      "live_hash_verified": true,
+      "source_segments_and_snapshot_verified": true,
+      "sample_content_used": false
+    },
+    {
+      "id": "SRC-MATERIALIZE",
+      "live_hash_verified": true,
+      "source_segments_and_snapshot_verified": true,
+      "sample_content_used": false
+    },
+    {
+      "id": "SRC-RESOLVE",
+      "live_hash_verified": true,
+      "source_segments_and_snapshot_verified": true,
+      "sample_content_used": false
+    },
+    {
+      "id": "SRC-USER",
+      "live_hash_verified": true,
+      "source_segments_and_snapshot_verified": true,
+      "sample_content_used": false
+    },
+    {
+      "id": "SRC-RETRIEVER",
+      "live_hash_verified": true,
+      "source_segments_and_snapshot_verified": true,
+      "sample_content_used": false
+    },
+    {
+      "id": "SRC-RETRIEVAL-CONFIG",
+      "live_hash_verified": true,
+      "source_segments_and_snapshot_verified": true,
+      "sample_content_used": false
+    },
+    {
+      "id": "SRC-WORKFLOW",
+      "live_hash_verified": true,
+      "source_segments_and_snapshot_verified": true,
+      "sample_content_used": false
+    }
+  ],
+  "no_sample_answer_leakage": true,
+  "leak_pattern_hits": {
+    "scene_node_IDs": [],
+    "scene_image_IDs": [],
+    "numeric_bbox_examples": [],
+    "forbidden_sample_paths": [],
+    "old_distance_metric": [],
+    "curation_thresholds_as_rules": []
+  },
+  "near_duplicate_checks": [
+    {
+      "left": "RGQ-008",
+      "right": "RGQ-009",
+      "ratio": 0.9137931034482759,
+      "intentional_direction_or_rank_opposites": true
+    },
+    {
+      "left": "RGQ-010",
+      "right": "RGQ-011",
+      "ratio": 0.9074074074074074,
+      "intentional_direction_or_rank_opposites": true
+    },
+    {
+      "left": "RGQ-017",
+      "right": "RGQ-018",
+      "ratio": 0.8714285714285714,
+      "intentional_direction_or_rank_opposites": true
+    }
+  ],
+  "query_only_retriever_identical_to_legacy": true,
+  "fixed_workflow_verbatim_legacy": true,
+  "selfchecks": {
+    "passed": true,
+    "method": "query-only unchanged lexical retrieval plus entirely synthetic center-geometry oracle; no model inference",
+    "case_count": 2,
+    "cases": [
+      {
+        "case_id": "synthetic_complete",
+        "query": "找到那座烟囱左上方最近的两座桥梁。",
+        "matched_ids": [
+          "RGQ-001",
+          "RGQ-003",
+          "RGQ-004",
+          "RGQ-013",
+          "RGQ-010",
+          "RGQ-002",
+          "RGQ-005",
+          "RGQ-006",
+          "RGQ-007",
+          "RGQ-008",
+          "RGQ-009",
+          "RGQ-011",
+          "RGQ-012",
+          "RGQ-015",
+          "RGQ-014",
+          "RGQ-019",
+          "RGQ-017",
+          "RGQ-023",
+          "RGQ-024",
+          "RGQ-020",
+          "RGQ-022",
+          "RGQ-025"
+        ],
+        "seed_ids": [
+          "RGQ-010",
+          "RGQ-017",
+          "RGQ-003",
+          "RGQ-012",
+          "RGQ-002",
+          "RGQ-008"
+        ],
+        "hit_reasons": [
+          {
+            "id": "RGQ-001",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-003"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-013"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-002"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-023"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-003",
+            "reasons": [
+              {
+                "kind": "query_trigger",
+                "matched": [
+                  "上方",
+                  "左上方"
+                ],
+                "score": 5
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-004"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-004",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-010"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-006"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-008"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-009"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-011"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-014"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-020"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-013",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-010"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-008"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-009"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-011"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-014"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-020"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-010",
+            "reasons": [
+              {
+                "kind": "query_trigger",
+                "matched": [
+                  "上",
+                  "上方",
+                  "左上方"
+                ],
+                "score": 6
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-012"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-002",
+            "reasons": [
+              {
+                "kind": "query_trigger",
+                "matched": [
+                  "桥梁",
+                  "烟囱"
+                ],
+                "score": 4
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-005"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-005",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-007"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-006"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-006",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-007"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-007",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-015"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-025"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-008",
+            "reasons": [
+              {
+                "kind": "query_trigger",
+                "matched": [
+                  "左",
+                  "左上方"
+                ],
+                "score": 4
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-012"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-009",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-012"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-011",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-012"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-012",
+            "reasons": [
+              {
+                "kind": "query_trigger",
+                "matched": [
+                  "左上",
+                  "左上方"
+                ],
+                "score": 5
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-015"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-015",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-017"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-014",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-017"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-019"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-019",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-017"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-017",
+            "reasons": [
+              {
+                "kind": "query_trigger",
+                "matched": [
+                  "最近",
+                  "最近的",
+                  "近"
+                ],
+                "score": 6
+              }
+            ]
+          },
+          {
+            "id": "RGQ-023",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-024"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-025"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-024",
+            "reasons": [
+              {
+                "kind": "protocol_baseline"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-020",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-025"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-022"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-022",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-025"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-025",
+            "reasons": [
+              {
+                "kind": "protocol_baseline"
+              }
+            ]
+          }
+        ],
+        "expected_handling": {
+          "target_ids": [
+            "synthetic_near",
+            "synthetic_unknown"
+          ],
+          "handling": "完整枚举候选，按两个中心条件筛选，再按中心欧氏距离升序取两个；delta=5也满足严格方位，不引入选题间距阈值。"
+        },
+        "oracle_answer": {
+          "target_ids": [
+            "synthetic_near",
+            "synthetic_unknown"
+          ]
+        },
+        "evidence_independent_retrieval": true,
+        "knowledge_context_characters": 7165,
+        "rule_count": 22,
+        "LLM_invoked": false,
+        "permutation_checks": [
+          "E",
+          "V"
+        ],
+        "missing_edges_recoverable_from_E": true,
+        "missing_explicit_center_recoverable_from_bbox": true,
+        "center_delta_below_curation_threshold_still_eligible": true,
+        "passed": true
+      },
+      {
+        "case_id": "synthetic_missing",
+        "query": "找到那座烟囱左上方最近的两座桥梁。",
+        "matched_ids": [
+          "RGQ-001",
+          "RGQ-003",
+          "RGQ-004",
+          "RGQ-013",
+          "RGQ-010",
+          "RGQ-002",
+          "RGQ-005",
+          "RGQ-006",
+          "RGQ-007",
+          "RGQ-008",
+          "RGQ-009",
+          "RGQ-011",
+          "RGQ-012",
+          "RGQ-015",
+          "RGQ-014",
+          "RGQ-019",
+          "RGQ-017",
+          "RGQ-023",
+          "RGQ-024",
+          "RGQ-020",
+          "RGQ-022",
+          "RGQ-025"
+        ],
+        "seed_ids": [
+          "RGQ-010",
+          "RGQ-017",
+          "RGQ-003",
+          "RGQ-012",
+          "RGQ-002",
+          "RGQ-008"
+        ],
+        "hit_reasons": [
+          {
+            "id": "RGQ-001",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-003"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-013"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-002"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-023"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-003",
+            "reasons": [
+              {
+                "kind": "query_trigger",
+                "matched": [
+                  "上方",
+                  "左上方"
+                ],
+                "score": 5
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-004"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-004",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-010"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-006"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-008"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-009"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-011"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-014"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-020"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-013",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-010"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-008"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-009"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-011"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-014"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-020"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-010",
+            "reasons": [
+              {
+                "kind": "query_trigger",
+                "matched": [
+                  "上",
+                  "上方",
+                  "左上方"
+                ],
+                "score": 6
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-012"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-002",
+            "reasons": [
+              {
+                "kind": "query_trigger",
+                "matched": [
+                  "桥梁",
+                  "烟囱"
+                ],
+                "score": 4
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-005"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-005",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-007"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-006"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-006",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-007"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-007",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-015"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-025"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-008",
+            "reasons": [
+              {
+                "kind": "query_trigger",
+                "matched": [
+                  "左",
+                  "左上方"
+                ],
+                "score": 4
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-012"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-009",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-012"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-011",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-012"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-012",
+            "reasons": [
+              {
+                "kind": "query_trigger",
+                "matched": [
+                  "左上",
+                  "左上方"
+                ],
+                "score": 5
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-015"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-015",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-017"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-014",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-017"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-019"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-019",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-017"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-017",
+            "reasons": [
+              {
+                "kind": "query_trigger",
+                "matched": [
+                  "最近",
+                  "最近的",
+                  "近"
+                ],
+                "score": 6
+              }
+            ]
+          },
+          {
+            "id": "RGQ-023",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-024"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-025"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-024",
+            "reasons": [
+              {
+                "kind": "protocol_baseline"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-020",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-025"
+              },
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-022"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-022",
+            "reasons": [
+              {
+                "kind": "dependency",
+                "required_by": "RGQ-025"
+              }
+            ]
+          },
+          {
+            "id": "RGQ-025",
+            "reasons": [
+              {
+                "kind": "protocol_baseline"
+              }
+            ]
+          }
+        ],
+        "expected_handling": {
+          "target_ids": null,
+          "handling": "未知候选已知位于左上但无center/bbox/距离；其距离可能改变最近两目标，仍应命中同一批规则并返回null。"
+        },
+        "oracle_answer": {
+          "target_ids": null
+        },
+        "evidence_independent_retrieval": true,
+        "knowledge_context_characters": 7165,
+        "rule_count": 22,
+        "LLM_invoked": false,
+        "missing_evidence": "An eligible candidate lacks center, bbox and center-distance evidence; multiple geometric completions change the answer set.",
+        "ambiguity_witness": [
+          {
+            "possible_center": [
+              47,
+              47
+            ],
+            "possible_target_ids": [
+              "synthetic_unknown",
+              "synthetic_near"
+            ]
+          },
+          {
+            "possible_center": [
+              5,
+              5
+            ],
+            "possible_target_ids": [
+              "synthetic_near",
+              "synthetic_far"
+            ]
+          }
+        ],
+        "passed": true
+      }
+    ]
+  },
+  "frozen_integrity": {
+    "frozen": false,
+    "verified": false,
+    "artifact_count": 0
+  },
+  "LLM_invoked": false,
+  "report_stage": "pre-freeze static evidence; run validate.py after freeze for live hash verification"
+}

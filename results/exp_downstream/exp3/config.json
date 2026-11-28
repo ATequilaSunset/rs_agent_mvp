@@ -1,0 +1,34 @@
+{
+  "sample_id": "dior-12995-distance_top_k",
+  "model_path": "/data/lz/models/Qwen3-32B",
+  "base_url": "http://127.0.0.1:18000/v1",
+  "input_tokens": 9500,
+  "max_model_len": 30720,
+  "reasoning_parser": "deepseek_r1",
+  "generation": {
+    "model": "qwen3-32b",
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "max_tokens": 16384,
+    "extra_body": {
+      "top_k": 20,
+      "min_p": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": true
+      }
+    }
+  },
+  "settings_identical_to_exp2": true,
+  "input_change_from_exp2": "Added center=[cx,cy] to every node; no other message changes",
+  "gold_supplied_to_model": false,
+  "request_attempts_planned": 1,
+  "graph_source": "/data/lz/pythonProjects/RS_Agent_MVP/output/runs/dior39_001/graph.jsonl",
+  "graph_source_sha256": "dfca4d45142e7aba012681f90b7da458c5fbc8fd809ec8e819143f113fd34b99",
+  "input_graph_sha256": "4fb5189cab05b116ba3bbdb163284baef0bbe648e9a260289b094270afa9bdc0",
+  "interpretation": "Single sampled representation comparison against exp2, not a stable accuracy estimate",
+  "source_sha256": {
+    "scripts/run_exp3_centers.py": "a55f83518c37694d7aaef03b96d787b095e6778be99d3f1b844786ec55d9f236",
+    "src/rs_agent/evaluation.py": "0a4d040463f227e763dee4f9534d12cc9b1ce20cf00b193b47dcbae671f69e50"
+  }
+}

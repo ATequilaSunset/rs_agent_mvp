@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "review_date_client_timezone": "2026-11-25 Asia/Shanghai",
+  "sample_id": "dior-center-18351",
+  "image_id": "18351",
+  "status": "pass",
+  "question": "找到图中最上方那艘船右下方、距离这艘船最远的两辆车。",
+  "question_revision": 1,
+  "reviewer": "Independent AI visual and XML center review; not human approval",
+  "human_review_status": "pending_after_question_revision",
+  "supersedes_prior_question_visual_assessment": {
+    "path": "curation/ai_visual_review_b.json",
+    "row_image_id": "18351",
+    "previous_question": "找到最上方那艘船下方最远的两辆车。",
+    "change": "User explicitly clarified right_below and explicit reference for distance."
+  },
+  "viewed_image_paths": [
+    "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-18351/review.png",
+    "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-18351/center_geometry.png",
+    "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-18351/original.jpg"
+  ],
+  "actual_visual_review": "已重新实际查看更新的逐题图和中心几何图，并在此前只读复核中查看同一原图。标题已改为图中/右下方/距离这艘船；三艘船中最上船清楚，3个合格车辆均在其右下方，答案车的明显横向偏移现在与问句一致。7辆车、3艘船和桥梁未见明确错类或合框；未按船头、桥梁或斜置道路旋转坐标。",
+  "independent_query_parse": {
+    "method": "Independent controlled-language regex; no dataset resolver call or sample-ID special case. Explicit repeated reference category and classifier must match original reference.",
+    "reference_extremum": "最上方",
+    "reference_category": "ship",
+    "direction": "right_below",
+    "rank": "farthest",
+    "top_k": 2,
+    "target_category": "vehicle",
+    "explicit_distance_reference_matches": true
+  },
+  "independent_XML_oracle": {
+    "all_XML_object_count": 11,
+    "reference_id": "o008",
+    "reference_center": [
+      388.0,
+      527.5
+    ],
+    "candidate_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005",
+      "o006",
+      "o007"
+    ],
+    "eligible_ids": [
+      "o004",
+      "o005",
+      "o006"
+    ],
+    "expected_target_ids": [
+      "o006",
+      "o005"
+    ],
+    "ranked_eligible_distances_px": [
+      {
+        "id": "o006",
+        "center": [
+          709.0,
+          624.5
+        ],
+        "dx": 321.0,
+        "dy": 97.0,
+        "distance_px": 335.3356527421443
+      },
+      {
+        "id": "o005",
+        "center": [
+          613.0,
+          758.0
+        ],
+        "dx": 225.0,
+        "dy": 230.5,
+        "distance_px": 322.11061764555353
+      },
+      {
+        "id": "o004",
+        "center": [
+          427.0,
+          703.5
+        ],
+        "dx": 39.0,
+        "dy": 176.0,
+        "distance_px": 180.2692430782356
+      }
+    ],
+    "answer_set_and_order_match": true,
+    "reference_matches": true,
+    "minimum_axis_margin_px": 0.0,
+    "all_candidate_axis_margin_px": 0.0,
+    "eligible_axis_margin_px": 39.0,
+    "minimum_decision_margin_px": 39.0,
+    "decision_margin_formula": "min(abs(min(dx,dy))) across all candidate vehicles for the conjunction dx>0 AND dy>0; excludes irrelevant equality when another axis decisively fails.",
+    "cutoff_gap_px": 141.84137456731793,
+    "minimum_answer_distance_gap_px": 13.225035096590773,
+    "recomputed_quality_score": 2.6256091637821197,
+    "quality_score_matches": true,
+    "passed": true
+  },
+  "quality_exception_review": {
+    "acknowledged": true,
+    "reason": "o003 has dx=0 and dy=-133.5, so it is decisively above and cannot satisfy right_below; preserve all-candidate axis margin=0, record eligible/decision margins=39, and disclose user-requested direction override.",
+    "legacy_axis_gate_automatically_passed": false,
+    "legacy_axis_gate_exception_documented": true,
+    "historical_quality_score_retained_as_history": 4.625609163782119
+  },
+  "source_image_and_XML_unchanged_since_original_review": true,
+  "input_hashes": {
+    "task.json": "365dbf41840ae3a840f8c3eaf0f98310edfad71fb6f8aad88c53add16109c958",
+    "answer.json": "73bac097e5ab101af3cad50aaf60b90f498d848a56642c325517d6b7e835f218",
+    "annotation.xml": "a31af135334b2caa3f02aef8dbb85c684d5d7af323c9dd7404b44865e31c108a",
+    "original.jpg": "cf2c4fa062e9d7ac8944374eeb1feba0739bc6e3cfd99604d40274b8a506f404",
+    "review.png": "952c915ee988fc9032ac88a63954c14c9d175f24bc9f5b376ea8dd1225d4b26d",
+    "center_geometry.png": "44290a68e7dbfb971b2e8cd9c2839c0342feaacfa61c51e65c5403cdae32c4ef"
+  },
+  "production_sample_files_modified": false,
+  "llm_inference_performed": false
+}

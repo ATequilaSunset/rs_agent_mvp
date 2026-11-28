@@ -1,0 +1,38 @@
+{
+  "sample_id": "dior-20702-distance_top_k",
+  "model_path": "/data/lz/models/Qwen3-32B",
+  "base_url": "http://127.0.0.1:18000/v1",
+  "input_tokens": 1174,
+  "max_model_len": 40960,
+  "reasoning_parser": "deepseek_r1",
+  "generation": {
+    "model": "qwen3-32b",
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "max_tokens": 11487,
+    "extra_body": {
+      "top_k": 20,
+      "min_p": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": true
+      }
+    }
+  },
+  "sampling_parameters_equal_exp7": true,
+  "generation_settings_equal_exp7": true,
+  "output_budget_exp7": 11487,
+  "output_budget_exp8": 11487,
+  "output_budget_reason": "Retain exp7 output budget, bounded by the native context after preserving the complete graph",
+  "input_change_from_original_sample": "Added center=[cx,cy] to every node; no other message changes",
+  "gold_supplied_to_model": false,
+  "request_attempts_planned": 1,
+  "graph_source": "/data/lz/pythonProjects/RS_Agent_MVP/output/runs/dior39_001/graph.jsonl",
+  "graph_source_sha256": "d14bb1806d7c90eb19bc42d48c5de1ab4569a3442572b347b2f216e6c8a30c21",
+  "input_graph_sha256": "1811dfec3f1026c702e94bc3ab1725c0cd2d70ed2725ca7b1a32c7b9340ec853",
+  "interpretation": "Single center-enriched thinking run; historical no-think comparison changes multiple settings",
+  "source_sha256": {
+    "scripts/run_exp8_centers.py": "cfed6c74f89fbddff71d37d0b83c5f7363d986608d4f5f593a4543c489963620",
+    "src/rs_agent/evaluation.py": "0a4d040463f227e763dee4f9534d12cc9b1ce20cf00b193b47dcbae671f69e50"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "image_id": "12746",
+  "image": "12746.jpg",
+  "image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "question": "找到那辆车左上方最远的一块棒球场。",
+  "answer": {
+    "text": "边界框为[365, 32, 475, 140]。",
+    "count": 1,
+    "objects": [
+      {
+        "category": "baseballfield",
+        "bbox": [
+          365,
+          32,
+          475,
+          140
+        ]
+      }
+    ]
+  },
+  "landmark": {
+    "category": "vehicle",
+    "bbox": [
+      597,
+      328,
+      620,
+      342
+    ],
+    "description": "图中唯一的车。"
+  },
+  "coordinate_system": {
+    "bbox_format": "[xmin, ymin, xmax, ymax]",
+    "unit": "pixel",
+    "description": "以图像左上角为参考，x向右、y向下；边界框原样沿用源XML坐标，未进行归一化或索引转换。"
+  },
+  "selection_rule": {
+    "candidate_category": "baseballfield",
+    "spatial_filter": "棒球场中心点的y坐标小于地标框的ymin，且棒球场中心点的x坐标小于地标框的xmin。候选集合排除地标自身。",
+    "distance_metric": "棒球场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选棒球场按距离从大到小排序，选取最远的一块。",
+    "top_k": 1
+  },
+  "sources": {
+    "original_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/12746.jpg",
+    "visualization": "/data/lz/DIOR/samples_650/vis_650_category/test/multiple_objects_multiple_classes/12746.jpg",
+    "annotation": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/12746.xml"
+  }
+}

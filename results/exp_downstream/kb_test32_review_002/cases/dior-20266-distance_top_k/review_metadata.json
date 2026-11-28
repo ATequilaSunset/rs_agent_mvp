@@ -1,0 +1,124 @@
+{
+  "sequence": 24,
+  "sample_id": "dior-20266-distance_top_k",
+  "image_id": "20266",
+  "cohort": "new_focused",
+  "cohort_label": "未做专项下游对照",
+  "historical_end_to_end_exposure": true,
+  "group": "multiple_objects_multiple_classes",
+  "group_label": "多类别",
+  "question": "找到最上方那艘船右下方最近的一艘船。",
+  "object_count": 6,
+  "candidate_count_excluding_reference": 4,
+  "distance": "nearest",
+  "distance_label": "最近",
+  "top_k": 1,
+  "directional": true,
+  "landmark": {
+    "category": "ship",
+    "bbox": [
+      299,
+      179,
+      414,
+      345
+    ],
+    "description": "图中最上方的船只（按标注框中心点判定）。"
+  },
+  "reference_xml_ids": [
+    "o001"
+  ],
+  "answer": {
+    "text": "边界框为[473, 307, 593, 473]。",
+    "count": 1,
+    "objects": [
+      {
+        "category": "ship",
+        "bbox": [
+          473,
+          307,
+          593,
+          473
+        ]
+      }
+    ]
+  },
+  "answer_xml_ids": [
+    "o003"
+  ],
+  "selection_rule": {
+    "candidate_category": "ship",
+    "spatial_filter": "船只中心点的y坐标大于地标框的ymax，且船只中心点的x坐标大于地标框的xmax。候选集合排除地标自身。",
+    "distance_metric": "船只中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选船只按距离从小到大排序，选取最近的一艘。",
+    "top_k": 1
+  },
+  "actual_image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "xml_size": {
+    "width": 800,
+    "height": 800
+  },
+  "review_flags": [],
+  "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/20266.json",
+  "source_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/20266.jpg",
+  "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/20266.xml",
+  "offline_geometry_audit": {
+    "image_id": "20266",
+    "query": "找到最上方那艘船右下方最近的一艘船。",
+    "node_count": 6,
+    "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/20266.json",
+    "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/20266.xml",
+    "reference_exact_xml_matches": [
+      "o001"
+    ],
+    "answer_exact_xml_matches": [
+      [
+        "o003"
+      ]
+    ],
+    "gold_ids_in_answer_order": [
+      "o003"
+    ],
+    "projector_supported": true,
+    "projector_reference_id": "o001",
+    "projector_candidate_count": 4,
+    "projector_reference_matches_gold": true,
+    "candidate_count": 4,
+    "eligible_count": 2,
+    "metric": "dist_box_px",
+    "oracle_ids": [
+      "o003"
+    ],
+    "oracle_set_matches_gold": true,
+    "oracle_order_matches_gold": true,
+    "top_k": 1,
+    "ranked_distance_excerpt": [
+      {
+        "id": "o003",
+        "distance": 127.224211532
+      },
+      {
+        "id": "o005",
+        "distance": 222.297660806
+      }
+    ],
+    "top_k_cutoff_gap_px": 95.073449274,
+    "reference_primary_extremum_tied_ids": [
+      "o001"
+    ],
+    "query_extremum_reference_matches_gold": true,
+    "issues": []
+  },
+  "source_sha256": {
+    "gold": "11c429ad093b22312141db9a38711b87750db8b5ee8eee745075b83fcbd989c7",
+    "image": "7c99d5254e0ead34129257e4b79bcde98931960d51025b1a0497857cf260699c",
+    "xml": "0a1dacb61e341a0bcb20411e48eea6e42c59f11e6e354d79fcc84b521c53440a"
+  },
+  "all_xml_objects_preserved": true,
+  "image_pixels_modified": false,
+  "model_prediction": null,
+  "manual_review_status": "pending",
+  "review_image": "cases/dior-20266-distance_top_k/review.png"
+}

@@ -1,0 +1,32 @@
+# dataset/DIOR_center_relative_50/materialize.py:29-35 :: NAMES
+NAMES={'airplane':('飞机','架'),'airport':('机场','座'),'baseballfield':('棒球场','块'),
+ 'basketballcourt':('篮球场','个'),'bridge':('桥梁','座'),'chimney':('烟囱','座'),'dam':('水坝','座'),
+ 'expressway-service-area':('高速公路服务区','处'),'expressway-toll-station':('高速公路收费站','个'),
+ 'golffield':('高尔夫球场','块'),'groundtrackfield':('田径场','块'),'harbor':('港口','处'),
+ 'overpass':('立交桥','座'),'ship':('船','艘'),'stadium':('体育场','座'),
+ 'storagetank':('储罐','座'),'tenniscourt':('网球场','块'),'trainstation':('火车站','座'),
+ 'vehicle':('车','辆'),'windmill':('风力发电机','台')}
+
+# dataset/DIOR_center_relative_50/materialize.py:36-37 :: DIR_ZH
+DIR_ZH={'left':'左侧','right':'右侧','above':'上方','below':'下方','left_above':'左上方',
+ 'right_above':'右上方','left_below':'左下方','right_below':'右下方'}
+
+# dataset/DIOR_center_relative_50/materialize.py:38-39 :: SIGNS
+SIGNS={'left':(-1,0),'right':(1,0),'above':(0,-1),'below':(0,1),'left_above':(-1,-1),
+ 'right_above':(1,-1),'left_below':(-1,1),'right_below':(1,1)}
+
+# dataset/DIOR_center_relative_50/materialize.py:40-40 :: MODE_ZH
+MODE_ZH={'top':'最上方','bottom':'最下方','leftmost':'最左侧','rightmost':'最右侧'}
+
+# dataset/DIOR_center_relative_50/materialize.py:63-72 :: edges
+def edges(nodes):
+    result=[]
+    for a,b in itertools.permutations(nodes,2):
+        dx=a['center'][0]-b['center'][0];dy=a['center'][1]-b['center'][1]
+        if dx<0:result.append([a['id'],'left',b['id']])
+        if dx>0:result.append([a['id'],'right',b['id']])
+        if dy<0:result.append([a['id'],'above',b['id']])
+        if dy>0:result.append([a['id'],'below',b['id']])
+        result.append([a['id'],'dist_center_px',b['id'],math.hypot(dx,dy)])
+    return result
+

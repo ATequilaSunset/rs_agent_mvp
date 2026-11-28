@@ -1,0 +1,121 @@
+{
+  "sequence": 17,
+  "sample_id": "dior-18932-distance_top_k",
+  "image_id": "18932",
+  "cohort": "new_focused",
+  "cohort_label": "未做专项下游对照",
+  "historical_end_to_end_exposure": true,
+  "group": "multiple_objects_multiple_classes",
+  "group_label": "多类别",
+  "question": "找到体育场左侧最近的一块田径场。",
+  "object_count": 3,
+  "candidate_count_excluding_reference": 2,
+  "distance": "nearest",
+  "distance_label": "最近",
+  "top_k": 1,
+  "directional": true,
+  "landmark": {
+    "category": "stadium",
+    "bbox": [
+      344,
+      686,
+      408,
+      766
+    ],
+    "description": "图中唯一的体育场。"
+  },
+  "reference_xml_ids": [
+    "o001"
+  ],
+  "answer": {
+    "text": "边界框为[177, 474, 224, 536]。",
+    "count": 1,
+    "objects": [
+      {
+        "category": "groundtrackfield",
+        "bbox": [
+          177,
+          474,
+          224,
+          536
+        ]
+      }
+    ]
+  },
+  "answer_xml_ids": [
+    "o002"
+  ],
+  "selection_rule": {
+    "candidate_category": "groundtrackfield",
+    "spatial_filter": "田径场中心点的x坐标小于地标框的xmin。候选集合排除地标自身。",
+    "distance_metric": "田径场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选田径场按距离从小到大排序，选取最近的一块。",
+    "top_k": 1
+  },
+  "actual_image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "xml_size": {
+    "width": 800,
+    "height": 800
+  },
+  "review_flags": [],
+  "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/18932.json",
+  "source_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/18932.jpg",
+  "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/18932.xml",
+  "offline_geometry_audit": {
+    "image_id": "18932",
+    "query": "找到体育场左侧最近的一块田径场。",
+    "node_count": 3,
+    "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/18932.json",
+    "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/18932.xml",
+    "reference_exact_xml_matches": [
+      "o001"
+    ],
+    "answer_exact_xml_matches": [
+      [
+        "o002"
+      ]
+    ],
+    "gold_ids_in_answer_order": [
+      "o002"
+    ],
+    "projector_supported": true,
+    "projector_reference_id": "o001",
+    "projector_candidate_count": 2,
+    "projector_reference_matches_gold": true,
+    "candidate_count": 2,
+    "eligible_count": 2,
+    "metric": "dist_box_px",
+    "oracle_ids": [
+      "o002"
+    ],
+    "oracle_set_matches_gold": true,
+    "oracle_order_matches_gold": true,
+    "top_k": 1,
+    "ranked_distance_excerpt": [
+      {
+        "id": "o002",
+        "distance": 230.983224499
+      },
+      {
+        "id": "o003",
+        "distance": 484.745809678
+      }
+    ],
+    "top_k_cutoff_gap_px": 253.762585179,
+    "query_unique_reference_matches_gold": true,
+    "issues": []
+  },
+  "source_sha256": {
+    "gold": "8b2c71a1c8d257c5a3d9c1410db0788909fbb114c9bba695a7d7cbc7f6b258ac",
+    "image": "d2704a62d95abc665319f6b86e5bbd1b27b0cc7f789a9e03d3f563520fcd2e08",
+    "xml": "6994db49fc3bb50b886888bc06b78350432f858d91ad5c1addebd7ffeb08e21a"
+  },
+  "all_xml_objects_preserved": true,
+  "image_pixels_modified": false,
+  "model_prediction": null,
+  "manual_review_status": "pending",
+  "review_image": "cases/dior-18932-distance_top_k/review.png"
+}

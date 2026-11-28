@@ -1,0 +1,69 @@
+{
+  "image_id": "19099",
+  "image": "19099.jpg",
+  "image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "question": "找到最上方那辆车的右下方最远的三辆车。",
+  "answer": {
+    "text": "按距离从远到近，边界框分别为[550, 551, 569, 565]、[241, 708, 262, 714]、[241, 696, 265, 706]。",
+    "count": 3,
+    "objects": [
+      {
+        "category": "vehicle",
+        "bbox": [
+          550,
+          551,
+          569,
+          565
+        ]
+      },
+      {
+        "category": "vehicle",
+        "bbox": [
+          241,
+          708,
+          262,
+          714
+        ]
+      },
+      {
+        "category": "vehicle",
+        "bbox": [
+          241,
+          696,
+          265,
+          706
+        ]
+      }
+    ]
+  },
+  "landmark": {
+    "category": "vehicle",
+    "bbox": [
+      188,
+      432,
+      204,
+      444
+    ],
+    "description": "图中最上方的车（按标注框中心点判定）。"
+  },
+  "coordinate_system": {
+    "bbox_format": "[xmin, ymin, xmax, ymax]",
+    "unit": "pixel",
+    "description": "以图像左上角为参考，x向右、y向下；边界框原样沿用源XML坐标，未进行归一化或索引转换。"
+  },
+  "selection_rule": {
+    "candidate_category": "vehicle",
+    "spatial_filter": "车中心点的y坐标大于地标框的ymax，且车中心点的x坐标大于地标框的xmax。候选集合排除地标自身。",
+    "distance_metric": "车中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选车按距离从大到小排序，选取最远的三辆。",
+    "top_k": 3
+  },
+  "sources": {
+    "original_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/19099.jpg",
+    "visualization": "/data/lz/DIOR/samples_650/vis_650_category/test/multiple_objects_multiple_classes/19099.jpg",
+    "annotation": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/19099.xml"
+  }
+}

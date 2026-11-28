@@ -1,0 +1,43 @@
+[
+  {
+    "stage": "query_parse",
+    "actual_feedback": [
+      {
+        "stage": "prepare",
+        "code": "unresolved_roles",
+        "message": "需要可辨识的参照类别和目标类别。",
+        "details": {}
+      }
+    ],
+    "explanation": "Current parser requires reference/target roles from two category mentions; a two-object parallel judgment is not a supported query form."
+  },
+  {
+    "stage": "evidence_normalization",
+    "omitted_node_fields": {
+      "obb001": [
+        "axis_aspect_ratio",
+        "axis_orientation_deg",
+        "obb_corners"
+      ],
+      "obb002": [
+        "axis_aspect_ratio",
+        "axis_orientation_deg",
+        "obb_corners"
+      ],
+      "obb003": [
+        "axis_aspect_ratio",
+        "axis_orientation_deg",
+        "obb_corners"
+      ]
+    },
+    "explanation": "The existing normalized E retains only id/category/bbox/center, so OBB corners and long-axis angles are removed."
+  },
+  {
+    "stage": "answer_contract",
+    "supported_field": "target_ids",
+    "needed_field": "value",
+    "source_file": "src/rs_agent/downstream.py",
+    "source_line": 257,
+    "explanation": "The current response decoder only accepts a target-ID answer, not a Boolean relation answer."
+  }
+]

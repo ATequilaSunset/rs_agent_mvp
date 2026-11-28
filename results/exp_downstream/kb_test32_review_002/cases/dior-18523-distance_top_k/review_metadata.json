@@ -1,0 +1,143 @@
+{
+  "sequence": 15,
+  "sample_id": "dior-18523-distance_top_k",
+  "image_id": "18523",
+  "cohort": "new_focused",
+  "cohort_label": "未做专项下游对照",
+  "historical_end_to_end_exposure": true,
+  "group": "multiple_objects_single_class",
+  "group_label": "同类别",
+  "question": "找到最上方那台风力发电机的左侧最远的两台风力发电机。",
+  "object_count": 5,
+  "candidate_count_excluding_reference": 4,
+  "distance": "farthest",
+  "distance_label": "最远",
+  "top_k": 2,
+  "directional": true,
+  "landmark": {
+    "category": "windmill",
+    "bbox": [
+      758,
+      257,
+      785,
+      267
+    ],
+    "description": "图中最上方的风力发电机（按标注框中心点判定）。"
+  },
+  "reference_xml_ids": [
+    "o001"
+  ],
+  "answer": {
+    "text": "按距离从远到近，边界框分别为[29, 624, 56, 639]、[197, 454, 240, 482]。",
+    "count": 2,
+    "objects": [
+      {
+        "category": "windmill",
+        "bbox": [
+          29,
+          624,
+          56,
+          639
+        ]
+      },
+      {
+        "category": "windmill",
+        "bbox": [
+          197,
+          454,
+          240,
+          482
+        ]
+      }
+    ]
+  },
+  "answer_xml_ids": [
+    "o005",
+    "o003"
+  ],
+  "selection_rule": {
+    "candidate_category": "windmill",
+    "spatial_filter": "风力发电机中心点的x坐标小于地标框的xmin。候选集合排除地标自身。",
+    "distance_metric": "风力发电机中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选风力发电机按距离从大到小排序，选取最远的两台。",
+    "top_k": 2
+  },
+  "actual_image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "xml_size": {
+    "width": 800,
+    "height": 800
+  },
+  "review_flags": [],
+  "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_single_class/18523.json",
+  "source_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_single_class/18523.jpg",
+  "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_single_class/18523.xml",
+  "offline_geometry_audit": {
+    "image_id": "18523",
+    "query": "找到最上方那台风力发电机的左侧最远的两台风力发电机。",
+    "node_count": 5,
+    "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_single_class/18523.json",
+    "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_single_class/18523.xml",
+    "reference_exact_xml_matches": [
+      "o001"
+    ],
+    "answer_exact_xml_matches": [
+      [
+        "o005"
+      ],
+      [
+        "o003"
+      ]
+    ],
+    "gold_ids_in_answer_order": [
+      "o005",
+      "o003"
+    ],
+    "projector_supported": true,
+    "projector_reference_id": "o001",
+    "projector_candidate_count": 4,
+    "projector_reference_matches_gold": true,
+    "candidate_count": 4,
+    "eligible_count": 4,
+    "metric": "dist_box_px",
+    "oracle_ids": [
+      "o005",
+      "o003"
+    ],
+    "oracle_set_matches_gold": true,
+    "oracle_order_matches_gold": true,
+    "top_k": 2,
+    "ranked_distance_excerpt": [
+      {
+        "id": "o005",
+        "distance": 802.99470733
+      },
+      {
+        "id": "o003",
+        "distance": 575.726714683
+      },
+      {
+        "id": "o002",
+        "distance": 341.544287026
+      }
+    ],
+    "top_k_cutoff_gap_px": 234.182427657,
+    "reference_primary_extremum_tied_ids": [
+      "o001"
+    ],
+    "query_extremum_reference_matches_gold": true,
+    "issues": []
+  },
+  "source_sha256": {
+    "gold": "e9f2ea3af5c4fe63633a6bba3df006b94ba1d00bad75b3b52cf0559f17af1bbb",
+    "image": "57da83f2a2ee4464a84ae6882992b37247fe9322172d5c33d77312b028162ae0",
+    "xml": "a32a8c10a32b6cc5d3f926c2f302745473834b3a2a9da2256a018009093ac1c6"
+  },
+  "all_xml_objects_preserved": true,
+  "image_pixels_modified": false,
+  "model_prediction": null,
+  "manual_review_status": "pending",
+  "review_image": "cases/dior-18523-distance_top_k/review.png"
+}

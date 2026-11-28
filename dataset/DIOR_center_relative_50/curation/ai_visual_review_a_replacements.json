@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "review_batch": "a_replacements",
+  "review_date_client_timezone": "2026-11-25 Asia/Shanghai",
+  "dataset_root": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50",
+  "scope": "Two replacements for uncertain original screening candidates; actual original/review/center images viewed plus independent XML center oracle; not human verification",
+  "count": 2,
+  "visual_status_counts": {
+    "pass": 2,
+    "reject": 0,
+    "uncertain": 0
+  },
+  "independent_center_oracle_passed_count": 2,
+  "source_data_or_code_modified": false,
+  "llm_inference_performed": false,
+  "human_review_status": "pending",
+  "rows": [
+    {
+      "sample_id": "dior-center-19963",
+      "image_id": "19963",
+      "replaces_image_id": "12465",
+      "question": "找到最左侧那座储罐下方最远的三辆车。",
+      "status": "pass",
+      "reason": "实际查看原图、全标注review和中心几何图。左侧独立白色储罐o001清晰，与其他储罐中心横向相隔230.5px；5辆标注车均可辨，一辆在上、4辆在下，下方最远3辆为右侧3辆o010/o009/o008。未见相关目标合框、错类或明显漏标；罐脚下白黑小构件放大后与罐底设备相连，不凭车状轮廓将工业构件擅自补成车辆。",
+      "reviewer": "AI visual inspection by assistant; not human review",
+      "human_review_status": "pending",
+      "viewed_image_paths": [
+        "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-19963/original.jpg",
+        "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-19963/review.png",
+        "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-19963/center_geometry.png",
+        "/tmp/aiqa_19963_reference_base.png"
+      ],
+      "uncertainty_requires_human_review": false,
+      "checked_fields": [
+        "visible target/reference instances",
+        "possible omitted/merged/wrong-class objects",
+        "reference clarity",
+        "query meaning under center_v1",
+        "center relation and selected objects"
+      ],
+      "independent_center_oracle": {
+        "method": "Independent parse of original XML; unique extremum reference from center coordinates; strict center direction; Euclidean center sorting; no generator oracle reused",
+        "xml_object_count": 11,
+        "reference_id": "o001",
+        "reference_center": [
+          163.0,
+          456.0
+        ],
+        "reference_matches_task": true,
+        "reference_matches_answer": true,
+        "candidate_ids": [
+          "o006",
+          "o007",
+          "o008",
+          "o009",
+          "o010"
+        ],
+        "eligible_ids": [
+          "o007",
+          "o008",
+          "o009",
+          "o010"
+        ],
+        "expected_target_ids": [
+          "o010",
+          "o009",
+          "o008"
+        ],
+        "saved_target_ids": [
+          "o010",
+          "o009",
+          "o008"
+        ],
+        "answer_set_matches": true,
+        "answer_order_matches": true,
+        "all_answer_objects_exactly_match_xml": true,
+        "task_candidate_ids_match": true,
+        "task_eligible_ids_match": true,
+        "ranked_eligible_distances_px": [
+          {
+            "id": "o010",
+            "distance": 441.0130383560105
+          },
+          {
+            "id": "o009",
+            "distance": 423.84106691069945
+          },
+          {
+            "id": "o008",
+            "distance": 375.7938264527506
+          },
+          {
+            "id": "o007",
+            "distance": 271.7190644765288
+          }
+        ],
+        "cutoff_gap_px": 104.0747619762218,
+        "passed": true
+      },
+      "input_hashes": {
+        "task.json": "dcd2323d61b560e3269b5e4c1f172299370c16f627048946bcbbd38a9a6b82d8",
+        "answer.json": "f0e72e2039216684386dd2384f53dd5e4f87670f4d4da47fce971947c239274a",
+        "annotation.xml": "436f26218d87f7155f8ff0cab6dc4282a7b5ddce5607d9c64b338e05a80458d7",
+        "original.jpg": "8785b69b1d77585eddaccb09995fa1c2f1b18e4d60e4cefe12b797086f1ad570"
+      }
+    },
+    {
+      "sample_id": "dior-center-21628",
+      "image_id": "21628",
+      "replaces_image_id": "12720",
+      "question": "找到最上方那个篮球场右下方最近的两个篮球场。",
+      "status": "pass",
+      "reason": "实际查看原图、全标注review和中心几何图。6块篮球练习场/球场可由地面边线和篮架分开，最上方o004清晰，较下一参照中心高51.5px；上下排场地尺寸不同但未将完整独立场地认成两对象合框。中心右下最近为相邻上排o005和下排中间o002，其他候选更远，所用框均在图内。未见相关目标明显漏标、合框或错类。",
+      "reviewer": "AI visual inspection by assistant; not human review",
+      "human_review_status": "pending",
+      "viewed_image_paths": [
+        "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-21628/original.jpg",
+        "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-21628/review.png",
+        "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-21628/center_geometry.png"
+      ],
+      "uncertainty_requires_human_review": false,
+      "checked_fields": [
+        "visible target/reference instances",
+        "possible omitted/merged/wrong-class objects",
+        "reference clarity",
+        "query meaning under center_v1",
+        "center relation and selected objects"
+      ],
+      "independent_center_oracle": {
+        "method": "Independent parse of original XML; unique extremum reference from center coordinates; strict center direction; Euclidean center sorting; no generator oracle reused",
+        "xml_object_count": 6,
+        "reference_id": "o004",
+        "reference_center": [
+          243.0,
+          173.5
+        ],
+        "reference_matches_task": true,
+        "reference_matches_answer": true,
+        "candidate_ids": [
+          "o001",
+          "o002",
+          "o003",
+          "o005",
+          "o006"
+        ],
+        "eligible_ids": [
+          "o002",
+          "o003",
+          "o005",
+          "o006"
+        ],
+        "expected_target_ids": [
+          "o005",
+          "o002"
+        ],
+        "saved_target_ids": [
+          "o005",
+          "o002"
+        ],
+        "answer_set_matches": true,
+        "answer_order_matches": true,
+        "all_answer_objects_exactly_match_xml": true,
+        "task_candidate_ids_match": true,
+        "task_eligible_ids_match": true,
+        "ranked_eligible_distances_px": [
+          {
+            "id": "o005",
+            "distance": 207.97716220777704
+          },
+          {
+            "id": "o002",
+            "distance": 317.10920831789167
+          },
+          {
+            "id": "o006",
+            "distance": 415.82748826887337
+          },
+          {
+            "id": "o003",
+            "distance": 482.396621049526
+          }
+        ],
+        "cutoff_gap_px": 98.7182799509817,
+        "passed": true
+      },
+      "input_hashes": {
+        "task.json": "4eda0be1665a70aa405e25787555bbe775392497986f4148587ed273fab0f96c",
+        "answer.json": "9f866900f53871ec1de61a725f5ee0e229519fc1d11ca758481c187fa740327e",
+        "annotation.xml": "f12aeb011111012435b0ffa40edee26cfcbf8283f42345160fd2071b21703854",
+        "original.jpg": "24f80c13ae8f022253e097e10fd4b582161addd956fb9bcb8924cf84228f7a81"
+      }
+    }
+  ]
+}

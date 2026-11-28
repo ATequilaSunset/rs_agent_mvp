@@ -1,0 +1,664 @@
+{
+  "passed": true,
+  "test_count": 42,
+  "reviewed_script": "/data/lz/pythonProjects/RS_Agent_MVP/scripts/analyze_center50_experiment.py",
+  "script_sha256": "34b1336524840998d373564d940074c3f29d2e08d0be461ef5e3beaa82ca34a6",
+  "tests": [
+    {
+      "name": "valid_exact",
+      "passed": true,
+      "parameters": {},
+      "expected_fields": {
+        "set_correct": true,
+        "ordered_correct": true,
+        "count_correct": true,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "target_ids": [
+          "id_a",
+          "id_b"
+        ],
+        "prediction_valid": true
+      },
+      "actual_fields": {
+        "set_correct": true,
+        "ordered_correct": true,
+        "count_correct": true,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "target_ids": [
+          "id_a",
+          "id_b"
+        ],
+        "prediction_valid": true
+      }
+    },
+    {
+      "name": "valid_reversed_set_order_separate",
+      "passed": true,
+      "parameters": {},
+      "expected_fields": {
+        "set_correct": true,
+        "ordered_correct": false,
+        "count_correct": true,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "actual_fields": {
+        "set_correct": true,
+        "ordered_correct": false,
+        "count_correct": true,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "name": "sole_fence_strict_fails",
+      "passed": true,
+      "parameters": {},
+      "expected_fields": {
+        "prediction_valid": false,
+        "set_correct": false,
+        "tp": 0,
+        "fn": 2,
+        "target_ids": null,
+        "normalization_applied": false
+      },
+      "actual_fields": {
+        "prediction_valid": false,
+        "set_correct": false,
+        "tp": 0,
+        "fn": 2,
+        "target_ids": null,
+        "normalization_applied": false
+      }
+    },
+    {
+      "name": "sole_fence_secondary_passes",
+      "passed": true,
+      "parameters": {
+        "fence_normalized": true
+      },
+      "expected_fields": {
+        "prediction_valid": true,
+        "set_correct": true,
+        "tp": 2,
+        "fn": 0,
+        "normalization_applied": true
+      },
+      "actual_fields": {
+        "prediction_valid": true,
+        "set_correct": true,
+        "tp": 2,
+        "fn": 0,
+        "normalization_applied": true
+      }
+    },
+    {
+      "name": "sole_fence_without_language_secondary",
+      "passed": true,
+      "parameters": {
+        "fence_normalized": true
+      },
+      "expected_fields": {
+        "set_correct": true,
+        "normalization_applied": true
+      },
+      "actual_fields": {
+        "set_correct": true,
+        "normalization_applied": true
+      }
+    },
+    {
+      "name": "prose_not_extracted",
+      "passed": true,
+      "parameters": {
+        "fence_normalized": true
+      },
+      "expected_fields": {
+        "prediction_valid": false,
+        "tp": 0,
+        "fn": 2,
+        "normalization_applied": false
+      },
+      "actual_fields": {
+        "prediction_valid": false,
+        "tp": 0,
+        "fn": 2,
+        "normalization_applied": false
+      }
+    },
+    {
+      "name": "multiple_fences_not_repaired",
+      "passed": true,
+      "parameters": {
+        "fence_normalized": true
+      },
+      "expected_fields": {
+        "prediction_valid": false,
+        "tp": 0,
+        "normalization_applied": false
+      },
+      "actual_fields": {
+        "prediction_valid": false,
+        "tp": 0,
+        "normalization_applied": false
+      }
+    },
+    {
+      "name": "duplicate_output_IDs_invalid",
+      "passed": true,
+      "parameters": {},
+      "expected_fields": {
+        "prediction_valid": false,
+        "target_ids": null,
+        "duplicate_ids": [
+          "id_a"
+        ],
+        "tp": 0,
+        "fn": 2,
+        "id_integrity_valid": false
+      },
+      "actual_fields": {
+        "prediction_valid": false,
+        "target_ids": null,
+        "duplicate_ids": [
+          "id_a"
+        ],
+        "tp": 0,
+        "fn": 2,
+        "id_integrity_valid": false
+      }
+    },
+    {
+      "name": "unknown_output_ID_invalid_entire_prediction",
+      "passed": true,
+      "parameters": {},
+      "expected_fields": {
+        "prediction_valid": false,
+        "target_ids": null,
+        "unknown_ids": [
+          "missing_id"
+        ],
+        "tp": 0,
+        "fn": 2,
+        "id_integrity_valid": false
+      },
+      "actual_fields": {
+        "prediction_valid": false,
+        "target_ids": null,
+        "unknown_ids": [
+          "missing_id"
+        ],
+        "tp": 0,
+        "fn": 2,
+        "id_integrity_valid": false
+      }
+    },
+    {
+      "name": "duplicate_JSON_field_invalid",
+      "passed": true,
+      "parameters": {},
+      "expected_fields": {
+        "prediction_valid": false,
+        "duplicate_json_keys": true,
+        "target_ids": null,
+        "tp": 0
+      },
+      "actual_fields": {
+        "prediction_valid": false,
+        "duplicate_json_keys": true,
+        "target_ids": null,
+        "tp": 0
+      }
+    },
+    {
+      "name": "extra_JSON_field_invalid",
+      "passed": true,
+      "parameters": {},
+      "expected_fields": {
+        "prediction_valid": false,
+        "json_shape_valid": false,
+        "target_ids": null,
+        "tp": 0
+      },
+      "actual_fields": {
+        "prediction_valid": false,
+        "json_shape_valid": false,
+        "target_ids": null,
+        "tp": 0
+      }
+    },
+    {
+      "name": "top_level_array_invalid",
+      "passed": true,
+      "parameters": {},
+      "expected_fields": {
+        "prediction_valid": false,
+        "target_ids": null,
+        "tp": 0
+      },
+      "actual_fields": {
+        "prediction_valid": false,
+        "target_ids": null,
+        "tp": 0
+      }
+    },
+    {
+      "name": "numeric_ID_invalid",
+      "passed": true,
+      "parameters": {},
+      "expected_fields": {
+        "prediction_valid": false,
+        "target_ids": null,
+        "tp": 0
+      },
+      "actual_fields": {
+        "prediction_valid": false,
+        "target_ids": null,
+        "tp": 0
+      }
+    },
+    {
+      "name": "null_distinct_from_empty",
+      "passed": true,
+      "parameters": {},
+      "expected_fields": {
+        "status": "abstained",
+        "prediction_valid": false,
+        "target_ids": null,
+        "abstained": true,
+        "empty_selection": false,
+        "set_correct": false,
+        "tp": 0,
+        "fn": 2
+      },
+      "actual_fields": {
+        "status": "abstained",
+        "prediction_valid": false,
+        "target_ids": null,
+        "abstained": true,
+        "empty_selection": false,
+        "set_correct": false,
+        "tp": 0,
+        "fn": 2
+      }
+    },
+    {
+      "name": "empty_selection_valid_but_wrong_nonempty_gold",
+      "passed": true,
+      "parameters": {},
+      "expected_fields": {
+        "status": "valid",
+        "prediction_valid": true,
+        "target_ids": [],
+        "abstained": false,
+        "empty_selection": true,
+        "set_correct": false,
+        "count_correct": false,
+        "tp": 0,
+        "fn": 2
+      },
+      "actual_fields": {
+        "status": "valid",
+        "prediction_valid": true,
+        "target_ids": [],
+        "abstained": false,
+        "empty_selection": true,
+        "set_correct": false,
+        "count_correct": false,
+        "tp": 0,
+        "fn": 2
+      }
+    },
+    {
+      "name": "length_zero_even_with_complete_valid_JSON",
+      "passed": true,
+      "parameters": {
+        "finish_reason": "length"
+      },
+      "expected_fields": {
+        "output_limit": true,
+        "finish_valid": false,
+        "prediction_valid": false,
+        "target_ids": null,
+        "raw_target_ids": [
+          "id_a",
+          "id_b"
+        ],
+        "set_correct": false,
+        "tp": 0,
+        "fn": 2
+      },
+      "actual_fields": {
+        "output_limit": true,
+        "finish_valid": false,
+        "prediction_valid": false,
+        "target_ids": null,
+        "raw_target_ids": [
+          "id_a",
+          "id_b"
+        ],
+        "set_correct": false,
+        "tp": 0,
+        "fn": 2
+      }
+    },
+    {
+      "name": "length_fence_secondary_still_zero",
+      "passed": true,
+      "parameters": {
+        "finish_reason": "length",
+        "fence_normalized": true
+      },
+      "expected_fields": {
+        "normalization_applied": true,
+        "output_limit": true,
+        "prediction_valid": false,
+        "target_ids": null,
+        "tp": 0,
+        "fn": 2
+      },
+      "actual_fields": {
+        "normalization_applied": true,
+        "output_limit": true,
+        "prediction_valid": false,
+        "target_ids": null,
+        "tp": 0,
+        "fn": 2
+      }
+    },
+    {
+      "name": "tool_finish_zero",
+      "passed": true,
+      "parameters": {
+        "finish_reason": "tool_calls"
+      },
+      "expected_fields": {
+        "finish_valid": false,
+        "prediction_valid": false,
+        "target_ids": null,
+        "tp": 0
+      },
+      "actual_fields": {
+        "finish_valid": false,
+        "prediction_valid": false,
+        "target_ids": null,
+        "tp": 0
+      }
+    },
+    {
+      "name": "missing_finish_zero",
+      "passed": true,
+      "parameters": {
+        "finish_reason": null
+      },
+      "expected_fields": {
+        "finish_valid": false,
+        "prediction_valid": false,
+        "target_ids": null,
+        "tp": 0
+      },
+      "actual_fields": {
+        "finish_valid": false,
+        "prediction_valid": false,
+        "target_ids": null,
+        "tp": 0
+      }
+    },
+    {
+      "name": "API_error_zero_despite_fabricated_content",
+      "passed": true,
+      "parameters": {
+        "attempt_status": "api_error"
+      },
+      "expected_fields": {
+        "status": "api_error",
+        "json_syntax_valid": null,
+        "output_contract_valid": null,
+        "prediction_valid": false,
+        "target_ids": null,
+        "tp": 0,
+        "fn": 2
+      },
+      "actual_fields": {
+        "status": "api_error",
+        "json_syntax_valid": null,
+        "output_contract_valid": null,
+        "prediction_valid": false,
+        "target_ids": null,
+        "tp": 0,
+        "fn": 2
+      }
+    },
+    {
+      "name": "context_failure_zero",
+      "passed": true,
+      "parameters": {
+        "attempt_status": "context_error",
+        "finish_reason": null
+      },
+      "expected_fields": {
+        "status": "context_error",
+        "json_syntax_valid": null,
+        "prediction_valid": false,
+        "tp": 0,
+        "fn": 2
+      },
+      "actual_fields": {
+        "status": "context_error",
+        "json_syntax_valid": null,
+        "prediction_valid": false,
+        "tp": 0,
+        "fn": 2
+      }
+    },
+    {
+      "name": "interrupted_failure_zero",
+      "passed": true,
+      "parameters": {
+        "attempt_status": "interrupted_unknown",
+        "finish_reason": null
+      },
+      "expected_fields": {
+        "status": "interrupted_unknown",
+        "prediction_valid": false,
+        "tp": 0,
+        "fn": 2
+      },
+      "actual_fields": {
+        "status": "interrupted_unknown",
+        "prediction_valid": false,
+        "tp": 0,
+        "fn": 2
+      }
+    },
+    {
+      "name": "known_extra_ID_preserves_FP",
+      "passed": true,
+      "parameters": {},
+      "expected_fields": {
+        "prediction_valid": true,
+        "set_correct": false,
+        "tp": 1,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5
+      },
+      "actual_fields": {
+        "prediction_valid": true,
+        "set_correct": false,
+        "tp": 1,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5
+      }
+    },
+    {
+      "name": "non_JSON_NaN_invalid",
+      "passed": true,
+      "parameters": {},
+      "expected_fields": {
+        "prediction_valid": false,
+        "tp": 0,
+        "target_ids": null
+      },
+      "actual_fields": {
+        "prediction_valid": false,
+        "tp": 0,
+        "target_ids": null
+      }
+    },
+    {
+      "name": "overflow_float_invalid",
+      "passed": true,
+      "parameters": {},
+      "expected_fields": {
+        "prediction_valid": false,
+        "tp": 0
+      },
+      "actual_fields": {
+        "prediction_valid": false,
+        "tp": 0
+      }
+    },
+    {
+      "name": "absent_final_content_invalid",
+      "passed": true,
+      "parameters": {},
+      "expected_fields": {
+        "prediction_valid": false,
+        "tp": 0,
+        "json_syntax_valid": false
+      },
+      "actual_fields": {
+        "prediction_valid": false,
+        "tp": 0,
+        "json_syntax_valid": false
+      }
+    },
+    {
+      "name": "order_semantics_relative_position",
+      "passed": true,
+      "failure_tags": [],
+      "primary_set_correct": true
+    },
+    {
+      "name": "order_semantics_directional_distance_top_k",
+      "passed": true,
+      "failure_tags": [
+        "order_only_error"
+      ],
+      "primary_set_correct": true
+    },
+    {
+      "name": "complete_empty_gold_vs_abstention",
+      "passed": true
+    },
+    {
+      "name": "reject_malformed_gold_contract",
+      "passed": true
+    },
+    {
+      "name": "synthetic_50_case_denominators_and_49_control_split",
+      "passed": true,
+      "A_strict_correct": 25,
+      "B_strict_correct": 0,
+      "B_secondary_correct": 50,
+      "C_strict_correct": 30,
+      "all_case_denominator": 50,
+      "distance_order_denominator": 40,
+      "pure_position_denominator": 10,
+      "paired_denominator": 50,
+      "paired_without_control_denominator": 49,
+      "failure_denominator_retained": true
+    },
+    {
+      "name": "static_no_analyze_invocation_and_gate_before_gold_body",
+      "passed": true,
+      "terminal_gate_line": 634,
+      "gold_or_task_body_read_lines": [
+        636,
+        637
+      ],
+      "valid_prediction_plot_guard_loop_lines": [
+        482
+      ]
+    },
+    {
+      "name": "149_terminal_plus_one_in_progress_blocks_analysis",
+      "passed": true,
+      "exception": "RuntimeError",
+      "message": "Run is not terminal: /tmp/center50_scoring_gate_3rk5qfsp/synthetic_run/samples/synthetic-49/C_retrieved_kb/request_attempt.json"
+    },
+    {
+      "name": "150_terminal_accepts_and_hashes_labels_without_decoding",
+      "passed": true,
+      "terminal_count": 150,
+      "label_hash_checks": 2,
+      "label_body_decodes": 0
+    },
+    {
+      "name": "changed_frozen_plan_rejected",
+      "passed": true,
+      "exception": "ValueError",
+      "message": "Experiment plan or frozen-request index changed"
+    },
+    {
+      "name": "changed_frozen_request_index_rejected",
+      "passed": true,
+      "exception": "ValueError",
+      "message": "Experiment plan or frozen-request index changed"
+    },
+    {
+      "name": "changed_actual_request_rejected",
+      "passed": true,
+      "exception": "ValueError",
+      "message": "Frozen request hash mismatch: /tmp/center50_scoring_gate_3rk5qfsp/synthetic_run/samples/synthetic-00/A_baseline/request.json"
+    },
+    {
+      "name": "changed_dataset_manifest_rejected",
+      "passed": true,
+      "exception": "ValueError",
+      "message": "Dataset manifest differs from the frozen experiment plan"
+    },
+    {
+      "name": "changed_offline_gold_bytes_rejected_after_terminal_gate",
+      "passed": true,
+      "exception": "ValueError",
+      "message": "Offline label/task bytes changed: ground_truth.jsonl"
+    },
+    {
+      "name": "changed_offline_task_bytes_rejected_after_terminal_gate",
+      "passed": true,
+      "exception": "ValueError",
+      "message": "Offline label/task bytes changed: tasks.jsonl"
+    },
+    {
+      "name": "completed_case_missing_generation_rejected",
+      "passed": true,
+      "exception": "ValueError",
+      "message": "Completed case lacks /tmp/center50_scoring_gate_3rk5qfsp/synthetic_run/samples/synthetic-00/A_baseline/generation.json"
+    },
+    {
+      "name": "API_failure_keeps_observed_elapsed_without_effective_content",
+      "passed": true,
+      "elapsed_seconds": 12.5
+    }
+  ],
+  "actual_dataset_gold_or_tasks_read": false,
+  "analyze_or_main_called": false,
+  "model_requests_sent": false,
+  "synthetic_only": true,
+  "script_modified": false,
+  "synthetic_terminal_gate_fixture_removed": true,
+  "terminal_gate_tests_use_only_tmp_synthetic_files": true
+}

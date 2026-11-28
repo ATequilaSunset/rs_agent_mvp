@@ -1,0 +1,146 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DIOR 15 图自然语言组合题草案</title>
+<style>body{font:16px/1.7 sans-serif;max-width:1180px;margin:28px auto;padding:0 20px;color:#222}img{max-width:800px;width:100%;height:auto}table{border-collapse:collapse;width:100%;margin:14px 0}td,th{padding:9px;border:1px solid #ccc;text-align:left;vertical-align:top}details{padding:10px;background:#f6f7f8;margin:14px 0}.pending{color:#9b5000}.status{background:#eef5ff;padding:14px}code,pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<h1>DIOR 15 图自然语言组合题草案</h1>
+<p class="status">30 道题、15 张原图，每图 2 题。15 道有计算答案草稿，15 道待掩码。全部尚待人工复核；不是已完成的评测集。</p>
+<p>题面使用类别、极值位置及一层关系定位，不使用内部对象编号。所有类型采用同一层级的分支标签，不区分主要或辅助分支。定位题返回边界框。</p>
+<p><strong>本页默认展示未添加标注的原图，模型输入也只引用这些原图。</strong>编号、辅助框和区域位置提示仅在下方折叠的人工标注图中出现，不属于题面或模型输入。</p>
+<p><a href="inputs.jsonl">原图＋问题输入</a> · <a href="questions_draft.jsonl">题目及分支清单</a> · <a href="mask_requests.csv">掩码标注清单</a> · <a href="mask_requests.json">详细标注要求</a> · <a href="archive/id_based_v0_1/review.html">已归档的旧编号草案</a></p>
+<p>河道范围、围栏运动场区为新增区域标签。区域虚线框是位置提示，面积、包含、相离、重叠均不能用提示框代替真实掩码。部分重叠若不成立，按真实标注修改或替换题目。</p>
+<section><h2>03308 · 原生 train · 需 2 个掩码</h2>
+<a href="samples/03308/original.jpg"><img class="original-image" src="samples/03308/original.jpg" alt="03308 未添加标注的 DIOR 原图"></a>
+<details class="annotation-only"><summary>仅供人工标注：对象编号与区域位置提示</summary><p>此图不作为模型输入。青色为需掩码对象，粉色虚线为待补区域的位置提示。</p><img loading="lazy" src="samples/03308/annotation_guide.svg" alt="人工标注定位图"></details>
+<table><tr><th>题号</th><th>题目</th><th>分支</th><th>答案形式／状态</th></tr>
+<tr><td>SR01</td><td>下方储罐的面积比上方储罐大多少平方像素？</td><td>语义属性、空间位置：坐标、几何属性：面积</td><td>area_difference_px2<br><span class="pending">待掩码</span></td></tr>
+<tr><td>SR02</td><td>面积较大的储罐中心位于另一座储罐的哪个象限？两座储罐的中心距离是多少像素？距离保留两位小数。</td><td>语义属性、空间位置：坐标、几何属性：面积、度量关系：距离、方向关系：相对方位</td><td>direction_and_distance<br><span class="pending">待掩码</span></td></tr>
+</table>
+</section>
+<section><h2>06113 · 原生 val · 需 3 个掩码</h2>
+<a href="samples/06113/original.jpg"><img class="original-image" src="samples/06113/original.jpg" alt="06113 未添加标注的 DIOR 原图"></a>
+<details class="annotation-only"><summary>仅供人工标注：对象编号与区域位置提示</summary><p>此图不作为模型输入。青色为需掩码对象，粉色虚线为待补区域的位置提示。</p><img loading="lazy" src="samples/06113/annotation_guide.svg" alt="人工标注定位图"></details>
+<table><tr><th>题号</th><th>题目</th><th>分支</th><th>答案形式／状态</th></tr>
+<tr><td>SR03</td><td>与立交桥部分重叠、且中心位于立交桥上方的服务区有几处？</td><td>语义属性、空间位置：坐标、方向关系：相对方位、拓扑关系：重叠</td><td>count<br><span class="pending">待掩码</span></td></tr>
+<tr><td>SR04</td><td>与立交桥部分重叠、且中心位于立交桥下方的服务区，是否与最上方的服务区完全相离？</td><td>语义属性、空间位置：坐标、方向关系：相对方位、拓扑关系：相离、拓扑关系：重叠</td><td>boolean<br><span class="pending">待掩码</span></td></tr>
+</table>
+</section>
+<section><h2>06232 · 原生 val · 需 4 个掩码</h2>
+<a href="samples/06232/original.jpg"><img class="original-image" src="samples/06232/original.jpg" alt="06232 未添加标注的 DIOR 原图"></a>
+<details class="annotation-only"><summary>仅供人工标注：对象编号与区域位置提示</summary><p>此图不作为模型输入。青色为需掩码对象，粉色虚线为待补区域的位置提示。</p><img loading="lazy" src="samples/06232/annotation_guide.svg" alt="人工标注定位图"></details>
+<table><tr><th>题号</th><th>题目</th><th>分支</th><th>答案形式／状态</th></tr>
+<tr><td>SR05</td><td>那块篮球场与中心距离它最近的网球场，是否完全相离？</td><td>语义属性、空间位置：坐标、度量关系：距离、拓扑关系：相离</td><td>boolean<br><span class="pending">待掩码</span></td></tr>
+<tr><td>SR06</td><td>完整位于围栏运动场区内、且长轴与篮球场平行的网球场有几块？</td><td>语义属性、方向关系：长轴朝向、拓扑关系：包含</td><td>count<br><span class="pending">待掩码</span></td></tr>
+</table>
+</section>
+<section><h2>06967 · 原生 val · 需 2 个掩码</h2>
+<a href="samples/06967/original.jpg"><img class="original-image" src="samples/06967/original.jpg" alt="06967 未添加标注的 DIOR 原图"></a>
+<details class="annotation-only"><summary>仅供人工标注：对象编号与区域位置提示</summary><p>此图不作为模型输入。青色为需掩码对象，粉色虚线为待补区域的位置提示。</p><img loading="lazy" src="samples/06967/annotation_guide.svg" alt="人工标注定位图"></details>
+<table><tr><th>题号</th><th>题目</th><th>分支</th><th>答案形式／状态</th></tr>
+<tr><td>SR07</td><td>水坝上方的河道范围与那座桥梁是否部分重叠？</td><td>语义属性、空间位置：坐标、方向关系：相对方位、拓扑关系：重叠</td><td>boolean<br><span class="pending">待掩码</span></td></tr>
+<tr><td>SR08</td><td>水坝上方的河道范围与桥梁相交的区域，面积是多少平方像素？</td><td>语义属性、空间位置：坐标、几何属性：面积、方向关系：相对方位、拓扑关系：重叠</td><td>area_px2<br><span class="pending">待掩码</span></td></tr>
+</table>
+</section>
+<section><h2>07674 · 原生 val · 需 3 个掩码</h2>
+<a href="samples/07674/original.jpg"><img class="original-image" src="samples/07674/original.jpg" alt="07674 未添加标注的 DIOR 原图"></a>
+<details class="annotation-only"><summary>仅供人工标注：对象编号与区域位置提示</summary><p>此图不作为模型输入。青色为需掩码对象，粉色虚线为待补区域的位置提示。</p><img loading="lazy" src="samples/07674/annotation_guide.svg" alt="人工标注定位图"></details>
+<table><tr><th>题号</th><th>题目</th><th>分支</th><th>答案形式／状态</th></tr>
+<tr><td>SR09</td><td>位于水坝右下方的那座桥梁，是否与水坝右下方的河道范围部分重叠？</td><td>语义属性、空间位置：坐标、方向关系：相对方位、拓扑关系：重叠</td><td>boolean<br><span class="pending">待掩码</span></td></tr>
+<tr><td>SR10</td><td>水坝右下方的河道范围内，与水坝右下方那座桥梁相交的区域面积是多少平方像素？</td><td>语义属性、空间位置：坐标、几何属性：面积、方向关系：相对方位、拓扑关系：重叠</td><td>area_px2<br><span class="pending">待掩码</span></td></tr>
+</table>
+</section>
+<section><h2>12011 · 原生 test · 需 0 个掩码</h2>
+<a href="samples/12011/original.jpg"><img class="original-image" src="samples/12011/original.jpg" alt="12011 未添加标注的 DIOR 原图"></a>
+<details class="annotation-only"><summary>仅供人工标注：对象编号与区域位置提示</summary><p>此图不作为模型输入。青色为需掩码对象，粉色虚线为待补区域的位置提示。</p><img loading="lazy" src="samples/12011/annotation_guide.svg" alt="人工标注定位图"></details>
+<table><tr><th>题号</th><th>题目</th><th>分支</th><th>答案形式／状态</th></tr>
+<tr><td>SR11</td><td>找到田径场上方、中心距离它最近的一块棒球场，并给出边界框。</td><td>语义属性、空间位置：坐标、度量关系：距离、方向关系：相对方位</td><td>bboxes<br><span class="pending">答案草稿，待复核</span></td></tr>
+<tr><td>SR12</td><td>田径场下方那块棒球场与田径场的中心距离是多少像素？保留两位小数。</td><td>语义属性、空间位置：坐标、度量关系：距离、方向关系：相对方位</td><td>distance_px<br><span class="pending">答案草稿，待复核</span></td></tr>
+</table>
+<details><summary>SR11 离线答案草稿（待人工复核）</summary><pre>{&quot;bboxes&quot;: [[331.0, 116.0, 452.0, 237.0]]}</pre></details>
+<details><summary>SR12 离线答案草稿（待人工复核）</summary><pre>{&quot;distance_px&quot;: 456.37}</pre></details>
+</section>
+<section><h2>12091 · 原生 test · 需 9 个掩码</h2>
+<a href="samples/12091/original.jpg"><img class="original-image" src="samples/12091/original.jpg" alt="12091 未添加标注的 DIOR 原图"></a>
+<details class="annotation-only"><summary>仅供人工标注：对象编号与区域位置提示</summary><p>此图不作为模型输入。青色为需掩码对象，粉色虚线为待补区域的位置提示。</p><img loading="lazy" src="samples/12091/annotation_guide.svg" alt="人工标注定位图"></details>
+<table><tr><th>题号</th><th>题目</th><th>分支</th><th>答案形式／状态</th></tr>
+<tr><td>SR13</td><td>中心位于篮球场右下方、且中心距离它最近的网球场，长轴是否与篮球场垂直？</td><td>语义属性、空间位置：坐标、度量关系：距离、方向关系：相对方位、方向关系：长轴朝向</td><td>boolean<br><span class="pending">答案草稿，待复核</span></td></tr>
+<tr><td>SR14</td><td>完整位于篮球场所在围栏运动场区内、且长轴与篮球场垂直的网球场有几块？</td><td>语义属性、方向关系：长轴朝向、拓扑关系：包含</td><td>count<br><span class="pending">待掩码</span></td></tr>
+</table>
+<details><summary>SR13 离线答案草稿（待人工复核）</summary><pre>{&quot;value&quot;: true}</pre></details>
+</section>
+<section><h2>12129 · 原生 test · 需 4 个掩码</h2>
+<a href="samples/12129/original.jpg"><img class="original-image" src="samples/12129/original.jpg" alt="12129 未添加标注的 DIOR 原图"></a>
+<details class="annotation-only"><summary>仅供人工标注：对象编号与区域位置提示</summary><p>此图不作为模型输入。青色为需掩码对象，粉色虚线为待补区域的位置提示。</p><img loading="lazy" src="samples/12129/annotation_guide.svg" alt="人工标注定位图"></details>
+<table><tr><th>题号</th><th>题目</th><th>分支</th><th>答案形式／状态</th></tr>
+<tr><td>SR15</td><td>中心距离最下方那艘船最近的另一艘船，长轴是否与它平行？</td><td>语义属性、空间位置：坐标、度量关系：距离、方向关系：长轴朝向</td><td>boolean<br><span class="pending">答案草稿，待复核</span></td></tr>
+<tr><td>SR16</td><td>最下方那艘船左侧的其他船中，哪一艘面积最大？给出边界框。</td><td>语义属性、空间位置：坐标、几何属性：面积、方向关系：相对方位</td><td>bboxes<br><span class="pending">待掩码</span></td></tr>
+</table>
+<details><summary>SR15 离线答案草稿（待人工复核）</summary><pre>{&quot;value&quot;: true}</pre></details>
+</section>
+<section><h2>12301 · 原生 test · 需 0 个掩码</h2>
+<a href="samples/12301/original.jpg"><img class="original-image" src="samples/12301/original.jpg" alt="12301 未添加标注的 DIOR 原图"></a>
+<details class="annotation-only"><summary>仅供人工标注：对象编号与区域位置提示</summary><p>此图不作为模型输入。青色为需掩码对象，粉色虚线为待补区域的位置提示。</p><img loading="lazy" src="samples/12301/annotation_guide.svg" alt="人工标注定位图"></details>
+<table><tr><th>题号</th><th>题目</th><th>分支</th><th>答案形式／状态</th></tr>
+<tr><td>SR17</td><td>最左侧篮球场下方的其他篮球场中，中心距离它最近的是哪一块？给出边界框。</td><td>语义属性、空间位置：坐标、度量关系：距离、方向关系：相对方位</td><td>bboxes<br><span class="pending">答案草稿，待复核</span></td></tr>
+<tr><td>SR18</td><td>中心距离最下方篮球场最近的车辆，中心位于该篮球场的哪个象限？</td><td>语义属性、空间位置：坐标、度量关系：距离、方向关系：相对方位</td><td>direction<br><span class="pending">答案草稿，待复核</span></td></tr>
+</table>
+<details><summary>SR17 离线答案草稿（待人工复核）</summary><pre>{&quot;bboxes&quot;: [[287.0, 402.0, 535.0, 669.0]]}</pre></details>
+<details><summary>SR18 离线答案草稿（待人工复核）</summary><pre>{&quot;direction&quot;: &quot;左下方&quot;}</pre></details>
+</section>
+<section><h2>12996 · 原生 test · 需 5 个掩码</h2>
+<a href="samples/12996/original.jpg"><img class="original-image" src="samples/12996/original.jpg" alt="12996 未添加标注的 DIOR 原图"></a>
+<details class="annotation-only"><summary>仅供人工标注：对象编号与区域位置提示</summary><p>此图不作为模型输入。青色为需掩码对象，粉色虚线为待补区域的位置提示。</p><img loading="lazy" src="samples/12996/annotation_guide.svg" alt="人工标注定位图"></details>
+<table><tr><th>题号</th><th>题目</th><th>分支</th><th>答案形式／状态</th></tr>
+<tr><td>SR19</td><td>最右侧储罐左上方、中心距离它最远的储罐是哪一座？给出边界框。</td><td>语义属性、空间位置：坐标、度量关系：距离、方向关系：相对方位</td><td>bboxes<br><span class="pending">答案草稿，待复核</span></td></tr>
+<tr><td>SR20</td><td>在最右侧储罐左下方的储罐中，面积较大的一座到最右侧储罐中心的距离是多少像素？保留两位小数。</td><td>语义属性、空间位置：坐标、几何属性：面积、度量关系：距离、方向关系：相对方位</td><td>distance_px<br><span class="pending">待掩码</span></td></tr>
+</table>
+<details><summary>SR19 离线答案草稿（待人工复核）</summary><pre>{&quot;bboxes&quot;: [[4.0, 157.0, 195.0, 323.0]]}</pre></details>
+</section>
+<section><h2>13775 · 原生 test · 需 0 个掩码</h2>
+<a href="samples/13775/original.jpg"><img class="original-image" src="samples/13775/original.jpg" alt="13775 未添加标注的 DIOR 原图"></a>
+<details class="annotation-only"><summary>仅供人工标注：对象编号与区域位置提示</summary><p>此图不作为模型输入。青色为需掩码对象，粉色虚线为待补区域的位置提示。</p><img loading="lazy" src="samples/13775/annotation_guide.svg" alt="人工标注定位图"></details>
+<table><tr><th>题号</th><th>题目</th><th>分支</th><th>答案形式／状态</th></tr>
+<tr><td>SR21</td><td>找到最下方飞机右上方、中心距离它最近的另一架飞机，并给出边界框。</td><td>语义属性、空间位置：坐标、度量关系：距离、方向关系：相对方位</td><td>bboxes<br><span class="pending">答案草稿，待复核</span></td></tr>
+<tr><td>SR22</td><td>中心距离最上方飞机最近的另一架飞机，中心位于最下方飞机的哪个象限？</td><td>语义属性、空间位置：坐标、度量关系：距离、方向关系：相对方位</td><td>direction<br><span class="pending">答案草稿，待复核</span></td></tr>
+</table>
+<details><summary>SR21 离线答案草稿（待人工复核）</summary><pre>{&quot;bboxes&quot;: [[472.0, 465.0, 587.0, 580.0]]}</pre></details>
+<details><summary>SR22 离线答案草稿（待人工复核）</summary><pre>{&quot;direction&quot;: &quot;右上方&quot;}</pre></details>
+</section>
+<section><h2>13930 · 原生 test · 需 0 个掩码</h2>
+<a href="samples/13930/original.jpg"><img class="original-image" src="samples/13930/original.jpg" alt="13930 未添加标注的 DIOR 原图"></a>
+<details class="annotation-only"><summary>仅供人工标注：对象编号与区域位置提示</summary><p>此图不作为模型输入。青色为需掩码对象，粉色虚线为待补区域的位置提示。</p><img loading="lazy" src="samples/13930/annotation_guide.svg" alt="人工标注定位图"></details>
+<table><tr><th>题号</th><th>题目</th><th>分支</th><th>答案形式／状态</th></tr>
+<tr><td>SR23</td><td>找到篮球场左下方、中心距离它最远的两块网球场，按从远到近输出边界框。</td><td>语义属性、空间位置：坐标、度量关系：距离、方向关系：相对方位</td><td>ordered_bboxes<br><span class="pending">答案草稿，待复核</span></td></tr>
+<tr><td>SR24</td><td>篮球场上方的网球场中，与篮球场左下方最近那块网球场长轴平行的有几块？这里的最近按中心距离判断。</td><td>语义属性、空间位置：坐标、度量关系：距离、方向关系：相对方位、方向关系：长轴朝向</td><td>count<br><span class="pending">答案草稿，待复核</span></td></tr>
+</table>
+<details><summary>SR23 离线答案草稿（待人工复核）</summary><pre>{&quot;bboxes&quot;: [[106.0, 429.0, 196.0, 616.0], [220.0, 428.0, 310.0, 615.0]]}</pre></details>
+<details><summary>SR24 离线答案草稿（待人工复核）</summary><pre>{&quot;count&quot;: 3}</pre></details>
+</section>
+<section><h2>14762 · 原生 test · 需 0 个掩码</h2>
+<a href="samples/14762/original.jpg"><img class="original-image" src="samples/14762/original.jpg" alt="14762 未添加标注的 DIOR 原图"></a>
+<details class="annotation-only"><summary>仅供人工标注：对象编号与区域位置提示</summary><p>此图不作为模型输入。青色为需掩码对象，粉色虚线为待补区域的位置提示。</p><img loading="lazy" src="samples/14762/annotation_guide.svg" alt="人工标注定位图"></details>
+<table><tr><th>题号</th><th>题目</th><th>分支</th><th>答案形式／状态</th></tr>
+<tr><td>SR25</td><td>找到最左侧风力发电机右上方、中心距离它最近的两台风力发电机，按从近到远输出边界框。</td><td>语义属性、空间位置：坐标、度量关系：距离、方向关系：相对方位</td><td>ordered_bboxes<br><span class="pending">答案草稿，待复核</span></td></tr>
+<tr><td>SR26</td><td>中心距离最左侧风力发电机最近的另一台风力发电机，中心位于最右侧风力发电机的哪个象限？</td><td>语义属性、空间位置：坐标、度量关系：距离、方向关系：相对方位</td><td>direction<br><span class="pending">答案草稿，待复核</span></td></tr>
+</table>
+<details><summary>SR25 离线答案草稿（待人工复核）</summary><pre>{&quot;bboxes&quot;: [[268.0, 325.0, 302.0, 361.0], [172.0, 110.0, 205.0, 143.0]]}</pre></details>
+<details><summary>SR26 离线答案草稿（待人工复核）</summary><pre>{&quot;direction&quot;: &quot;左上方&quot;}</pre></details>
+</section>
+<section><h2>17162 · 原生 test · 需 0 个掩码</h2>
+<a href="samples/17162/original.jpg"><img class="original-image" src="samples/17162/original.jpg" alt="17162 未添加标注的 DIOR 原图"></a>
+<details class="annotation-only"><summary>仅供人工标注：对象编号与区域位置提示</summary><p>此图不作为模型输入。青色为需掩码对象，粉色虚线为待补区域的位置提示。</p><img loading="lazy" src="samples/17162/annotation_guide.svg" alt="人工标注定位图"></details>
+<table><tr><th>题号</th><th>题目</th><th>分支</th><th>答案形式／状态</th></tr>
+<tr><td>SR27</td><td>找到最上方那艘船上方、中心距离它最近的两辆车，按从近到远输出边界框。</td><td>语义属性、空间位置：坐标、度量关系：距离、方向关系：相对方位</td><td>ordered_bboxes<br><span class="pending">答案草稿，待复核</span></td></tr>
+<tr><td>SR28</td><td>长轴与最上方那艘船平行、且中心位于它下方的车辆有几辆？</td><td>语义属性、空间位置：坐标、方向关系：相对方位、方向关系：长轴朝向</td><td>count<br><span class="pending">答案草稿，待复核</span></td></tr>
+</table>
+<details><summary>SR27 离线答案草稿（待人工复核）</summary><pre>{&quot;bboxes&quot;: [[232.0, 265.0, 291.0, 324.0], [211.0, 223.0, 266.0, 285.0]]}</pre></details>
+<details><summary>SR28 离线答案草稿（待人工复核）</summary><pre>{&quot;count&quot;: 1}</pre></details>
+</section>
+<section><h2>18404 · 原生 test · 需 5 个掩码</h2>
+<a href="samples/18404/original.jpg"><img class="original-image" src="samples/18404/original.jpg" alt="18404 未添加标注的 DIOR 原图"></a>
+<details class="annotation-only"><summary>仅供人工标注：对象编号与区域位置提示</summary><p>此图不作为模型输入。青色为需掩码对象，粉色虚线为待补区域的位置提示。</p><img loading="lazy" src="samples/18404/annotation_guide.svg" alt="人工标注定位图"></details>
+<table><tr><th>题号</th><th>题目</th><th>分支</th><th>答案形式／状态</th></tr>
+<tr><td>SR29</td><td>完整位于上方服务区内的车辆中，中心距离下方服务区最近的一辆车是哪辆？给出边界框。</td><td>语义属性、空间位置：坐标、度量关系：距离、拓扑关系：包含</td><td>bboxes<br><span class="pending">待掩码</span></td></tr>
+<tr><td>SR30</td><td>与下方服务区完全相离的车辆中，面积较大的一辆车是哪辆？给出边界框。</td><td>语义属性、空间位置：坐标、几何属性：面积、拓扑关系：相离</td><td>bboxes<br><span class="pending">待掩码</span></td></tr>
+</table>
+</section>
+</html>

@@ -1,0 +1,214 @@
+{
+  "python": "/data/wgq/anaconda3/envs/rs_agent/bin/python",
+  "cases": [
+    {
+      "case": "sr16",
+      "source": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr16_full_pipeline_001/current_framework/downstream_input.json",
+      "source_sha256": "e68b4a1a713c7c3d229c6bc96999f4d67659d0e8f6829c774236c866e4ef0626",
+      "gt_object_measurements_used": false,
+      "upstream_repeated": false,
+      "graph_and_original_question_unchanged": true,
+      "status": "excluded_ambiguous_axis",
+      "answer_type": "objects",
+      "reference_ids": [
+        "o002",
+        "o003"
+      ],
+      "target_ids": null,
+      "value": null,
+      "angle_evidence": [],
+      "raw_answer": {
+        "answer_type": "objects",
+        "answer": [],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "center",
+            "value": [
+              9.017954587936401,
+              446.9771423339844
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "center",
+            "value": [
+              22.750152587890625,
+              366.98651123046875
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "axis_orientation_deg",
+            "value": 93.22300029800621
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "axis_orientation_deg",
+            "value": 98.38941500584383
+          },
+          {
+            "kind": "edge",
+            "source": "o002",
+            "relation": "axis_angle_difference",
+            "target": "o008",
+            "value": 1.3587760948869771,
+            "unit": "degree"
+          },
+          {
+            "kind": "edge",
+            "source": "o003",
+            "relation": "axis_angle_difference",
+            "target": "o002",
+            "value": 81.160793,
+            "unit": "degree"
+          }
+        ],
+        "reason": "左上角的船为o002（坐标[9.02, 446.98]）或o003（坐标[22.75, 366.99]）。o002与tenniscourt o008的长轴夹角仅1.36°，但o008不是船；o003与其他船的长轴夹角均超过10°容差。所有其他船的长轴方向均不与左上角船平行。",
+        "reference_ids": [
+          "o002",
+          "o003"
+        ],
+        "relation": "parallel"
+      },
+      "model_call_count": 1,
+      "cli_exit_code": 1
+    },
+    {
+      "case": "sr14",
+      "source": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr14_upstream_v2_001/upstream/graph.jsonl",
+      "source_sha256": "a3bddcb0d1d9b6cbb6a310c85e15475485e54e3d44a10dcc09d424abef37ab86",
+      "gt_object_measurements_used": false,
+      "upstream_repeated": false,
+      "graph_and_original_question_unchanged": true,
+      "status": "answered",
+      "answer_type": "objects",
+      "reference_ids": [
+        "o007"
+      ],
+      "target_ids": [
+        "o009",
+        "o010"
+      ],
+      "value": null,
+      "angle_evidence": [
+        {
+          "kind": "edge",
+          "source": "o007",
+          "relation": "axis_angle_difference",
+          "target": "o009",
+          "value": 1.8785037991394375,
+          "unit": "degree"
+        },
+        {
+          "kind": "edge",
+          "source": "o007",
+          "relation": "axis_angle_difference",
+          "target": "o010",
+          "value": 0.9796947543045746,
+          "unit": "degree"
+        }
+      ],
+      "raw_answer": {
+        "answer_type": "objects",
+        "answer": [
+          "o009",
+          "o010"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o007",
+            "attribute": "category",
+            "value": "tenniscourt"
+          },
+          {
+            "kind": "node",
+            "object_id": "o007",
+            "attribute": "center",
+            "value": [
+              456.5177307128906,
+              161.5842628479004
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o007",
+            "attribute": "attributes.axis_orientation_deg",
+            "value": 90.28327408990212
+          },
+          {
+            "kind": "node",
+            "object_id": "o009",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o009",
+            "attribute": "attributes.axis_orientation_deg",
+            "value": 92.16177788904156
+          },
+          {
+            "kind": "edge",
+            "source": "o007",
+            "relation": "axis_angle_difference",
+            "target": "o009",
+            "value": 1.8785037991394375,
+            "unit": "degree"
+          },
+          {
+            "kind": "node",
+            "object_id": "o010",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o010",
+            "attribute": "attributes.axis_orientation_deg",
+            "value": 91.2629688442067
+          },
+          {
+            "kind": "edge",
+            "source": "o007",
+            "relation": "axis_angle_difference",
+            "target": "o010",
+            "value": 0.9796947543045746,
+            "unit": "degree"
+          }
+        ],
+        "reason": "最右侧网球场为o007（center x=456.52），其长轴方向为90.28°。车辆o009（92.16°）和o010（91.26°）与o007的长轴夹角分别为1.88°和0.98°，均小于10°平行容差。o008（59.97°）夹角30.32°超出容差。",
+        "reference_ids": [
+          "o007"
+        ],
+        "relation": "parallel"
+      },
+      "model_call_count": 1,
+      "cli_exit_code": 0
+    },
+    {
+      "case": "sr10_gt_obb_control",
+      "source": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr10_gt_obb_spatial_v2_001/input_gt_obb.json",
+      "source_sha256": "b211320a21c969ae5c772fd3b49dc237ca23b983b658316808c4f36dc9edbe25",
+      "gt_object_measurements_used": true,
+      "upstream_repeated": false,
+      "graph_and_original_question_unchanged": true,
+      "status": "invalid_response",
+      "answer_type": null,
+      "reference_ids": [],
+      "target_ids": null,
+      "value": null,
+      "angle_evidence": [],
+      "raw_answer": null,
+      "model_call_count": 1,
+      "cli_exit_code": 1
+    }
+  ],
+  "automatic_model_retries": 0,
+  "expected_answers_supplied_to_model": false
+}

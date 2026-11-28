@@ -1,0 +1,96 @@
+{
+  "sample_id": "dior-12746-distance_top_k",
+  "request": {
+    "model": "qwen3-32b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是遥感图文本解码器。只使用当前题的图和问题，输出一个 JSON 对象，唯一字段为 target_ids，值为目标 ID 列表。若信息不足则返回 {\"target_ids\":null}。仅在有足够信息判断无匹配时返回空列表。不要输出解释。\nE 是节点列表。bbox 为像素 [xmin,ymin,xmax,ymax]，图像左上角是原点。V 是有向关系边列表，每条边为 [主体ID,关系,参照ID]；dist_center_px 和 dist_box_px 边在第四项给出距离。left、right、above、below 分别表示主体的框中心在参照框对应边界的外侧；斜方位要求同时满足两个条件。可从 bbox 计算这些方位。找最上/下/左/右的地标按框中心判定。距离题排除地标本身，不限方位时使用两中心欧氏距离，限定方位时使用候选中心到地标框的最短欧氏距离；若有对应距离边，可直接读取。仅当问题要求时按指定顺序返回。\ninside 表示语义包含，只能由完整 V 中的边确定，不从框重叠或常识猜测。same_heading、different_heading 表示直接已标注的朝向关系，均可反向读取。缺失的一对朝向属于未知，若会影响答案则返回 null。缺失整个 V 不提供任何边事实。"
+      },
+      {
+        "role": "user",
+        "content": "{\"query\":\"找到那辆车左上方最远的一块棒球场。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"棒球场\",\"bbox\":[60.50653076171875,400.07183837890625,267.6799621582031,606.6657104492188]},{\"id\":\"o002\",\"category\":\"棒球场\",\"bbox\":[387.2236022949219,26.109790802001953,489.4011535644531,132.0220489501953]},{\"id\":\"o003\",\"category\":\"棒球场\",\"bbox\":[389.9383850097656,666.695556640625,523.9384765625,800.0]}],\"V\":[[\"o001\",\"left\",\"o002\"],[\"o001\",\"below\",\"o002\"],[\"o001\",\"dist_center_px\",\"o002\",505.201984],[\"o001\",\"dist_box_px\",\"o002\",433.226899],[\"o001\",\"left\",\"o003\"],[\"o001\",\"above\",\"o003\"],[\"o001\",\"dist_center_px\",\"o003\",372.355535],[\"o001\",\"dist_box_px\",\"o003\",278.714306],[\"o002\",\"right\",\"o001\"],[\"o002\",\"above\",\"o001\"],[\"o002\",\"dist_center_px\",\"o001\",505.201984],[\"o002\",\"dist_box_px\",\"o001\",363.538473],[\"o002\",\"above\",\"o003\"],[\"o002\",\"dist_center_px\",\"o003\",654.546927],[\"o002\",\"dist_box_px\",\"o003\",587.629637],[\"o003\",\"right\",\"o001\"],[\"o003\",\"below\",\"o001\"],[\"o003\",\"dist_center_px\",\"o001\",372.355535],[\"o003\",\"dist_box_px\",\"o001\",227.743527],[\"o003\",\"below\",\"o002\"],[\"o003\",\"dist_center_px\",\"o002\",654.546927],[\"o003\",\"dist_box_px\",\"o002\",601.325729]]}}"
+      }
+    ],
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 42,
+    "max_tokens": 512,
+    "response_format": {
+      "type": "json_object"
+    },
+    "extra_body": {
+      "top_k": 20,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    }
+  },
+  "request_messages_equal_input": true,
+  "response": {
+    "id": "chatcmpl-cd07a77da5ad4cfdbb75a94e86954b55",
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "content": "{\"target_ids\": [\"o002\"]}",
+          "refusal": null,
+          "role": "assistant",
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [],
+          "reasoning_content": null
+        },
+        "stop_reason": null
+      }
+    ],
+    "created": 1795270941,
+    "model": "qwen3-32b",
+    "object": "chat.completion",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "completion_tokens": 11,
+      "prompt_tokens": 1029,
+      "total_tokens": 1040,
+      "completion_tokens_details": null,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null
+  },
+  "prediction": {
+    "sample_id": "dior-12746-distance_top_k",
+    "question": "找到那辆车左上方最远的一块棒球场。",
+    "input_tokens": 1029,
+    "response_id": "chatcmpl-cd07a77da5ad4cfdbb75a94e86954b55",
+    "raw_content": "{\"target_ids\": [\"o002\"]}",
+    "usage": {
+      "completion_tokens": 11,
+      "prompt_tokens": 1029,
+      "total_tokens": 1040,
+      "completion_tokens_details": null,
+      "prompt_tokens_details": null
+    },
+    "status": "valid",
+    "target_ids": [
+      "o002"
+    ],
+    "extracted_objects": [
+      {
+        "id": "o002",
+        "category": "棒球场",
+        "bbox": [
+          387.2236022949219,
+          26.109790802001953,
+          489.4011535644531,
+          132.0220489501953
+        ]
+      }
+    ],
+    "error": null,
+    "elapsed_seconds": 3.441
+  }
+}

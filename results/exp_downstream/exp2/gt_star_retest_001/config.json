@@ -1,0 +1,57 @@
+{
+  "sample_id": "dior-12995-distance_top_k",
+  "query": "找到最上方那架飞机左下方最近的两架飞机。",
+  "created_at_utc": "2026-11-24T06:04:46.097449+00:00",
+  "variant": "A base system only; no KB or extra workflow",
+  "generation": {
+    "model": "qwen3-32b",
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "max_tokens": 4096,
+    "extra_body": {
+      "top_k": 20,
+      "min_p": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": true
+      }
+    }
+  },
+  "current_downstream_settings_source": "/data/lz/pythonProjects/RS_Agent_MVP/results/exp_downstream/kb_test8_gt_star_001/plan.json",
+  "model_path": "/data/lz/models/Qwen3-32B",
+  "base_url": "http://127.0.0.1:18000/v1",
+  "max_model_len": 40960,
+  "reasoning_parser": "deepseek_r1",
+  "input_origin": "ALL original XML human annotations; no detector outputs",
+  "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/12995.xml",
+  "source_xml_sha256": "52b54dc28367db8e567f6127bebf7714989d364030293daf64ee122282281301",
+  "source_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/12995.jpg",
+  "source_image_sha256": "5d6015aa3a3f9b3abe54c4caca053a22d9520ac6526ba4e5dc57e92e6b63b1dc",
+  "source_gold_json": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/12995.json",
+  "source_gold_sha256": "65b3774082aca1fa4e5ecc7f3e5db375330d767063d19617b7c7fe014ac87759",
+  "XML_node_count": 12,
+  "full_V_count": 485,
+  "projected_V_count": 38,
+  "candidate_count": 10,
+  "reference_id_from_query_E": "o003",
+  "input_tokens": 1416,
+  "full_GT_input_tokens": 9897,
+  "input_graph_sha256": "70df0cc09bf745c3e01b7e97860f8d8e2c8f7474f9f69dcc7f0d0a80a26c6ef3",
+  "request_sha256": "69e8a952fb9b918cac89b9eb96d18b3a1bf1a5922f7885e267b1fa8d757fd752",
+  "xml_declared_size": {
+    "width": 800,
+    "height": 800
+  },
+  "actual_image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "reference_policy": "query+E only; ALL category candidates excluding reference; no spatial, distance or top-k prefilter",
+  "gold_policy": "task JSON parsed for white-listed question/image/source metadata; answer/landmark/selection_rule not used to construct prompts",
+  "historical_max_tokens": 16384,
+  "historical_context": 30720,
+  "comparison_limit": "Historical exp2 used detector graph, different node IDs/bboxes, max_tokens=16384 and max_model_len=30720; not a single-variable ablation",
+  "automatic_retries": 0,
+  "request_attempts_planned": 1,
+  "script_sha256": "dd9cca80f5878e24aab4355db3b597379757e47d16de3c378f361c256ce6b70e"
+}

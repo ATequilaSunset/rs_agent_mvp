@@ -1,0 +1,331 @@
+{
+  "query": "找到那辆车的左下方最近的三艘船。",
+  "expected_target_ids": [
+    "o016",
+    "o011",
+    "o008"
+  ],
+  "historical_original_order_target_ids": [
+    "o011",
+    "o008",
+    "o004"
+  ],
+  "results": [
+    {
+      "name": "baseline_repeat",
+      "label": "原顺序复跑",
+      "changed_order": "none",
+      "target_ids": [
+        "o011",
+        "o008",
+        "o004"
+      ],
+      "prediction_status": "valid",
+      "strict_final_status": "invalid_response",
+      "expected_target_ids": [
+        "o016",
+        "o011",
+        "o008"
+      ],
+      "correct_graph_set": false,
+      "correct_gold_set": false,
+      "tp": 2,
+      "fp": 1,
+      "fn": 1,
+      "f1": 0.6666666666666666,
+      "o016_selected": false,
+      "matches_first_three_eligible_in_E": true,
+      "first_three_eligible_in_E": [
+        "o004",
+        "o008",
+        "o011"
+      ],
+      "node_order": [
+        "o004",
+        "o008",
+        "o011",
+        "o014",
+        "o015",
+        "o016",
+        "o022"
+      ],
+      "o016_to_car_edge_positions_1based": [
+        125,
+        126,
+        127,
+        128
+      ],
+      "reasoning_present": true,
+      "finish_reason": "stop",
+      "generation": {
+        "elapsed_seconds": 22.972,
+        "response_id": "chatcmpl-4d293a31ec7b48dfbc07220d2f91350f",
+        "usage": {
+          "completion_tokens": 517,
+          "prompt_tokens": 4186,
+          "total_tokens": 4703,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "finish_reason": "stop",
+        "completed_at_utc": "2026-11-23T05:16:27.986466+00:00"
+      },
+      "input_tokens": 4186,
+      "response_id": "chatcmpl-4d293a31ec7b48dfbc07220d2f91350f"
+    },
+    {
+      "name": "e_o016_first",
+      "label": "仅 E：o016 移至最前",
+      "changed_order": "E",
+      "target_ids": [
+        "o016",
+        "o011",
+        "o008"
+      ],
+      "prediction_status": "valid",
+      "strict_final_status": "valid",
+      "expected_target_ids": [
+        "o016",
+        "o011",
+        "o008"
+      ],
+      "correct_graph_set": true,
+      "correct_gold_set": true,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "f1": 1.0,
+      "o016_selected": true,
+      "matches_first_three_eligible_in_E": false,
+      "first_three_eligible_in_E": [
+        "o016",
+        "o004",
+        "o008"
+      ],
+      "node_order": [
+        "o016",
+        "o004",
+        "o008",
+        "o011",
+        "o014",
+        "o015",
+        "o022"
+      ],
+      "o016_to_car_edge_positions_1based": [
+        125,
+        126,
+        127,
+        128
+      ],
+      "reasoning_present": true,
+      "finish_reason": "stop",
+      "generation": {
+        "elapsed_seconds": 68.726,
+        "response_id": "chatcmpl-bc7563666eca4215af2544ccbbcb1a2c",
+        "usage": {
+          "completion_tokens": 1656,
+          "prompt_tokens": 4186,
+          "total_tokens": 5842,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "finish_reason": "stop",
+        "completed_at_utc": "2026-11-23T05:17:36.713743+00:00"
+      },
+      "input_tokens": 4186,
+      "response_id": "chatcmpl-bc7563666eca4215af2544ccbbcb1a2c"
+    },
+    {
+      "name": "e_reverse",
+      "label": "仅 E：反转节点列表",
+      "changed_order": "E",
+      "target_ids": [
+        "o016",
+        "o011",
+        "o008"
+      ],
+      "prediction_status": "valid",
+      "strict_final_status": "valid",
+      "expected_target_ids": [
+        "o016",
+        "o011",
+        "o008"
+      ],
+      "correct_graph_set": true,
+      "correct_gold_set": true,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "f1": 1.0,
+      "o016_selected": true,
+      "matches_first_three_eligible_in_E": true,
+      "first_three_eligible_in_E": [
+        "o016",
+        "o011",
+        "o008"
+      ],
+      "node_order": [
+        "o022",
+        "o016",
+        "o015",
+        "o014",
+        "o011",
+        "o008",
+        "o004"
+      ],
+      "o016_to_car_edge_positions_1based": [
+        125,
+        126,
+        127,
+        128
+      ],
+      "reasoning_present": true,
+      "finish_reason": "stop",
+      "generation": {
+        "elapsed_seconds": 53.342,
+        "response_id": "chatcmpl-af202d5cc4214b29a049df294d53e622",
+        "usage": {
+          "completion_tokens": 1270,
+          "prompt_tokens": 4186,
+          "total_tokens": 5456,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "finish_reason": "stop",
+        "completed_at_utc": "2026-11-23T05:18:30.057069+00:00"
+      },
+      "input_tokens": 4186,
+      "response_id": "chatcmpl-af202d5cc4214b29a049df294d53e622"
+    },
+    {
+      "name": "v_o016_first",
+      "label": "仅 V：o016 出边组移至最前",
+      "changed_order": "V",
+      "target_ids": [
+        "o016",
+        "o015",
+        "o014"
+      ],
+      "prediction_status": "valid",
+      "strict_final_status": "valid",
+      "expected_target_ids": [
+        "o016",
+        "o011",
+        "o008"
+      ],
+      "correct_graph_set": false,
+      "correct_gold_set": false,
+      "tp": 1,
+      "fp": 2,
+      "fn": 2,
+      "f1": 0.3333333333333333,
+      "o016_selected": true,
+      "matches_first_three_eligible_in_E": false,
+      "first_three_eligible_in_E": [
+        "o004",
+        "o008",
+        "o011"
+      ],
+      "node_order": [
+        "o004",
+        "o008",
+        "o011",
+        "o014",
+        "o015",
+        "o016",
+        "o022"
+      ],
+      "o016_to_car_edge_positions_1based": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "reasoning_present": true,
+      "finish_reason": "stop",
+      "generation": {
+        "elapsed_seconds": 18.442,
+        "response_id": "chatcmpl-4826bc6d1db04ef684e350342b947903",
+        "usage": {
+          "completion_tokens": 422,
+          "prompt_tokens": 4186,
+          "total_tokens": 4608,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "finish_reason": "stop",
+        "completed_at_utc": "2026-11-23T05:18:48.499805+00:00"
+      },
+      "input_tokens": 4186,
+      "response_id": "chatcmpl-4826bc6d1db04ef684e350342b947903"
+    },
+    {
+      "name": "v_reverse",
+      "label": "仅 V：反转关系边列表",
+      "changed_order": "V",
+      "target_ids": [
+        "o016",
+        "o011",
+        "o008"
+      ],
+      "prediction_status": "valid",
+      "strict_final_status": "valid",
+      "expected_target_ids": [
+        "o016",
+        "o011",
+        "o008"
+      ],
+      "correct_graph_set": true,
+      "correct_gold_set": true,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "f1": 1.0,
+      "o016_selected": true,
+      "matches_first_three_eligible_in_E": false,
+      "first_three_eligible_in_E": [
+        "o004",
+        "o008",
+        "o011"
+      ],
+      "node_order": [
+        "o004",
+        "o008",
+        "o011",
+        "o014",
+        "o015",
+        "o016",
+        "o022"
+      ],
+      "o016_to_car_edge_positions_1based": [
+        25,
+        26,
+        27,
+        28
+      ],
+      "reasoning_present": true,
+      "finish_reason": "stop",
+      "generation": {
+        "elapsed_seconds": 69.249,
+        "response_id": "chatcmpl-a604a5adfcc244fca9ea30b336eb727a",
+        "usage": {
+          "completion_tokens": 1675,
+          "prompt_tokens": 4187,
+          "total_tokens": 5862,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "finish_reason": "stop",
+        "completed_at_utc": "2026-11-23T05:19:57.749238+00:00"
+      },
+      "input_tokens": 4187,
+      "response_id": "chatcmpl-a604a5adfcc244fca9ea30b336eb727a"
+    }
+  ],
+  "fresh_baseline_matches_historical_set": true,
+  "all_requests_same_generation_settings": true,
+  "all_inputs_preserve_graph_facts_question_and_system": true,
+  "fixed_seed": 42,
+  "samples_per_condition": 1,
+  "interpretation_limit": "One seed per permutation does not establish frequency or a unique internal mechanism"
+}

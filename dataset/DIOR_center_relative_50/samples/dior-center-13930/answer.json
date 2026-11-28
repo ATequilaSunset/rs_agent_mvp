@@ -1,0 +1,73 @@
+{
+  "sample_id": "dior-center-13930",
+  "image_id": "13930",
+  "question": "找到那个篮球场左下方最远的两块网球场。",
+  "task_type": "directional_distance_top_k",
+  "answer": {
+    "target_ids": [
+      "o004",
+      "o005"
+    ],
+    "count": 2,
+    "objects": [
+      {
+        "id": "o004",
+        "category": "tenniscourt",
+        "bbox": [
+          106.0,
+          429.0,
+          196.0,
+          616.0
+        ],
+        "center": [
+          151.0,
+          522.5
+        ]
+      },
+      {
+        "id": "o005",
+        "category": "tenniscourt",
+        "bbox": [
+          220.0,
+          428.0,
+          310.0,
+          615.0
+        ],
+        "center": [
+          265.0,
+          521.5
+        ]
+      }
+    ],
+    "text": "按距离从远到近，边界框为[106,429,196,616]、[220,428,310,615]。"
+  },
+  "reference": {
+    "id": "o007",
+    "category": "basketballcourt",
+    "bbox": [
+      580.0,
+      328.0,
+      705.0,
+      509.0
+    ],
+    "center": [
+      642.5,
+      418.5
+    ],
+    "query_description": "unique"
+  },
+  "selection_rule": {
+    "geometry_semantics": "center_v1",
+    "direction": "left_below",
+    "candidate_category": "tenniscourt",
+    "distance_metric": "center_to_center_euclidean_px",
+    "rank": "farthest",
+    "top_k": 2,
+    "exclude_reference_itself": true
+  },
+  "sources": {
+    "image": "/data/lz/DIOR/JPEGImages-test/13930.jpg",
+    "annotation": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/13930.xml",
+    "split": "DIOR native test"
+  }
+}

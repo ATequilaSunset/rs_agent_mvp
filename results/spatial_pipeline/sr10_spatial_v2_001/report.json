@@ -1,0 +1,52 @@
+{
+  "sample_id": "dior-spatial-SR10",
+  "question": "图中的两座桥梁是平行关系么？",
+  "graph_schema": "spatial_v2",
+  "gold_used_for_inference": false,
+  "upstream": {
+    "sample_id": "dior-spatial-SR10",
+    "execution_status": "completed",
+    "finished": true,
+    "n_nodes": 0,
+    "n_edges": 0,
+    "tool_calls": [
+      "obb_detect"
+    ],
+    "elapsed_seconds": 9.895,
+    "limitations": [
+      "no_question_relevant_detections",
+      "semantic_inside_and_directed_heading_unknown",
+      "detection_coverage_unknown"
+    ],
+    "error": null
+  },
+  "upstream_validation_passed": true,
+  "graph_unchanged_for_downstream": true,
+  "planner_selected_obb_only": true,
+  "downstream_status": "needs_evidence",
+  "downstream_model_calls": 1,
+  "relation": null,
+  "value": null,
+  "object_ids": null,
+  "angle_difference_deg": null,
+  "objects": [],
+  "feedback": [
+    {
+      "stage": "evidence_scope",
+      "code": "upstream_coverage_unknown",
+      "message": "只能核查当前 TEXT 内的一致性；上游是否漏检、错检仍未知。"
+    },
+    {
+      "stage": "spatial_evidence",
+      "code": "pair_detection_count",
+      "message": "证据不足：当前检测中该类别的对象数量不等于两件，不能确定题目所指的一对对象。",
+      "details": {
+        "category": "bridge",
+        "observed_count": 0,
+        "required_count": 2
+      }
+    }
+  ],
+  "answer_received_and_consistent": false,
+  "accuracy_evaluated": false
+}

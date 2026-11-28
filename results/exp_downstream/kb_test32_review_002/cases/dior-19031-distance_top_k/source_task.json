@@ -1,0 +1,60 @@
+{
+  "image_id": "19031",
+  "image": "19031.jpg",
+  "image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "question": "找到距水坝最近的两座桥梁。",
+  "answer": {
+    "text": "按距离从近到远，边界框分别为[16, 567, 109, 596]、[362, 605, 413, 638]。",
+    "count": 2,
+    "objects": [
+      {
+        "category": "bridge",
+        "bbox": [
+          16,
+          567,
+          109,
+          596
+        ]
+      },
+      {
+        "category": "bridge",
+        "bbox": [
+          362,
+          605,
+          413,
+          638
+        ]
+      }
+    ]
+  },
+  "landmark": {
+    "category": "dam",
+    "bbox": [
+      115,
+      446,
+      167,
+      540
+    ],
+    "description": "图中唯一的水坝。"
+  },
+  "coordinate_system": {
+    "bbox_format": "[xmin, ymin, xmax, ymax]",
+    "unit": "pixel",
+    "description": "以图像左上角为参考，x向右、y向下；边界框原样沿用源XML坐标，未进行归一化或索引转换。"
+  },
+  "selection_rule": {
+    "candidate_category": "bridge",
+    "spatial_filter": "在图中全部已标注桥梁中搜索，不限制相对方向。候选集合排除地标自身。",
+    "distance_metric": "桥梁标注框中心到地标标注框中心的欧氏距离，单位为像素。",
+    "selection": "将候选桥梁按距离从小到大排序，选取最近的两座。",
+    "top_k": 2
+  },
+  "sources": {
+    "original_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/19031.jpg",
+    "visualization": "/data/lz/DIOR/samples_650/vis_650_category/test/multiple_objects_multiple_classes/19031.jpg",
+    "annotation": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/19031.xml"
+  }
+}

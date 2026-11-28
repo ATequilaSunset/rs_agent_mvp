@@ -1,0 +1,65 @@
+<!doctype html><meta charset="utf-8"><title>DIOR 首批题目制作草案</title>
+<style>body{font:16px/1.6 sans-serif;max-width:1100px;margin:32px auto;padding:0 20px}svg{max-width:800px;width:100%;height:auto}table{border-collapse:collapse;width:100%}td,th{padding:8px;border:1px solid #ccc;text-align:left}.pending{color:#9b5000}code{font-size:14px}</style>
+<h1>DIOR 首批题目制作草案</h1><p>36 道题，6 张图片；18 道已有 XML 计算答案草稿，18 道等待用户提供掩码。全部题目尚待人工复核。这不是已完成的数据集。</p>
+<p>需补 4 张图中 17 个独立掩码。青色框标出需要掩码的对象；框只用于定位，不作为面积或拓扑真值。06113 的部分重叠仅为候选，必须由真实区域掩码验证。</p>
+<p><a href="mask_requests.csv">掩码清单 CSV</a> · <a href="mask_requests.json">标注要求 JSON</a> · <a href="questions_draft.jsonl">36 道题草案</a></p>
+<h2>03308（原生 train，2 个 XML 对象，需 2 个掩码）</h2>
+<object data="samples/03308/annotation_guide.svg" type="image/svg+xml" width="800" height="800"></object>
+<table><tr><th>题号</th><th>问题</th><th>状态</th></tr>
+<tr><td>A01</td><td>对象 o001 的掩码面积是多少平方像素？</td><td class="pending">待掩码、待复核</td></tr>
+<tr><td>A02</td><td>对象 o001 的掩码面积是否大于对象 o002？</td><td class="pending">待掩码、待复核</td></tr>
+<tr><td>A03</td><td>哪座已标注储罐的掩码面积最大？</td><td class="pending">待掩码、待复核</td></tr>
+<tr><td>J01</td><td>对象 o001 与 o002 的掩码是否完全相离？</td><td class="pending">待掩码、待复核</td></tr>
+</table>
+<h2>06113（原生 val，9 个 XML 对象，需 3 个掩码）</h2>
+<object data="samples/06113/annotation_guide.svg" type="image/svg+xml" width="800" height="800"></object>
+<table><tr><th>题号</th><th>问题</th><th>状态</th></tr>
+<tr><td>V01</td><td>立交桥 o003 与服务区 o001 的区域是否部分重叠（相交且互不完全包含）？</td><td class="pending">待掩码、待复核</td></tr>
+<tr><td>V02</td><td>立交桥 o003 与服务区 o002 的区域是否部分重叠（相交且互不完全包含）？</td><td class="pending">待掩码、待复核</td></tr>
+<tr><td>V03</td><td>列出与立交桥 o003 部分重叠、且互不完全包含的已标注服务区编号。</td><td class="pending">待掩码、待复核</td></tr>
+<tr><td>C08</td><td>与立交桥 o003 部分重叠、且中心位于它上方的已标注服务区有几处？</td><td class="pending">待掩码、待复核</td></tr>
+</table>
+<h2>12011（原生 test，13 个 XML 对象，需 0 个掩码）</h2>
+<object data="samples/12011/annotation_guide.svg" type="image/svg+xml" width="800" height="800"></object>
+<table><tr><th>题号</th><th>问题</th><th>状态</th></tr>
+<tr><td>S03</td><td>对象清单中一共有几种不同类别？</td><td class="pending">XML 答案草稿、待复核</td></tr>
+<tr><td>P02</td><td>给出对象 o004 的水平边界框坐标，按 xmin、ymin、xmax、ymax 排列。</td><td class="pending">XML 答案草稿、待复核</td></tr>
+<tr><td>F02</td><td>列出那块田径场上方的所有已标注棒球场编号。</td><td class="pending">XML 答案草稿、待复核</td></tr>
+</table>
+<h2>12091（原生 test，10 个 XML 对象，需 7 个掩码）</h2>
+<object data="samples/12091/annotation_guide.svg" type="image/svg+xml" width="800" height="800"></object>
+<table><tr><th>题号</th><th>问题</th><th>状态</th></tr>
+<tr><td>S02</td><td>列出图中所有已标注网球场的对象编号。</td><td class="pending">XML 答案草稿、待复核</td></tr>
+<tr><td>P03</td><td>列出中心横坐标在 300 至 400 像素之间（含端点）的已标注网球场编号。</td><td class="pending">XML 答案草稿、待复核</td></tr>
+<tr><td>D02</td><td>找到距离对象 o008 中心最近的一块已标注网球场。</td><td class="pending">XML 答案草稿、待复核</td></tr>
+<tr><td>O01</td><td>对象 o002 与 o003 的长轴是否平行？</td><td class="pending">XML 答案草稿、待复核</td></tr>
+<tr><td>O02</td><td>对象 o001 与 o004 的长轴是否垂直？</td><td class="pending">XML 答案草稿、待复核</td></tr>
+<tr><td>O03</td><td>对象 o001 与 o002 的长轴是否平行？</td><td class="pending">XML 答案草稿、待复核</td></tr>
+<tr><td>J03</td><td>与那块篮球场完全相离的已标注网球场有几块？</td><td class="pending">待掩码、待复核</td></tr>
+<tr><td>C02</td><td>找到那块篮球场右侧最远的两块已标注网球场，按从远到近排列。</td><td class="pending">XML 答案草稿、待复核</td></tr>
+<tr><td>C03</td><td>对象 o008 右侧的所有已标注网球场，掩码面积总和是多少平方像素？</td><td class="pending">待掩码、待复核</td></tr>
+<tr><td>C04</td><td>中心距离对象 o008 不超过 380 像素的所有已标注网球场，掩码面积总和是多少平方像素？</td><td class="pending">待掩码、待复核</td></tr>
+<tr><td>C05</td><td>列出对象 o002 右侧、且长轴与 o002 平行的所有已标注网球场编号。</td><td class="pending">XML 答案草稿、待复核</td></tr>
+</table>
+<h2>13775（原生 test，4 个 XML 对象，需 0 个掩码）</h2>
+<object data="samples/13775/annotation_guide.svg" type="image/svg+xml" width="800" height="800"></object>
+<table><tr><th>题号</th><th>问题</th><th>状态</th></tr>
+<tr><td>S01</td><td>对象 o001 是什么类别？</td><td class="pending">XML 答案草稿、待复核</td></tr>
+<tr><td>P01</td><td>给出对象 o002 的中心像素坐标。</td><td class="pending">XML 答案草稿、待复核</td></tr>
+<tr><td>D01</td><td>对象 o001 与 o004 的中心欧氏距离是多少像素？保留两位小数。</td><td class="pending">XML 答案草稿、待复核</td></tr>
+<tr><td>D03</td><td>找到距离对象 o003 中心最远的两架已标注飞机，按从远到近排列。</td><td class="pending">XML 答案草稿、待复核</td></tr>
+<tr><td>F01</td><td>对象 o004 的中心是否位于对象 o001 的右侧？</td><td class="pending">XML 答案草稿、待复核</td></tr>
+<tr><td>F03</td><td>对象 o002 左上方有几架其他已标注飞机？</td><td class="pending">XML 答案草稿、待复核</td></tr>
+<tr><td>C01</td><td>找到对象 o003 右上方最近的一架其他已标注飞机。</td><td class="pending">XML 答案草稿、待复核</td></tr>
+</table>
+<h2>18404（原生 test，5 个 XML 对象，需 5 个掩码）</h2>
+<object data="samples/18404/annotation_guide.svg" type="image/svg+xml" width="800" height="800"></object>
+<table><tr><th>题号</th><th>问题</th><th>状态</th></tr>
+<tr><td>T01</td><td>对象 o001 的整个掩码是否包含在服务区 o004 的完整区域内？</td><td class="pending">待掩码、待复核</td></tr>
+<tr><td>T02</td><td>列出整个掩码都位于服务区 o005 完整区域内的已标注车辆编号。</td><td class="pending">待掩码、待复核</td></tr>
+<tr><td>T03</td><td>整个掩码都位于服务区 o004 完整区域内的已标注车辆有几辆？</td><td class="pending">待掩码、待复核</td></tr>
+<tr><td>J02</td><td>列出与服务区 o004 完整区域完全相离的已标注车辆编号。</td><td class="pending">待掩码、待复核</td></tr>
+<tr><td>C06</td><td>整个掩码位于服务区 o004 内的已标注车辆中，哪辆车的中心距离服务区 o005 的中心最近？</td><td class="pending">待掩码、待复核</td></tr>
+<tr><td>C07</td><td>整个掩码位于服务区 o004 内的已标注车辆中，哪辆车的掩码面积最大？</td><td class="pending">待掩码、待复核</td></tr>
+<tr><td>C09</td><td>列出中心位于服务区 o005 上方、且整个掩码与该服务区完全相离的已标注车辆编号。</td><td class="pending">待掩码、待复核</td></tr>
+</table>

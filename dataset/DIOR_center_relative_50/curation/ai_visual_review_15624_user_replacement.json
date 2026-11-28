@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "review_batch": "15624_user_replacement_formal",
+  "dataset_root": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50",
+  "count": 1,
+  "visual_status_counts": {
+    "pass": 1,
+    "reject": 0,
+    "uncertain": 0
+  },
+  "independent_center_oracle_passed_count": 1,
+  "human_review_status": "pending",
+  "scope": "New formal review after actual materialization, separate from previous reserve precheck. Only the assigned replacement is reviewed here.",
+  "precheck_report": "curation/ai_visual_review_21628_replacement_precheck.json",
+  "production_sample_files_modified": false,
+  "data_or_code_modified": false,
+  "llm_inference_performed": false,
+  "rows": [
+    {
+      "sample_id": "dior-center-15624",
+      "image_id": "15624",
+      "replaces_image_id": "21628",
+      "question": "找到最左侧那个篮球场右下方最近的两个篮球场。",
+      "status": "pass",
+      "confidence": "high_for_visible_relevant_instances",
+      "reason": "正式原图、review和center_geometry均已实际查看。8块球场都能看到两端相对的篮架/罚球区与中圈，均为完整双篮球场；六块沿下侧斜排、两块在右上。各原XML框126×162px，实例粒度统一，没有21628的半场/整场混用。最左参照o008和右下相邻o007/o006清楚，未见相关候选明显漏标、合框或错类。非答案o003贴近上缘但完整标线仍可见，正式图再次核验通过。",
+      "reviewer": "AI actual-image visual review of materialized replacement; not human approval",
+      "review_stage": "formal_materialized_sample_review",
+      "human_review_status": "pending",
+      "viewed_image_paths": [
+        "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-15624/original.jpg",
+        "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-15624/review.png",
+        "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-15624/center_geometry.png"
+      ],
+      "viewed_image_sha256": {
+        "original.jpg": "7ed9eac5dcb508a4e7ca37429bb39105563712bbf98e579be9aad5d1d3b87a46",
+        "review.png": "92577fad89498738cc938ad04336aa5803fd89afea62b0e63d854b4edca948d5",
+        "center_geometry.png": "cbebd30e1318404b0c7d5ddd14bc953e84d9be3a0f5531e498c8c457a0fad4db"
+      },
+      "checked_fields": [
+        "complete two-basket instance granularity for all eight courts",
+        "reference clarity",
+        "candidate completeness and independent instances",
+        "visible source/annotation alignment",
+        "center-based right-below screening and nearest-two order",
+        "all candidates retained in query TEXT"
+      ],
+      "uncertainty_requires_human_review": false,
+      "not_a_relabeling_of_precheck": true,
+      "independent_center_oracle": {
+        "method": "Parse the actual query as leftmost basketballcourt / right-and-below by centers / nearest two, then independently select the reference and candidates from original XML before reading answer and task labels.",
+        "xml_object_count": 8,
+        "reference_id": "o008",
+        "reference_bbox": [
+          115.0,
+          51.0,
+          241.0,
+          213.0
+        ],
+        "reference_center": [
+          178.0,
+          132.0
+        ],
+        "reference_extremum_gap_px": 96.0,
+        "candidate_ids": [
+          "o001",
+          "o002",
+          "o003",
+          "o004",
+          "o005",
+          "o006",
+          "o007"
+        ],
+        "eligible_ids": [
+          "o001",
+          "o004",
+          "o005",
+          "o006",
+          "o007"
+        ],
+        "expected_target_ids": [
+          "o007",
+          "o006"
+        ],
+        "saved_target_ids": [
+          "o007",
+          "o006"
+        ],
+        "answer_set_matches": true,
+        "answer_order_matches": true,
+        "all_answer_objects_exactly_match_xml": true,
+        "ranked_eligible_distances_px": [
+          {
+            "id": "o007",
+            "distance": 99.72462083156798
+          },
+          {
+            "id": "o006",
+            "distance": 200.33971149025845
+          },
+          {
+            "id": "o005",
+            "distance": 301.4780257332199
+          },
+          {
+            "id": "o004",
+            "distance": 402.6164427839479
+          },
+          {
+            "id": "o001",
+            "distance": 503.03578401541176
+          }
+        ],
+        "minimum_axis_margin_px": 22.0,
+        "cutoff_gap_px": 101.13831424296146,
+        "minimum_answer_distance_gap_px": 100.61509065869048,
+        "query_edge_count": 21,
+        "all_candidate_relations_complete": true,
+        "all_XML_objects_preserved": true,
+        "passed": true
+      },
+      "input_hashes": {
+        "task.json": "31107c8cba546f1879542c5ea0068dfb5347455af4ea0d0aa5086cfc1109fb48",
+        "answer.json": "fd9f7de8ad81551dbca26e266cd3a11468b64524b4d61d6a14a23bb9fd7a10a8",
+        "question.json": "d376167b4b842f34233a4dfe858ce154a853574f94c49b91c467512f11bd2b75",
+        "annotation.xml": "82746e104ac1ac052713d65e12221e9169e5978b58849d49b0fe7912135aae8f",
+        "original.jpg": "7ed9eac5dcb508a4e7ca37429bb39105563712bbf98e579be9aad5d1d3b87a46",
+        "TEXT.json": "632f4e34d847440b09659e3190d1c5be410ca11c8a594292a9817f94fd7bd7fd",
+        "full_TEXT.json": "49323f5236e6949137154a93719ad9f86defa41daffa393b40aa9e2e42100da0"
+      }
+    }
+  ]
+}

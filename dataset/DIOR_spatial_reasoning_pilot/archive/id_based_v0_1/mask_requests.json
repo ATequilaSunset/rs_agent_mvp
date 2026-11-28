@@ -1,0 +1,398 @@
+{
+  "annotation_source": "user-provided independent instance/region masks",
+  "required_shape": "same height and width as original image; no resizing or image generation",
+  "preferred_encoding": "single-channel binary PNG, 0=background and 1 or 255=foreground",
+  "alternative_encodings": "RLE or polygons are acceptable if original pixel coordinates and instance IDs are retained; importer to be aligned when supplied",
+  "mask_area": "count foreground pixels, in square pixels",
+  "overlap": "independent masks may overlap; do not merge them into an exclusive class-ID image",
+  "missing_mask": "missing data; never an all-background negative label",
+  "human_review": "all submitted masks and final questions need per-instance/per-question review",
+  "example_12746": "format example only; explicitly excluded from ground truth",
+  "requests": [
+    {
+      "image_id": "03308",
+      "object_id": "o001",
+      "category": "storagetank",
+      "category_zh": "储罐",
+      "bbox_hint_only": [
+        232.0,
+        192.0,
+        312.0,
+        271.0
+      ],
+      "mask_kind": "object_footprint",
+      "image": "samples/03308/original.jpg",
+      "suggested_mask_path": "masks/03308/o001.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注该罐体可见本体的完整投影，排除阴影、连接管道和周边地面；保持原 XML 的实例粒度。",
+      "used_by_task_ids": [
+        "A01",
+        "A02",
+        "A03",
+        "J01"
+      ]
+    },
+    {
+      "image_id": "03308",
+      "object_id": "o002",
+      "category": "storagetank",
+      "category_zh": "储罐",
+      "bbox_hint_only": [
+        351.0,
+        627.0,
+        500.0,
+        772.0
+      ],
+      "mask_kind": "object_footprint",
+      "image": "samples/03308/original.jpg",
+      "suggested_mask_path": "masks/03308/o002.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注该罐体可见本体的完整投影，排除阴影、连接管道和周边地面；保持原 XML 的实例粒度。",
+      "used_by_task_ids": [
+        "A02",
+        "A03",
+        "J01"
+      ]
+    },
+    {
+      "image_id": "06113",
+      "object_id": "o001",
+      "category": "expresswayservicearea",
+      "category_zh": "高速公路服务区",
+      "bbox_hint_only": [
+        182.0,
+        208.0,
+        574.0,
+        510.0
+      ],
+      "mask_kind": "functional_region",
+      "image": "samples/06113/original.jpg",
+      "suggested_mask_path": "masks/06113/o001.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按可辨认的围界、道路或设施边界标注服务区完整区域，包含区域内车辆、建筑等对象所占位置；允许与独立对象掩码重叠。不能依据题目预期答案扩张边界。",
+      "used_by_task_ids": [
+        "V01",
+        "V03",
+        "C08"
+      ]
+    },
+    {
+      "image_id": "06113",
+      "object_id": "o002",
+      "category": "expresswayservicearea",
+      "category_zh": "高速公路服务区",
+      "bbox_hint_only": [
+        153.0,
+        378.0,
+        538.0,
+        657.0
+      ],
+      "mask_kind": "functional_region",
+      "image": "samples/06113/original.jpg",
+      "suggested_mask_path": "masks/06113/o002.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按可辨认的围界、道路或设施边界标注服务区完整区域，包含区域内车辆、建筑等对象所占位置；允许与独立对象掩码重叠。不能依据题目预期答案扩张边界。",
+      "used_by_task_ids": [
+        "V02",
+        "V03",
+        "C08"
+      ]
+    },
+    {
+      "image_id": "06113",
+      "object_id": "o003",
+      "category": "overpass",
+      "category_zh": "立交桥",
+      "bbox_hint_only": [
+        282.0,
+        356.0,
+        430.0,
+        541.0
+      ],
+      "mask_kind": "object_footprint",
+      "image": "samples/06113/original.jpg",
+      "suggested_mask_path": "masks/06113/o003.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注该实例可见本体的完整投影，排除阴影和相邻对象，不推测不可见轮廓；若实例或边界无法确定，反馈换图。",
+      "used_by_task_ids": [
+        "V01",
+        "V02",
+        "V03",
+        "C08"
+      ]
+    },
+    {
+      "image_id": "12091",
+      "object_id": "o001",
+      "category": "basketballcourt",
+      "category_zh": "篮球场",
+      "bbox_hint_only": [
+        37.0,
+        60.0,
+        233.0,
+        168.0
+      ],
+      "mask_kind": "object_footprint",
+      "image": "samples/12091/original.jpg",
+      "suggested_mask_path": "masks/12091/o001.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按比赛场地外边线围成的完整区域标注，包含边线；外围缓冲区、护网、相邻步道不计入。",
+      "used_by_task_ids": [
+        "J03"
+      ]
+    },
+    {
+      "image_id": "12091",
+      "object_id": "o002",
+      "category": "tenniscourt",
+      "category_zh": "网球场",
+      "bbox_hint_only": [
+        29.0,
+        209.0,
+        108.0,
+        370.0
+      ],
+      "mask_kind": "object_footprint",
+      "image": "samples/12091/original.jpg",
+      "suggested_mask_path": "masks/12091/o002.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按比赛场地外边线围成的完整区域标注，包含边线；外围缓冲区、护网、相邻步道不计入。",
+      "used_by_task_ids": [
+        "J03",
+        "C03",
+        "C04"
+      ]
+    },
+    {
+      "image_id": "12091",
+      "object_id": "o003",
+      "category": "tenniscourt",
+      "category_zh": "网球场",
+      "bbox_hint_only": [
+        149.0,
+        213.0,
+        227.0,
+        375.0
+      ],
+      "mask_kind": "object_footprint",
+      "image": "samples/12091/original.jpg",
+      "suggested_mask_path": "masks/12091/o003.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按比赛场地外边线围成的完整区域标注，包含边线；外围缓冲区、护网、相邻步道不计入。",
+      "used_by_task_ids": [
+        "J03",
+        "C03",
+        "C04"
+      ]
+    },
+    {
+      "image_id": "12091",
+      "object_id": "o004",
+      "category": "tenniscourt",
+      "category_zh": "网球场",
+      "bbox_hint_only": [
+        300.0,
+        81.0,
+        373.0,
+        239.0
+      ],
+      "mask_kind": "object_footprint",
+      "image": "samples/12091/original.jpg",
+      "suggested_mask_path": "masks/12091/o004.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按比赛场地外边线围成的完整区域标注，包含边线；外围缓冲区、护网、相邻步道不计入。",
+      "used_by_task_ids": [
+        "J03",
+        "C03",
+        "C04"
+      ]
+    },
+    {
+      "image_id": "12091",
+      "object_id": "o005",
+      "category": "tenniscourt",
+      "category_zh": "网球场",
+      "bbox_hint_only": [
+        413.0,
+        320.0,
+        486.0,
+        478.0
+      ],
+      "mask_kind": "object_footprint",
+      "image": "samples/12091/original.jpg",
+      "suggested_mask_path": "masks/12091/o005.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按比赛场地外边线围成的完整区域标注，包含边线；外围缓冲区、护网、相邻步道不计入。",
+      "used_by_task_ids": [
+        "J03",
+        "C03",
+        "C04"
+      ]
+    },
+    {
+      "image_id": "12091",
+      "object_id": "o006",
+      "category": "tenniscourt",
+      "category_zh": "网球场",
+      "bbox_hint_only": [
+        291.0,
+        321.0,
+        364.0,
+        479.0
+      ],
+      "mask_kind": "object_footprint",
+      "image": "samples/12091/original.jpg",
+      "suggested_mask_path": "masks/12091/o006.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按比赛场地外边线围成的完整区域标注，包含边线；外围缓冲区、护网、相邻步道不计入。",
+      "used_by_task_ids": [
+        "J03",
+        "C03",
+        "C04"
+      ]
+    },
+    {
+      "image_id": "12091",
+      "object_id": "o007",
+      "category": "tenniscourt",
+      "category_zh": "网球场",
+      "bbox_hint_only": [
+        420.0,
+        82.0,
+        493.0,
+        240.0
+      ],
+      "mask_kind": "object_footprint",
+      "image": "samples/12091/original.jpg",
+      "suggested_mask_path": "masks/12091/o007.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按比赛场地外边线围成的完整区域标注，包含边线；外围缓冲区、护网、相邻步道不计入。",
+      "used_by_task_ids": [
+        "J03",
+        "C03",
+        "C04"
+      ]
+    },
+    {
+      "image_id": "18404",
+      "object_id": "o001",
+      "category": "vehicle",
+      "category_zh": "车辆",
+      "bbox_hint_only": [
+        536.0,
+        260.0,
+        558.0,
+        284.0
+      ],
+      "mask_kind": "object_footprint",
+      "image": "samples/18404/original.jpg",
+      "suggested_mask_path": "masks/18404/o001.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注该实例可见本体的完整投影，排除阴影和相邻对象，不推测不可见轮廓；若实例或边界无法确定，反馈换图。",
+      "used_by_task_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "J02",
+        "C06",
+        "C07",
+        "C09"
+      ]
+    },
+    {
+      "image_id": "18404",
+      "object_id": "o002",
+      "category": "vehicle",
+      "category_zh": "车辆",
+      "bbox_hint_only": [
+        522.0,
+        278.0,
+        536.0,
+        290.0
+      ],
+      "mask_kind": "object_footprint",
+      "image": "samples/18404/original.jpg",
+      "suggested_mask_path": "masks/18404/o002.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注该实例可见本体的完整投影，排除阴影和相邻对象，不推测不可见轮廓；若实例或边界无法确定，反馈换图。",
+      "used_by_task_ids": [
+        "T02",
+        "T03",
+        "J02",
+        "C06",
+        "C07",
+        "C09"
+      ]
+    },
+    {
+      "image_id": "18404",
+      "object_id": "o003",
+      "category": "vehicle",
+      "category_zh": "车辆",
+      "bbox_hint_only": [
+        510.0,
+        630.0,
+        541.0,
+        639.0
+      ],
+      "mask_kind": "object_footprint",
+      "image": "samples/18404/original.jpg",
+      "suggested_mask_path": "masks/18404/o003.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "标注该实例可见本体的完整投影，排除阴影和相邻对象，不推测不可见轮廓；若实例或边界无法确定，反馈换图。",
+      "used_by_task_ids": [
+        "T02",
+        "T03",
+        "J02",
+        "C06",
+        "C07",
+        "C09"
+      ]
+    },
+    {
+      "image_id": "18404",
+      "object_id": "o004",
+      "category": "expresswayservicearea",
+      "category_zh": "高速公路服务区",
+      "bbox_hint_only": [
+        199.0,
+        111.0,
+        706.0,
+        416.0
+      ],
+      "mask_kind": "functional_region",
+      "image": "samples/18404/original.jpg",
+      "suggested_mask_path": "masks/18404/o004.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按可辨认的围界、道路或设施边界标注服务区完整区域，包含区域内车辆、建筑等对象所占位置；允许与独立对象掩码重叠。不能依据题目预期答案扩张边界。",
+      "used_by_task_ids": [
+        "T01",
+        "T03",
+        "J02",
+        "C06",
+        "C07"
+      ]
+    },
+    {
+      "image_id": "18404",
+      "object_id": "o005",
+      "category": "expresswayservicearea",
+      "category_zh": "高速公路服务区",
+      "bbox_hint_only": [
+        214.0,
+        436.0,
+        715.0,
+        722.0
+      ],
+      "mask_kind": "functional_region",
+      "image": "samples/18404/original.jpg",
+      "suggested_mask_path": "masks/18404/o005.png",
+      "status": "awaiting_user_annotation",
+      "instructions": "按可辨认的围界、道路或设施边界标注服务区完整区域，包含区域内车辆、建筑等对象所占位置；允许与独立对象掩码重叠。不能依据题目预期答案扩张边界。",
+      "used_by_task_ids": [
+        "T02",
+        "C09"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "sequence": 1,
+  "sample_id": "dior-12746-distance_top_k",
+  "image_id": "12746",
+  "cohort": "new_focused",
+  "cohort_label": "未做专项下游对照",
+  "historical_end_to_end_exposure": true,
+  "group": "multiple_objects_multiple_classes",
+  "group_label": "多类别",
+  "question": "找到那辆车左上方最远的一块棒球场。",
+  "object_count": 5,
+  "candidate_count_excluding_reference": 4,
+  "distance": "farthest",
+  "distance_label": "最远",
+  "top_k": 1,
+  "directional": true,
+  "landmark": {
+    "category": "vehicle",
+    "bbox": [
+      597,
+      328,
+      620,
+      342
+    ],
+    "description": "图中唯一的车。"
+  },
+  "reference_xml_ids": [
+    "o005"
+  ],
+  "answer": {
+    "text": "边界框为[365, 32, 475, 140]。",
+    "count": 1,
+    "objects": [
+      {
+        "category": "baseballfield",
+        "bbox": [
+          365,
+          32,
+          475,
+          140
+        ]
+      }
+    ]
+  },
+  "answer_xml_ids": [
+    "o001"
+  ],
+  "selection_rule": {
+    "candidate_category": "baseballfield",
+    "spatial_filter": "棒球场中心点的y坐标小于地标框的ymin，且棒球场中心点的x坐标小于地标框的xmin。候选集合排除地标自身。",
+    "distance_metric": "棒球场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选棒球场按距离从大到小排序，选取最远的一块。",
+    "top_k": 1
+  },
+  "actual_image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "xml_size": {
+    "width": 800,
+    "height": 800
+  },
+  "review_flags": [],
+  "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/12746.json",
+  "source_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/12746.jpg",
+  "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/12746.xml",
+  "offline_geometry_audit": {
+    "image_id": "12746",
+    "query": "找到那辆车左上方最远的一块棒球场。",
+    "node_count": 5,
+    "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/12746.json",
+    "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/12746.xml",
+    "reference_exact_xml_matches": [
+      "o005"
+    ],
+    "answer_exact_xml_matches": [
+      [
+        "o001"
+      ]
+    ],
+    "gold_ids_in_answer_order": [
+      "o001"
+    ],
+    "projector_supported": true,
+    "projector_reference_id": "o005",
+    "projector_candidate_count": 4,
+    "projector_reference_matches_gold": true,
+    "candidate_count": 4,
+    "eligible_count": 2,
+    "metric": "dist_box_px",
+    "oracle_ids": [
+      "o001"
+    ],
+    "oracle_set_matches_gold": true,
+    "oracle_order_matches_gold": true,
+    "top_k": 1,
+    "ranked_distance_excerpt": [
+      {
+        "id": "o001",
+        "distance": 299.821613631
+      },
+      {
+        "id": "o004",
+        "distance": 98.005101908
+      }
+    ],
+    "top_k_cutoff_gap_px": 201.816511722,
+    "query_unique_reference_matches_gold": true,
+    "issues": []
+  },
+  "source_sha256": {
+    "gold": "3d29f39c9d5ea7aae527734d64b20014b63d3edc05106a6045cef52b63a84021",
+    "image": "03f3125f2edec9724e594b632973bea7d227702af67b623f14711f9c769bb106",
+    "xml": "b8e253be8a852b5fc66c0ca12b478850ad550e33bcd00dc4dc82803aa792bb8f"
+  },
+  "all_xml_objects_preserved": true,
+  "image_pixels_modified": false,
+  "model_prediction": null,
+  "manual_review_status": "pending",
+  "review_image": "cases/dior-12746-distance_top_k/review.png"
+}

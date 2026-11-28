@@ -1,0 +1,142 @@
+{
+  "sequence": 26,
+  "sample_id": "dior-21481-distance_top_k",
+  "image_id": "21481",
+  "cohort": "new_focused",
+  "cohort_label": "未做专项下游对照",
+  "historical_end_to_end_exposure": true,
+  "group": "multiple_objects_multiple_classes",
+  "group_label": "多类别",
+  "question": "找到立交桥的左上方最近的两块网球场。",
+  "object_count": 32,
+  "candidate_count_excluding_reference": 8,
+  "distance": "nearest",
+  "distance_label": "最近",
+  "top_k": 2,
+  "directional": true,
+  "landmark": {
+    "category": "overpass",
+    "bbox": [
+      652,
+      467,
+      751,
+      715
+    ],
+    "description": "图中唯一的立交桥。"
+  },
+  "reference_xml_ids": [
+    "o031"
+  ],
+  "answer": {
+    "text": "按距离从近到远，边界框分别为[256, 238, 291, 316]、[171, 236, 206, 314]。",
+    "count": 2,
+    "objects": [
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          256,
+          238,
+          291,
+          316
+        ]
+      },
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          171,
+          236,
+          206,
+          314
+        ]
+      }
+    ]
+  },
+  "answer_xml_ids": [
+    "o008",
+    "o007"
+  ],
+  "selection_rule": {
+    "candidate_category": "tenniscourt",
+    "spatial_filter": "网球场中心点的y坐标小于地标框的ymin，且网球场中心点的x坐标小于地标框的xmin。候选集合排除地标自身。",
+    "distance_metric": "网球场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选网球场按距离从小到大排序，选取最近的两块。",
+    "top_k": 2
+  },
+  "actual_image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "xml_size": {
+    "width": 800,
+    "height": 800
+  },
+  "review_flags": [
+    "密集标注：32 个对象，注意漏标和遮挡"
+  ],
+  "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/21481.json",
+  "source_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/21481.jpg",
+  "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/21481.xml",
+  "offline_geometry_audit": {
+    "image_id": "21481",
+    "query": "找到立交桥的左上方最近的两块网球场。",
+    "node_count": 32,
+    "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/21481.json",
+    "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/21481.xml",
+    "reference_exact_xml_matches": [
+      "o031"
+    ],
+    "answer_exact_xml_matches": [
+      [
+        "o008"
+      ],
+      [
+        "o007"
+      ]
+    ],
+    "gold_ids_in_answer_order": [
+      "o008",
+      "o007"
+    ],
+    "projector_supported": true,
+    "projector_reference_id": "o031",
+    "projector_candidate_count": 8,
+    "projector_reference_matches_gold": true,
+    "candidate_count": 8,
+    "eligible_count": 4,
+    "metric": "dist_box_px",
+    "oracle_ids": [
+      "o008",
+      "o007"
+    ],
+    "oracle_set_matches_gold": true,
+    "oracle_order_matches_gold": true,
+    "top_k": 2,
+    "ranked_distance_excerpt": [
+      {
+        "id": "o008",
+        "distance": 423.511806211
+      },
+      {
+        "id": "o007",
+        "distance": 501.693382456
+      },
+      {
+        "id": "o006",
+        "distance": 549.860209508
+      }
+    ],
+    "top_k_cutoff_gap_px": 48.166827052,
+    "query_unique_reference_matches_gold": true,
+    "issues": []
+  },
+  "source_sha256": {
+    "gold": "c9d44937671f29e694a90edf27565a9257e970be6358b6e58cba1bfa3d3d8cdd",
+    "image": "921f4212a2d6e101e7f3564355b0080ac30621fc218c95f1f328be66409de8d2",
+    "xml": "c54b84c8136c3581706d849d4c959afe7b75ace17f3dd8ff2ce8bed03670e7ed"
+  },
+  "all_xml_objects_preserved": true,
+  "image_pixels_modified": false,
+  "model_prediction": null,
+  "manual_review_status": "pending",
+  "review_image": "cases/dior-21481-distance_top_k/review.png"
+}

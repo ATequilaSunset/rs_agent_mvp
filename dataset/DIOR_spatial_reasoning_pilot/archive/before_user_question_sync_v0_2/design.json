@@ -1,0 +1,49 @@
+{
+  "version": "0.2.0-natural-15-scenes",
+  "status": "preparation_draft_not_a_completed_benchmark",
+  "question_count": 30,
+  "unique_image_count": 15,
+  "questions_per_image": 2,
+  "question_design": "natural-language, multi-branch combinations; no isolated attribute-reading quota",
+  "branches": {
+    "semantic": "语义属性",
+    "position": "空间位置：坐标",
+    "area": "几何属性：面积",
+    "distance": "度量关系：距离",
+    "direction": "方向关系：相对方位",
+    "orientation": "方向关系：长轴朝向",
+    "containment": "拓扑关系：包含",
+    "disjoint": "拓扑关系：相离",
+    "overlap": "拓扑关系：重叠"
+  },
+  "branch_label_policy": "flat labels inferred from actual binding, filtering and answer operations; no primary/auxiliary distinction",
+  "public_input_contract": "inputs.jsonl contains only sample_id, an unannotated source image path, and a natural-language question",
+  "private_identifiers": "oNNN/rNNN are offline annotation IDs only; not shown in question text or overlaid on model-input images",
+  "reference_design": "unique category, clear category extremum, or one layer of relational binding; every binding is checked against annotations",
+  "object_scope": "questions concern visible relevant instances in the raw image; original XML is retained in full. Any answer-changing missing label requires supplementation or scene replacement, not an implicit annotated-only scope",
+  "coordinates": "original HBB pixel coordinates, x right/y down; no source index conversion; centers from HBB midpoint",
+  "supplemental_geometry": "no geometry before real masks; derive bbox from mask nonzero pixel extents (exclusive max edge), then use its bbox midpoint",
+  "directions": "center half-planes; diagonals combine strict x/y comparisons; quadrant questions require both signs",
+  "distance": "Euclidean center-to-center; rank unrounded values; round to two decimals only for requested numeric output",
+  "orientation": "GT OBB long axis modulo 180 degrees; tolerance 10 degrees for parallel/perpendicular; aspect ratio at least 1.5; exclude values within 5 degrees of the decision threshold",
+  "area": "count foreground pixels of human-reviewed independent masks; square-pixel units; court areas follow playing outer lines including the boundary line",
+  "topology": {
+    "containment": "all foreground pixels of the object lie in the complete region",
+    "disjoint": "no foreground intersection; exclude touching/near-touching cases",
+    "partial_overlap": "positive intersection with foreground of both regions outside the other",
+    "intersection_area": "count common foreground pixels",
+    "complete_regions": "functional regions may include internal objects and bridge-covered projected ground; do not force exclusive semantic labels"
+  },
+  "selection_margins_not_relation_definitions": {
+    "reference_extremum_gap_px": 20,
+    "direction_axis_margin_px": 8,
+    "distance_cutoff": "max(10px, 5% of boundary distance)",
+    "area_top_two_relative_gap": 0.2,
+    "topology_clear_gap_or_interior_margin_px": 3
+  },
+  "answer_policy": "localization returns bbox lists (ordered only when requested); other tasks return numbers, direction labels, counts or booleans. Offline trace may retain IDs for correspondence",
+  "ambiguity_policy": "reject ambiguous references, empty targets, tied/near-tied selections and unclear boundaries; legitimate false Boolean answers remain valid",
+  "finalization": "mask-dependent truths remain pending. Actual masks may require revising/replacing proposed scenes. Every question needs human review",
+  "evaluation_integration": "deferred; upstream/downstream agent code and existing experimental results are outside this change",
+  "legacy_archive": "archive/id_based_v0_1"
+}

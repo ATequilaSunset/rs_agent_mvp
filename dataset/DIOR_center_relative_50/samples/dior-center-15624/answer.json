@@ -1,0 +1,73 @@
+{
+  "sample_id": "dior-center-15624",
+  "image_id": "15624",
+  "question": "找到最左侧那个篮球场右下方最近的两个篮球场。",
+  "task_type": "directional_distance_top_k",
+  "answer": {
+    "target_ids": [
+      "o007",
+      "o006"
+    ],
+    "count": 2,
+    "objects": [
+      {
+        "id": "o007",
+        "category": "basketballcourt",
+        "bbox": [
+          211.0,
+          78.0,
+          337.0,
+          240.0
+        ],
+        "center": [
+          274.0,
+          159.0
+        ]
+      },
+      {
+        "id": "o006",
+        "category": "basketballcourt",
+        "bbox": [
+          309.0,
+          101.0,
+          435.0,
+          263.0
+        ],
+        "center": [
+          372.0,
+          182.0
+        ]
+      }
+    ],
+    "text": "按距离从近到远，边界框为[211,78,337,240]、[309,101,435,263]。"
+  },
+  "reference": {
+    "id": "o008",
+    "category": "basketballcourt",
+    "bbox": [
+      115.0,
+      51.0,
+      241.0,
+      213.0
+    ],
+    "center": [
+      178.0,
+      132.0
+    ],
+    "query_description": "leftmost"
+  },
+  "selection_rule": {
+    "geometry_semantics": "center_v1",
+    "direction": "right_below",
+    "candidate_category": "basketballcourt",
+    "distance_metric": "center_to_center_euclidean_px",
+    "rank": "nearest",
+    "top_k": 2,
+    "exclude_reference_itself": true
+  },
+  "sources": {
+    "image": "/data/lz/DIOR/JPEGImages-test/15624.jpg",
+    "annotation": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/15624.xml",
+    "split": "DIOR native test"
+  }
+}

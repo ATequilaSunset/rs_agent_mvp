@@ -1,0 +1,148 @@
+{
+  "sequence": 31,
+  "sample_id": "dior-center-18351",
+  "image_id": "18351",
+  "question": "找到图中最上方那艘船右下方、距离这艘船最远的两辆车。",
+  "task_type": "directional_distance_top_k",
+  "target_category": "vehicle",
+  "reference_id": "o008",
+  "direction": "right_below",
+  "object_count": 11,
+  "candidate_count": 7,
+  "eligible_count": 3,
+  "answer_ids": [
+    "o006",
+    "o005"
+  ],
+  "quality_checks": {
+    "minimum_axis_margin_px": 0.0,
+    "reference_extremum_gap_px": 117.5,
+    "cutoff_gap_px": 141.84137456731793,
+    "minimum_answer_distance_gap_px": 13.225035096590773,
+    "all_candidate_axis_margin_px": 0.0,
+    "eligible_axis_margin_px": 39.0,
+    "minimum_decision_margin_px": 39.0
+  },
+  "candidate_evidence": [
+    {
+      "id": "o001",
+      "center": [
+        297.0,
+        287.5
+      ],
+      "dx": -91.0,
+      "dy": -240.0,
+      "dist_center_px": 256.67294364618954,
+      "eligible": false,
+      "selected": false
+    },
+    {
+      "id": "o002",
+      "center": [
+        406.5,
+        275.0
+      ],
+      "dx": 18.5,
+      "dy": -252.5,
+      "dist_center_px": 253.17681568421702,
+      "eligible": false,
+      "selected": false
+    },
+    {
+      "id": "o003",
+      "center": [
+        388.0,
+        394.0
+      ],
+      "dx": 0.0,
+      "dy": -133.5,
+      "dist_center_px": 133.5,
+      "eligible": false,
+      "selected": false
+    },
+    {
+      "id": "o004",
+      "center": [
+        427.0,
+        703.5
+      ],
+      "dx": 39.0,
+      "dy": 176.0,
+      "dist_center_px": 180.2692430782356,
+      "eligible": true,
+      "selected": false
+    },
+    {
+      "id": "o005",
+      "center": [
+        613.0,
+        758.0
+      ],
+      "dx": 225.0,
+      "dy": 230.5,
+      "dist_center_px": 322.11061764555353,
+      "eligible": true,
+      "selected": true
+    },
+    {
+      "id": "o006",
+      "center": [
+        709.0,
+        624.5
+      ],
+      "dx": 321.0,
+      "dy": 97.0,
+      "dist_center_px": 335.3356527421443,
+      "eligible": true,
+      "selected": true
+    },
+    {
+      "id": "o007",
+      "center": [
+        754.0,
+        328.0
+      ],
+      "dx": 366.0,
+      "dy": -199.5,
+      "dist_center_px": 416.8407969477076,
+      "eligible": false,
+      "selected": false
+    }
+  ],
+  "historical_exposure": {
+    "prior_samples650_test_image": false,
+    "prior39_end_to_end_task": false,
+    "prior32_review_member": false,
+    "user_required_known_control": false
+  },
+  "source_image": "/data/lz/DIOR/JPEGImages-test/18351.jpg",
+  "source_xml": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/18351.xml",
+  "source_sha256": {
+    "image": "cf2c4fa062e9d7ac8944374eeb1feba0739bc6e3cfd99604d40274b8a506f404",
+    "xml": "a31af135334b2caa3f02aef8dbb85c684d5d7af323c9dd7404b44865e31c108a"
+  },
+  "all_XML_objects_preserved": true,
+  "annotation_object_ids": "1-based XML object order, no historical detector IDs reused",
+  "ai_visual_review_status": "pass",
+  "human_review_status": "pending_after_question_revision",
+  "inference_performed": false,
+  "quality_gate_exception": {
+    "reason": "用户要求把下方明确为右下方。o003与船中心同x，但其y位于参照上方133.5px，不可能成为右下候选；全轴最小差0不表示本题分类歧义。",
+    "all_axis_filter_is_curation_only": true,
+    "eligible_margin_px": 39,
+    "classification_decision_margin_px": 39
+  },
+  "user_revision": {
+    "changed_at_utc": "2026-11-25T07:17:21.112674+00:00",
+    "previous_question": "找到最上方那艘船下方最远的两辆车。",
+    "question": "找到图中最上方那艘船右下方、距离这艘船最远的两辆车。",
+    "previous_direction": "below",
+    "direction": "right_below",
+    "answer_unchanged": true,
+    "reference_unchanged": true,
+    "image_XML_unchanged": true,
+    "instruction": "按用户确认的建议明确右下方与距离这艘船。"
+  },
+  "ai_visual_review_report": "curation/ai_visual_review_18351_user_clarification.json",
+  "ai_visual_review_reason": "已重新实际查看更新的逐题图和中心几何图，并在此前只读复核中查看同一原图。标题已改为图中/右下方/距离这艘船；三艘船中最上船清楚，3个合格车辆均在其右下方，答案车的明显横向偏移现在与问句一致。7辆车、3艘船和桥梁未见明确错类或合框；未按船头、桥梁或斜置道路旋转坐标。"
+}

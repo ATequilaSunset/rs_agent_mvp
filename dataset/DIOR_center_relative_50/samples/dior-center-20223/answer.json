@@ -1,0 +1,58 @@
+{
+  "sample_id": "dior-center-20223",
+  "image_id": "20223",
+  "question": "找到最右侧那座储罐左下方最远的一座储罐。",
+  "task_type": "directional_distance_top_k",
+  "answer": {
+    "target_ids": [
+      "o002"
+    ],
+    "count": 1,
+    "objects": [
+      {
+        "id": "o002",
+        "category": "storagetank",
+        "bbox": [
+          56.0,
+          506.0,
+          269.0,
+          710.0
+        ],
+        "center": [
+          162.5,
+          608.0
+        ]
+      }
+    ],
+    "text": "边界框为[56,506,269,710]。"
+  },
+  "reference": {
+    "id": "o004",
+    "category": "storagetank",
+    "bbox": [
+      634.0,
+      223.0,
+      762.0,
+      342.0
+    ],
+    "center": [
+      698.0,
+      282.5
+    ],
+    "query_description": "rightmost"
+  },
+  "selection_rule": {
+    "geometry_semantics": "center_v1",
+    "direction": "left_below",
+    "candidate_category": "storagetank",
+    "distance_metric": "center_to_center_euclidean_px",
+    "rank": "farthest",
+    "top_k": 1,
+    "exclude_reference_itself": true
+  },
+  "sources": {
+    "image": "/data/lz/DIOR/JPEGImages-test/20223.jpg",
+    "annotation": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/20223.xml",
+    "split": "DIOR native test"
+  }
+}

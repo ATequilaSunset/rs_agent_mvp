@@ -1,0 +1,654 @@
+{
+  "sample_id": "dior-21994-distance_top_k",
+  "request": {
+    "model": "qwen3-32b",
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "max_tokens": 11487,
+    "extra_body": {
+      "top_k": 20,
+      "min_p": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": true
+      }
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是遥感图文本解码器。只使用当前题的图和问题，输出一个 JSON 对象，唯一字段为 target_ids，值为目标 ID 列表。若信息不足则返回 {\"target_ids\":null}。仅在有足够信息判断无匹配时返回空列表。不要输出解释。\nE 是节点列表。bbox 为像素 [xmin,ymin,xmax,ymax]，图像左上角是原点。V 是有向关系边列表，每条边为 [主体ID,关系,参照ID]；dist_center_px 和 dist_box_px 边在第四项给出距离。left、right、above、below 分别表示主体的框中心在参照框对应边界的外侧；斜方位要求同时满足两个条件。可从 bbox 计算这些方位。找最上/下/左/右的地标按框中心判定。距离题排除地标本身，不限方位时使用两中心欧氏距离，限定方位时使用候选中心到地标框的最短欧氏距离；若有对应距离边，可直接读取。仅当问题要求时按指定顺序返回。\ninside 表示语义包含，只能由完整 V 中的边确定，不从框重叠或常识猜测。same_heading、different_heading 表示直接已标注的朝向关系，均可反向读取。缺失的一对朝向属于未知，若会影响答案则返回 null。缺失整个 V 不提供任何边事实。"
+      },
+      {
+        "role": "user",
+        "content": "{\"query\":\"找到最上方那艘船的下方最远的一艘船。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"船\",\"bbox\":[204.09091186523438,15.33071517944336,239.32583618164062,112.49632263183594],\"center\":[221.7083740234375,63.91351890563965]},{\"id\":\"o002\",\"category\":\"船\",\"bbox\":[230.52706909179688,21.56454086303711,270.602783203125,138.427490234375],\"center\":[250.56492614746094,79.99601554870605]},{\"id\":\"o003\",\"category\":\"船\",\"bbox\":[370.24676513671875,52.59857940673828,419.885498046875,149.87088012695312],\"center\":[395.0661315917969,101.2347297668457]},{\"id\":\"o004\",\"category\":\"船\",\"bbox\":[389.08172607421875,54.43745040893555,450.53631591796875,163.7755126953125],\"center\":[419.80902099609375,109.10648155212402]},{\"id\":\"o005\",\"category\":\"船\",\"bbox\":[539.507568359375,70.8915786743164,611.5531005859375,245.68173217773438],\"center\":[575.5303344726562,158.2866554260254]},{\"id\":\"o006\",\"category\":\"船\",\"bbox\":[600.4611206054688,43.26700210571289,660.8558959960938,146.75814819335938],\"center\":[630.6585083007812,95.01257514953613]},{\"id\":\"o007\",\"category\":\"船\",\"bbox\":[627.492431640625,66.34788513183594,678.1749267578125,169.6973114013672],\"center\":[652.8336791992188,118.02259826660156]}],\"V\":[[\"o001\",\"left\",\"o002\"],[\"o001\",\"dist_center_px\",\"o002\",33.035546],[\"o001\",\"dist_box_px\",\"o002\",8.818695],[\"o001\",\"left\",\"o003\"],[\"o001\",\"dist_center_px\",\"o003\",177.329594],[\"o001\",\"dist_box_px\",\"o003\",148.538391],[\"o001\",\"left\",\"o004\"],[\"o001\",\"dist_center_px\",\"o004\",203.190232],[\"o001\",\"dist_box_px\",\"o004\",167.373352],[\"o001\",\"left\",\"o005\"],[\"o001\",\"above\",\"o005\"],[\"o001\",\"dist_center_px\",\"o005\",366.191574],[\"o001\",\"dist_box_px\",\"o005\",317.875795],[\"o001\",\"left\",\"o006\"],[\"o001\",\"dist_center_px\",\"o006\",410.13091],[\"o001\",\"dist_box_px\",\"o006\",378.752747],[\"o001\",\"left\",\"o007\"],[\"o001\",\"above\",\"o007\"],[\"o001\",\"dist_center_px\",\"o007\",434.507562],[\"o001\",\"dist_box_px\",\"o007\",405.79136],[\"o002\",\"right\",\"o001\"],[\"o002\",\"dist_center_px\",\"o001\",33.035546],[\"o002\",\"dist_box_px\",\"o001\",11.23909],[\"o002\",\"left\",\"o003\"],[\"o002\",\"dist_center_px\",\"o003\",146.053693],[\"o002\",\"dist_box_px\",\"o003\",119.681839],[\"o002\",\"left\",\"o004\"],[\"o002\",\"dist_center_px\",\"o004\",171.729388],[\"o002\",\"dist_box_px\",\"o004\",138.5168],[\"o002\",\"left\",\"o005\"],[\"o002\",\"dist_center_px\",\"o005\",334.263281],[\"o002\",\"dist_box_px\",\"o005\",288.942642],[\"o002\",\"left\",\"o006\"],[\"o002\",\"dist_center_px\",\"o006\",380.3901],[\"o002\",\"dist_box_px\",\"o006\",349.896194],[\"o002\",\"left\",\"o007\"],[\"o002\",\"dist_center_px\",\"o007\",404.062088],[\"o002\",\"dist_box_px\",\"o007\",376.927505],[\"o003\",\"right\",\"o001\"],[\"o003\",\"dist_center_px\",\"o001\",177.329594],[\"o003\",\"dist_box_px\",\"o001\",155.740295],[\"o003\",\"right\",\"o002\"],[\"o003\",\"dist_center_px\",\"o002\",146.053693],[\"o003\",\"dist_box_px\",\"o002\",124.463348],[\"o003\",\"dist_center_px\",\"o004\",25.964881],[\"o003\",\"dist_box_px\",\"o004\",0.0],[\"o003\",\"left\",\"o005\"],[\"o003\",\"dist_center_px\",\"o005\",189.26767],[\"o003\",\"dist_box_px\",\"o005\",144.441437],[\"o003\",\"left\",\"o006\"],[\"o003\",\"dist_center_px\",\"o006\",235.674528],[\"o003\",\"dist_box_px\",\"o006\",205.394989],[\"o003\",\"left\",\"o007\"],[\"o003\",\"dist_center_px\",\"o007\",258.313649],[\"o003\",\"dist_box_px\",\"o007\",232.4263],[\"o004\",\"right\",\"o001\"],[\"o004\",\"dist_center_px\",\"o001\",203.190232],[\"o004\",\"dist_box_px\",\"o001\",180.483185],[\"o004\",\"right\",\"o002\"],[\"o004\",\"dist_center_px\",\"o002\",171.729388],[\"o004\",\"dist_box_px\",\"o002\",149.206238],[\"o004\",\"dist_center_px\",\"o003\",25.964881],[\"o004\",\"dist_box_px\",\"o003\",0.0],[\"o004\",\"left\",\"o005\"],[\"o004\",\"dist_center_px\",\"o005\",163.302838],[\"o004\",\"dist_box_px\",\"o005\",119.698547],[\"o004\",\"left\",\"o006\"],[\"o004\",\"dist_center_px\",\"o006\",211.320005],[\"o004\",\"dist_box_px\",\"o006\",180.6521],[\"o004\",\"left\",\"o007\"],[\"o004\",\"dist_center_px\",\"o007\",233.195172],[\"o004\",\"dist_box_px\",\"o007\",207.683411],[\"o005\",\"right\",\"o001\"],[\"o005\",\"below\",\"o001\"],[\"o005\",\"dist_center_px\",\"o001\",366.191574],[\"o005\",\"dist_box_px\",\"o001\",339.308443],[\"o005\",\"right\",\"o002\"],[\"o005\",\"below\",\"o002\"],[\"o005\",\"dist_center_px\",\"o002\",334.263281],[\"o005\",\"dist_box_px\",\"o002\",305.573556],[\"o005\",\"right\",\"o003\"],[\"o005\",\"below\",\"o003\"],[\"o005\",\"dist_center_px\",\"o003\",189.26767],[\"o005\",\"dist_box_px\",\"o003\",155.872192],[\"o005\",\"right\",\"o004\"],[\"o005\",\"dist_center_px\",\"o004\",163.302838],[\"o005\",\"dist_box_px\",\"o004\",124.994019],[\"o005\",\"left\",\"o006\"],[\"o005\",\"below\",\"o006\"],[\"o005\",\"dist_center_px\",\"o006\",83.920944],[\"o005\",\"dist_box_px\",\"o006\",27.467264],[\"o005\",\"left\",\"o007\"],[\"o005\",\"dist_center_px\",\"o007\",87.160779],[\"o005\",\"dist_box_px\",\"o007\",51.962097],[\"o006\",\"right\",\"o001\"],[\"o006\",\"dist_center_px\",\"o001\",410.13091],[\"o006\",\"dist_box_px\",\"o001\",391.332672],[\"o006\",\"right\",\"o002\"],[\"o006\",\"dist_center_px\",\"o002\",380.3901],[\"o006\",\"dist_box_px\",\"o002\",360.055725],[\"o006\",\"right\",\"o003\"],[\"o006\",\"dist_center_px\",\"o003\",235.674528],[\"o006\",\"dist_box_px\",\"o003\",210.77301],[\"o006\",\"right\",\"o004\"],[\"o006\",\"dist_center_px\",\"o004\",211.320005],[\"o006\",\"dist_box_px\",\"o004\",180.122192],[\"o006\",\"right\",\"o005\"],[\"o006\",\"dist_center_px\",\"o005\",83.920944],[\"o006\",\"dist_box_px\",\"o005\",19.105408],[\"o006\",\"dist_center_px\",\"o007\",31.95621],[\"o006\",\"dist_box_px\",\"o007\",0.0],[\"o007\",\"right\",\"o001\"],[\"o007\",\"below\",\"o001\"],[\"o007\",\"dist_center_px\",\"o001\",434.507562],[\"o007\",\"dist_box_px\",\"o001\",413.544769],[\"o007\",\"right\",\"o002\"],[\"o007\",\"dist_center_px\",\"o002\",404.062088],[\"o007\",\"dist_box_px\",\"o002\",382.230896],[\"o007\",\"right\",\"o003\"],[\"o007\",\"dist_center_px\",\"o003\",258.313649],[\"o007\",\"dist_box_px\",\"o003\",232.948181],[\"o007\",\"right\",\"o004\"],[\"o007\",\"dist_center_px\",\"o004\",233.195172],[\"o007\",\"dist_box_px\",\"o004\",202.297363],[\"o007\",\"right\",\"o005\"],[\"o007\",\"dist_center_px\",\"o005\",87.160779],[\"o007\",\"dist_box_px\",\"o005\",41.280579],[\"o007\",\"dist_center_px\",\"o006\",31.95621],[\"o007\",\"dist_box_px\",\"o006\",0.0]]}}"
+      }
+    ]
+  },
+  "response": {
+    "id": "chatcmpl-e7b20983a2254cf49437b50697dd06f9",
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "content": "\n\n{\"target_ids\":[\"o007\"]}",
+          "refusal": null,
+          "role": "assistant",
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [],
+          "reasoning_content": "\n好的，我需要解决用户的问题：“找到最上方那艘船的下方最远的一艘船。”首先，我要确定哪艘船是最上方的。根据提供的节点列表E，每个船的中心坐标已经给出。最上方的船应该是中心y坐标最小的那一个，因为图像左上角是原点，y值越小越靠上。\n\n查看所有船的center的y坐标：\n- o001: 63.91\n- o002: 79.996\n- o003: 101.23\n- o004: 109.11\n- o005: 158.29\n- o006: 95.01\n- o007: 118.02\n\n最小的y坐标是o001的63.91，所以最上方的船是o001。\n\n接下来，需要找到在o001下方且距离最远的船。下方意味着目标船的中心y坐标大于o001的。同时，要计算这些船与o001之间的距离，并找出最大的那个。这里需要考虑两种情况：不限方位的欧氏距离和限定下方时的最短距离。\n\n首先，查看V中的边是否有直接提供o001与其他船的距离信息。例如，o001和o005之间有“below”关系，且有dist_center_px为366.19，dist_box_px为317.88。同样，o001和o007也有“below”关系，dist_center_px为434.51，dist_box_px为405.79。其他船如o003、o004、o006可能不在下方，因为它们的y坐标可能更高，但需要确认它们的方位。\n\n根据V中的边，o001与o005和o007有“below”关系，即o001在它们的上方。因此，这两艘船位于o001的下方。此外，其他船如o003、o004、o006的y坐标都比o001高，但需要确认是否它们的中心在o001的下方。例如，o003的y是101.23，比63.91大，所以应该在下方，但V中是否有对应的边呢？查看V中的边，o001与o003的关系是“left”，没有“below”关系，所以可能不在下方。因此，可能只有o005和o007在下方。\n\n比较o005和o007的dist_center_px，o007的距离更大，为434.51，而o005是366.19。所以最远的是o007。但需要确认是否还有其他船在下方且距离更远。例如，o006的y是95.01，比o001的63.91大，所以应该在下方。查看V中的边，o001与o006的关系是“left”，没有“below”边，但根据坐标，o006的y更大，所以可能属于下方。不过，根据V中的边，只有存在“below”关系的才被考虑吗？根据问题描述，如果问题要求限定方位时，使用候选中心到地标框的最短欧氏距离，并且若有对应距离边可直接读取。如果没有对应的边，可能需要计算。但用户的问题中是否要求必须有边呢？\n\n根据问题中的说明：“若有对应距离边，可直接读取。仅当问题要求时按指定顺序返回。”这里的问题没有明确要求必须使用边，所以可能需要根据坐标计算所有在下方的船的距离。但用户可能希望使用提供的边信息。例如，o005和o007有“below”边，而其他可能没有。所以可能只考虑这两个。但o006的y坐标更高，但没有“below”边，所以可能不被视为在下方。因此，最远的是o007。\n"
+        },
+        "stop_reason": null
+      }
+    ],
+    "created": 1795356954,
+    "model": "qwen3-32b",
+    "object": "chat.completion",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "completion_tokens": 936,
+      "prompt_tokens": 3884,
+      "total_tokens": 4820,
+      "completion_tokens_details": null,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null
+  },
+  "generation": {
+    "elapsed_seconds": 41.945,
+    "completed_at_utc": "2026-11-22T14:16:35.176919+00:00",
+    "response_id": "chatcmpl-e7b20983a2254cf49437b50697dd06f9",
+    "usage": {
+      "completion_tokens": 936,
+      "prompt_tokens": 3884,
+      "total_tokens": 4820,
+      "completion_tokens_details": null,
+      "prompt_tokens_details": null
+    },
+    "finish_reason": "stop"
+  },
+  "prediction": {
+    "sample_id": "dior-21994-distance_top_k",
+    "status": "valid",
+    "target_ids": [
+      "o007"
+    ],
+    "extracted_objects": [
+      {
+        "id": "o007",
+        "category": "船",
+        "bbox": [
+          627.492431640625,
+          66.34788513183594,
+          678.1749267578125,
+          169.6973114013672
+        ],
+        "center": [
+          652.8336791992188,
+          118.02259826660156
+        ]
+      }
+    ],
+    "error": null
+  },
+  "evaluation": {
+    "sample_id": "dior-21994-distance_top_k",
+    "thinking_enabled": true,
+    "reasoning_present": true,
+    "reasoning_characters": 1315,
+    "finish_reason": "stop",
+    "strict_final_json_valid": true,
+    "answer_parse_method": "strict final-content JSON",
+    "thinking_target_ids": [
+      "o007"
+    ],
+    "thinking_answer_set_correct": true,
+    "expected_graph_target_ids": [
+      "o007"
+    ],
+    "comparison": {
+      "sample_id": "dior-21994-distance_top_k",
+      "question": "找到最上方那艘船的下方最远的一艘船。",
+      "status": "valid",
+      "pred_target_ids": [
+        "o007"
+      ],
+      "predicted_objects": [
+        {
+          "id": "o007",
+          "category": "船",
+          "bbox": [
+            627.492431640625,
+            66.34788513183594,
+            678.1749267578125,
+            169.6973114013672
+          ]
+        }
+      ],
+      "predicted_count": 1,
+      "gold_count": 1,
+      "gold_answer": {
+        "text": "边界框为[631, 71, 668, 165]。",
+        "count": 1,
+        "objects": [
+          {
+            "category": "ship",
+            "bbox": [
+              631,
+              71,
+              668,
+              165
+            ]
+          }
+        ]
+      },
+      "matches": [
+        {
+          "pred_index": 0,
+          "gold_index": 0,
+          "iou": 0.6639930297785983
+        }
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "answer_set_correct": true,
+      "count_correct": true,
+      "graph_answer_coverage": {
+        "matched_gold_objects": 1,
+        "gold_objects": 1,
+        "recall": 1.0,
+        "all_gold_answer_nodes_available": true,
+        "matches": [
+          {
+            "graph_index": 6,
+            "gold_index": 0,
+            "iou": 0.6639930297785983
+          }
+        ],
+        "scope": "answer_node_availability_only_not_solvability"
+      },
+      "reason": "answer_set_matched"
+    },
+    "metrics": {
+      "sample_count": 1,
+      "iou_threshold": 0.5,
+      "matching": "same_category_maximum_cardinality_then_total_iou_continuous_coordinates",
+      "valid_count": 1,
+      "null_count": 0,
+      "empty_count": 0,
+      "invalid_count": 0,
+      "status_counts": {
+        "abstained": 0,
+        "api_error": 0,
+        "context_error": 0,
+        "invalid_response": 0,
+        "valid": 1
+      },
+      "exact_set_correct_count": 1,
+      "exact_set_accuracy": 1.0,
+      "count_correct_count": 1,
+      "count_accuracy": 1.0,
+      "total_gold_objects": 1,
+      "total_predicted_objects": 1,
+      "micro": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "macro": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "graph_answer_coverage": {
+        "matched_gold_objects": 1,
+        "total_gold_objects": 1,
+        "answer_node_recall_upper_bound": 1.0,
+        "fully_covered_samples": 1,
+        "exact_set_accuracy_upper_bound": 1.0,
+        "zero_answer_coverage_samples": 0,
+        "scope": "answer_node_availability_only_not_solvability"
+      },
+      "scoring": {
+        "all_samples_retained": true,
+        "answer_order_ignored": true,
+        "zero_prediction_precision": 0.0,
+        "only_valid_responses_can_receive_true_positives": true
+      }
+    },
+    "baseline_no_think_target_ids": [
+      "o005"
+    ],
+    "baseline_no_think_comparison": {
+      "sample_id": "dior-21994-distance_top_k",
+      "question": "找到最上方那艘船的下方最远的一艘船。",
+      "status": "valid",
+      "pred_target_ids": [
+        "o005"
+      ],
+      "predicted_objects": [
+        {
+          "id": "o005",
+          "category": "船",
+          "bbox": [
+            539.507568359375,
+            70.8915786743164,
+            611.5531005859375,
+            245.68173217773438
+          ]
+        }
+      ],
+      "predicted_count": 1,
+      "gold_count": 1,
+      "gold_answer": {
+        "text": "边界框为[631, 71, 668, 165]。",
+        "count": 1,
+        "objects": [
+          {
+            "category": "ship",
+            "bbox": [
+              631,
+              71,
+              668,
+              165
+            ]
+          }
+        ]
+      },
+      "matches": [],
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "answer_set_correct": false,
+      "count_correct": true,
+      "graph_answer_coverage": {
+        "matched_gold_objects": 1,
+        "gold_objects": 1,
+        "recall": 1.0,
+        "all_gold_answer_nodes_available": true,
+        "matches": [
+          {
+            "graph_index": 6,
+            "gold_index": 0,
+            "iou": 0.6639930297785983
+          }
+        ],
+        "scope": "answer_node_availability_only_not_solvability"
+      },
+      "reason": "unmatched_predictions_or_gold_targets"
+    },
+    "usage": {
+      "completion_tokens": 936,
+      "prompt_tokens": 3884,
+      "total_tokens": 4820,
+      "completion_tokens_details": null,
+      "prompt_tokens_details": null
+    },
+    "sampling_parameters_equal_exp8": true,
+    "graph_rule_matches_gold": true,
+    "caveat": "One sampled center-enriched thinking run; historical baseline used no-think and different budgets/sampling",
+    "process_review": {
+      "method": "Manual inspection of saved external reasoning against unchanged system and V",
+      "reference_selection_correct": true,
+      "final_candidate_set_correct": true,
+      "uses_reference_ymax_consistently": false,
+      "distance_metric_correct": false,
+      "used_metric_for_ranking": "dist_center_px",
+      "required_metric": "candidate-to-reference dist_box_px",
+      "box_distance_direction_correct": false,
+      "note": "Mentions reverse box distances 317.88/405.79; then ranks by center distances. Both rankings yield o007."
+    }
+  },
+  "graph_rule_audit": {
+    "scope": "Post-generation audit, not input to LLM",
+    "question": "找到最上方那艘船的下方最远的一艘船。",
+    "reference_rule": "minimum ship center y",
+    "ship_candidates": [
+      {
+        "id": "o001",
+        "center": [
+          221.7083740234375,
+          63.91351890563965
+        ],
+        "bbox": [
+          204.09091186523438,
+          15.33071517944336,
+          239.32583618164062,
+          112.49632263183594
+        ]
+      },
+      {
+        "id": "o002",
+        "center": [
+          250.56492614746094,
+          79.99601554870605
+        ],
+        "bbox": [
+          230.52706909179688,
+          21.56454086303711,
+          270.602783203125,
+          138.427490234375
+        ]
+      },
+      {
+        "id": "o003",
+        "center": [
+          395.0661315917969,
+          101.2347297668457
+        ],
+        "bbox": [
+          370.24676513671875,
+          52.59857940673828,
+          419.885498046875,
+          149.87088012695312
+        ]
+      },
+      {
+        "id": "o004",
+        "center": [
+          419.80902099609375,
+          109.10648155212402
+        ],
+        "bbox": [
+          389.08172607421875,
+          54.43745040893555,
+          450.53631591796875,
+          163.7755126953125
+        ]
+      },
+      {
+        "id": "o005",
+        "center": [
+          575.5303344726562,
+          158.2866554260254
+        ],
+        "bbox": [
+          539.507568359375,
+          70.8915786743164,
+          611.5531005859375,
+          245.68173217773438
+        ]
+      },
+      {
+        "id": "o006",
+        "center": [
+          630.6585083007812,
+          95.01257514953613
+        ],
+        "bbox": [
+          600.4611206054688,
+          43.26700210571289,
+          660.8558959960938,
+          146.75814819335938
+        ]
+      },
+      {
+        "id": "o007",
+        "center": [
+          652.8336791992188,
+          118.02259826660156
+        ],
+        "bbox": [
+          627.492431640625,
+          66.34788513183594,
+          678.1749267578125,
+          169.6973114013672
+        ]
+      }
+    ],
+    "reference_id": "o001",
+    "reference_center": [
+      221.7083740234375,
+      63.91351890563965
+    ],
+    "reference_bbox": [
+      204.09091186523438,
+      15.33071517944336,
+      239.32583618164062,
+      112.49632263183594
+    ],
+    "spatial_filter": "ship center y > reference ymax",
+    "sort": "candidate-to-reference dist_box_px, descending; top 1",
+    "eligible_candidates": [
+      {
+        "id": "o007",
+        "center": [
+          652.8336791992188,
+          118.02259826660156
+        ],
+        "dist_box_px": 413.544769
+      },
+      {
+        "id": "o005",
+        "center": [
+          575.5303344726562,
+          158.2866554260254
+        ],
+        "dist_box_px": 339.308443
+      }
+    ],
+    "expected_target_ids": [
+      "o007"
+    ],
+    "graph_rule_matches_gold": true,
+    "rule_comparison": {
+      "sample_id": "dior-21994-distance_top_k",
+      "question": "找到最上方那艘船的下方最远的一艘船。",
+      "status": "valid",
+      "pred_target_ids": [
+        "o007"
+      ],
+      "predicted_objects": [
+        {
+          "id": "o007",
+          "category": "船",
+          "bbox": [
+            627.492431640625,
+            66.34788513183594,
+            678.1749267578125,
+            169.6973114013672
+          ]
+        }
+      ],
+      "predicted_count": 1,
+      "gold_count": 1,
+      "gold_answer": {
+        "text": "边界框为[631, 71, 668, 165]。",
+        "count": 1,
+        "objects": [
+          {
+            "category": "ship",
+            "bbox": [
+              631,
+              71,
+              668,
+              165
+            ]
+          }
+        ]
+      },
+      "matches": [
+        {
+          "pred_index": 0,
+          "gold_index": 0,
+          "iou": 0.6639930297785983
+        }
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "answer_set_correct": true,
+      "count_correct": true,
+      "graph_answer_coverage": {
+        "matched_gold_objects": 1,
+        "gold_objects": 1,
+        "recall": 1.0,
+        "all_gold_answer_nodes_available": true,
+        "matches": [
+          {
+            "graph_index": 6,
+            "gold_index": 0,
+            "iou": 0.6639930297785983
+          }
+        ],
+        "scope": "answer_node_availability_only_not_solvability"
+      },
+      "reason": "answer_set_matched"
+    }
+  },
+  "input_integrity": {
+    "passed": true,
+    "sample_id": "dior-21994-distance_top_k",
+    "source_modified_in_place": "/data/lz/pythonProjects/RS_Agent_MVP/output/runs/dior39_001/graph.jsonl",
+    "source_rows": 39,
+    "changed_rows": 1,
+    "other_rows_byte_identical": 38,
+    "before_sha256": "d14bb1806d7c90eb19bc42d48c5de1ab4569a3442572b347b2f216e6c8a30c21",
+    "after_sha256": "a5d56b3398c1c36246b7b9ec604c82bf2501de08dfbd7c66c4de621f6b2777da",
+    "source_backup": "/data/lz/pythonProjects/RS_Agent_MVP/results/exp9/graph_before_centers_39.jsonl",
+    "sample_graph_snapshot": "/data/lz/pythonProjects/RS_Agent_MVP/results/exp9/graph.jsonl",
+    "added_field": "center",
+    "format": "[cx,cy] in original image pixels",
+    "formula": "[(xmin+xmax)/2,(ymin+ymax)/2] without rounding",
+    "nodes_with_center": 7,
+    "edges": 129,
+    "removing_centers_restores_exact_original_user_content": true,
+    "system_and_question_and_bbox_and_edges_unchanged": true,
+    "previous_experiment_manifest_sha256": {
+      "exp2": "ea5c628918841d8f92f4e0fcc2e5741843cc7feed62462ada0262ff4a4d4ae8a",
+      "exp3": "d3046b2307180afbfb0e8ba94b64600a868118d0a0c0a8bbebc3beef9f960ef3",
+      "exp4": "013b46bf2739a7c1ca2ca4399a5995044674ff2d75b18fe8f7ff9a701fa200b1",
+      "exp5": "162dab0aff5d8dc72bc822c0d662853cb9e745b7b6ee313ace0760b96dee22e2",
+      "exp6": "f324817d8f9fb1ff4bf292d04c5b6f7590927bb573a8a0ebc8431a9a49610b6e",
+      "exp7": "89fa49ee477245e3bc189b248fe6dc8c6e3ead928a85e37e912faa9659803648",
+      "exp8": "97261e2fff019fa0400310c200a6a74a696e2d6c8abc865f002f8585d0356fb0"
+    }
+  },
+  "config": {
+    "sample_id": "dior-21994-distance_top_k",
+    "model_path": "/data/lz/models/Qwen3-32B",
+    "base_url": "http://127.0.0.1:18000/v1",
+    "input_tokens": 3884,
+    "max_model_len": 40960,
+    "reasoning_parser": "deepseek_r1",
+    "generation": {
+      "model": "qwen3-32b",
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "seed": 42,
+      "max_tokens": 11487,
+      "extra_body": {
+        "top_k": 20,
+        "min_p": 0,
+        "chat_template_kwargs": {
+          "enable_thinking": true
+        }
+      }
+    },
+    "sampling_parameters_equal_exp8": true,
+    "generation_settings_equal_exp8": true,
+    "output_budget_exp8": 11487,
+    "output_budget_exp9": 11487,
+    "output_budget_reason": "Retain exp8 output budget, bounded by the native context after preserving the complete graph",
+    "input_change_from_original_sample": "Added center=[cx,cy] to every node; no other message changes",
+    "gold_supplied_to_model": false,
+    "request_attempts_planned": 1,
+    "graph_source": "/data/lz/pythonProjects/RS_Agent_MVP/output/runs/dior39_001/graph.jsonl",
+    "graph_source_sha256": "a5d56b3398c1c36246b7b9ec604c82bf2501de08dfbd7c66c4de621f6b2777da",
+    "input_graph_sha256": "1e8011113573800906b13f22bab4148badf791aa256fd683298caae98ea1b6c7",
+    "interpretation": "Single center-enriched thinking run; historical no-think comparison changes multiple settings",
+    "source_sha256": {
+      "scripts/run_exp9_centers.py": "d535bb9fde1f0a3147f26e1569c98852ba69eb9d10770d53998738cb16ed6f76",
+      "src/rs_agent/evaluation.py": "0a4d040463f227e763dee4f9534d12cc9b1ce20cf00b193b47dcbae671f69e50"
+    }
+  },
+  "request_attempt": {
+    "started_at_utc": "2026-11-22T14:15:53.231358+00:00",
+    "attempt": 1,
+    "status": "completed",
+    "automatic_retries": 0,
+    "completed_at_utc": "2026-11-22T14:16:35.177074+00:00",
+    "response_id": "chatcmpl-e7b20983a2254cf49437b50697dd06f9"
+  },
+  "service_launch": {
+    "pid": 3911013,
+    "gpus": "0,1",
+    "port": 18000,
+    "max_model_len": 40960,
+    "gpu_memory_utilization": 0.95,
+    "reasoning_parser": "deepseek_r1",
+    "base_url": "http://127.0.0.1:18000/v1",
+    "model": "qwen3-32b",
+    "model_path": "/data/lz/models/Qwen3-32B",
+    "interpreter": "/data/wgq/anaconda3/envs/rs_agent/bin/python",
+    "log_path": "/data/lz/pythonProjects/RS_Agent_MVP/output/planner/server.log",
+    "started_at_utc": "2026-11-22T14:14:37.143782+00:00"
+  },
+  "service_shutdown": {
+    "target_pid": 3911013,
+    "model_path": "/data/lz/models/Qwen3-32B",
+    "port": 18000,
+    "gpus": "0,1",
+    "started_at_utc": "2026-11-22T14:16:55.880263+00:00",
+    "gpu_before": {
+      "returncode": 0,
+      "output": "0, 38429 MiB, 1898 MiB\n1, 38429 MiB, 1898 MiB",
+      "error": ""
+    },
+    "group_members_before": [
+      {
+        "pid": 3911013,
+        "state": "S",
+        "name": "python"
+      },
+      {
+        "pid": 3912035,
+        "state": "S",
+        "name": "python"
+      },
+      {
+        "pid": 3912036,
+        "state": "S",
+        "name": "python"
+      },
+      {
+        "pid": 3912670,
+        "state": "R",
+        "name": "python"
+      },
+      {
+        "pid": 3912671,
+        "state": "R",
+        "name": "python"
+      }
+    ],
+    "identity_verified": true,
+    "signal": "SIGTERM",
+    "group_members_after": [],
+    "port_closed": true,
+    "gpu_after": {
+      "returncode": 0,
+      "output": "0, 14 MiB, 40313 MiB\n1, 14 MiB, 40313 MiB",
+      "error": ""
+    },
+    "status": "stopped",
+    "stopped_at_utc": "2026-11-22T14:17:05.656282+00:00"
+  }
+}

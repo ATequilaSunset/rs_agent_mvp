@@ -1,0 +1,187 @@
+{
+  "scope": "Post-generation audit, not input to LLM",
+  "question": "找到最左侧那个港口右上方最远的两艘船。",
+  "reference_rule": "minimum harbor center x",
+  "harbor_candidates": [
+    {
+      "id": "o001",
+      "center": [
+        278.76556396484375,
+        523.609375
+      ],
+      "bbox": [
+        153.14004516601562,
+        462.6624755859375,
+        404.3910827636719,
+        584.5562744140625
+      ]
+    },
+    {
+      "id": "o002",
+      "center": [
+        325.883544921875,
+        176.5213851928711
+      ],
+      "bbox": [
+        136.5352783203125,
+        67.84562683105469,
+        515.2318115234375,
+        285.1971435546875
+      ]
+    },
+    {
+      "id": "o003",
+      "center": [
+        398.0287399291992,
+        675.361083984375
+      ],
+      "bbox": [
+        183.7873992919922,
+        594.8052978515625,
+        612.2700805664062,
+        755.9168701171875
+      ]
+    }
+  ],
+  "reference_id": "o001",
+  "reference_center": [
+    278.76556396484375,
+    523.609375
+  ],
+  "reference_bbox": [
+    153.14004516601562,
+    462.6624755859375,
+    404.3910827636719,
+    584.5562744140625
+  ],
+  "spatial_filter": "ship center x > reference xmax AND ship center y < reference ymin",
+  "sort": "candidate-to-reference dist_box_px, descending",
+  "eligible_candidates": [
+    {
+      "id": "o020",
+      "center": [
+        481.23602294921875,
+        103.1370620727539
+      ],
+      "dist_box_px": 367.646118
+    },
+    {
+      "id": "o018",
+      "center": [
+        445.71343994140625,
+        107.50700378417969
+      ],
+      "dist_box_px": 357.55132
+    },
+    {
+      "id": "o019",
+      "center": [
+        459.0664367675781,
+        208.12005615234375
+      ],
+      "dist_box_px": 260.348301
+    }
+  ],
+  "expected_target_ids": [
+    "o020",
+    "o018"
+  ],
+  "graph_rule_matches_gold": true,
+  "rule_comparison": {
+    "sample_id": "dior-15114-distance_top_k",
+    "question": "找到最左侧那个港口右上方最远的两艘船。",
+    "status": "valid",
+    "pred_target_ids": [
+      "o020",
+      "o018"
+    ],
+    "predicted_objects": [
+      {
+        "id": "o020",
+        "category": "船",
+        "bbox": [
+          459.0263366699219,
+          65.00308227539062,
+          503.4457092285156,
+          141.2710418701172
+        ]
+      },
+      {
+        "id": "o018",
+        "category": "船",
+        "bbox": [
+          426.5221252441406,
+          73.53829956054688,
+          464.9047546386719,
+          141.4757080078125
+        ]
+      }
+    ],
+    "predicted_count": 2,
+    "gold_count": 2,
+    "gold_answer": {
+      "text": "按距离从远到近，边界框分别为[465, 67, 495, 134]、[430, 77, 460, 144]。",
+      "count": 2,
+      "objects": [
+        {
+          "category": "ship",
+          "bbox": [
+            465,
+            67,
+            495,
+            134
+          ]
+        },
+        {
+          "category": "ship",
+          "bbox": [
+            430,
+            77,
+            460,
+            144
+          ]
+        }
+      ]
+    },
+    "matches": [
+      {
+        "pred_index": 0,
+        "gold_index": 0,
+        "iou": 0.5933097837060909
+      },
+      {
+        "pred_index": 1,
+        "gold_index": 1,
+        "iou": 0.7208432558484964
+      }
+    ],
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "answer_set_correct": true,
+    "count_correct": true,
+    "graph_answer_coverage": {
+      "matched_gold_objects": 2,
+      "gold_objects": 2,
+      "recall": 1.0,
+      "all_gold_answer_nodes_available": true,
+      "matches": [
+        {
+          "graph_index": 17,
+          "gold_index": 1,
+          "iou": 0.7208432558484964
+        },
+        {
+          "graph_index": 19,
+          "gold_index": 0,
+          "iou": 0.5933097837060909
+        }
+      ],
+      "scope": "answer_node_availability_only_not_solvability"
+    },
+    "reason": "answer_set_matched"
+  }
+}

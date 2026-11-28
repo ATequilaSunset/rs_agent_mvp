@@ -1,0 +1,73 @@
+{
+  "sample_id": "dior-center-17162",
+  "image_id": "17162",
+  "question": "找到最上方那艘船上方最近的两辆车。",
+  "task_type": "directional_distance_top_k",
+  "answer": {
+    "target_ids": [
+      "o004",
+      "o003"
+    ],
+    "count": 2,
+    "objects": [
+      {
+        "id": "o004",
+        "category": "vehicle",
+        "bbox": [
+          232.0,
+          265.0,
+          291.0,
+          324.0
+        ],
+        "center": [
+          261.5,
+          294.5
+        ]
+      },
+      {
+        "id": "o003",
+        "category": "vehicle",
+        "bbox": [
+          211.0,
+          223.0,
+          266.0,
+          285.0
+        ],
+        "center": [
+          238.5,
+          254.0
+        ]
+      }
+    ],
+    "text": "按距离从近到远，边界框为[232,265,291,324]、[211,223,266,285]。"
+  },
+  "reference": {
+    "id": "o001",
+    "category": "ship",
+    "bbox": [
+      393.0,
+      306.0,
+      752.0,
+      551.0
+    ],
+    "center": [
+      572.5,
+      428.5
+    ],
+    "query_description": "top"
+  },
+  "selection_rule": {
+    "geometry_semantics": "center_v1",
+    "direction": "above",
+    "candidate_category": "vehicle",
+    "distance_metric": "center_to_center_euclidean_px",
+    "rank": "nearest",
+    "top_k": 2,
+    "exclude_reference_itself": true
+  },
+  "sources": {
+    "image": "/data/lz/DIOR/JPEGImages-test/17162.jpg",
+    "annotation": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/17162.xml",
+    "split": "DIOR native test"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "task_id": "dior_center_relative_50",
+  "version": "1.0.0",
+  "geometry_semantics": "center_v1",
+  "coordinates": "original HBB pixels, x right/y down; no index conversion",
+  "center_formula": "[(xmin+xmax)/2,(ymin+ymax)/2]",
+  "direction_inequalities": {
+    "left": "cx<ref_cx",
+    "right": "cx>ref_cx",
+    "above": "cy<ref_cy",
+    "below": "cy>ref_cy",
+    "diagonals": "logical AND of both center comparisons"
+  },
+  "distance_metric": "Euclidean center-to-center, unrounded for sorting",
+  "cardinal_semantics": "half-plane; other axis unrestricted",
+  "reference_extrema": "center min/max; near ties rejected during curation",
+  "containment_tasks": false,
+  "distance_task_order": "nearest ascending; farthest descending",
+  "all_matching_task_order": "XML/E order",
+  "missing_or_ambiguous": "target_ids:null; never invent objects",
+  "quality_thresholds_are_selection_filters_not_relation_definition": true,
+  "input_variants": {
+    "graph.jsonl": "all E; all candidate-category -> query-resolved reference relations, no direction or distance/topk prescreening",
+    "full_graphs.jsonl": "all E and all ordered-pair center relationships"
+  },
+  "prompt_excluded": [
+    "answer labels",
+    "reference_id labels",
+    "eligibility flags",
+    "selection task metadata",
+    "curation margins",
+    "source XML and images",
+    "old generated gold or detector predictions"
+  ],
+  "legacy_geometry_warning": "Prior center-to-reference-box direction and dist_box_px rules are incompatible. Do not attach legacy KB unchanged.",
+  "protocol_version": "1.0.0",
+  "dataset_version": "1.0.1"
+}

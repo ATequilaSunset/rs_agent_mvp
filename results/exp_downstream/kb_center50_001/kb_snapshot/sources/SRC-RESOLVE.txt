@@ -1,0 +1,40 @@
+# dataset/DIOR_center_relative_50/validate_dataset.py:17-21 :: LABELS
+LABELS={'飞机':'airplane','车':'vehicle','船':'ship','棒球场':'baseballfield','篮球场':'basketballcourt',
+        '网球场':'tenniscourt','储罐':'storagetank','风力发电机':'windmill','桥梁':'bridge',
+        '烟囱':'chimney','水坝':'dam','田径场':'groundtrackfield','立交桥':'overpass','体育场':'stadium',
+        '机场':'airport','高速公路服务区':'expressway-service-area','高速公路收费站':'expressway-toll-station',
+        '高尔夫球场':'golffield','港口':'harbor','火车站':'trainstation'}
+
+# dataset/DIOR_center_relative_50/validate_dataset.py:22-22 :: DIRECTION
+DIRECTION=r'左上方|右上方|左下方|右下方|左侧|右侧|上方|下方'
+
+# dataset/DIOR_center_relative_50/validate_dataset.py:30-57 :: resolve
+def resolve(query,nodes,return_details=False):
+    pure=re.fullmatch(r'标出(.+?)('+DIRECTION+r')的所有(.+)。',query)
+    distance=re.fullmatch(r'找到(?:图中)?(.+?)('+DIRECTION+r')(?:、距离这(辆|艘|架|座|块|个|台|处)(.+?))?(最近|最远)的([一两三])(?:辆|艘|架|座|块|个|台|处)(.+)。',query)
+    repeated_unit=repeated_category=None
+    if pure:refterm,direction,target=pure.groups();rank=None;k=None
+    else:
+        assert distance,query
+        refterm,direction,repeated_unit,repeated_category,rank,number,target=distance.groups();k={'一':1,'两':2,'三':3}[number]
+    match=re.fullmatch(r'(最上方|最下方|最左侧|最右侧)?那(辆|艘|架|座|块|个|台|处)(.+)',refterm)
+    assert match,refterm
+    extreme,refunit,refcat=match.groups()
+    if repeated_category is not None:assert (repeated_unit,repeated_category)==(refunit,refcat),'Distance phrase refers to a different category or object type.'
+    refs=[n for n in nodes if n['category']==refcat]
+    if extreme:
+        axis=1 if extreme in ['最上方','最下方'] else 0
+        scores=[n['center'][axis] for n in refs];best=(min if extreme in ['最上方','最左侧'] else max)(scores)
+        refs=[n for n in refs if n['center'][axis]==best]
+    assert len(refs)==1,(query,refs)
+    ref=refs[0];candidates=[n for n in nodes if n['category']==target and n['id']!=ref['id']]
+    def eligible(n):
+        x,y=n['center'];rx,ry=ref['center']
+        return (('左' not in direction or x<rx) and ('右' not in direction or x>rx)
+                and ('上' not in direction or y<ry) and ('下' not in direction or y>ry))
+    filtered=[n for n in candidates if eligible(n)]
+    if rank:filtered.sort(key=lambda n:(n['center'][0]-ref['center'][0])**2+(n['center'][1]-ref['center'][1])**2,reverse=rank=='最远');filtered=filtered[:k]
+    result=(ref,candidates,[n['id'] for n in filtered])
+    if return_details:return (*result,{'direction':direction,'rank':rank,'top_k':k,'reference_category':refcat,'target_category':target})
+    return result
+

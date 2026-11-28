@@ -1,0 +1,88 @@
+{
+  "sample_id": "dior-center-23241",
+  "image_id": "23241",
+  "question": "找到那座体育场左侧最近的三座桥梁。",
+  "task_type": "directional_distance_top_k",
+  "answer": {
+    "target_ids": [
+      "o010",
+      "o004",
+      "o005"
+    ],
+    "count": 3,
+    "objects": [
+      {
+        "id": "o010",
+        "category": "bridge",
+        "bbox": [
+          220.0,
+          694.0,
+          250.0,
+          713.0
+        ],
+        "center": [
+          235.0,
+          703.5
+        ]
+      },
+      {
+        "id": "o004",
+        "category": "bridge",
+        "bbox": [
+          200.0,
+          385.0,
+          253.0,
+          412.0
+        ],
+        "center": [
+          226.5,
+          398.5
+        ]
+      },
+      {
+        "id": "o005",
+        "category": "bridge",
+        "bbox": [
+          147.0,
+          196.0,
+          172.0,
+          219.0
+        ],
+        "center": [
+          159.5,
+          207.5
+        ]
+      }
+    ],
+    "text": "按距离从近到远，边界框为[220,694,250,713]、[200,385,253,412]、[147,196,172,219]。"
+  },
+  "reference": {
+    "id": "o001",
+    "category": "stadium",
+    "bbox": [
+      260.0,
+      527.0,
+      380.0,
+      667.0
+    ],
+    "center": [
+      320.0,
+      597.0
+    ],
+    "query_description": "unique"
+  },
+  "selection_rule": {
+    "geometry_semantics": "center_v1",
+    "direction": "left",
+    "candidate_category": "bridge",
+    "distance_metric": "center_to_center_euclidean_px",
+    "rank": "nearest",
+    "top_k": 3,
+    "exclude_reference_itself": true
+  },
+  "sources": {
+    "image": "/data/lz/DIOR/JPEGImages-test/23241.jpg",
+    "annotation": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/23241.xml",
+    "split": "DIOR native test"
+  }
+}

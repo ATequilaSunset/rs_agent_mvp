@@ -1,0 +1,165 @@
+{
+  "sequence": 10,
+  "sample_id": "dior-16177-distance_top_k",
+  "image_id": "16177",
+  "cohort": "new_focused",
+  "cohort_label": "未做专项下游对照",
+  "historical_end_to_end_exposure": true,
+  "group": "multiple_objects_multiple_classes",
+  "group_label": "多类别",
+  "question": "找到最上方那个篮球场（并列时选最左侧的）左侧最远的三块网球场。",
+  "object_count": 11,
+  "candidate_count_excluding_reference": 8,
+  "distance": "farthest",
+  "distance_label": "最远",
+  "top_k": 3,
+  "directional": true,
+  "landmark": {
+    "category": "basketballcourt",
+    "bbox": [
+      272,
+      89,
+      344,
+      210
+    ],
+    "description": "图中最上方的篮球场（按标注框中心点判定；若并列，取其中最左侧者）。"
+  },
+  "reference_xml_ids": [
+    "o011"
+  ],
+  "answer": {
+    "text": "按距离从远到近，边界框分别为[42, 430, 94, 541]、[111, 430, 163, 541]、[179, 429, 231, 540]。",
+    "count": 3,
+    "objects": [
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          42,
+          430,
+          94,
+          541
+        ]
+      },
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          111,
+          430,
+          163,
+          541
+        ]
+      },
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          179,
+          429,
+          231,
+          540
+        ]
+      }
+    ]
+  },
+  "answer_xml_ids": [
+    "o005",
+    "o004",
+    "o003"
+  ],
+  "selection_rule": {
+    "candidate_category": "tenniscourt",
+    "spatial_filter": "网球场中心点的x坐标小于地标框的xmin。候选集合排除地标自身。",
+    "distance_metric": "网球场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选网球场按距离从大到小排序，选取最远的三块。",
+    "top_k": 3
+  },
+  "actual_image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "xml_size": {
+    "width": 800,
+    "height": 800
+  },
+  "review_flags": [
+    "问题含显式并列条件，当前投影器需核查语法支持"
+  ],
+  "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/16177.json",
+  "source_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/16177.jpg",
+  "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/16177.xml",
+  "offline_geometry_audit": {
+    "image_id": "16177",
+    "query": "找到最上方那个篮球场（并列时选最左侧的）左侧最远的三块网球场。",
+    "node_count": 11,
+    "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/16177.json",
+    "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/16177.xml",
+    "reference_exact_xml_matches": [
+      "o011"
+    ],
+    "answer_exact_xml_matches": [
+      [
+        "o005"
+      ],
+      [
+        "o004"
+      ],
+      [
+        "o003"
+      ]
+    ],
+    "gold_ids_in_answer_order": [
+      "o005",
+      "o004",
+      "o003"
+    ],
+    "projector_supported": false,
+    "projector_error": "Nested or unsupported relationship clause",
+    "candidate_count": 8,
+    "eligible_count": 6,
+    "metric": "dist_box_px",
+    "oracle_ids": [
+      "o005",
+      "o004",
+      "o003"
+    ],
+    "oracle_set_matches_gold": true,
+    "oracle_order_matches_gold": true,
+    "top_k": 3,
+    "ranked_distance_excerpt": [
+      {
+        "id": "o005",
+        "distance": 342.806432262
+      },
+      {
+        "id": "o004",
+        "distance": 306.798386567
+      },
+      {
+        "id": "o003",
+        "distance": 282.558401043
+      },
+      {
+        "id": "o001",
+        "distance": 229.645923108
+      }
+    ],
+    "top_k_cutoff_gap_px": 52.912477935,
+    "reference_primary_extremum_tied_ids": [
+      "o010",
+      "o011"
+    ],
+    "query_extremum_reference_matches_gold": true,
+    "issues": [
+      "current_query_projector_unsupported"
+    ]
+  },
+  "source_sha256": {
+    "gold": "10a118a6c8d4b5cca3c4ffea1d10ae1a05410072bb7077f44072203f280f33ba",
+    "image": "28b816e0984296a91a5063d2f2eb147588e2da361e22f076959057c04689571d",
+    "xml": "de25caebef351cba32c8b79e582e042038e90c2bb58753c6b2cc144a12838a22"
+  },
+  "all_xml_objects_preserved": true,
+  "image_pixels_modified": false,
+  "model_prediction": null,
+  "manual_review_status": "pending",
+  "review_image": "cases/dior-16177-distance_top_k/review.png"
+}

@@ -1,0 +1,52 @@
+{
+  "sample_id": "dior-17147-distance_top_k",
+  "image_id": "17147",
+  "image": "17147.jpg",
+  "image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "question": "找到距离那辆车最远的一块棒球场。",
+  "answer": {
+    "text": "边界框为[479, 22, 626, 170]。",
+    "count": 1,
+    "objects": [
+      {
+        "category": "baseballfield",
+        "bbox": [
+          479,
+          22,
+          626,
+          170
+        ]
+      }
+    ]
+  },
+  "landmark": {
+    "category": "vehicle",
+    "bbox": [
+      456,
+      480,
+      464,
+      498
+    ],
+    "description": "图中唯一的车。"
+  },
+  "coordinate_system": {
+    "bbox_format": "[xmin, ymin, xmax, ymax]",
+    "unit": "pixel",
+    "description": "以图像左上角为参考，x向右、y向下；边界框原样沿用源XML坐标，未进行归一化或索引转换。"
+  },
+  "selection_rule": {
+    "candidate_category": "baseballfield",
+    "spatial_filter": "在图中全部已标注棒球场中搜索，不限制相对方向。候选集合排除地标自身。",
+    "distance_metric": "棒球场标注框中心到地标标注框中心的欧氏距离，单位为像素。",
+    "selection": "将候选棒球场按距离从大到小排序，选取最远的一块。",
+    "top_k": 1
+  },
+  "sources": {
+    "original_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/17147.jpg",
+    "visualization": "/data/lz/DIOR/samples_650/vis_650_category/test/multiple_objects_multiple_classes/17147.jpg",
+    "annotation": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/17147.xml"
+  }
+}

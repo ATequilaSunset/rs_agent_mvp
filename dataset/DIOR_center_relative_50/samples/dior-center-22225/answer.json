@@ -1,0 +1,88 @@
+{
+  "sample_id": "dior-center-22225",
+  "image_id": "22225",
+  "question": "找到那个篮球场右侧最远的三艘船。",
+  "task_type": "directional_distance_top_k",
+  "answer": {
+    "target_ids": [
+      "o005",
+      "o004",
+      "o003"
+    ],
+    "count": 3,
+    "objects": [
+      {
+        "id": "o005",
+        "category": "ship",
+        "bbox": [
+          675.0,
+          493.0,
+          723.0,
+          646.0
+        ],
+        "center": [
+          699.0,
+          569.5
+        ]
+      },
+      {
+        "id": "o004",
+        "category": "ship",
+        "bbox": [
+          612.0,
+          500.0,
+          659.0,
+          661.0
+        ],
+        "center": [
+          635.5,
+          580.5
+        ]
+      },
+      {
+        "id": "o003",
+        "category": "ship",
+        "bbox": [
+          543.0,
+          463.0,
+          582.0,
+          592.0
+        ],
+        "center": [
+          562.5,
+          527.5
+        ]
+      }
+    ],
+    "text": "按距离从远到近，边界框为[675,493,723,646]、[612,500,659,661]、[543,463,582,592]。"
+  },
+  "reference": {
+    "id": "o011",
+    "category": "basketballcourt",
+    "bbox": [
+      263.0,
+      517.0,
+      293.0,
+      555.0
+    ],
+    "center": [
+      278.0,
+      536.0
+    ],
+    "query_description": "unique"
+  },
+  "selection_rule": {
+    "geometry_semantics": "center_v1",
+    "direction": "right",
+    "candidate_category": "ship",
+    "distance_metric": "center_to_center_euclidean_px",
+    "rank": "farthest",
+    "top_k": 3,
+    "exclude_reference_itself": true
+  },
+  "sources": {
+    "image": "/data/lz/DIOR/JPEGImages-test/22225.jpg",
+    "annotation": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/22225.xml",
+    "split": "DIOR native test"
+  }
+}

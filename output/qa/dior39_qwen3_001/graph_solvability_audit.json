@@ -1,0 +1,1227 @@
+{
+  "summary": {
+    "audited_fully_covered_count": 19,
+    "reason_counts": {
+      "reference_category_missing": 5,
+      "graph_solvable": 9,
+      "geometry_filter_displaces_answer": 1,
+      "reference_selector_changed": 1,
+      "candidate_ranking_displaces_answer": 1,
+      "reference_missing_or_mislocalized": 2
+    },
+    "graph_solvable": 9,
+    "pure_llm_wrong_among_solvable": 7,
+    "llm_correct_among_solvable": 2,
+    "llm_correct_despite_graph_failure": 3
+  },
+  "rows": [
+    {
+      "sample_id": "dior-12746-distance_top_k",
+      "question": "找到那辆车左上方最远的一块棒球场。",
+      "reference_category_from_question": "车",
+      "reference_selector": "unique",
+      "reference_candidate_ids": [],
+      "llm_correct": true,
+      "llm_ids": [
+        "o002"
+      ],
+      "reason": "reference_category_missing",
+      "graph_solvable": false
+    },
+    {
+      "sample_id": "dior-12995-distance_top_k",
+      "question": "找到最上方那架飞机左下方最近的两架飞机。",
+      "reference_category_from_question": "飞机",
+      "reference_selector": "最上方",
+      "reference_candidate_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004",
+        "o005",
+        "o006",
+        "o007",
+        "o008",
+        "o009",
+        "o010",
+        "o011"
+      ],
+      "llm_correct": false,
+      "llm_ids": [
+        "o005",
+        "o006"
+      ],
+      "selected_reference": {
+        "id": "o006",
+        "category": "飞机",
+        "bbox": [
+          169.4525909423828,
+          0.0,
+          227.85093688964844,
+          47.31034851074219
+        ]
+      },
+      "reference_category_matches_gold": true,
+      "selected_reference_iou": 0.9114214741273953,
+      "correct_reference_available_for_validation": true,
+      "correct_reference_ids_for_validation": [
+        "o006"
+      ],
+      "graph_candidate_ranking": [
+        {
+          "id": "o002",
+          "distance": 67.86774104523678,
+          "bbox": [
+            108.89361572265625,
+            80.48292541503906,
+            150.9954376220703,
+            124.50340270996094
+          ]
+        },
+        {
+          "id": "o001",
+          "distance": 106.92241267705094,
+          "bbox": [
+            56.76248550415039,
+            80.18894958496094,
+            101.49038696289062,
+            128.8623046875
+          ]
+        },
+        {
+          "id": "o003",
+          "distance": 118.28296647122666,
+          "bbox": [
+            108.95038604736328,
+            137.97122192382812,
+            152.97105407714844,
+            180.3388671875
+          ]
+        }
+      ],
+      "rule_ids": [
+        "o002",
+        "o001"
+      ],
+      "rule_matches_gold": true,
+      "graph_solvable": true,
+      "llm_equals_rule_set": false,
+      "matched_gold_answer_ids": [
+        "o001",
+        "o002"
+      ],
+      "answer_nodes_passing_filter": [
+        "o001",
+        "o002"
+      ],
+      "reason": "graph_solvable",
+      "selected_candidate_annotation_validation": [
+        {
+          "id": "o002",
+          "best_iou_full_annotation": 0.7785933574680312,
+          "is_gold_answer_match": true
+        },
+        {
+          "id": "o001",
+          "best_iou_full_annotation": 0.66328074076249,
+          "is_gold_answer_match": true
+        }
+      ]
+    },
+    {
+      "sample_id": "dior-15114-distance_top_k",
+      "question": "找到最左侧那个港口右上方最远的两艘船。",
+      "reference_category_from_question": "港口",
+      "reference_selector": "最左侧",
+      "reference_candidate_ids": [
+        "o001",
+        "o002",
+        "o003"
+      ],
+      "llm_correct": false,
+      "llm_ids": [
+        "o008",
+        "o012"
+      ],
+      "selected_reference": {
+        "id": "o001",
+        "category": "港口",
+        "bbox": [
+          153.14004516601562,
+          462.6624755859375,
+          404.3910827636719,
+          584.5562744140625
+        ]
+      },
+      "reference_category_matches_gold": true,
+      "selected_reference_iou": 0.8262227928885011,
+      "correct_reference_available_for_validation": true,
+      "correct_reference_ids_for_validation": [
+        "o001"
+      ],
+      "graph_candidate_ranking": [
+        {
+          "id": "o020",
+          "distance": 367.64611761032637,
+          "bbox": [
+            459.0263366699219,
+            65.00308227539062,
+            503.4457092285156,
+            141.2710418701172
+          ]
+        },
+        {
+          "id": "o018",
+          "distance": 357.5513198877239,
+          "bbox": [
+            426.5221252441406,
+            73.53829956054688,
+            464.9047546386719,
+            141.4757080078125
+          ]
+        },
+        {
+          "id": "o019",
+          "distance": 260.3483006024046,
+          "bbox": [
+            439.53338623046875,
+            171.44549560546875,
+            478.5994873046875,
+            244.79461669921875
+          ]
+        }
+      ],
+      "rule_ids": [
+        "o020",
+        "o018"
+      ],
+      "rule_matches_gold": true,
+      "graph_solvable": true,
+      "llm_equals_rule_set": false,
+      "matched_gold_answer_ids": [
+        "o018",
+        "o020"
+      ],
+      "answer_nodes_passing_filter": [
+        "o018",
+        "o020"
+      ],
+      "reason": "graph_solvable",
+      "selected_candidate_annotation_validation": [
+        {
+          "id": "o020",
+          "best_iou_full_annotation": 0.5933097837060909,
+          "is_gold_answer_match": true
+        },
+        {
+          "id": "o018",
+          "best_iou_full_annotation": 0.7208432558484964,
+          "is_gold_answer_match": true
+        }
+      ]
+    },
+    {
+      "sample_id": "dior-15972-distance_top_k",
+      "question": "找到体育场上方最远的三块网球场。",
+      "reference_category_from_question": "体育场",
+      "reference_selector": "unique",
+      "reference_candidate_ids": [],
+      "llm_correct": false,
+      "llm_ids": null,
+      "reason": "reference_category_missing",
+      "graph_solvable": false
+    },
+    {
+      "sample_id": "dior-16177-distance_top_k",
+      "question": "找到最上方那个篮球场（并列时选最左侧的）左侧最远的三块网球场。",
+      "reference_category_from_question": "篮球场",
+      "reference_selector": "最上方",
+      "reference_candidate_ids": [
+        "o001",
+        "o002",
+        "o003"
+      ],
+      "llm_correct": false,
+      "llm_ids": [
+        "o004",
+        "o006",
+        "o008"
+      ],
+      "selected_reference": {
+        "id": "o002",
+        "category": "篮球场",
+        "bbox": [
+          270.52996826171875,
+          89.49107360839844,
+          344.99072265625,
+          213.0267791748047
+        ]
+      },
+      "reference_category_matches_gold": true,
+      "selected_reference_iou": 0.9396489808019416,
+      "correct_reference_available_for_validation": true,
+      "correct_reference_ids_for_validation": [
+        "o002"
+      ],
+      "graph_candidate_ranking": [
+        {
+          "id": "o005",
+          "distance": 340.04291282225836,
+          "bbox": [
+            41.9779167175293,
+            430.2371520996094,
+            95.8442153930664,
+            543.4622802734375
+          ]
+        },
+        {
+          "id": "o007",
+          "distance": 304.2354666390535,
+          "bbox": [
+            110.10486602783203,
+            429.79180908203125,
+            163.8637237548828,
+            542.9783935546875
+          ]
+        },
+        {
+          "id": "o009",
+          "distance": 280.71556995595023,
+          "bbox": [
+            178.7952880859375,
+            429.4570617675781,
+            232.30206298828125,
+            542.7783813476562
+          ]
+        },
+        {
+          "id": "o004",
+          "distance": 226.98390821278835,
+          "bbox": [
+            40.806182861328125,
+            258.0028991699219,
+            94.16998291015625,
+            370.9859924316406
+          ]
+        },
+        {
+          "id": "o006",
+          "distance": 168.53264406648788,
+          "bbox": [
+            109.02117919921875,
+            257.419677734375,
+            161.97650146484375,
+            370.3251953125
+          ]
+        },
+        {
+          "id": "o008",
+          "distance": 120.35807591457896,
+          "bbox": [
+            177.0615692138672,
+            256.7447509765625,
+            230.9271697998047,
+            369.89874267578125
+          ]
+        }
+      ],
+      "rule_ids": [
+        "o005",
+        "o007",
+        "o009"
+      ],
+      "rule_matches_gold": true,
+      "graph_solvable": true,
+      "llm_equals_rule_set": false,
+      "matched_gold_answer_ids": [
+        "o005",
+        "o007",
+        "o009"
+      ],
+      "answer_nodes_passing_filter": [
+        "o005",
+        "o007",
+        "o009"
+      ],
+      "reason": "graph_solvable",
+      "selected_candidate_annotation_validation": [
+        {
+          "id": "o005",
+          "best_iou_full_annotation": 0.9424542265671007,
+          "is_gold_answer_match": true
+        },
+        {
+          "id": "o007",
+          "best_iou_full_annotation": 0.9485961013185482,
+          "is_gold_answer_match": true
+        },
+        {
+          "id": "o009",
+          "best_iou_full_annotation": 0.9443107932450441,
+          "is_gold_answer_match": true
+        }
+      ]
+    },
+    {
+      "sample_id": "dior-17147-distance_top_k",
+      "question": "找到距离那辆车最远的一块棒球场。",
+      "reference_category_from_question": "车",
+      "reference_selector": "unique",
+      "reference_candidate_ids": [],
+      "llm_correct": false,
+      "llm_ids": null,
+      "reason": "reference_category_missing",
+      "graph_solvable": false
+    },
+    {
+      "sample_id": "dior-18001-distance_top_k",
+      "question": "找到最上方那个篮球场下方最近的一块网球场。",
+      "reference_category_from_question": "篮球场",
+      "reference_selector": "最上方",
+      "reference_candidate_ids": [
+        "o001",
+        "o002"
+      ],
+      "llm_correct": false,
+      "llm_ids": [
+        "o004"
+      ],
+      "selected_reference": {
+        "id": "o001",
+        "category": "篮球场",
+        "bbox": [
+          415.9632568359375,
+          204.9248046875,
+          528.7830810546875,
+          386.38934326171875
+        ]
+      },
+      "reference_category_matches_gold": true,
+      "selected_reference_iou": 0.9583448549040188,
+      "correct_reference_available_for_validation": true,
+      "correct_reference_ids_for_validation": [
+        "o001"
+      ],
+      "graph_candidate_ranking": [
+        {
+          "id": "o006",
+          "distance": 113.39148936430753,
+          "bbox": [
+            303.1224670410156,
+            390.73931884765625,
+            385.4768981933594,
+            557.7887573242188
+          ]
+        },
+        {
+          "id": "o004",
+          "distance": 194.89613774542576,
+          "bbox": [
+            202.41688537597656,
+            393.1946105957031,
+            285.0140075683594,
+            561.95947265625
+          ]
+        }
+      ],
+      "rule_ids": [
+        "o006"
+      ],
+      "rule_matches_gold": true,
+      "graph_solvable": true,
+      "llm_equals_rule_set": false,
+      "matched_gold_answer_ids": [
+        "o006"
+      ],
+      "answer_nodes_passing_filter": [
+        "o006"
+      ],
+      "reason": "graph_solvable",
+      "selected_candidate_annotation_validation": [
+        {
+          "id": "o006",
+          "best_iou_full_annotation": 0.9779290786550826,
+          "is_gold_answer_match": true
+        }
+      ]
+    },
+    {
+      "sample_id": "dior-18932-distance_top_k",
+      "question": "找到体育场左侧最近的一块田径场。",
+      "reference_category_from_question": "体育场",
+      "reference_selector": "unique",
+      "reference_candidate_ids": [],
+      "llm_correct": false,
+      "llm_ids": [
+        "o002"
+      ],
+      "reason": "reference_category_missing",
+      "graph_solvable": false
+    },
+    {
+      "sample_id": "dior-18977-distance_top_k",
+      "question": "找到田径场右上方最近的一块网球场。",
+      "reference_category_from_question": "田径场",
+      "reference_selector": "unique",
+      "reference_candidate_ids": [
+        "o001"
+      ],
+      "llm_correct": true,
+      "llm_ids": [
+        "o005"
+      ],
+      "selected_reference": {
+        "id": "o001",
+        "category": "田径场",
+        "bbox": [
+          2.2000958919525146,
+          419.1647033691406,
+          800.0,
+          767.489990234375
+        ]
+      },
+      "reference_category_matches_gold": true,
+      "selected_reference_iou": 0.928381586039316,
+      "correct_reference_available_for_validation": true,
+      "correct_reference_ids_for_validation": [
+        "o001"
+      ],
+      "graph_candidate_ranking": [],
+      "rule_ids": [],
+      "rule_matches_gold": false,
+      "graph_solvable": false,
+      "llm_equals_rule_set": false,
+      "matched_gold_answer_ids": [
+        "o005"
+      ],
+      "answer_nodes_passing_filter": [],
+      "reason": "geometry_filter_displaces_answer",
+      "selected_candidate_annotation_validation": []
+    },
+    {
+      "sample_id": "dior-20266-distance_top_k",
+      "question": "找到最上方那艘船右下方最近的一艘船。",
+      "reference_category_from_question": "船",
+      "reference_selector": "最上方",
+      "reference_candidate_ids": [
+        "o003",
+        "o004",
+        "o005",
+        "o006",
+        "o007",
+        "o008",
+        "o009"
+      ],
+      "llm_correct": true,
+      "llm_ids": [
+        "o007"
+      ],
+      "selected_reference": {
+        "id": "o006",
+        "category": "船",
+        "bbox": [
+          490.50677490234375,
+          182.72003173828125,
+          536.4172973632812,
+          214.90643310546875
+        ]
+      },
+      "reference_category_matches_gold": true,
+      "selected_reference_iou": 0.0,
+      "correct_reference_available_for_validation": true,
+      "correct_reference_ids_for_validation": [
+        "o004"
+      ],
+      "graph_candidate_ranking": [
+        {
+          "id": "o009",
+          "distance": 60.71993239151948,
+          "bbox": [
+            558.6148681640625,
+            208.6667938232422,
+            631.434326171875,
+            252.9010467529297
+          ]
+        },
+        {
+          "id": "o008",
+          "distance": 314.79359150702015,
+          "bbox": [
+            426.42822265625,
+            367.0501708984375,
+            664.8818359375,
+            692.0787353515625
+          ]
+        }
+      ],
+      "rule_ids": [
+        "o009"
+      ],
+      "rule_matches_gold": false,
+      "graph_solvable": false,
+      "llm_equals_rule_set": false,
+      "matched_gold_answer_ids": [
+        "o007"
+      ],
+      "answer_nodes_passing_filter": [],
+      "reason": "reference_selector_changed",
+      "selected_candidate_annotation_validation": [
+        {
+          "id": "o009",
+          "best_iou_full_annotation": 0.0,
+          "is_gold_answer_match": false
+        }
+      ]
+    },
+    {
+      "sample_id": "dior-21481-distance_top_k",
+      "question": "找到立交桥的左上方最近的两块网球场。",
+      "reference_category_from_question": "立交桥",
+      "reference_selector": "unique",
+      "reference_candidate_ids": [],
+      "llm_correct": false,
+      "llm_ids": [
+        "o004",
+        "o005"
+      ],
+      "reason": "reference_category_missing",
+      "graph_solvable": false
+    },
+    {
+      "sample_id": "dior-21763-distance_top_k",
+      "question": "找到最上方那个港口的左下方最远的两处港口。",
+      "reference_category_from_question": "港口",
+      "reference_selector": "最上方",
+      "reference_candidate_ids": [
+        "o002",
+        "o003",
+        "o004",
+        "o005",
+        "o006",
+        "o007",
+        "o008",
+        "o009"
+      ],
+      "llm_correct": false,
+      "llm_ids": [
+        "o008",
+        "o009"
+      ],
+      "selected_reference": {
+        "id": "o009",
+        "category": "港口",
+        "bbox": [
+          440.7952575683594,
+          159.96763610839844,
+          509.3149108886719,
+          213.73292541503906
+        ]
+      },
+      "reference_category_matches_gold": true,
+      "selected_reference_iou": 0.7810390002279077,
+      "correct_reference_available_for_validation": true,
+      "correct_reference_ids_for_validation": [
+        "o009"
+      ],
+      "graph_candidate_ranking": [
+        {
+          "id": "o008",
+          "distance": 587.3208889685451,
+          "bbox": [
+            324.6719970703125,
+            786.959228515625,
+            368.88018798828125,
+            800.0
+          ]
+        },
+        {
+          "id": "o004",
+          "distance": 519.9571782577598,
+          "bbox": [
+            10.013775825500488,
+            525.9130249023438,
+            65.41352081298828,
+            558.4567260742188
+          ]
+        },
+        {
+          "id": "o003",
+          "distance": 461.13215224770676,
+          "bbox": [
+            0.5512875318527222,
+            418.05743408203125,
+            68.30548095703125,
+            445.33880615234375
+          ]
+        },
+        {
+          "id": "o002",
+          "distance": 452.20109737952856,
+          "bbox": [
+            0.0,
+            372.8597412109375,
+            48.57196044921875,
+            406.77569580078125
+          ]
+        },
+        {
+          "id": "o007",
+          "distance": 405.6164615256147,
+          "bbox": [
+            326.20050048828125,
+            595.018798828125,
+            343.822998046875,
+            615.606201171875
+          ]
+        },
+        {
+          "id": "o005",
+          "distance": 405.13439911104314,
+          "bbox": [
+            214.42916870117188,
+            532.6878662109375,
+            266.4343566894531,
+            599.017578125
+          ]
+        },
+        {
+          "id": "o006",
+          "distance": 394.00239372831635,
+          "bbox": [
+            245.80287170410156,
+            531.8543701171875,
+            319.8213806152344,
+            617.4957275390625
+          ]
+        }
+      ],
+      "rule_ids": [
+        "o008",
+        "o004"
+      ],
+      "rule_matches_gold": false,
+      "graph_solvable": false,
+      "llm_equals_rule_set": false,
+      "matched_gold_answer_ids": [
+        "o003",
+        "o004"
+      ],
+      "answer_nodes_passing_filter": [
+        "o003",
+        "o004"
+      ],
+      "reason": "candidate_ranking_displaces_answer",
+      "selected_candidate_annotation_validation": [
+        {
+          "id": "o008",
+          "best_iou_full_annotation": 0.0,
+          "is_gold_answer_match": false
+        },
+        {
+          "id": "o004",
+          "best_iou_full_annotation": 0.8242448952260345,
+          "is_gold_answer_match": true
+        }
+      ]
+    },
+    {
+      "sample_id": "dior-23416-distance_top_k",
+      "question": "找到那辆车的左下方最近的三艘船。",
+      "reference_category_from_question": "车",
+      "reference_selector": "unique",
+      "reference_candidate_ids": [
+        "o022"
+      ],
+      "llm_correct": false,
+      "llm_ids": [
+        "o005",
+        "o006",
+        "o007"
+      ],
+      "selected_reference": {
+        "id": "o022",
+        "category": "车",
+        "bbox": [
+          719.1356811523438,
+          464.2258605957031,
+          787.4558715820312,
+          500.5176696777344
+        ]
+      },
+      "reference_category_matches_gold": true,
+      "selected_reference_iou": 0.8126758697686145,
+      "correct_reference_available_for_validation": true,
+      "correct_reference_ids_for_validation": [
+        "o022"
+      ],
+      "graph_candidate_ranking": [
+        {
+          "id": "o016",
+          "distance": 142.31355749123733,
+          "bbox": [
+            579.1547241210938,
+            541.844970703125,
+            633.1740112304688,
+            632.2872314453125
+          ]
+        },
+        {
+          "id": "o011",
+          "distance": 260.7844234971304,
+          "bbox": [
+            455.8686218261719,
+            547.150390625,
+            507.2953186035156,
+            669.0755615234375
+          ]
+        },
+        {
+          "id": "o008",
+          "distance": 374.13423164954224,
+          "bbox": [
+            333.5252685546875,
+            553.15283203125,
+            390.3985595703125,
+            670.6229248046875
+          ]
+        },
+        {
+          "id": "o004",
+          "distance": 623.2969345740763,
+          "bbox": [
+            92.5557861328125,
+            593.1484985351562,
+            133.85440063476562,
+            700.1004028320312
+          ]
+        }
+      ],
+      "rule_ids": [
+        "o016",
+        "o011",
+        "o008"
+      ],
+      "rule_matches_gold": true,
+      "graph_solvable": true,
+      "llm_equals_rule_set": false,
+      "matched_gold_answer_ids": [
+        "o008",
+        "o011",
+        "o016"
+      ],
+      "answer_nodes_passing_filter": [
+        "o008",
+        "o011",
+        "o016"
+      ],
+      "reason": "graph_solvable",
+      "selected_candidate_annotation_validation": [
+        {
+          "id": "o016",
+          "best_iou_full_annotation": 0.8125908704201547,
+          "is_gold_answer_match": true
+        },
+        {
+          "id": "o011",
+          "best_iou_full_annotation": 0.9106812409021993,
+          "is_gold_answer_match": true
+        },
+        {
+          "id": "o008",
+          "best_iou_full_annotation": 0.8614925118152436,
+          "is_gold_answer_match": true
+        }
+      ]
+    },
+    {
+      "sample_id": "dior-13993-distance_top_k",
+      "question": "找到距离最上方那辆车最远的一辆车。",
+      "reference_category_from_question": "车",
+      "reference_selector": "最上方",
+      "reference_candidate_ids": [
+        "o001",
+        "o002",
+        "o003"
+      ],
+      "llm_correct": true,
+      "llm_ids": [
+        "o003"
+      ],
+      "selected_reference": {
+        "id": "o001",
+        "category": "车",
+        "bbox": [
+          208.21957397460938,
+          135.50987243652344,
+          251.46572875976562,
+          193.5630340576172
+        ]
+      },
+      "reference_category_matches_gold": true,
+      "selected_reference_iou": 0.8699198863081238,
+      "correct_reference_available_for_validation": true,
+      "correct_reference_ids_for_validation": [
+        "o001"
+      ],
+      "graph_candidate_ranking": [
+        {
+          "id": "o003",
+          "distance": 548.6455946751581,
+          "bbox": [
+            477.95977783203125,
+            613.7394409179688,
+            521.2192993164062,
+            670.8408813476562
+          ]
+        },
+        {
+          "id": "o002",
+          "distance": 372.6452256463753,
+          "bbox": [
+            443.3048095703125,
+            426.7850036621094,
+            487.364501953125,
+            479.8966979980469
+          ]
+        }
+      ],
+      "rule_ids": [
+        "o003"
+      ],
+      "rule_matches_gold": true,
+      "graph_solvable": true,
+      "llm_equals_rule_set": true,
+      "matched_gold_answer_ids": [
+        "o003"
+      ],
+      "answer_nodes_passing_filter": [
+        "o003"
+      ],
+      "reason": "graph_solvable",
+      "selected_candidate_annotation_validation": [
+        {
+          "id": "o003",
+          "best_iou_full_annotation": 0.8644702460650918,
+          "is_gold_answer_match": true
+        }
+      ]
+    },
+    {
+      "sample_id": "dior-14229-distance_top_k",
+      "question": "找到最下方那辆车的上方最远的一辆车。",
+      "reference_category_from_question": "车",
+      "reference_selector": "最下方",
+      "reference_candidate_ids": [
+        "o002",
+        "o003"
+      ],
+      "llm_correct": false,
+      "llm_ids": null,
+      "selected_reference": {
+        "id": "o002",
+        "category": "车",
+        "bbox": [
+          170.884033203125,
+          436.775390625,
+          236.61920166015625,
+          468.89892578125
+        ]
+      },
+      "reference_category_matches_gold": true,
+      "selected_reference_iou": 0.0,
+      "correct_reference_available_for_validation": false,
+      "correct_reference_ids_for_validation": [],
+      "graph_candidate_ranking": [
+        {
+          "id": "o003",
+          "distance": 338.3081470427523,
+          "bbox": [
+            467.05804443359375,
+            171.22320556640625,
+            496.5477294921875,
+            236.12005615234375
+          ]
+        }
+      ],
+      "rule_ids": [
+        "o003"
+      ],
+      "rule_matches_gold": true,
+      "graph_solvable": false,
+      "llm_equals_rule_set": false,
+      "matched_gold_answer_ids": [
+        "o003"
+      ],
+      "answer_nodes_passing_filter": [
+        "o003"
+      ],
+      "reason": "reference_missing_or_mislocalized",
+      "selected_candidate_annotation_validation": [
+        {
+          "id": "o003",
+          "best_iou_full_annotation": 0.592542218159484,
+          "is_gold_answer_match": true
+        }
+      ]
+    },
+    {
+      "sample_id": "dior-15776-distance_top_k",
+      "question": "找到距离最下方那座桥梁最近的一座桥梁。",
+      "reference_category_from_question": "桥梁",
+      "reference_selector": "最下方",
+      "reference_candidate_ids": [
+        "o001"
+      ],
+      "llm_correct": false,
+      "llm_ids": null,
+      "selected_reference": {
+        "id": "o001",
+        "category": "桥梁",
+        "bbox": [
+          41.127262115478516,
+          284.61614990234375,
+          764.1148071289062,
+          360.72021484375
+        ]
+      },
+      "reference_category_matches_gold": true,
+      "selected_reference_iou": 0.11064915637101777,
+      "correct_reference_available_for_validation": false,
+      "correct_reference_ids_for_validation": [],
+      "graph_candidate_ranking": [],
+      "rule_ids": [],
+      "rule_matches_gold": false,
+      "graph_solvable": false,
+      "llm_equals_rule_set": false,
+      "matched_gold_answer_ids": [
+        "o001"
+      ],
+      "answer_nodes_passing_filter": [],
+      "reason": "reference_missing_or_mislocalized",
+      "selected_candidate_annotation_validation": []
+    },
+    {
+      "sample_id": "dior-16964-distance_top_k",
+      "question": "找到最上方那艘船右侧最近的一艘船。",
+      "reference_category_from_question": "船",
+      "reference_selector": "最上方",
+      "reference_candidate_ids": [
+        "o001",
+        "o002",
+        "o003"
+      ],
+      "llm_correct": true,
+      "llm_ids": [
+        "o002"
+      ],
+      "selected_reference": {
+        "id": "o001",
+        "category": "船",
+        "bbox": [
+          151.8527374267578,
+          24.873897552490234,
+          174.9647979736328,
+          39.60874557495117
+        ]
+      },
+      "reference_category_matches_gold": true,
+      "selected_reference_iou": 0.6180629757606507,
+      "correct_reference_available_for_validation": true,
+      "correct_reference_ids_for_validation": [
+        "o001"
+      ],
+      "graph_candidate_ranking": [
+        {
+          "id": "o002",
+          "distance": 63.347197344950025,
+          "bbox": [
+            188.56724548339844,
+            91.52928161621094,
+            221.13014221191406,
+            99.39891052246094
+          ]
+        },
+        {
+          "id": "o003",
+          "distance": 496.9240789506219,
+          "bbox": [
+            612.9611206054688,
+            235.75439453125,
+            644.0249633789062,
+            249.64370727539062
+          ]
+        }
+      ],
+      "rule_ids": [
+        "o002"
+      ],
+      "rule_matches_gold": true,
+      "graph_solvable": true,
+      "llm_equals_rule_set": true,
+      "matched_gold_answer_ids": [
+        "o002"
+      ],
+      "answer_nodes_passing_filter": [
+        "o002"
+      ],
+      "reason": "graph_solvable",
+      "selected_candidate_annotation_validation": [
+        {
+          "id": "o002",
+          "best_iou_full_annotation": 0.5761169688039302,
+          "is_gold_answer_match": true
+        }
+      ]
+    },
+    {
+      "sample_id": "dior-20702-distance_top_k",
+      "question": "找到最上方那辆车左下方最远的一辆车。",
+      "reference_category_from_question": "车",
+      "reference_selector": "最上方",
+      "reference_candidate_ids": [
+        "o003",
+        "o004",
+        "o005"
+      ],
+      "llm_correct": false,
+      "llm_ids": [
+        "o005"
+      ],
+      "selected_reference": {
+        "id": "o005",
+        "category": "车",
+        "bbox": [
+          717.8303833007812,
+          224.92091369628906,
+          793.9912719726562,
+          273.5095520019531
+        ]
+      },
+      "reference_category_matches_gold": true,
+      "selected_reference_iou": 0.5707253758881482,
+      "correct_reference_available_for_validation": true,
+      "correct_reference_ids_for_validation": [
+        "o005"
+      ],
+      "graph_candidate_ranking": [
+        {
+          "id": "o003",
+          "distance": 714.6581049023782,
+          "bbox": [
+            17.588472366333008,
+            514.68701171875,
+            90.09683227539062,
+            560.939697265625
+          ]
+        },
+        {
+          "id": "o004",
+          "distance": 553.306326521588,
+          "bbox": [
+            231.7520294189453,
+            573.5065307617188,
+            308.987548828125,
+            624.4408569335938
+          ]
+        }
+      ],
+      "rule_ids": [
+        "o003"
+      ],
+      "rule_matches_gold": true,
+      "graph_solvable": true,
+      "llm_equals_rule_set": false,
+      "matched_gold_answer_ids": [
+        "o003"
+      ],
+      "answer_nodes_passing_filter": [
+        "o003"
+      ],
+      "reason": "graph_solvable",
+      "selected_candidate_annotation_validation": [
+        {
+          "id": "o003",
+          "best_iou_full_annotation": 0.7209933527115696,
+          "is_gold_answer_match": true
+        }
+      ]
+    },
+    {
+      "sample_id": "dior-21994-distance_top_k",
+      "question": "找到最上方那艘船的下方最远的一艘船。",
+      "reference_category_from_question": "船",
+      "reference_selector": "最上方",
+      "reference_candidate_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004",
+        "o005",
+        "o006",
+        "o007"
+      ],
+      "llm_correct": false,
+      "llm_ids": [
+        "o005"
+      ],
+      "selected_reference": {
+        "id": "o001",
+        "category": "船",
+        "bbox": [
+          204.09091186523438,
+          15.33071517944336,
+          239.32583618164062,
+          112.49632263183594
+        ]
+      },
+      "reference_category_matches_gold": true,
+      "selected_reference_iou": 0.6834865053149851,
+      "correct_reference_available_for_validation": true,
+      "correct_reference_ids_for_validation": [
+        "o001"
+      ],
+      "graph_candidate_ranking": [
+        {
+          "id": "o007",
+          "distance": 413.5447689905428,
+          "bbox": [
+            627.492431640625,
+            66.34788513183594,
+            678.1749267578125,
+            169.6973114013672
+          ]
+        },
+        {
+          "id": "o005",
+          "distance": 339.3084426425552,
+          "bbox": [
+            539.507568359375,
+            70.8915786743164,
+            611.5531005859375,
+            245.68173217773438
+          ]
+        }
+      ],
+      "rule_ids": [
+        "o007"
+      ],
+      "rule_matches_gold": true,
+      "graph_solvable": true,
+      "llm_equals_rule_set": false,
+      "matched_gold_answer_ids": [
+        "o007"
+      ],
+      "answer_nodes_passing_filter": [
+        "o007"
+      ],
+      "reason": "graph_solvable",
+      "selected_candidate_annotation_validation": [
+        {
+          "id": "o007",
+          "best_iou_full_annotation": 0.6639930297785983,
+          "is_gold_answer_match": true
+        }
+      ]
+    }
+  ]
+}

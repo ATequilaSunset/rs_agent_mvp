@@ -1,0 +1,83 @@
+{
+  "sample_id": "dior-spatial-SR10",
+  "question": "图中的两座桥梁是平行关系么？",
+  "test_scope": "unchanged existing downstream with correct GT OBB properties; upstream not executed",
+  "framework_status": "unsupported_query",
+  "failure_stage": "prepare/query_parse",
+  "feedback": [
+    {
+      "stage": "prepare",
+      "code": "unresolved_roles",
+      "message": "需要可辨识的参照类别和目标类别。",
+      "details": {}
+    }
+  ],
+  "model_called": false,
+  "model_call_count": 0,
+  "execution_mode": "live",
+  "replay_only": false,
+  "task_completed_by_framework": false,
+  "model_answer": null,
+  "model_accuracy": null,
+  "scoring_status": "not_scored_no_model_response",
+  "ground_truth_reference": {
+    "source": "dataset offline ground-truth draft; not a model response",
+    "human_review_status": "pending",
+    "answer": {
+      "value": true
+    },
+    "bridge_axis_angles_deg": [
+      140.88598783302825,
+      142.35520668678438
+    ],
+    "undirected_angle_difference_deg": 1.4692188537561321,
+    "parallel_tolerance_deg": 10,
+    "computed_reference_matches_dataset": true
+  },
+  "input_schema_normalization_passed": true,
+  "framework_source_unchanged": true,
+  "interface_gaps": [
+    {
+      "stage": "query_parse",
+      "actual_feedback": [
+        {
+          "stage": "prepare",
+          "code": "unresolved_roles",
+          "message": "需要可辨识的参照类别和目标类别。",
+          "details": {}
+        }
+      ],
+      "explanation": "Current parser requires reference/target roles from two category mentions; a two-object parallel judgment is not a supported query form."
+    },
+    {
+      "stage": "evidence_normalization",
+      "omitted_node_fields": {
+        "obb001": [
+          "axis_aspect_ratio",
+          "axis_orientation_deg",
+          "obb_corners"
+        ],
+        "obb002": [
+          "axis_aspect_ratio",
+          "axis_orientation_deg",
+          "obb_corners"
+        ],
+        "obb003": [
+          "axis_aspect_ratio",
+          "axis_orientation_deg",
+          "obb_corners"
+        ]
+      },
+      "explanation": "The existing normalized E retains only id/category/bbox/center, so OBB corners and long-axis angles are removed."
+    },
+    {
+      "stage": "answer_contract",
+      "supported_field": "target_ids",
+      "needed_field": "value",
+      "source_file": "src/rs_agent/downstream.py",
+      "source_line": 257,
+      "explanation": "The current response decoder only accepts a target-ID answer, not a Boolean relation answer."
+    }
+  ],
+  "output_dir": "/data/lz/pythonProjects/RS_Agent_MVP/results/downstream_pipeline/sr10_current_framework_001"
+}

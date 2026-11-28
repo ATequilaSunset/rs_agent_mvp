@@ -1,0 +1,200 @@
+{
+  "scope": "Post-generation audit, not input to LLM",
+  "question": "找到那辆车的左下方最近的三艘船。",
+  "reference_rule": "unique vehicle",
+  "vehicle_candidates": [
+    {
+      "id": "o022",
+      "center": [
+        753.2957763671875,
+        482.37176513671875
+      ],
+      "bbox": [
+        719.1356811523438,
+        464.2258605957031,
+        787.4558715820312,
+        500.5176696777344
+      ]
+    }
+  ],
+  "reference_id": "o022",
+  "reference_center": [
+    753.2957763671875,
+    482.37176513671875
+  ],
+  "reference_bbox": [
+    719.1356811523438,
+    464.2258605957031,
+    787.4558715820312,
+    500.5176696777344
+  ],
+  "spatial_filter": "ship center x < reference xmin AND ship center y > reference ymax",
+  "sort": "candidate-to-reference dist_box_px, ascending; top 3",
+  "eligible_candidates": [
+    {
+      "id": "o016",
+      "center": [
+        606.1643676757812,
+        587.0661010742188
+      ],
+      "dist_box_px": 142.313557
+    },
+    {
+      "id": "o011",
+      "center": [
+        481.58197021484375,
+        608.1129760742188
+      ],
+      "dist_box_px": 260.784423
+    },
+    {
+      "id": "o008",
+      "center": [
+        361.9619140625,
+        611.8878784179688
+      ],
+      "dist_box_px": 374.134232
+    },
+    {
+      "id": "o004",
+      "center": [
+        113.20509338378906,
+        646.6244506835938
+      ],
+      "dist_box_px": 623.296935
+    }
+  ],
+  "expected_target_ids": [
+    "o016",
+    "o011",
+    "o008"
+  ],
+  "graph_rule_matches_gold": true,
+  "rule_comparison": {
+    "sample_id": "dior-23416-distance_top_k",
+    "question": "找到那辆车的左下方最近的三艘船。",
+    "status": "valid",
+    "pred_target_ids": [
+      "o016",
+      "o011",
+      "o008"
+    ],
+    "predicted_objects": [
+      {
+        "id": "o016",
+        "category": "船",
+        "bbox": [
+          579.1547241210938,
+          541.844970703125,
+          633.1740112304688,
+          632.2872314453125
+        ]
+      },
+      {
+        "id": "o011",
+        "category": "船",
+        "bbox": [
+          455.8686218261719,
+          547.150390625,
+          507.2953186035156,
+          669.0755615234375
+        ]
+      },
+      {
+        "id": "o008",
+        "category": "船",
+        "bbox": [
+          333.5252685546875,
+          553.15283203125,
+          390.3985595703125,
+          670.6229248046875
+        ]
+      }
+    ],
+    "predicted_count": 3,
+    "gold_count": 3,
+    "gold_answer": {
+      "text": "按距离从近到远，边界框分别为[582, 541, 629, 627]、[457, 550, 508, 665]、[334, 552, 385, 667]。",
+      "count": 3,
+      "objects": [
+        {
+          "category": "ship",
+          "bbox": [
+            582,
+            541,
+            629,
+            627
+          ]
+        },
+        {
+          "category": "ship",
+          "bbox": [
+            457,
+            550,
+            508,
+            665
+          ]
+        },
+        {
+          "category": "ship",
+          "bbox": [
+            334,
+            552,
+            385,
+            667
+          ]
+        }
+      ]
+    },
+    "matches": [
+      {
+        "pred_index": 0,
+        "gold_index": 0,
+        "iou": 0.8125908704201547
+      },
+      {
+        "pred_index": 1,
+        "gold_index": 1,
+        "iou": 0.9106812409021993
+      },
+      {
+        "pred_index": 2,
+        "gold_index": 2,
+        "iou": 0.8614925118152436
+      }
+    ],
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "answer_set_correct": true,
+    "count_correct": true,
+    "graph_answer_coverage": {
+      "matched_gold_objects": 3,
+      "gold_objects": 3,
+      "recall": 1.0,
+      "all_gold_answer_nodes_available": true,
+      "matches": [
+        {
+          "graph_index": 5,
+          "gold_index": 2,
+          "iou": 0.8614925118152436
+        },
+        {
+          "graph_index": 8,
+          "gold_index": 1,
+          "iou": 0.9106812409021993
+        },
+        {
+          "graph_index": 13,
+          "gold_index": 0,
+          "iou": 0.8125908704201547
+        }
+      ],
+      "scope": "answer_node_availability_only_not_solvability"
+    },
+    "reason": "answer_set_matched"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "reviewer": "Codex AI visual review group C replacement round 2",
+  "created_at": "2026-11-25T09:48:32.788720+08:00",
+  "scope": "实际查看21002原图、review.png及center_geometry.png；另只读查看15089和15897原图及其原始XML作为后备建议。未改数据或执行LLM。",
+  "records": [
+    {
+      "image_id": "21002",
+      "sample_id": "dior-center-21002",
+      "replaces": "18676",
+      "status": "uncertain",
+      "accept_for_strict_set": false,
+      "question_at_review": {
+        "sample_id": "dior-center-21002",
+        "image": "samples/dior-center-21002/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到那座体育场左侧最远的两座桥梁。",
+        "TEXT": "samples/dior-center-21002/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "reason": "体育场带完整椭圆看台，参照唯一清楚；已标七个桥框均能与原图主桥或并行桥面对应。但底部河道约(338,699)还有细直线结构，从北侧公园路径通向南侧道路，外观疑似人行桥，亦可能是管线等跨河设施。原XML无对象框，当前分辨率无法可靠排除相关桥漏标，故暂不进入严格集合。",
+      "findings": [
+        {
+          "kind": "possible_missing_bridge",
+          "certainty": "uncertain_bridge_vs_utility_crossing",
+          "approx_image_region_xyxy": [
+            328,
+            660,
+            348,
+            722
+          ],
+          "impact": "该结构距参照约489px，小于当前最远第二名o005的519px，若只是新增该桥不会改变当前最远两名；但桥候选完整性存在疑点。"
+        }
+      ],
+      "inspected_images": [
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-21002/original.jpg",
+          "actually_viewed": true,
+          "sha256": "aba30b201ccbf87cdd0edbc1888a6611ae00833214396c19c37a9fa6c0a056c8"
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-21002/review.png",
+          "actually_viewed": true,
+          "sha256": "cd02b5efdeeec314d9927fdbfb284c119d1405234c9ca3d368f31b810b251bb3"
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-21002/center_geometry.png",
+          "actually_viewed": true,
+          "sha256": "84b187aaf22cf5747a25fa9e1b00f121acfaaaa130e7f9d0de52744c104d49ba"
+        }
+      ]
+    }
+  ],
+  "alternative_previews": [
+    {
+      "image_id": "15089",
+      "status": "not_recommended_yet",
+      "reason": "已看原图，河网密集、桥较小，未生成任务图，不给pass。",
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/15089.jpg",
+          "actually_viewed": true,
+          "sha256": "26ef07f39d88c264275ae54f9fd60087cb26064909d74be503e9feef5b8f3326"
+        }
+      ]
+    },
+    {
+      "image_id": "15897",
+      "status": "promising_needs_task_render_review",
+      "reason": "已看原图并对照原XML四桥，木桥、窄木桥、斜路桥、右侧道路桥可逐一辨认，未见明显第五桥。可考虑以最下方白色车辆为参照，保持左侧最远2、跨类；应在生成正式review和中心图后再判pass。",
+      "proposed_query": "找到最下方那辆车左侧最远的两座桥梁。",
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/15897.jpg",
+          "actually_viewed": true,
+          "sha256": "9be5338391a62c0feb771b4b64d83d3db0f5993bbb21e6d02aae84ea7292f455"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "status": "preparation_draft_not_a_completed_benchmark",
+  "planned_task_count": 36,
+  "diagnostic_per_branch": 3,
+  "combination_task_count": 9,
+  "branches": {
+    "semantic": "语义属性",
+    "position": "空间位置：坐标",
+    "area": "几何属性：掩码面积",
+    "distance": "度量关系：中心距离",
+    "direction": "方向关系：中心相对方位",
+    "orientation": "方向关系：长轴平行、垂直",
+    "containment": "拓扑关系：整体包含",
+    "disjoint": "拓扑关系：完全相离",
+    "overlap": "拓扑关系：部分重叠"
+  },
+  "scope": "single-image, basic difficulty; high-quality question preparation before downstream/upstream evaluation",
+  "semantic_diagnostics": "category reading/filtering/entity-binding baselines with provided GT; not visual recognition measurements",
+  "object_scope": "all original XML objects are retained; questions refer to annotated objects in this scene only",
+  "coordinates": "original HBB pixels; x right, y down; centers from (xmin+xmax)/2 and (ymin+ymax)/2",
+  "direction": "strict center comparisons; cardinal directions are half-planes; diagonals are conjunctions",
+  "distance": "unrounded Euclidean HBB-center distance; round only when question requests a numeric answer",
+  "orientation": {
+    "source": "longest edge of matched GT OBB, modulo 180 degrees",
+    "parallel_tolerance_deg": 10,
+    "perpendicular_tolerance_deg": 10,
+    "minimum_axis_aspect_ratio": 1.5,
+    "policy": "exclude near-square or ambiguous axes and borderline angles; no head/tail inference"
+  },
+  "area": "foreground-pixel count of human-reviewed independent masks; court extent is the playing boundary",
+  "topology": {
+    "containment": "every foreground pixel of A lies in complete region B; proper containment; choose clear interior margins",
+    "disjoint": "no shared foreground pixels and a clear separating gap; touching/borderline cases excluded",
+    "partial_overlap": "positive intersection, with pixels of A outside B and pixels of B outside A",
+    "source_policy": "derive from independently annotated masks; HBB intersection is candidate screening only"
+  },
+  "ambiguity_policy": "reject missing/ambiguous references, empty target tasks, ties, severe occlusion or unclear region boundaries; valid false Boolean answers remain admissible",
+  "mask_dependent_tasks": "do not assign answers before masks arrive; revise or replace candidates if real masks do not support the intended diagnostic",
+  "area_selection": "rank/comparison questions need clear area differences after masks arrive; never infer area truth from bounding boxes",
+  "reused_images": "multiple questions may share a scene; preserve scene IDs for any later image-grouped evaluation split",
+  "evaluation_integration": "deferred; no agent code, existing datasets or existing experimental results are changed"
+}

@@ -1,0 +1,1875 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>32 题人工复核</title>
+<style>body{font:16px/1.65 system-ui,sans-serif;background:#edf2f7;color:#17212b;margin:0}main,header{max-width:1500px;margin:auto;padding:20px}.case{background:white;margin:24px 0;padding:22px;border-radius:12px;border:1px solid #cbd5e1}h2{margin:0}.query{font-size:21px;font-weight:600}.flags{background:#fff8df;padding:8px}small{font-size:14px;color:#526879}img{width:100%;height:auto}a{color:#1263aa}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7fa;padding:15px}textarea{box-sizing:border-box;width:100%;min-height:70px;margin-top:12px}select,button,input{font:inherit;padding:7px;margin:5px}nav{position:sticky;top:0;background:#e7eef8;padding:10px;z-index:1}label{display:inline-block}</style>
+<header><h1>32 题下游知识库实验：人工复核包</h1><p>26 个未做专项下游对照的样本 + 6 个已见诊断对照。全部 39 题曾参与历史端到端实验，这不是完全未见测试集。</p>
+<p>全部图片和 XML 对象保留；23416 没有删船。本包没有模型预测、没有调用 LLM。黄色=标注参照物，绿色=标注答案，蓝色=其他对象。答案及参照物标签仅供人工复核，不应进入模型输入。</p>
+<p>先检查所有相关对象是否标全、框是否准确，再检查问题能否唯一确定参照物、方向与距离口径、答案及并列处理。浏览器暂存依赖本机，完成后请下载复核记录 JSON。</p></header>
+<nav><input id="search" placeholder="搜索图号、问题、核查提示"><select id="filter"><option value="all">全部 32 题</option><option value="pending">待核查</option><option value="new_focused">26 个未做专项对照</option><option value="seen_control">6 个已见对照</option></select><button id="export">下载复核记录 JSON</button><span id="progress"></span></nav><main><article class="case" data-id="dior-12746-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>01 · 12746 <small>未做专项下游对照</small></h2>
+<p class="query">找到那辆车左上方最远的一块棒球场。</p>
+<p>多类别 · 全部对象 5 · 候选类别对象 4 · 最远 1 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-12746-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-12746-distance_top_k/review.png" alt="12746 原图与完整标注"></a>
+<p><a href="cases/dior-12746-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-12746-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-12746-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-12746-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-12746-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;vehicle&quot;,
+    &quot;bbox&quot;: [
+      597,
+      328,
+      620,
+      342
+    ],
+    &quot;description&quot;: &quot;图中唯一的车。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o005&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;边界框为[365, 32, 475, 140]。&quot;,
+    &quot;count&quot;: 1,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;baseballfield&quot;,
+        &quot;bbox&quot;: [
+          365,
+          32,
+          475,
+          140
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o001&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;baseballfield&quot;,
+    &quot;spatial_filter&quot;: &quot;棒球场中心点的y坐标小于地标框的ymin，且棒球场中心点的x坐标小于地标框的xmin。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;棒球场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选棒球场按距离从大到小排序，选取最远的一块。&quot;,
+    &quot;top_k&quot;: 1
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-13993-distance_top_k" data-cohort="seen_control" data-flags="无方位限制：标注采用中心到中心距离；当前投影器需核查语法支持；已见诊断用例，后续效果应与 26 题分开报告">
+<h2>02 · 13993 <small>已见诊断对照</small></h2>
+<p class="query">找到距离最上方那辆车最远的一辆车。</p>
+<p>同类别 · 全部对象 3 · 候选类别对象 2 · 最远 1 个</p>
+<p class="flags">核查提示：无方位限制：标注采用中心到中心距离；当前投影器需核查语法支持；已见诊断用例，后续效果应与 26 题分开报告</p>
+<a href="cases/dior-13993-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-13993-distance_top_k/review.png" alt="13993 原图与完整标注"></a>
+<p><a href="cases/dior-13993-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-13993-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-13993-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-13993-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-13993-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;vehicle&quot;,
+    &quot;bbox&quot;: [
+      211,
+      137,
+      250,
+      193
+    ],
+    &quot;description&quot;: &quot;图中最上方的车（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o001&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;边界框为[481, 616, 522, 670]。&quot;,
+    &quot;count&quot;: 1,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;vehicle&quot;,
+        &quot;bbox&quot;: [
+          481,
+          616,
+          522,
+          670
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o003&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;vehicle&quot;,
+    &quot;spatial_filter&quot;: &quot;在图中全部已标注车中搜索，不限制相对方向。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;车标注框中心到地标标注框中心的欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选车按距离从大到小排序，选取最远的一辆。&quot;,
+    &quot;top_k&quot;: 1
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-14229-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>03 · 14229 <small>未做专项下游对照</small></h2>
+<p class="query">找到最下方那辆车的上方最远的一辆车。</p>
+<p>同类别 · 全部对象 3 · 候选类别对象 2 · 最远 1 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-14229-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-14229-distance_top_k/review.png" alt="14229 原图与完整标注"></a>
+<p><a href="cases/dior-14229-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-14229-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-14229-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-14229-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-14229-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;vehicle&quot;,
+    &quot;bbox&quot;: [
+      178,
+      515,
+      236,
+      540
+    ],
+    &quot;description&quot;: &quot;图中最下方的车（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o002&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;边界框为[472, 181, 493, 235]。&quot;,
+    &quot;count&quot;: 1,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;vehicle&quot;,
+        &quot;bbox&quot;: [
+          472,
+          181,
+          493,
+          235
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o003&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;vehicle&quot;,
+    &quot;spatial_filter&quot;: &quot;车中心点的y坐标小于地标框的ymin。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;车中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选车按距离从大到小排序，选取最远的一辆。&quot;,
+    &quot;top_k&quot;: 1
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-14333-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>04 · 14333 <small>未做专项下游对照</small></h2>
+<p class="query">找到最上方那台风力发电机的左侧最近的三台风力发电机。</p>
+<p>同类别 · 全部对象 7 · 候选类别对象 6 · 最近 3 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-14333-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-14333-distance_top_k/review.png" alt="14333 原图与完整标注"></a>
+<p><a href="cases/dior-14333-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-14333-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-14333-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-14333-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-14333-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;windmill&quot;,
+    &quot;bbox&quot;: [
+      167,
+      44,
+      201,
+      86
+    ],
+    &quot;description&quot;: &quot;图中最上方的风力发电机（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从近到远，边界框分别为[16, 229, 53, 267]、[94, 411, 129, 452]、[88, 610, 112, 658]。&quot;,
+    &quot;count&quot;: 3,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;windmill&quot;,
+        &quot;bbox&quot;: [
+          16,
+          229,
+          53,
+          267
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;windmill&quot;,
+        &quot;bbox&quot;: [
+          94,
+          411,
+          129,
+          452
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;windmill&quot;,
+        &quot;bbox&quot;: [
+          88,
+          610,
+          112,
+          658
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o001&quot;,
+    &quot;o002&quot;,
+    &quot;o003&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;windmill&quot;,
+    &quot;spatial_filter&quot;: &quot;风力发电机中心点的x坐标小于地标框的xmin。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;风力发电机中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选风力发电机按距离从小到大排序，选取最近的三台。&quot;,
+    &quot;top_k&quot;: 3
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-15114-distance_top_k" data-cohort="seen_control" data-flags="密集标注：22 个对象，注意漏标和遮挡；已见诊断用例，后续效果应与 26 题分开报告">
+<h2>05 · 15114 <small>已见诊断对照</small></h2>
+<p class="query">找到最左侧那个港口右上方最远的两艘船。</p>
+<p>多类别 · 全部对象 22 · 候选类别对象 19 · 最远 2 个</p>
+<p class="flags">核查提示：密集标注：22 个对象，注意漏标和遮挡；已见诊断用例，后续效果应与 26 题分开报告</p>
+<a href="cases/dior-15114-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-15114-distance_top_k/review.png" alt="15114 原图与完整标注"></a>
+<p><a href="cases/dior-15114-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-15114-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-15114-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-15114-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-15114-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;harbor&quot;,
+    &quot;bbox&quot;: [
+      177,
+      461,
+      403,
+      576
+    ],
+    &quot;description&quot;: &quot;图中最左侧的港口（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o002&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从远到近，边界框分别为[465, 67, 495, 134]、[430, 77, 460, 144]。&quot;,
+    &quot;count&quot;: 2,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;ship&quot;,
+        &quot;bbox&quot;: [
+          465,
+          67,
+          495,
+          134
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;ship&quot;,
+        &quot;bbox&quot;: [
+          430,
+          77,
+          460,
+          144
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o013&quot;,
+    &quot;o012&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;ship&quot;,
+    &quot;spatial_filter&quot;: &quot;船只中心点的y坐标小于地标框的ymin，且船只中心点的x坐标大于地标框的xmax。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;船只中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选船只按距离从大到小排序，选取最远的两艘。&quot;,
+    &quot;top_k&quot;: 2
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-15231-distance_top_k" data-cohort="new_focused" data-flags="密集标注：19 个对象，注意漏标和遮挡">
+<h2>06 · 15231 <small>未做专项下游对照</small></h2>
+<p class="query">找到最上方那个网球场右下方最近的两辆车。</p>
+<p>多类别 · 全部对象 19 · 候选类别对象 4 · 最近 2 个</p>
+<p class="flags">核查提示：密集标注：19 个对象，注意漏标和遮挡</p>
+<a href="cases/dior-15231-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-15231-distance_top_k/review.png" alt="15231 原图与完整标注"></a>
+<p><a href="cases/dior-15231-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-15231-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-15231-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-15231-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-15231-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;tenniscourt&quot;,
+    &quot;bbox&quot;: [
+      225,
+      437,
+      338,
+      489
+    ],
+    &quot;description&quot;: &quot;图中最上方的网球场（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o001&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从近到远，边界框分别为[726, 500, 750, 513]、[773, 656, 782, 682]。&quot;,
+    &quot;count&quot;: 2,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;vehicle&quot;,
+        &quot;bbox&quot;: [
+          726,
+          500,
+          750,
+          513
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;vehicle&quot;,
+        &quot;bbox&quot;: [
+          773,
+          656,
+          782,
+          682
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o019&quot;,
+    &quot;o015&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;vehicle&quot;,
+    &quot;spatial_filter&quot;: &quot;车中心点的y坐标大于地标框的ymax，且车中心点的x坐标大于地标框的xmax。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;车中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选车按距离从小到大排序，选取最近的两辆。&quot;,
+    &quot;top_k&quot;: 2
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-15514-distance_top_k" data-cohort="new_focused" data-flags="密集标注：15 个对象，注意漏标和遮挡">
+<h2>07 · 15514 <small>未做专项下游对照</small></h2>
+<p class="query">找到立交桥右上方最近的三块棒球场。</p>
+<p>多类别 · 全部对象 15 · 候选类别对象 14 · 最近 3 个</p>
+<p class="flags">核查提示：密集标注：15 个对象，注意漏标和遮挡</p>
+<a href="cases/dior-15514-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-15514-distance_top_k/review.png" alt="15514 原图与完整标注"></a>
+<p><a href="cases/dior-15514-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-15514-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-15514-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-15514-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-15514-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;overpass&quot;,
+    &quot;bbox&quot;: [
+      1,
+      348,
+      63,
+      422
+    ],
+    &quot;description&quot;: &quot;图中唯一的立交桥。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o015&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从近到远，边界框分别为[642, 34, 667, 58]、[658, 63, 686, 90]、[694, 114, 718, 140]。&quot;,
+    &quot;count&quot;: 3,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;baseballfield&quot;,
+        &quot;bbox&quot;: [
+          642,
+          34,
+          667,
+          58
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;baseballfield&quot;,
+        &quot;bbox&quot;: [
+          658,
+          63,
+          686,
+          90
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;baseballfield&quot;,
+        &quot;bbox&quot;: [
+          694,
+          114,
+          718,
+          140
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o001&quot;,
+    &quot;o003&quot;,
+    &quot;o005&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;baseballfield&quot;,
+    &quot;spatial_filter&quot;: &quot;棒球场中心点的y坐标小于地标框的ymin，且棒球场中心点的x坐标大于地标框的xmax。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;棒球场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选棒球场按距离从小到大排序，选取最近的三块。&quot;,
+    &quot;top_k&quot;: 3
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-15567-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>08 · 15567 <small>未做专项下游对照</small></h2>
+<p class="query">找到最上方那块棒球场右侧最远的一块棒球场。</p>
+<p>同类别 · 全部对象 4 · 候选类别对象 3 · 最远 1 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-15567-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-15567-distance_top_k/review.png" alt="15567 原图与完整标注"></a>
+<p><a href="cases/dior-15567-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-15567-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-15567-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-15567-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-15567-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;baseballfield&quot;,
+    &quot;bbox&quot;: [
+      236,
+      202,
+      399,
+      364
+    ],
+    &quot;description&quot;: &quot;图中最上方的棒球场（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o001&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;边界框为[402, 367, 569, 538]。&quot;,
+    &quot;count&quot;: 1,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;baseballfield&quot;,
+        &quot;bbox&quot;: [
+          402,
+          367,
+          569,
+          538
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o003&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;baseballfield&quot;,
+    &quot;spatial_filter&quot;: &quot;棒球场中心点的x坐标大于地标框的xmax。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;棒球场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选棒球场按距离从大到小排序，选取最远的一块。&quot;,
+    &quot;top_k&quot;: 1
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-15972-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>09 · 15972 <small>未做专项下游对照</small></h2>
+<p class="query">找到体育场上方最远的三块网球场。</p>
+<p>多类别 · 全部对象 6 · 候选类别对象 5 · 最远 3 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-15972-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-15972-distance_top_k/review.png" alt="15972 原图与完整标注"></a>
+<p><a href="cases/dior-15972-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-15972-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-15972-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-15972-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-15972-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;stadium&quot;,
+    &quot;bbox&quot;: [
+      160,
+      286,
+      604,
+      585
+    ],
+    &quot;description&quot;: &quot;图中唯一的体育场。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o006&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从远到近，边界框分别为[168, 155, 203, 241]、[209, 168, 241, 244]、[244, 172, 287, 259]。&quot;,
+    &quot;count&quot;: 3,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;tenniscourt&quot;,
+        &quot;bbox&quot;: [
+          168,
+          155,
+          203,
+          241
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;tenniscourt&quot;,
+        &quot;bbox&quot;: [
+          209,
+          168,
+          241,
+          244
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;tenniscourt&quot;,
+        &quot;bbox&quot;: [
+          244,
+          172,
+          287,
+          259
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o001&quot;,
+    &quot;o002&quot;,
+    &quot;o003&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;tenniscourt&quot;,
+    &quot;spatial_filter&quot;: &quot;网球场中心点的y坐标小于地标框的ymin。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;网球场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选网球场按距离从大到小排序，选取最远的三块。&quot;,
+    &quot;top_k&quot;: 3
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-16177-distance_top_k" data-cohort="new_focused" data-flags="问题含显式并列条件，当前投影器需核查语法支持">
+<h2>10 · 16177 <small>未做专项下游对照</small></h2>
+<p class="query">找到最上方那个篮球场（并列时选最左侧的）左侧最远的三块网球场。</p>
+<p>多类别 · 全部对象 11 · 候选类别对象 8 · 最远 3 个</p>
+<p class="flags">核查提示：问题含显式并列条件，当前投影器需核查语法支持</p>
+<a href="cases/dior-16177-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-16177-distance_top_k/review.png" alt="16177 原图与完整标注"></a>
+<p><a href="cases/dior-16177-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-16177-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-16177-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-16177-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-16177-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;basketballcourt&quot;,
+    &quot;bbox&quot;: [
+      272,
+      89,
+      344,
+      210
+    ],
+    &quot;description&quot;: &quot;图中最上方的篮球场（按标注框中心点判定；若并列，取其中最左侧者）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o011&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从远到近，边界框分别为[42, 430, 94, 541]、[111, 430, 163, 541]、[179, 429, 231, 540]。&quot;,
+    &quot;count&quot;: 3,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;tenniscourt&quot;,
+        &quot;bbox&quot;: [
+          42,
+          430,
+          94,
+          541
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;tenniscourt&quot;,
+        &quot;bbox&quot;: [
+          111,
+          430,
+          163,
+          541
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;tenniscourt&quot;,
+        &quot;bbox&quot;: [
+          179,
+          429,
+          231,
+          540
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o005&quot;,
+    &quot;o004&quot;,
+    &quot;o003&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;tenniscourt&quot;,
+    &quot;spatial_filter&quot;: &quot;网球场中心点的x坐标小于地标框的xmin。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;网球场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选网球场按距离从大到小排序，选取最远的三块。&quot;,
+    &quot;top_k&quot;: 3
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-16269-distance_top_k" data-cohort="new_focused" data-flags="当前投影器的高速公路原始 XML 类别映射未覆盖，正式运行前需适配">
+<h2>11 · 16269 <small>未做专项下游对照</small></h2>
+<p class="query">找到最上方那个高速公路收费站右侧最远的两辆车。</p>
+<p>多类别 · 全部对象 8 · 候选类别对象 6 · 最远 2 个</p>
+<p class="flags">核查提示：当前投影器的高速公路原始 XML 类别映射未覆盖，正式运行前需适配</p>
+<a href="cases/dior-16269-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-16269-distance_top_k/review.png" alt="16269 原图与完整标注"></a>
+<p><a href="cases/dior-16269-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-16269-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-16269-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-16269-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-16269-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;Expressway-toll-station&quot;,
+    &quot;bbox&quot;: [
+      72,
+      272,
+      197,
+      393
+    ],
+    &quot;description&quot;: &quot;图中最上方的高速公路收费站（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o001&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从远到近，边界框分别为[394, 61, 425, 108]、[224, 2, 262, 53]。&quot;,
+    &quot;count&quot;: 2,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;vehicle&quot;,
+        &quot;bbox&quot;: [
+          394,
+          61,
+          425,
+          108
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;vehicle&quot;,
+        &quot;bbox&quot;: [
+          224,
+          2,
+          262,
+          53
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o006&quot;,
+    &quot;o008&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;vehicle&quot;,
+    &quot;spatial_filter&quot;: &quot;车中心点的x坐标大于地标框的xmax。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;车中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选车按距离从大到小排序，选取最远的两辆。&quot;,
+    &quot;top_k&quot;: 2
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-16407-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>12 · 16407 <small>未做专项下游对照</small></h2>
+<p class="query">找到田径场下方最远的一座立交桥。</p>
+<p>多类别 · 全部对象 4 · 候选类别对象 2 · 最远 1 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-16407-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-16407-distance_top_k/review.png" alt="16407 原图与完整标注"></a>
+<p><a href="cases/dior-16407-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-16407-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-16407-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-16407-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-16407-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;groundtrackfield&quot;,
+    &quot;bbox&quot;: [
+      172,
+      8,
+      217,
+      62
+    ],
+    &quot;description&quot;: &quot;图中唯一的田径场。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o002&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;边界框为[624, 675, 721, 737]。&quot;,
+    &quot;count&quot;: 1,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;overpass&quot;,
+        &quot;bbox&quot;: [
+          624,
+          675,
+          721,
+          737
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o004&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;overpass&quot;,
+    &quot;spatial_filter&quot;: &quot;立交桥中心点的y坐标大于地标框的ymax。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;立交桥中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选立交桥按距离从大到小排序，选取最远的一座。&quot;,
+    &quot;top_k&quot;: 1
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-16964-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>13 · 16964 <small>未做专项下游对照</small></h2>
+<p class="query">找到最上方那艘船右侧最近的一艘船。</p>
+<p>同类别 · 全部对象 3 · 候选类别对象 2 · 最近 1 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-16964-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-16964-distance_top_k/review.png" alt="16964 原图与完整标注"></a>
+<p><a href="cases/dior-16964-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-16964-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-16964-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-16964-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-16964-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;ship&quot;,
+    &quot;bbox&quot;: [
+      149,
+      21,
+      178,
+      40
+    ],
+    &quot;description&quot;: &quot;图中最上方的船只（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o001&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;边界框为[187, 87, 221, 100]。&quot;,
+    &quot;count&quot;: 1,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;ship&quot;,
+        &quot;bbox&quot;: [
+          187,
+          87,
+          221,
+          100
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o002&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;ship&quot;,
+    &quot;spatial_filter&quot;: &quot;船只中心点的x坐标大于地标框的xmax。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;船只中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选船只按距离从小到大排序，选取最近的一艘。&quot;,
+    &quot;top_k&quot;: 1
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-18404-distance_top_k" data-cohort="new_focused" data-flags="当前投影器的高速公路原始 XML 类别映射未覆盖，正式运行前需适配">
+<h2>14 · 18404 <small>未做专项下游对照</small></h2>
+<p class="query">找到最下方那个高速公路服务区上方最近的一辆车。</p>
+<p>多类别 · 全部对象 5 · 候选类别对象 3 · 最近 1 个</p>
+<p class="flags">核查提示：当前投影器的高速公路原始 XML 类别映射未覆盖，正式运行前需适配</p>
+<a href="cases/dior-18404-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-18404-distance_top_k/review.png" alt="18404 原图与完整标注"></a>
+<p><a href="cases/dior-18404-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-18404-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-18404-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-18404-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-18404-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;Expressway-Service-area&quot;,
+    &quot;bbox&quot;: [
+      214,
+      436,
+      715,
+      722
+    ],
+    &quot;description&quot;: &quot;图中最下方的高速公路服务区（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o005&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;边界框为[522, 278, 536, 290]。&quot;,
+    &quot;count&quot;: 1,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;vehicle&quot;,
+        &quot;bbox&quot;: [
+          522,
+          278,
+          536,
+          290
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o002&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;vehicle&quot;,
+    &quot;spatial_filter&quot;: &quot;车中心点的y坐标小于地标框的ymin。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;车中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选车按距离从小到大排序，选取最近的一辆。&quot;,
+    &quot;top_k&quot;: 1
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-18523-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>15 · 18523 <small>未做专项下游对照</small></h2>
+<p class="query">找到最上方那台风力发电机的左侧最远的两台风力发电机。</p>
+<p>同类别 · 全部对象 5 · 候选类别对象 4 · 最远 2 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-18523-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-18523-distance_top_k/review.png" alt="18523 原图与完整标注"></a>
+<p><a href="cases/dior-18523-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-18523-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-18523-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-18523-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-18523-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;windmill&quot;,
+    &quot;bbox&quot;: [
+      758,
+      257,
+      785,
+      267
+    ],
+    &quot;description&quot;: &quot;图中最上方的风力发电机（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o001&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从远到近，边界框分别为[29, 624, 56, 639]、[197, 454, 240, 482]。&quot;,
+    &quot;count&quot;: 2,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;windmill&quot;,
+        &quot;bbox&quot;: [
+          29,
+          624,
+          56,
+          639
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;windmill&quot;,
+        &quot;bbox&quot;: [
+          197,
+          454,
+          240,
+          482
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o005&quot;,
+    &quot;o003&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;windmill&quot;,
+    &quot;spatial_filter&quot;: &quot;风力发电机中心点的x坐标小于地标框的xmin。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;风力发电机中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选风力发电机按距离从大到小排序，选取最远的两台。&quot;,
+    &quot;top_k&quot;: 2
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-18717-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>16 · 18717 <small>未做专项下游对照</small></h2>
+<p class="query">找到田径场右侧最近的一块棒球场。</p>
+<p>多类别 · 全部对象 6 · 候选类别对象 5 · 最近 1 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-18717-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-18717-distance_top_k/review.png" alt="18717 原图与完整标注"></a>
+<p><a href="cases/dior-18717-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-18717-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-18717-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-18717-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-18717-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;groundtrackfield&quot;,
+    &quot;bbox&quot;: [
+      171,
+      15,
+      591,
+      464
+    ],
+    &quot;description&quot;: &quot;图中唯一的田径场。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o001&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;边界框为[716, 367, 748, 435]。&quot;,
+    &quot;count&quot;: 1,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;baseballfield&quot;,
+        &quot;bbox&quot;: [
+          716,
+          367,
+          748,
+          435
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o004&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;baseballfield&quot;,
+    &quot;spatial_filter&quot;: &quot;棒球场中心点的x坐标大于地标框的xmax。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;棒球场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选棒球场按距离从小到大排序，选取最近的一块。&quot;,
+    &quot;top_k&quot;: 1
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-18932-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>17 · 18932 <small>未做专项下游对照</small></h2>
+<p class="query">找到体育场左侧最近的一块田径场。</p>
+<p>多类别 · 全部对象 3 · 候选类别对象 2 · 最近 1 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-18932-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-18932-distance_top_k/review.png" alt="18932 原图与完整标注"></a>
+<p><a href="cases/dior-18932-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-18932-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-18932-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-18932-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-18932-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;stadium&quot;,
+    &quot;bbox&quot;: [
+      344,
+      686,
+      408,
+      766
+    ],
+    &quot;description&quot;: &quot;图中唯一的体育场。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o001&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;边界框为[177, 474, 224, 536]。&quot;,
+    &quot;count&quot;: 1,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;groundtrackfield&quot;,
+        &quot;bbox&quot;: [
+          177,
+          474,
+          224,
+          536
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o002&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;groundtrackfield&quot;,
+    &quot;spatial_filter&quot;: &quot;田径场中心点的x坐标小于地标框的xmin。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;田径场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选田径场按距离从小到大排序，选取最近的一块。&quot;,
+    &quot;top_k&quot;: 1
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-18977-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>18 · 18977 <small>未做专项下游对照</small></h2>
+<p class="query">找到田径场右上方最近的一块网球场。</p>
+<p>多类别 · 全部对象 5 · 候选类别对象 4 · 最近 1 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-18977-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-18977-distance_top_k/review.png" alt="18977 原图与完整标注"></a>
+<p><a href="cases/dior-18977-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-18977-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-18977-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-18977-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-18977-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;groundtrackfield&quot;,
+    &quot;bbox&quot;: [
+      7,
+      428,
+      768,
+      768
+    ],
+    &quot;description&quot;: &quot;图中唯一的田径场。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o001&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;边界框为[749, 232, 797, 333]。&quot;,
+    &quot;count&quot;: 1,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;tenniscourt&quot;,
+        &quot;bbox&quot;: [
+          749,
+          232,
+          797,
+          333
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o003&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;tenniscourt&quot;,
+    &quot;spatial_filter&quot;: &quot;网球场中心点的y坐标小于地标框的ymin，且网球场中心点的x坐标大于地标框的xmax。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;网球场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选网球场按距离从小到大排序，选取最近的一块。&quot;,
+    &quot;top_k&quot;: 1
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-19031-distance_top_k" data-cohort="new_focused" data-flags="无方位限制：标注采用中心到中心距离；当前投影器需核查语法支持">
+<h2>19 · 19031 <small>未做专项下游对照</small></h2>
+<p class="query">找到距水坝最近的两座桥梁。</p>
+<p>多类别 · 全部对象 4 · 候选类别对象 3 · 最近 2 个</p>
+<p class="flags">核查提示：无方位限制：标注采用中心到中心距离；当前投影器需核查语法支持</p>
+<a href="cases/dior-19031-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-19031-distance_top_k/review.png" alt="19031 原图与完整标注"></a>
+<p><a href="cases/dior-19031-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-19031-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-19031-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-19031-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-19031-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;dam&quot;,
+    &quot;bbox&quot;: [
+      115,
+      446,
+      167,
+      540
+    ],
+    &quot;description&quot;: &quot;图中唯一的水坝。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o001&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从近到远，边界框分别为[16, 567, 109, 596]、[362, 605, 413, 638]。&quot;,
+    &quot;count&quot;: 2,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;bridge&quot;,
+        &quot;bbox&quot;: [
+          16,
+          567,
+          109,
+          596
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;bridge&quot;,
+        &quot;bbox&quot;: [
+          362,
+          605,
+          413,
+          638
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o004&quot;,
+    &quot;o003&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;bridge&quot;,
+    &quot;spatial_filter&quot;: &quot;在图中全部已标注桥梁中搜索，不限制相对方向。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;桥梁标注框中心到地标标注框中心的欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选桥梁按距离从小到大排序，选取最近的两座。&quot;,
+    &quot;top_k&quot;: 2
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-19099-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>20 · 19099 <small>未做专项下游对照</small></h2>
+<p class="query">找到最上方那辆车的右下方最远的三辆车。</p>
+<p>多类别 · 全部对象 9 · 候选类别对象 6 · 最远 3 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-19099-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-19099-distance_top_k/review.png" alt="19099 原图与完整标注"></a>
+<p><a href="cases/dior-19099-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-19099-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-19099-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-19099-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-19099-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;vehicle&quot;,
+    &quot;bbox&quot;: [
+      188,
+      432,
+      204,
+      444
+    ],
+    &quot;description&quot;: &quot;图中最上方的车（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o002&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从远到近，边界框分别为[550, 551, 569, 565]、[241, 708, 262, 714]、[241, 696, 265, 706]。&quot;,
+    &quot;count&quot;: 3,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;vehicle&quot;,
+        &quot;bbox&quot;: [
+          550,
+          551,
+          569,
+          565
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;vehicle&quot;,
+        &quot;bbox&quot;: [
+          241,
+          708,
+          262,
+          714
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;vehicle&quot;,
+        &quot;bbox&quot;: [
+          241,
+          696,
+          265,
+          706
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o005&quot;,
+    &quot;o008&quot;,
+    &quot;o007&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;vehicle&quot;,
+    &quot;spatial_filter&quot;: &quot;车中心点的y坐标大于地标框的ymax，且车中心点的x坐标大于地标框的xmax。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;车中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选车按距离从大到小排序，选取最远的三辆。&quot;,
+    &quot;top_k&quot;: 3
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-19359-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>21 · 19359 <small>未做专项下游对照</small></h2>
+<p class="query">找到最下方那辆车的左上方最远的三艘船。</p>
+<p>多类别 · 全部对象 14 · 候选类别对象 6 · 最远 3 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-19359-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-19359-distance_top_k/review.png" alt="19359 原图与完整标注"></a>
+<p><a href="cases/dior-19359-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-19359-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-19359-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-19359-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-19359-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;vehicle&quot;,
+    &quot;bbox&quot;: [
+      708,
+      772,
+      742,
+      796
+    ],
+    &quot;description&quot;: &quot;图中最下方的车（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o013&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从远到近，边界框分别为[434, 594, 476, 635]、[372, 693, 478, 761]、[542, 579, 587, 617]。&quot;,
+    &quot;count&quot;: 3,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;ship&quot;,
+        &quot;bbox&quot;: [
+          434,
+          594,
+          476,
+          635
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;ship&quot;,
+        &quot;bbox&quot;: [
+          372,
+          693,
+          478,
+          761
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;ship&quot;,
+        &quot;bbox&quot;: [
+          542,
+          579,
+          587,
+          617
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o006&quot;,
+    &quot;o008&quot;,
+    &quot;o007&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;ship&quot;,
+    &quot;spatial_filter&quot;: &quot;船只中心点的y坐标小于地标框的ymin，且船只中心点的x坐标小于地标框的xmin。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;船只中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选船只按距离从大到小排序，选取最远的三艘。&quot;,
+    &quot;top_k&quot;: 3
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-19503-distance_top_k" data-cohort="seen_control" data-flags="密集标注：20 个对象，注意漏标和遮挡；已见诊断用例，后续效果应与 26 题分开报告">
+<h2>22 · 19503 <small>已见诊断对照</small></h2>
+<p class="query">找到最下方那艘船的左上方最近的三艘船。</p>
+<p>同类别 · 全部对象 20 · 候选类别对象 19 · 最近 3 个</p>
+<p class="flags">核查提示：密集标注：20 个对象，注意漏标和遮挡；已见诊断用例，后续效果应与 26 题分开报告</p>
+<a href="cases/dior-19503-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-19503-distance_top_k/review.png" alt="19503 原图与完整标注"></a>
+<p><a href="cases/dior-19503-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-19503-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-19503-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-19503-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-19503-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;ship&quot;,
+    &quot;bbox&quot;: [
+      708,
+      748,
+      724,
+      791
+    ],
+    &quot;description&quot;: &quot;图中最下方的船只（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o006&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从近到远，边界框分别为[666, 547, 672, 569]、[623, 441, 647, 485]、[441, 504, 454, 521]。&quot;,
+    &quot;count&quot;: 3,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;ship&quot;,
+        &quot;bbox&quot;: [
+          666,
+          547,
+          672,
+          569
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;ship&quot;,
+        &quot;bbox&quot;: [
+          623,
+          441,
+          647,
+          485
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;ship&quot;,
+        &quot;bbox&quot;: [
+          441,
+          504,
+          454,
+          521
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o003&quot;,
+    &quot;o008&quot;,
+    &quot;o001&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;ship&quot;,
+    &quot;spatial_filter&quot;: &quot;船只中心点的y坐标小于地标框的ymin，且船只中心点的x坐标小于地标框的xmin。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;船只中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选船只按距离从小到大排序，选取最近的三艘。&quot;,
+    &quot;top_k&quot;: 3
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-19665-distance_top_k" data-cohort="new_focused" data-flags="密集标注：151 个对象，注意漏标和遮挡；151 对象、148 辆候选车；第 3/4 名距离仅差约 0.0263 像素，需重点检查标注精度">
+<h2>23 · 19665 <small>未做专项下游对照</small></h2>
+<p class="query">找到最下方那艘船的左下方最近的三辆车。</p>
+<p>多类别 · 全部对象 151 · 候选类别对象 148 · 最近 3 个</p>
+<p class="flags">核查提示：密集标注：151 个对象，注意漏标和遮挡；151 对象、148 辆候选车；第 3/4 名距离仅差约 0.0263 像素，需重点检查标注精度</p>
+<a href="cases/dior-19665-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-19665-distance_top_k/review.png" alt="19665 原图与完整标注"></a>
+<p><a href="cases/dior-19665-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-19665-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-19665-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-19665-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-19665-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;ship&quot;,
+    &quot;bbox&quot;: [
+      509,
+      582,
+      630,
+      679
+    ],
+    &quot;description&quot;: &quot;图中最下方的船只（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o003&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从近到远，边界框分别为[418, 765, 430, 780]、[429, 776, 441, 790]、[434, 781, 447, 794]。&quot;,
+    &quot;count&quot;: 3,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;vehicle&quot;,
+        &quot;bbox&quot;: [
+          418,
+          765,
+          430,
+          780
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;vehicle&quot;,
+        &quot;bbox&quot;: [
+          429,
+          776,
+          441,
+          790
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;vehicle&quot;,
+        &quot;bbox&quot;: [
+          434,
+          781,
+          447,
+          794
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o111&quot;,
+    &quot;o112&quot;,
+    &quot;o113&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;vehicle&quot;,
+    &quot;spatial_filter&quot;: &quot;车中心点的y坐标大于地标框的ymax，且车中心点的x坐标小于地标框的xmin。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;车中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选车按距离从小到大排序，选取最近的三辆。&quot;,
+    &quot;top_k&quot;: 3
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-20266-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>24 · 20266 <small>未做专项下游对照</small></h2>
+<p class="query">找到最上方那艘船右下方最近的一艘船。</p>
+<p>多类别 · 全部对象 6 · 候选类别对象 4 · 最近 1 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-20266-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-20266-distance_top_k/review.png" alt="20266 原图与完整标注"></a>
+<p><a href="cases/dior-20266-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-20266-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-20266-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-20266-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-20266-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;ship&quot;,
+    &quot;bbox&quot;: [
+      299,
+      179,
+      414,
+      345
+    ],
+    &quot;description&quot;: &quot;图中最上方的船只（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o001&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;边界框为[473, 307, 593, 473]。&quot;,
+    &quot;count&quot;: 1,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;ship&quot;,
+        &quot;bbox&quot;: [
+          473,
+          307,
+          593,
+          473
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o003&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;ship&quot;,
+    &quot;spatial_filter&quot;: &quot;船只中心点的y坐标大于地标框的ymax，且船只中心点的x坐标大于地标框的xmax。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;船只中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选船只按距离从小到大排序，选取最近的一艘。&quot;,
+    &quot;top_k&quot;: 1
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-20702-distance_top_k" data-cohort="seen_control" data-flags="已见诊断用例，后续效果应与 26 题分开报告">
+<h2>25 · 20702 <small>已见诊断对照</small></h2>
+<p class="query">找到最上方那辆车左下方最远的一辆车。</p>
+<p>同类别 · 全部对象 3 · 候选类别对象 2 · 最远 1 个</p>
+<p class="flags">核查提示：已见诊断用例，后续效果应与 26 题分开报告</p>
+<a href="cases/dior-20702-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-20702-distance_top_k/review.png" alt="20702 原图与完整标注"></a>
+<p><a href="cases/dior-20702-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-20702-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-20702-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-20702-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-20702-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;vehicle&quot;,
+    &quot;bbox&quot;: [
+      723,
+      232,
+      787,
+      265
+    ],
+    &quot;description&quot;: &quot;图中最上方的车（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o001&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;边界框为[22, 518, 84, 557]。&quot;,
+    &quot;count&quot;: 1,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;vehicle&quot;,
+        &quot;bbox&quot;: [
+          22,
+          518,
+          84,
+          557
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o003&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;vehicle&quot;,
+    &quot;spatial_filter&quot;: &quot;车中心点的y坐标大于地标框的ymax，且车中心点的x坐标小于地标框的xmin。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;车中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选车按距离从大到小排序，选取最远的一辆。&quot;,
+    &quot;top_k&quot;: 1
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-21481-distance_top_k" data-cohort="new_focused" data-flags="密集标注：32 个对象，注意漏标和遮挡">
+<h2>26 · 21481 <small>未做专项下游对照</small></h2>
+<p class="query">找到立交桥的左上方最近的两块网球场。</p>
+<p>多类别 · 全部对象 32 · 候选类别对象 8 · 最近 2 个</p>
+<p class="flags">核查提示：密集标注：32 个对象，注意漏标和遮挡</p>
+<a href="cases/dior-21481-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-21481-distance_top_k/review.png" alt="21481 原图与完整标注"></a>
+<p><a href="cases/dior-21481-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-21481-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-21481-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-21481-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-21481-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;overpass&quot;,
+    &quot;bbox&quot;: [
+      652,
+      467,
+      751,
+      715
+    ],
+    &quot;description&quot;: &quot;图中唯一的立交桥。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o031&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从近到远，边界框分别为[256, 238, 291, 316]、[171, 236, 206, 314]。&quot;,
+    &quot;count&quot;: 2,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;tenniscourt&quot;,
+        &quot;bbox&quot;: [
+          256,
+          238,
+          291,
+          316
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;tenniscourt&quot;,
+        &quot;bbox&quot;: [
+          171,
+          236,
+          206,
+          314
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o008&quot;,
+    &quot;o007&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;tenniscourt&quot;,
+    &quot;spatial_filter&quot;: &quot;网球场中心点的y坐标小于地标框的ymin，且网球场中心点的x坐标小于地标框的xmin。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;网球场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选网球场按距离从小到大排序，选取最近的两块。&quot;,
+    &quot;top_k&quot;: 2
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-21763-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>27 · 21763 <small>未做专项下游对照</small></h2>
+<p class="query">找到最上方那个港口的左下方最远的两处港口。</p>
+<p>多类别 · 全部对象 7 · 候选类别对象 5 · 最远 2 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-21763-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-21763-distance_top_k/review.png" alt="21763 原图与完整标注"></a>
+<p><a href="cases/dior-21763-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-21763-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-21763-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-21763-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-21763-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;harbor&quot;,
+    &quot;bbox&quot;: [
+      440,
+      155,
+      518,
+      212
+    ],
+    &quot;description&quot;: &quot;图中最上方的港口（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从远到近，边界框分别为[8, 524, 64, 556]、[1, 413, 71, 445]。&quot;,
+    &quot;count&quot;: 2,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;harbor&quot;,
+        &quot;bbox&quot;: [
+          8,
+          524,
+          64,
+          556
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;harbor&quot;,
+        &quot;bbox&quot;: [
+          1,
+          413,
+          71,
+          445
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o004&quot;,
+    &quot;o005&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;harbor&quot;,
+    &quot;spatial_filter&quot;: &quot;港口中心点的y坐标大于地标框的ymax，且港口中心点的x坐标小于地标框的xmin。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;港口中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选港口按距离从大到小排序，选取最远的两处。&quot;,
+    &quot;top_k&quot;: 2
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-21994-distance_top_k" data-cohort="seen_control" data-flags="已见诊断用例，后续效果应与 26 题分开报告">
+<h2>28 · 21994 <small>已见诊断对照</small></h2>
+<p class="query">找到最上方那艘船的下方最远的一艘船。</p>
+<p>同类别 · 全部对象 7 · 候选类别对象 6 · 最远 1 个</p>
+<p class="flags">核查提示：已见诊断用例，后续效果应与 26 题分开报告</p>
+<a href="cases/dior-21994-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-21994-distance_top_k/review.png" alt="21994 原图与完整标注"></a>
+<p><a href="cases/dior-21994-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-21994-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-21994-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-21994-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-21994-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;ship&quot;,
+    &quot;bbox&quot;: [
+      208,
+      20,
+      234,
+      110
+    ],
+    &quot;description&quot;: &quot;图中最上方的船只（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;边界框为[631, 71, 668, 165]。&quot;,
+    &quot;count&quot;: 1,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;ship&quot;,
+        &quot;bbox&quot;: [
+          631,
+          71,
+          668,
+          165
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o001&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;ship&quot;,
+    &quot;spatial_filter&quot;: &quot;船只中心点的y坐标大于地标框的ymax。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;船只中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选船只按距离从大到小排序，选取最远的一艘。&quot;,
+    &quot;top_k&quot;: 1
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-22173-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>29 · 22173 <small>未做专项下游对照</small></h2>
+<p class="query">找到立交桥下方最远的一辆车。</p>
+<p>多类别 · 全部对象 5 · 候选类别对象 4 · 最远 1 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-22173-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-22173-distance_top_k/review.png" alt="22173 原图与完整标注"></a>
+<p><a href="cases/dior-22173-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-22173-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-22173-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-22173-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-22173-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;overpass&quot;,
+    &quot;bbox&quot;: [
+      226,
+      132,
+      580,
+      597
+    ],
+    &quot;description&quot;: &quot;图中唯一的立交桥。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o005&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;边界框为[708, 627, 720, 655]。&quot;,
+    &quot;count&quot;: 1,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;vehicle&quot;,
+        &quot;bbox&quot;: [
+          708,
+          627,
+          720,
+          655
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o004&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;vehicle&quot;,
+    &quot;spatial_filter&quot;: &quot;车中心点的y坐标大于地标框的ymax。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;车中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选车按距离从大到小排序，选取最远的一辆。&quot;,
+    &quot;top_k&quot;: 1
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-23095-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>30 · 23095 <small>未做专项下游对照</small></h2>
+<p class="query">找到最下方那艘船的下方最近的两座储罐。</p>
+<p>多类别 · 全部对象 6 · 候选类别对象 4 · 最近 2 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-23095-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-23095-distance_top_k/review.png" alt="23095 原图与完整标注"></a>
+<p><a href="cases/dior-23095-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-23095-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-23095-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-23095-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-23095-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;ship&quot;,
+    &quot;bbox&quot;: [
+      570,
+      384,
+      668,
+      511
+    ],
+    &quot;description&quot;: &quot;图中最下方的船只（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o005&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从近到远，边界框分别为[718, 511, 742, 539]、[654, 560, 699, 597]。&quot;,
+    &quot;count&quot;: 2,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;storagetank&quot;,
+        &quot;bbox&quot;: [
+          718,
+          511,
+          742,
+          539
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;storagetank&quot;,
+        &quot;bbox&quot;: [
+          654,
+          560,
+          699,
+          597
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o003&quot;,
+    &quot;o001&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;storagetank&quot;,
+    &quot;spatial_filter&quot;: &quot;储罐中心点的y坐标大于地标框的ymax。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;储罐中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选储罐按距离从小到大排序，选取最近的两座。&quot;,
+    &quot;top_k&quot;: 2
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-23299-distance_top_k" data-cohort="new_focused" data-flags="常规核对原图、对象框、参照物及答案。">
+<h2>31 · 23299 <small>未做专项下游对照</small></h2>
+<p class="query">找到最下方那座水坝上方最近的一座水坝。</p>
+<p>同类别 · 全部对象 2 · 候选类别对象 1 · 最近 1 个</p>
+<p class="flags">核查提示：常规核对原图、对象框、参照物及答案。</p>
+<a href="cases/dior-23299-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-23299-distance_top_k/review.png" alt="23299 原图与完整标注"></a>
+<p><a href="cases/dior-23299-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-23299-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-23299-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-23299-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-23299-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;dam&quot;,
+    &quot;bbox&quot;: [
+      290,
+      648,
+      469,
+      708
+    ],
+    &quot;description&quot;: &quot;图中最下方的水坝（按标注框中心点判定）。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o002&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;边界框为[559, 188, 642, 556]。&quot;,
+    &quot;count&quot;: 1,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;dam&quot;,
+        &quot;bbox&quot;: [
+          559,
+          188,
+          642,
+          556
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o001&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;dam&quot;,
+    &quot;spatial_filter&quot;: &quot;水坝中心点的y坐标小于地标框的ymin。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;水坝中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选水坝按距离从小到大排序，选取最近的一座。&quot;,
+    &quot;top_k&quot;: 1
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article>
+<article class="case" data-id="dior-23416-distance_top_k" data-cohort="seen_control" data-flags="密集标注：19 个对象，注意漏标和遮挡；完整 19 个 XML 对象，未删除顶部船；旧检测图节点数和 ID 不同；已见诊断用例，后续效果应与 26 题分开报告">
+<h2>32 · 23416 <small>已见诊断对照</small></h2>
+<p class="query">找到那辆车的左下方最近的三艘船。</p>
+<p>多类别 · 全部对象 19 · 候选类别对象 15 · 最近 3 个</p>
+<p class="flags">核查提示：密集标注：19 个对象，注意漏标和遮挡；完整 19 个 XML 对象，未删除顶部船；旧检测图节点数和 ID 不同；已见诊断用例，后续效果应与 26 题分开报告</p>
+<a href="cases/dior-23416-distance_top_k/review.png" target="_blank"><img loading="lazy" src="cases/dior-23416-distance_top_k/review.png" alt="23416 原图与完整标注"></a>
+<p><a href="cases/dior-23416-distance_top_k/original.jpg" target="_blank">原图</a> · <a href="cases/dior-23416-distance_top_k/gt_annotations.png" target="_blank">完整标注大图</a> · <a href="cases/dior-23416-distance_top_k/annotation.xml">XML</a> · <a href="cases/dior-23416-distance_top_k/source_task.json">原问题和答案 JSON</a> · <a href="cases/dior-23416-distance_top_k/review_metadata.json">复核信息</a></p>
+<details><summary>标注参照物、答案与判定规则（仅供人工核对）</summary><pre>{
+  &quot;reference&quot;: {
+    &quot;category&quot;: &quot;vehicle&quot;,
+    &quot;bbox&quot;: [
+      720,
+      466,
+      785,
+      497
+    ],
+    &quot;description&quot;: &quot;图中唯一的车。&quot;
+  },
+  &quot;reference_XML_ids&quot;: [
+    &quot;o004&quot;
+  ],
+  &quot;answer&quot;: {
+    &quot;text&quot;: &quot;按距离从近到远，边界框分别为[582, 541, 629, 627]、[457, 550, 508, 665]、[334, 552, 385, 667]。&quot;,
+    &quot;count&quot;: 3,
+    &quot;objects&quot;: [
+      {
+        &quot;category&quot;: &quot;ship&quot;,
+        &quot;bbox&quot;: [
+          582,
+          541,
+          629,
+          627
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;ship&quot;,
+        &quot;bbox&quot;: [
+          457,
+          550,
+          508,
+          665
+        ]
+      },
+      {
+        &quot;category&quot;: &quot;ship&quot;,
+        &quot;bbox&quot;: [
+          334,
+          552,
+          385,
+          667
+        ]
+      }
+    ]
+  },
+  &quot;answer_XML_ids_in_answer_order&quot;: [
+    &quot;o016&quot;,
+    &quot;o017&quot;,
+    &quot;o018&quot;
+  ],
+  &quot;selection_rule&quot;: {
+    &quot;candidate_category&quot;: &quot;ship&quot;,
+    &quot;spatial_filter&quot;: &quot;船只中心点的y坐标大于地标框的ymax，且船只中心点的x坐标小于地标框的xmin。候选集合排除地标自身。&quot;,
+    &quot;distance_metric&quot;: &quot;船只中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。&quot;,
+    &quot;selection&quot;: &quot;将候选船只按距离从小到大排序，选取最近的三艘。&quot;,
+    &quot;top_k&quot;: 3
+  }
+}</pre></details>
+<label>复核结论 <select class="decision"><option value="pending">待核查</option><option value="pass">通过</option><option value="needs_fix">需修正</option><option value="uncertain">存在歧义</option></select></label>
+<textarea class="notes" placeholder="记录漏标、框错、参照物歧义、答案或排序问题；不要直接改源文件。"></textarea>
+</article></main>
+<script>
+const KEY='dior-kb-test32-review-001-v1';let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const cases=[...document.querySelectorAll('.case')];
+function records(){return cases.map(el=>({sample_id:el.dataset.id,decision:el.querySelector('.decision').value,notes:el.querySelector('.notes').value}))}
+function update(){const q=document.getElementById('search').value.trim().toLowerCase(),f=document.getElementById('filter').value;for(const el of cases){el.hidden=!(el.textContent.toLowerCase().includes(q)&&(f==='all'||(f==='pending'?el.querySelector('.decision').value==='pending':el.dataset.cohort===f)))}document.getElementById('progress').textContent=`已处理 ${records().filter(x=>x.decision!=='pending').length}/32`}
+function persist(){const data=Object.fromEntries(records().map(r=>[r.sample_id,r]));try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}update()}
+for(const el of cases){const r=saved[el.dataset.id];if(r){el.querySelector('.decision').value=r.decision||'pending';el.querySelector('.notes').value=r.notes||''}el.querySelector('.decision').addEventListener('change',persist);el.querySelector('.notes').addEventListener('input',persist)}
+document.getElementById('search').addEventListener('input',update);document.getElementById('filter').addEventListener('change',update);
+document.getElementById('export').onclick=()=>{const blob=new Blob([JSON.stringify({selection_version:'kb_test32_review_001-v1',exported_at:new Date().toISOString(),records:records()},null,2)],{type:'application/json;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='manual_review_results.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};update();
+</script></html>

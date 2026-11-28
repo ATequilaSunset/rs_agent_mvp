@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下游执行记录</title><style>body{font-family:system-ui,sans-serif;max-width:1200px;margin:25px auto;padding:12px;color:#17212b}img{width:100%;max-height:850px;object-fit:contain;border:1px solid #cbd5e1}a{display:inline-block;margin:6px;color:#1d4ed8}pre{white-space:pre-wrap;background:#f1f5f9;padding:14px}</style>
+<h1>找到最下方那座储罐左上方最近的两座储罐。</h1><p>模式：replay；状态：answer_conflict。黄色=参照，蓝色=全部类别候选，绿色=通过校验的有效选择，灰色=其他对象。</p>
+<p>虚线连接全部候选到参照，不代表已满足方位；坐标轴通过参照中心。replay仅为保存响应的离线回放。图内校验通过不证明检测完备。</p>
+<img src="TEXT_star.svg" alt="当前TEXT全部对象、参照与有效选择"><p><a href="raw_input.json">raw_input.json</a> · <a href="TEXT_star.json">TEXT_star.json</a> · <a href="bindings.json">bindings.json</a> · <a href="projection_audit.json">projection_audit.json</a> · <a href="prepare.json">prepare.json</a> · <a href="request.json">request.json</a> · <a href="response.json">response.json</a> · <a href="llm_thinking.txt">llm_thinking.txt</a> · <a href="llm_final_answer.txt">llm_final_answer.txt</a> · <a href="generation.json">generation.json</a> · <a href="answer.json">answer.json</a> · <a href="feedback.json">feedback.json</a> · <a href="trace.json">trace.json</a></p><pre>{
+  &quot;execution_mode&quot;: &quot;replay&quot;,
+  &quot;model_call_count&quot;: 0,
+  &quot;target_ids&quot;: null,
+  &quot;raw_target_ids&quot;: [
+    &quot;o006&quot;,
+    &quot;o005&quot;
+  ],
+  &quot;evidence_consistency&quot;: &quot;answer_conflict&quot;,
+  &quot;feedback&quot;: [
+    {
+      &quot;stage&quot;: &quot;evidence_scope&quot;,
+      &quot;code&quot;: &quot;upstream_coverage_unknown&quot;,
+      &quot;message&quot;: &quot;只能核查当前 TEXT 内的一致性；上游是否漏检、错检仍未知。&quot;
+    },
+    {
+      &quot;stage&quot;: &quot;answer_validation&quot;,
+      &quot;code&quot;: &quot;selection_rank_conflict&quot;,
+      &quot;message&quot;: &quot;完整合格集合中仍有更符合最近/最远要求的候选。&quot;,
+      &quot;details&quot;: {}
+    }
+  ]
+}</pre></html>

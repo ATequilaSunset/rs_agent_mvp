@@ -1,0 +1,199 @@
+{
+  "audit_version": "1.0",
+  "auditor": "independent preflight /root/later_input_check",
+  "created_at_utc": "2026-11-25T10:11:40.679940+00:00",
+  "passed": true,
+  "issues": [],
+  "checks": [
+    {
+      "check": "plan_freeze_hash",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "request_index_freeze_hash",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "frozen_request_count",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "dataset_release",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "manifest_sha",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "dataset_frozen_bytes",
+      "passed": true,
+      "detail": {
+        "file_count": 681,
+        "mismatches": []
+      }
+    },
+    {
+      "check": "center_KB_frozen_bytes",
+      "passed": true,
+      "detail": {
+        "file_count": 27,
+        "mismatches": []
+      }
+    },
+    {
+      "check": "legacy_KB_frozen_bytes",
+      "passed": true,
+      "detail": {
+        "file_count": 28,
+        "mismatches": []
+      }
+    },
+    {
+      "check": "dataset_manifest_artifacts",
+      "passed": true,
+      "detail": {
+        "file_count": 680,
+        "mismatches": []
+      }
+    },
+    {
+      "check": "center_KB_manifest_artifacts",
+      "passed": true,
+      "detail": {
+        "file_count": 25,
+        "mismatches": []
+      }
+    },
+    {
+      "check": "KB_frozen_version",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "KB_generic_source_allowlist",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "KB_source_and_snapshot_hashes",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "KB_no_scene_IDs_or_images",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "KB_no_curation_thresholds",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "KB_no_legacy_geometry",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "KB_rule_sources_generic",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "generation_exact_expected",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "fifty_inputs_150_requests",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "all_actual_prompts_and_requests",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "independent_tokenizer_recount_150",
+      "passed": true,
+      "detail": {
+        "tokenizer_path": "/data/lz/models/Qwen3-32B",
+        "local_files_only": true,
+        "mismatches": [],
+        "max_input_tokens": 5484,
+        "max_total_tokens": 9580
+      }
+    },
+    {
+      "check": "no_chat_attempts_at_audit",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "dataset_system_protocol_matches_record_except_file_terminal_LF",
+      "passed": true,
+      "detail": {
+        "records_checked": 50,
+        "difference": "system_prompt.txt ends in one LF; source graph system strings do not. All request systems are exact copies of their source records plus intended condition suffix only.",
+        "semantic_difference": false
+      }
+    }
+  ],
+  "scope": {
+    "read_gold_answer_bodies": false,
+    "read_scene_task_solution_metadata": false,
+    "forbidden_files_read_as_bytes_for_hash_only": true,
+    "actual_chat_requests_sent_by_auditor": 0,
+    "files_written_by_auditor": [
+      "preflight_independent_audit.json"
+    ],
+    "dataset_version": "1.0.1",
+    "KB_version": "v0.2.0_center"
+  },
+  "semantic_review": {
+    "source_policy": "通用task_spec/system、明确AST通用片段、用户协议；旧KB仅复用检索算法/参数/通用B流程。无训练/测试场景答案作为条目来源。",
+    "rules": "逐条核对25条：中心严格不等式、单轴半平面、对角双轴AND、中心欧氏距离、完整枚举再筛选排序、ID/JSON/null契约；未引入旧框距离规则或curation数值间距。",
+    "C_injection": "150实际请求按50题重构，C为冻结通用条目投影，query-only检索可独立复现，未向suffix注入当前节点ID/场景答案。",
+    "B_injection": "旧experiment_plan.md通用流程原句，未含旧几何语义。"
+  },
+  "interpretation_limits": [
+    "基础system已包含中心语义及最小解题流程，因此C测增量规则组织而非从无协议到有协议。",
+    "C同时改变内容及长度，不可单独归因检索机制。",
+    "参照已由query条件图投影预选，不等于LLM独立发现参照能力。",
+    "完整候选与正确性以冻结GT输入为依据，本审计未重新读gold或独立产生答案。"
+  ],
+  "updated_at_utc": "2026-11-25T10:12:40.424046+00:00",
+  "audit_correction_note": "Initial local comparison treated the standalone system_prompt.txt terminal LF as a protocol difference. Confirmed all50 records differ solely by that file terminator; corrected audit criterion only. No dataset, KB, frozen request, or runner was changed.",
+  "token_recount": {
+    "request_count": 150,
+    "all_equal_frozen_plan": true,
+    "all_fit_context": true,
+    "context_limit": 40960,
+    "output_budget": 4096,
+    "max_total_tokens": 9580,
+    "by_condition": {
+      "A_baseline": {
+        "count": 50,
+        "input_min": 764,
+        "input_max": 2220
+      },
+      "B_workflow": {
+        "count": 50,
+        "input_min": 861,
+        "input_max": 2317
+      },
+      "C_retrieved_kb": {
+        "count": 50,
+        "input_min": 3707,
+        "input_max": 5484
+      }
+    }
+  }
+}

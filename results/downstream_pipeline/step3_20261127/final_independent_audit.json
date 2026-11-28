@@ -1,0 +1,198 @@
+{
+  "audit_version": "1.0",
+  "created_at_utc": "2026-11-27T08:10:17.903882+00:00",
+  "passed": true,
+  "failed_checks": [],
+  "checks": [
+    {
+      "check": "live_synthetic_query_response",
+      "passed": true
+    },
+    {
+      "check": "live_synthetic_query_saved_raw_text",
+      "passed": true
+    },
+    {
+      "check": "live_synthetic_query_B_and_thinking",
+      "passed": true
+    },
+    {
+      "check": "live_synthetic_query_single_call_no_retries",
+      "passed": true
+    },
+    {
+      "check": "live_synthetic_query_evidence_consistency",
+      "passed": true
+    },
+    {
+      "check": "live_synthetic_query_generation",
+      "passed": true
+    },
+    {
+      "check": "live_gt_12995_response",
+      "passed": true
+    },
+    {
+      "check": "live_gt_12995_saved_raw_text",
+      "passed": true
+    },
+    {
+      "check": "live_gt_12995_B_and_thinking",
+      "passed": true
+    },
+    {
+      "check": "live_gt_12995_single_call_no_retries",
+      "passed": true
+    },
+    {
+      "check": "live_gt_12995_evidence_consistency",
+      "passed": true
+    },
+    {
+      "check": "live_gt_12995_generation",
+      "passed": true
+    },
+    {
+      "check": "replay_B50_all_samples",
+      "passed": true,
+      "details": {
+        "checked_samples": 50,
+        "errors": []
+      }
+    },
+    {
+      "check": "replay_A_failures_all_samples",
+      "passed": true,
+      "details": {
+        "checked_samples": 2,
+        "errors": []
+      }
+    },
+    {
+      "check": "between_unsupported_zero_model_calls",
+      "passed": true
+    },
+    {
+      "check": "owned_service_shutdown_record",
+      "passed": true
+    },
+    {
+      "check": "GPU_release_record",
+      "passed": true,
+      "details": "0, 14 MiB, 40313 MiB\n1, 14 MiB, 40313 MiB"
+    },
+    {
+      "check": "current_process_group_empty",
+      "passed": true,
+      "details": []
+    },
+    {
+      "check": "current_port_has_no_listener",
+      "passed": true,
+      "details": []
+    },
+    {
+      "check": "dataset_all_files_frozen",
+      "passed": true,
+      "details": {
+        "frozen_files": 681,
+        "current_files": 681,
+        "missing": [],
+        "added": [],
+        "changed": []
+      }
+    },
+    {
+      "check": "center_KB_all_files_frozen",
+      "passed": true,
+      "details": {
+        "frozen_files": 27,
+        "current_files": 27,
+        "missing": [],
+        "added": [],
+        "changed": []
+      }
+    },
+    {
+      "check": "legacy_KB_all_files_frozen",
+      "passed": true,
+      "details": {
+        "frozen_files": 28,
+        "current_files": 28,
+        "missing": [],
+        "added": [],
+        "changed": []
+      }
+    },
+    {
+      "check": "historical_experiment_artifact_manifest",
+      "passed": true,
+      "details": {
+        "checked_artifacts": 2192,
+        "mismatches": []
+      }
+    },
+    {
+      "check": "SDK_client_no_automatic_retries",
+      "passed": true
+    },
+    {
+      "check": "current_GPU0_1_released",
+      "passed": true,
+      "details": {
+        "GPU0_memory_used_MiB": 14,
+        "GPU1_memory_used_MiB": 14,
+        "GPU0_memory_free_MiB": 40313,
+        "GPU1_memory_free_MiB": 40313
+      }
+    }
+  ],
+  "live_cases": [
+    {
+      "directory": "live_synthetic_query",
+      "response_id": "chatcmpl-3db47b9818224effaa308b449abb468b",
+      "target_ids": [
+        "car_near",
+        "car_far"
+      ],
+      "reasoning_characters": 726,
+      "finish_reason": "stop",
+      "model_calls": 1
+    },
+    {
+      "directory": "live_gt_12995",
+      "response_id": "chatcmpl-611df9bac3b34f9cab770fb1086b7a18",
+      "target_ids": [
+        "o004",
+        "o002"
+      ],
+      "reasoning_characters": 1337,
+      "finish_reason": "stop",
+      "model_calls": 1
+    }
+  ],
+  "current_GPU_query": {
+    "returncode": 0,
+    "stdout": "0, 14 MiB, 40313 MiB\n1, 14 MiB, 40313 MiB",
+    "stderr": "",
+    "verification": "Read-only nvidia-smi with approved sandbox escalation; no process mutation."
+  },
+  "scope": {
+    "gold_or_task_answer_bodies_read": false,
+    "protected_answer_files_hashed_as_bytes_only": true,
+    "new_model_requests": 0,
+    "services_started": 0,
+    "only_output_written": "final_independent_audit.json"
+  },
+  "limits": [
+    "answered/consistent指当前TEXT内的证据一致性，不认证上游检测完整或真实场景准确率。",
+    "replay_B50仅回放历史B响应并验证新接口，不是50次新推理，也不是独立泛化评测。",
+    "最终manifest尚由root整理，本报告只核验已有交付和全部历史冻结文件。"
+  ],
+  "sandboxed_GPU_query": {
+    "returncode": 9,
+    "stdout": "NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.",
+    "stderr": ""
+  },
+  "updated_at_utc": "2026-11-27T08:10:56.231833+00:00"
+}

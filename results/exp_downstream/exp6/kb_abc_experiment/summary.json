@@ -1,0 +1,174 @@
+{
+  "query": "找到那辆车的左下方最近的三艘船。",
+  "sample_id": "dior-23416-distance_top_k",
+  "expected_target_ids": [
+    "o016",
+    "o011",
+    "o008"
+  ],
+  "kb_version": "v0.1.0",
+  "kb_rule_count": 19,
+  "kb_rule_ids": [
+    "RGQ-001",
+    "RGQ-003",
+    "RGQ-004",
+    "RGQ-005",
+    "RGQ-009",
+    "RGQ-002",
+    "RGQ-012",
+    "RGQ-014",
+    "RGQ-015",
+    "RGQ-016",
+    "RGQ-017",
+    "RGQ-018",
+    "RGQ-019",
+    "RGQ-006",
+    "RGQ-007",
+    "RGQ-008",
+    "RGQ-010",
+    "RGQ-024",
+    "RGQ-025"
+  ],
+  "results": [
+    {
+      "name": "A_baseline",
+      "label": "A: original input",
+      "target_ids": [
+        "o011",
+        "o008",
+        "o004"
+      ],
+      "strict_status": "invalid_response",
+      "secondary_status": "valid",
+      "secondary_parse_method": "sole outer Markdown fence removed; no ID repairs",
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 3,
+      "strict_f1": 0.0,
+      "strict_answer_set_correct": false,
+      "semantic_tp": 2,
+      "semantic_fp": 1,
+      "semantic_fn": 1,
+      "semantic_f1": 0.6666666666666666,
+      "semantic_answer_set_correct": false,
+      "graph_answer_set_correct": false,
+      "spatially_ineligible_selected_ids": [],
+      "missing_expected_ids": [
+        "o016"
+      ],
+      "o016_selected": false,
+      "input_tokens": 4186,
+      "additional_prompt_tokens": 0,
+      "generation": {
+        "elapsed_seconds": 31.781,
+        "completed_at_utc": "2026-11-23T08:50:08.844519+00:00",
+        "response_id": "chatcmpl-5cfef5c539564982a0b23a7b9d5eabca",
+        "usage": {
+          "completion_tokens": 517,
+          "prompt_tokens": 4186,
+          "total_tokens": 4703,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "finish_reason": "stop"
+      },
+      "reasoning_present": true,
+      "reasoning_characters": 708,
+      "finish_reason": "stop"
+    },
+    {
+      "name": "B_workflow",
+      "label": "B: fixed workflow",
+      "target_ids": [
+        "o016",
+        "o011",
+        "o008"
+      ],
+      "strict_status": "valid",
+      "secondary_status": "valid",
+      "secondary_parse_method": "raw final JSON",
+      "strict_tp": 3,
+      "strict_fp": 0,
+      "strict_fn": 0,
+      "strict_f1": 1.0,
+      "strict_answer_set_correct": true,
+      "semantic_tp": 3,
+      "semantic_fp": 0,
+      "semantic_fn": 0,
+      "semantic_f1": 1.0,
+      "semantic_answer_set_correct": true,
+      "graph_answer_set_correct": true,
+      "spatially_ineligible_selected_ids": [],
+      "missing_expected_ids": [],
+      "o016_selected": true,
+      "input_tokens": 4283,
+      "additional_prompt_tokens": 97,
+      "generation": {
+        "elapsed_seconds": 39.956,
+        "completed_at_utc": "2026-11-23T08:50:48.802897+00:00",
+        "response_id": "chatcmpl-14ae45d2736c43e4891902b97634eed5",
+        "usage": {
+          "completion_tokens": 711,
+          "prompt_tokens": 4283,
+          "total_tokens": 4994,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "finish_reason": "stop"
+      },
+      "reasoning_present": true,
+      "reasoning_characters": 983,
+      "finish_reason": "stop"
+    },
+    {
+      "name": "C_retrieved_kb",
+      "label": "C: retrieved frozen rules",
+      "target_ids": [
+        "o016",
+        "o011",
+        "o008"
+      ],
+      "strict_status": "valid",
+      "secondary_status": "valid",
+      "secondary_parse_method": "raw final JSON",
+      "strict_tp": 3,
+      "strict_fp": 0,
+      "strict_fn": 0,
+      "strict_f1": 1.0,
+      "strict_answer_set_correct": true,
+      "semantic_tp": 3,
+      "semantic_fp": 0,
+      "semantic_fn": 0,
+      "semantic_f1": 1.0,
+      "semantic_answer_set_correct": true,
+      "graph_answer_set_correct": true,
+      "spatially_ineligible_selected_ids": [],
+      "missing_expected_ids": [],
+      "o016_selected": true,
+      "input_tokens": 7667,
+      "additional_prompt_tokens": 3481,
+      "generation": {
+        "elapsed_seconds": 77.634,
+        "completed_at_utc": "2026-11-23T08:52:06.439111+00:00",
+        "response_id": "chatcmpl-a203147641584351ba608b28bf2f1e6b",
+        "usage": {
+          "completion_tokens": 1426,
+          "prompt_tokens": 7667,
+          "total_tokens": 9093,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "finish_reason": "stop"
+      },
+      "reasoning_present": true,
+      "reasoning_characters": 1914,
+      "finish_reason": "stop"
+    }
+  ],
+  "baseline_raw_message_matches_historical": true,
+  "samples_per_condition": 1,
+  "seed": 42,
+  "primary_parser": "strict raw final JSON",
+  "secondary_parser": "sole Markdown fence normalization for target-selection analysis only",
+  "interpretation": "One previously seen sample and one seed; prompt details and length change together; no general or retrieval-only effectiveness claim"
+}

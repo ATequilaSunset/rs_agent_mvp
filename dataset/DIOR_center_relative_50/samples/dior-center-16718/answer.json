@@ -1,0 +1,88 @@
+{
+  "sample_id": "dior-center-16718",
+  "image_id": "16718",
+  "question": "找到最下方那台风力发电机左侧最近的三台风力发电机。",
+  "task_type": "directional_distance_top_k",
+  "answer": {
+    "target_ids": [
+      "o003",
+      "o004",
+      "o002"
+    ],
+    "count": 3,
+    "objects": [
+      {
+        "id": "o003",
+        "category": "windmill",
+        "bbox": [
+          311.0,
+          544.0,
+          355.0,
+          603.0
+        ],
+        "center": [
+          333.0,
+          573.5
+        ]
+      },
+      {
+        "id": "o004",
+        "category": "windmill",
+        "bbox": [
+          379.0,
+          120.0,
+          421.0,
+          175.0
+        ],
+        "center": [
+          400.0,
+          147.5
+        ]
+      },
+      {
+        "id": "o002",
+        "category": "windmill",
+        "bbox": [
+          57.0,
+          277.0,
+          99.0,
+          326.0
+        ],
+        "center": [
+          78.0,
+          301.5
+        ]
+      }
+    ],
+    "text": "按距离从近到远，边界框为[311,544,355,603]、[379,120,421,175]、[57,277,99,326]。"
+  },
+  "reference": {
+    "id": "o006",
+    "category": "windmill",
+    "bbox": [
+      608.0,
+      702.0,
+      647.0,
+      741.0
+    ],
+    "center": [
+      627.5,
+      721.5
+    ],
+    "query_description": "bottom"
+  },
+  "selection_rule": {
+    "geometry_semantics": "center_v1",
+    "direction": "left",
+    "candidate_category": "windmill",
+    "distance_metric": "center_to_center_euclidean_px",
+    "rank": "nearest",
+    "top_k": 3,
+    "exclude_reference_itself": true
+  },
+  "sources": {
+    "image": "/data/lz/DIOR/JPEGImages-test/16718.jpg",
+    "annotation": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/16718.xml",
+    "split": "DIOR native test"
+  }
+}

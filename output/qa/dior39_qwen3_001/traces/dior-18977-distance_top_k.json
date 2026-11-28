@@ -1,0 +1,96 @@
+{
+  "sample_id": "dior-18977-distance_top_k",
+  "request": {
+    "model": "qwen3-32b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是遥感图文本解码器。只使用当前题的图和问题，输出一个 JSON 对象，唯一字段为 target_ids，值为目标 ID 列表。若信息不足则返回 {\"target_ids\":null}。仅在有足够信息判断无匹配时返回空列表。不要输出解释。\nE 是节点列表。bbox 为像素 [xmin,ymin,xmax,ymax]，图像左上角是原点。V 是有向关系边列表，每条边为 [主体ID,关系,参照ID]；dist_center_px 和 dist_box_px 边在第四项给出距离。left、right、above、below 分别表示主体的框中心在参照框对应边界的外侧；斜方位要求同时满足两个条件。可从 bbox 计算这些方位。找最上/下/左/右的地标按框中心判定。距离题排除地标本身，不限方位时使用两中心欧氏距离，限定方位时使用候选中心到地标框的最短欧氏距离；若有对应距离边，可直接读取。仅当问题要求时按指定顺序返回。\ninside 表示语义包含，只能由完整 V 中的边确定，不从框重叠或常识猜测。same_heading、different_heading 表示直接已标注的朝向关系，均可反向读取。缺失的一对朝向属于未知，若会影响答案则返回 null。缺失整个 V 不提供任何边事实。"
+      },
+      {
+        "role": "user",
+        "content": "{\"query\":\"找到田径场右上方最近的一块网球场。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"田径场\",\"bbox\":[2.2000958919525146,419.1647033691406,800.0,767.489990234375]},{\"id\":\"o002\",\"category\":\"网球场\",\"bbox\":[687.3973388671875,77.32589721679688,736.4322509765625,179.8587646484375]},{\"id\":\"o003\",\"category\":\"网球场\",\"bbox\":[688.4810791015625,231.1138153076172,738.657958984375,335.1666259765625]},{\"id\":\"o004\",\"category\":\"网球场\",\"bbox\":[745.7489013671875,77.2591552734375,795.5435791015625,179.27862548828125]},{\"id\":\"o005\",\"category\":\"网球场\",\"bbox\":[746.6500244140625,231.33433532714844,796.8642578125,334.8983154296875]}],\"V\":[[\"o001\",\"left\",\"o002\"],[\"o001\",\"below\",\"o002\"],[\"o001\",\"dist_center_px\",\"o002\",559.092516],[\"o001\",\"dist_box_px\",\"o002\",502.913916],[\"o001\",\"left\",\"o003\"],[\"o001\",\"below\",\"o003\"],[\"o001\",\"dist_center_px\",\"o003\",440.28766],[\"o001\",\"dist_box_px\",\"o003\",386.309222],[\"o001\",\"left\",\"o004\"],[\"o001\",\"below\",\"o004\"],[\"o001\",\"dist_center_px\",\"o004\",594.006529],[\"o001\",\"dist_box_px\",\"o004\",538.719942],[\"o001\",\"left\",\"o005\"],[\"o001\",\"below\",\"o005\"],[\"o001\",\"dist_center_px\",\"o005\",483.340003],[\"o001\",\"dist_box_px\",\"o005\",431.497799],[\"o002\",\"above\",\"o001\"],[\"o002\",\"dist_center_px\",\"o001\",559.092516],[\"o002\",\"dist_box_px\",\"o001\",290.572372],[\"o002\",\"above\",\"o003\"],[\"o002\",\"dist_center_px\",\"o003\",154.556748],[\"o002\",\"dist_box_px\",\"o003\",102.521484],[\"o002\",\"left\",\"o004\"],[\"o002\",\"dist_center_px\",\"o004\",58.732336],[\"o002\",\"dist_box_px\",\"o004\",33.834106],[\"o002\",\"left\",\"o005\"],[\"o002\",\"above\",\"o005\"],[\"o002\",\"dist_center_px\",\"o005\",165.706884],[\"o002\",\"dist_box_px\",\"o005\",108.454855],[\"o003\",\"above\",\"o001\"],[\"o003\",\"dist_center_px\",\"o001\",440.28766],[\"o003\",\"dist_box_px\",\"o001\",136.024483],[\"o003\",\"below\",\"o002\"],[\"o003\",\"dist_center_px\",\"o002\",154.556748],[\"o003\",\"dist_box_px\",\"o002\",103.281456],[\"o003\",\"left\",\"o004\"],[\"o003\",\"below\",\"o004\"],[\"o003\",\"dist_center_px\",\"o004\",165.054176],[\"o003\",\"dist_box_px\",\"o004\",108.73244],[\"o003\",\"left\",\"o005\"],[\"o003\",\"dist_center_px\",\"o005\",58.187627],[\"o003\",\"dist_box_px\",\"o005\",33.080505],[\"o004\",\"above\",\"o001\"],[\"o004\",\"dist_center_px\",\"o001\",594.006529],[\"o004\",\"dist_box_px\",\"o001\",290.895813],[\"o004\",\"right\",\"o002\"],[\"o004\",\"dist_center_px\",\"o002\",58.732336],[\"o004\",\"dist_box_px\",\"o002\",34.213989],[\"o004\",\"right\",\"o003\"],[\"o004\",\"above\",\"o003\"],[\"o004\",\"dist_center_px\",\"o003\",165.054176],[\"o004\",\"dist_box_px\",\"o003\",107.704822],[\"o004\",\"above\",\"o005\"],[\"o004\",\"dist_center_px\",\"o005\",154.85142],[\"o004\",\"dist_box_px\",\"o005\",103.065445],[\"o005\",\"above\",\"o001\"],[\"o005\",\"dist_center_px\",\"o001\",483.340003],[\"o005\",\"dist_box_px\",\"o001\",136.048378],[\"o005\",\"right\",\"o002\"],[\"o005\",\"below\",\"o002\"],[\"o005\",\"dist_center_px\",\"o002\",165.706884],[\"o005\",\"dist_box_px\",\"o002\",109.132817],[\"o005\",\"right\",\"o003\"],[\"o005\",\"dist_center_px\",\"o003\",58.187627],[\"o005\",\"dist_box_px\",\"o003\",33.099182],[\"o005\",\"below\",\"o004\"],[\"o005\",\"dist_center_px\",\"o004\",154.85142],[\"o005\",\"dist_box_px\",\"o004\",103.8377]]}}"
+      }
+    ],
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 42,
+    "max_tokens": 512,
+    "response_format": {
+      "type": "json_object"
+    },
+    "extra_body": {
+      "top_k": 20,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    }
+  },
+  "request_messages_equal_input": true,
+  "response": {
+    "id": "chatcmpl-0c464c81ba4441c185221db1879f69d0",
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "content": "{\"target_ids\": [\"o005\"]}",
+          "refusal": null,
+          "role": "assistant",
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [],
+          "reasoning_content": null
+        },
+        "stop_reason": null
+      }
+    ],
+    "created": 1795270975,
+    "model": "qwen3-32b",
+    "object": "chat.completion",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "completion_tokens": 11,
+      "prompt_tokens": 2132,
+      "total_tokens": 2143,
+      "completion_tokens_details": null,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null
+  },
+  "prediction": {
+    "sample_id": "dior-18977-distance_top_k",
+    "question": "找到田径场右上方最近的一块网球场。",
+    "input_tokens": 2132,
+    "response_id": "chatcmpl-0c464c81ba4441c185221db1879f69d0",
+    "raw_content": "{\"target_ids\": [\"o005\"]}",
+    "usage": {
+      "completion_tokens": 11,
+      "prompt_tokens": 2132,
+      "total_tokens": 2143,
+      "completion_tokens_details": null,
+      "prompt_tokens_details": null
+    },
+    "status": "valid",
+    "target_ids": [
+      "o005"
+    ],
+    "extracted_objects": [
+      {
+        "id": "o005",
+        "category": "网球场",
+        "bbox": [
+          746.6500244140625,
+          231.33433532714844,
+          796.8642578125,
+          334.8983154296875
+        ]
+      }
+    ],
+    "error": null,
+    "elapsed_seconds": 0.932
+  }
+}

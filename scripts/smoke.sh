@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+RS_AGENT_PYTHON="${RS_AGENT_PYTHON:-/data/wgq/anaconda3/envs/rs_agent/bin/python}"
+export PYTHONPATH="/data/lz/pythonProjects/RS_Agent_MVP/src${PYTHONPATH:+:$PYTHONPATH}"
+exec "$RS_AGENT_PYTHON" -u -m rs_agent.cli run --split smoke "$@"

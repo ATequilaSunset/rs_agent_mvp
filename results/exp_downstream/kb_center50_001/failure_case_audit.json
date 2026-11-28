@@ -1,0 +1,273 @@
+{
+  "audit_version": "1.0",
+  "created_at_utc": "2026-11-25T11:23:08.165975+00:00",
+  "scope": "150次完成后获准核查这两例真实请求、TEXT、gold/task、response和思考原文；未重算总评分、生成图件、调用模型或修改运行文件。",
+  "conclusion": "可见失败是类别/坐标到ID的事实绑定错误；不能概括为思考字数不足，也不能把返回的思考文字当作内部机制证据。B/C本次各给出正确集合，但单seed日志不足以证明哪项指导因果修复。",
+  "cases": [
+    {
+      "sample_id": "dior-center-12938",
+      "query": "标出最上方那座储罐右下方的所有棒球场。",
+      "A_final": {
+        "target_ids": [
+          "o017"
+        ]
+      },
+      "expected_ids_independently_recomputed": [
+        "o017",
+        "o018"
+      ],
+      "actual_reference": {
+        "id": "o005",
+        "category": "储罐",
+        "center": [
+          274.5,
+          95.0
+        ]
+      },
+      "finish_reason": "stop",
+      "completion_tokens": 998,
+      "max_tokens": 4096,
+      "format_or_truncation_failure": false,
+      "raw_response_and_saved_text_consistent": true,
+      "B_final_observed": {
+        "target_ids": [
+          "o017",
+          "o018"
+        ]
+      },
+      "C_final_observed": {
+        "target_ids": [
+          "o017",
+          "o018"
+        ]
+      },
+      "confirmed_failure": "类别绑定错误：把车o014/o015当作储罐参与极值，错误选o015作参照，再用错误参照排除已枚举的o018。",
+      "evidence_quotes": [
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/results/exp_downstream/kb_center50_001/samples/dior-center-12938/A_baseline/llm_thinking.txt",
+          "line": 4,
+          "quote": "查看所有储罐的center[1]（即y坐标）："
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/results/exp_downstream/kb_center50_001/samples/dior-center-12938/A_baseline/llm_thinking.txt",
+          "line": 19,
+          "quote": "- o014: 83.5\n- o015: 5.5"
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/results/exp_downstream/kb_center50_001/samples/dior-center-12938/A_baseline/llm_thinking.txt",
+          "line": 22,
+          "quote": "所以确定最上方的储罐是o015。"
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/results/exp_downstream/kb_center50_001/samples/dior-center-12938/A_baseline/llm_thinking.txt",
+          "line": 30,
+          "quote": "- o018: [473.0,616.5] → x=473.0 <496.0 → 不符合右方"
+        }
+      ],
+      "contradicting_input": [
+        {
+          "id": "o014",
+          "category": "车",
+          "center": [
+            607.5,
+            83.5
+          ]
+        },
+        {
+          "id": "o015",
+          "category": "车",
+          "center": [
+            496.0,
+            5.5
+          ]
+        }
+      ],
+      "geometry_recheck": [
+        {
+          "id": "o016",
+          "center": [
+            110.0,
+            702.0
+          ],
+          "dx": -164.5,
+          "dy": 607.0,
+          "eligible": false,
+          "center_distance": 628.8952615499659
+        },
+        {
+          "id": "o017",
+          "center": [
+            690.5,
+            421.0
+          ],
+          "dx": 416.0,
+          "dy": 326.0,
+          "eligible": true,
+          "center_distance": 528.5186846271379
+        },
+        {
+          "id": "o018",
+          "center": [
+            473.0,
+            616.5
+          ],
+          "dx": 198.5,
+          "dy": 521.5,
+          "eligible": true,
+          "center_distance": 558.000448028494
+        }
+      ],
+      "V_explicit_evidence": [
+        [
+          "o018",
+          "right",
+          "o005"
+        ],
+        [
+          "o018",
+          "below",
+          "o005"
+        ]
+      ],
+      "scope": "o018有被明确枚举，不是忘记遍历或输入缺边。日志可证实错类别参照及后续判断链，不能解释内部为何混淆类别。"
+    },
+    {
+      "sample_id": "dior-center-19748",
+      "query": "找到最下方那座储罐左上方最近的两座储罐。",
+      "A_final": {
+        "target_ids": [
+          "o006",
+          "o005"
+        ]
+      },
+      "expected_ids_independently_recomputed": [
+        "o006",
+        "o004"
+      ],
+      "actual_reference": {
+        "id": "o008",
+        "category": "储罐",
+        "center": [
+          577.0,
+          709.0
+        ]
+      },
+      "finish_reason": "stop",
+      "completion_tokens": 1811,
+      "max_tokens": 4096,
+      "format_or_truncation_failure": false,
+      "raw_response_and_saved_text_consistent": true,
+      "B_final_observed": {
+        "target_ids": [
+          "o006",
+          "o004"
+        ]
+      },
+      "C_final_observed": {
+        "target_ids": [
+          "o006",
+          "o004"
+        ]
+      },
+      "confirmed_failure": "参照ID正确但坐标绑定错误：o008实际cx=577，却被写为o004的454.5，导致o004被误判与参照x相等并剔除。",
+      "evidence_quotes": [
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/results/exp_downstream/kb_center50_001/samples/dior-center-19748/A_baseline/llm_thinking.txt",
+          "line": 21,
+          "quote": "这里o008的cy是709.0，是最大的，所以最下方的储罐是o008。"
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/results/exp_downstream/kb_center50_001/samples/dior-center-19748/A_baseline/llm_thinking.txt",
+          "line": 23,
+          "quote": "o008的cx（454.5）且cy小于709.0"
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/results/exp_downstream/kb_center50_001/samples/dior-center-19748/A_baseline/llm_thinking.txt",
+          "line": 30,
+          "quote": "o004: 454.5等于参照的cx，所以不满足左侧（需要严格小于），所以不符合"
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/results/exp_downstream/kb_center50_001/samples/dior-center-19748/A_baseline/llm_thinking.txt",
+          "line": 96,
+          "quote": "最近的两个是o006和o005。"
+        }
+      ],
+      "wrong_binding": {
+        "actual_o008_center": [
+          577.0,
+          709.0
+        ],
+        "thought_reference_cx": 454.5,
+        "mistaken_cx_matches_node": "o004"
+      },
+      "geometry_recheck": [
+        {
+          "id": "o004",
+          "center": [
+            454.5,
+            362.5
+          ],
+          "dx": -122.5,
+          "dy": -346.5,
+          "eligible": true,
+          "center_distance": 367.51666628875483
+        },
+        {
+          "id": "o005",
+          "center": [
+            168.0,
+            444.5
+          ],
+          "dx": -409.0,
+          "dy": -264.5,
+          "eligible": true,
+          "center_distance": 487.0741729962696
+        },
+        {
+          "id": "o006",
+          "center": [
+            333.5,
+            549.5
+          ],
+          "dx": -243.5,
+          "dy": -159.5,
+          "eligible": true,
+          "center_distance": 291.0884745227815
+        }
+      ],
+      "nearest_three": [
+        {
+          "id": "o006",
+          "center_distance": 291.0884745227815
+        },
+        {
+          "id": "o004",
+          "center_distance": 367.51666628875483
+        },
+        {
+          "id": "o005",
+          "center_distance": 487.0741729962696
+        }
+      ],
+      "V_explicit_evidence": [
+        [
+          "o004",
+          "left",
+          "o008"
+        ],
+        [
+          "o004",
+          "above",
+          "o008"
+        ],
+        [
+          "o004",
+          "dist_center_px",
+          "o008",
+          367.51666628875483
+        ]
+      ],
+      "scope": "先用错误参照x筛资格，后读到正确o008的V距离，事实绑定不一致。中段519/524的排序混乱后自行改正，不是最终排除o004的首个可证失败点。"
+    }
+  ]
+}

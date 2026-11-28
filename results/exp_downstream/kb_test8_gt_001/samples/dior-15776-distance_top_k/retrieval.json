@@ -1,0 +1,1364 @@
+{
+  "query": "找到距离最下方那座桥梁最近的一座桥梁。",
+  "task_id": "rs_graph_qa",
+  "kb_version": "v0.1.0",
+  "entries_sha256": "bc621056a0a9010e8cb89ebc5bf35b7e6c0518c0346841929332370cb5f1b143",
+  "retrieval_config_sha256": "77b1f8e22076f860c6bcc689291f1e094ce75aac9d478749a94e8479af927203",
+  "seed_top_k": 6,
+  "seed_ids": [
+    "RGQ-015",
+    "RGQ-019",
+    "RGQ-014",
+    "RGQ-016",
+    "RGQ-013",
+    "RGQ-004"
+  ],
+  "dependency_expansion": true,
+  "hard_rule_cap": null,
+  "text_used_for_ranking": false,
+  "matched_ids": [
+    "RGQ-001",
+    "RGQ-002",
+    "RGQ-012",
+    "RGQ-014",
+    "RGQ-015",
+    "RGQ-005",
+    "RGQ-016",
+    "RGQ-003",
+    "RGQ-004",
+    "RGQ-017",
+    "RGQ-018",
+    "RGQ-019",
+    "RGQ-013",
+    "RGQ-024",
+    "RGQ-025"
+  ],
+  "rules": [
+    {
+      "id": "RGQ-001",
+      "title": "解析 query 与 E/V 双层图协议",
+      "hit_reasons": [
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-002"
+        },
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-005"
+        },
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-003"
+        },
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-025"
+        }
+      ],
+      "entry": {
+        "id": "RGQ-001",
+        "task_id": "rs_graph_qa",
+        "title": "解析 query 与 E/V 双层图协议",
+        "type": "schema",
+        "triggers": [
+          "TEXT",
+          "节点",
+          "关系边",
+          "图",
+          "query"
+        ],
+        "applies_when": "接收当前题图文本时。",
+        "required_evidence": [
+          {
+            "field": "messages[1].content",
+            "need": "JSON 字符串中的 query 和 TEXT；TEXT 的 E/V 为列表"
+          }
+        ],
+        "steps": [
+          "如输入是完整图记录，解析 user.content 得到 query 与 TEXT。",
+          "将 E 视为节点表、V 视为关系边表；保留原始节点 ID。",
+          "只使用当前题事实，禁止把其他题或知识条目中的对象当作本题对象。"
+        ],
+        "exceptions": [
+          "直接提供 query + TEXT 时无需外层 messages。",
+          "标准导出节点恰为 id/category/bbox；扩展字段不自动获得标准协议地位。"
+        ],
+        "if_missing": [
+          "结构无法解析时不能自行生成场景或目标；按输出契约处理信息不足，工程层应另行记录格式错误。"
+        ],
+        "sources": [
+          {
+            "source_id": "SRC-GRAPH",
+            "path": "src/rs_agent/graph_io.py",
+            "locator": "make_record",
+            "category": "实现行为"
+          },
+          {
+            "source_id": "SRC-GRAPH",
+            "path": "src/rs_agent/graph_io.py",
+            "locator": "validate_record",
+            "category": "实现行为"
+          },
+          {
+            "source_id": "SRC-SYSTEM",
+            "path": "output/full.jsonl",
+            "locator": "global_system_template",
+            "category": "规范定义"
+          }
+        ],
+        "dependencies": [],
+        "basis": "definition_or_implementation"
+      }
+    },
+    {
+      "id": "RGQ-002",
+      "title": "以节点类别和任务映射限定对象类别",
+      "hit_reasons": [
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-015"
+        },
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-012"
+        }
+      ],
+      "entry": {
+        "id": "RGQ-002",
+        "task_id": "rs_graph_qa",
+        "title": "以节点类别和任务映射限定对象类别",
+        "type": "terminology",
+        "triggers": [
+          "船",
+          "车",
+          "飞机",
+          "类别",
+          "网球场",
+          "体育场"
+        ],
+        "applies_when": "query 指定目标或参照物类别时。",
+        "required_evidence": [
+          {
+            "field": "TEXT.E[].category",
+            "need": "当前节点类别及已定义的 DIOR_CATEGORY_ZH 映射"
+          }
+        ],
+        "steps": [
+          "按当前任务定义识别目标类别和参照物类别。",
+          "使用源码中已定义的中英文类别映射；其他标签保留原值。",
+          "类别证据必须绑定当前 E 中的节点 ID。"
+        ],
+        "exceptions": [
+          "不能把映射表外的词语自动当作已核实同义词。",
+          "工具支持哪些类不等于当前 E 已观察到哪些对象。"
+        ],
+        "if_missing": [
+          "类别或别名无法按规范确定且会改变答案时，不能凭常识替换类别。"
+        ],
+        "sources": [
+          {
+            "source_id": "SRC-GRAPH",
+            "path": "src/rs_agent/graph_io.py",
+            "locator": "DIOR_CATEGORY_ZH",
+            "category": "实现行为"
+          },
+          {
+            "source_id": "SRC-GRAPH",
+            "path": "src/rs_agent/graph_io.py",
+            "locator": "make_record",
+            "category": "实现行为"
+          },
+          {
+            "source_id": "SRC-TOOLS",
+            "path": "skill.md",
+            "locator": "Shared contract",
+            "category": "规范定义"
+          }
+        ],
+        "dependencies": [
+          "RGQ-001"
+        ],
+        "basis": "definition_or_implementation"
+      }
+    },
+    {
+      "id": "RGQ-012",
+      "title": "先确定 query 指定的参照物",
+      "hit_reasons": [
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-014"
+        },
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-013"
+        }
+      ],
+      "entry": {
+        "id": "RGQ-012",
+        "task_id": "rs_graph_qa",
+        "title": "先确定 query 指定的参照物",
+        "type": "reference",
+        "triggers": [
+          "参照物",
+          "那辆",
+          "那艘",
+          "唯一",
+          "最上",
+          "最下",
+          "最左",
+          "最右"
+        ],
+        "applies_when": "query 以某个对象作为相对位置或距离参照时。",
+        "required_evidence": [
+          {
+            "field": "query 与 TEXT.E",
+            "need": "参照类别、query 给出的限定条件和当前候选节点"
+          }
+        ],
+        "steps": [
+          "从 E 中完整列出符合参照类别和限定条件的节点。",
+          "query 指定唯一对象时需据当前证据确定该对象，而不是选列表第一项。",
+          "存在多个无法区分的参照，且不同参照可能改变答案时，不擅自选一个。"
+        ],
+        "exceptions": [
+          "知识库不提供任何场景专有的参照 ID。"
+        ],
+        "if_missing": [
+          "参照缺失或无法确定且会影响答案时，使用信息不足的输出约定。"
+        ],
+        "sources": [
+          {
+            "source_id": "SRC-SYSTEM",
+            "path": "output/full.jsonl",
+            "locator": "global_system_template",
+            "category": "规范定义"
+          },
+          {
+            "source_id": "SRC-GRAPH",
+            "path": "src/rs_agent/graph_io.py",
+            "locator": "make_record",
+            "category": "实现行为"
+          }
+        ],
+        "dependencies": [
+          "RGQ-002"
+        ],
+        "basis": "query_semantics_and_insufficient_information_contract"
+      }
+    },
+    {
+      "id": "RGQ-014",
+      "title": "距离任务排除参照物自身",
+      "hit_reasons": [
+        {
+          "kind": "query_trigger",
+          "matched": [
+            "最近",
+            "距离"
+          ],
+          "score": 4
+        },
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-015"
+        }
+      ],
+      "entry": {
+        "id": "RGQ-014",
+        "task_id": "rs_graph_qa",
+        "title": "距离任务排除参照物自身",
+        "type": "candidate_filter",
+        "triggers": [
+          "距离",
+          "最近",
+          "最远",
+          "其他"
+        ],
+        "applies_when": "距离题的参照和目标可能同类时。",
+        "required_evidence": [
+          {
+            "field": "TEXT.E[].id 与已确定的参照 ID",
+            "need": "当前节点身份"
+          }
+        ],
+        "steps": [
+          "从距离候选中排除与参照 ID 相同的节点。",
+          "保留其他符合类别和方位的节点，不按 ID 字符串相似程度排除。"
+        ],
+        "exceptions": [
+          "中心到框距离为 0 的其他节点仍可能是合法候选；零距离不等于自身。"
+        ],
+        "if_missing": [
+          "参照身份不明确时先解决参照问题，不能把最近的对象默认当作参照。"
+        ],
+        "sources": [
+          {
+            "source_id": "SRC-SYSTEM",
+            "path": "output/full.jsonl",
+            "locator": "global_system_template",
+            "category": "规范定义"
+          },
+          {
+            "source_id": "SRC-GEOMETRY",
+            "path": "src/rs_agent/geometry.py",
+            "locator": "build_edges",
+            "category": "实现行为"
+          }
+        ],
+        "dependencies": [
+          "RGQ-012"
+        ],
+        "basis": "definition_or_implementation"
+      }
+    },
+    {
+      "id": "RGQ-015",
+      "title": "完整枚举后再选 top-k",
+      "hit_reasons": [
+        {
+          "kind": "query_trigger",
+          "matched": [
+            "最近",
+            "最近的"
+          ],
+          "score": 5
+        },
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-019"
+        }
+      ],
+      "entry": {
+        "id": "RGQ-015",
+        "task_id": "rs_graph_qa",
+        "title": "完整枚举后再选 top-k",
+        "type": "procedure",
+        "triggers": [
+          "最近",
+          "最远",
+          "top-k",
+          "最近的",
+          "最远的"
+        ],
+        "applies_when": "query 要求按距离选择若干目标时。",
+        "required_evidence": [
+          {
+            "field": "TEXT.E 全部候选及所需 V/bbox",
+            "need": "完整检查当前图中每个目标类别节点的可判定条件"
+          }
+        ],
+        "steps": [
+          "遍历当前 E 中所有目标类别节点并排除参照自身。",
+          "对每个候选核验 query 指定的全部条件，区分满足、不满足、未知。",
+          "得到完整候选集合后再比较距离并截取 k 个。",
+          "k 是返回数量，不是停止扫描条件；E/V 顺序与节点 ID 不提供距离优先级。"
+        ],
+        "exceptions": [
+          "若未知候选可能进入 top-k，不能仅从已知部分拼出确定答案。"
+        ],
+        "if_missing": [
+          "缺失证据无法按规范补算且可能改变结果时，按信息不足约定输出。"
+        ],
+        "sources": [
+          {
+            "source_id": "SRC-SYSTEM",
+            "path": "output/full.jsonl",
+            "locator": "global_system_template",
+            "category": "规范定义"
+          },
+          {
+            "source_id": "SRC-PLANNER",
+            "path": "prompts/planner_system.txt",
+            "locator": "whole_prompt",
+            "category": "规范定义"
+          }
+        ],
+        "dependencies": [
+          "RGQ-002",
+          "RGQ-014"
+        ],
+        "basis": "logical_requirement_of_top_k_over_all_matching_candidates"
+      }
+    },
+    {
+      "id": "RGQ-005",
+      "title": "按主体—关系—参照物读取有向边",
+      "hit_reasons": [
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-016"
+        },
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-017"
+        },
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-018"
+        },
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-024"
+        }
+      ],
+      "entry": {
+        "id": "RGQ-005",
+        "task_id": "rs_graph_qa",
+        "title": "按主体—关系—参照物读取有向边",
+        "type": "relation",
+        "triggers": [
+          "关系",
+          "参照",
+          "left",
+          "right",
+          "above",
+          "below",
+          "inside",
+          "同向",
+          "异向"
+        ],
+        "applies_when": "依据 V 中某条边判断关系时。",
+        "required_evidence": [
+          {
+            "field": "TEXT.V[]",
+            "need": "[主体ID,关系,参照ID]；距离边第四项为数值"
+          }
+        ],
+        "steps": [
+          "先绑定第一项主体和第三项参照，再解释第二项关系。",
+          "边端点必须是当前 E 的不同节点。",
+          "换向读取只能遵守该关系本身的规则，不能默认所有关系对称。"
+        ],
+        "exceptions": [
+          "语义朝向关系允许反向读取；inside 和中心到框距离没有此一般许可。"
+        ],
+        "if_missing": [
+          "边缺失表示没有这条已提供的边事实；是否能另由 bbox 推导需查对应几何规则。"
+        ],
+        "sources": [
+          {
+            "source_id": "SRC-GRAPH",
+            "path": "src/rs_agent/graph_io.py",
+            "locator": "validate_record",
+            "category": "实现行为"
+          },
+          {
+            "source_id": "SRC-SYSTEM",
+            "path": "output/full.jsonl",
+            "locator": "global_system_template",
+            "category": "规范定义"
+          }
+        ],
+        "dependencies": [
+          "RGQ-001"
+        ],
+        "basis": "definition_or_implementation"
+      }
+    },
+    {
+      "id": "RGQ-016",
+      "title": "按是否限定方位选择距离指标",
+      "hit_reasons": [
+        {
+          "kind": "query_trigger",
+          "matched": [
+            "最近",
+            "距离"
+          ],
+          "score": 4
+        },
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-019"
+        }
+      ],
+      "entry": {
+        "id": "RGQ-016",
+        "task_id": "rs_graph_qa",
+        "title": "按是否限定方位选择距离指标",
+        "type": "distance",
+        "triggers": [
+          "最近",
+          "最远",
+          "距离",
+          "附近"
+        ],
+        "applies_when": "当前任务 query 要求距离比较时。",
+        "required_evidence": [
+          {
+            "field": "query 的方位限定、TEXT.V 距离边或 E 中双方 bbox",
+            "need": "确定参照、候选及适用指标"
+          }
+        ],
+        "steps": [
+          "不限相对方位时使用 dist_center_px，即两中心欧氏距离。",
+          "限定方位时使用候选中心到参照轴对齐框的最短欧氏距离 dist_box_px。",
+          "读取距离时保持候选为主体、参照物为第三项。"
+        ],
+        "exceptions": [
+          "不能因两种距离常有相同排序而混用定义。",
+          "附近等模糊词的半径阈值没有统一定义，不自创阈值。"
+        ],
+        "if_missing": [
+          "query 或规范无法确定所需距离条件时，不任意选择对答案有利的口径。"
+        ],
+        "sources": [
+          {
+            "source_id": "SRC-SYSTEM",
+            "path": "output/full.jsonl",
+            "locator": "global_system_template",
+            "category": "规范定义"
+          }
+        ],
+        "dependencies": [
+          "RGQ-005"
+        ],
+        "basis": "definition_or_implementation"
+      }
+    },
+    {
+      "id": "RGQ-003",
+      "title": "按图像像素坐标读取 bbox",
+      "hit_reasons": [
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-004"
+        }
+      ],
+      "entry": {
+        "id": "RGQ-003",
+        "task_id": "rs_graph_qa",
+        "title": "按图像像素坐标读取 bbox",
+        "type": "geometry",
+        "triggers": [
+          "坐标",
+          "边界框",
+          "bbox",
+          "位置"
+        ],
+        "applies_when": "需要由框判断位置或距离时。",
+        "required_evidence": [
+          {
+            "field": "TEXT.E[].bbox",
+            "need": "四个有限数 [xmin,ymin,xmax,ymax] 且正面积"
+          }
+        ],
+        "steps": [
+          "图像左上角为原点，x 向右增大，y 向下增大。",
+          "保持原像素坐标，不擅自归一化、交换轴或引入 +1 面积约定。",
+          "用于几何计算前确认 xmin<xmax 且 ymin<ymax。"
+        ],
+        "exceptions": [
+          "E 中没有必填图像宽高字段，不从知识库假设固定图像大小。"
+        ],
+        "if_missing": [
+          "所需框缺失或非法时，该几何判断未知；不能虚构数值。"
+        ],
+        "sources": [
+          {
+            "source_id": "SRC-GRAPH",
+            "path": "src/rs_agent/graph_io.py",
+            "locator": "validate_record",
+            "category": "实现行为"
+          },
+          {
+            "source_id": "SRC-SYSTEM",
+            "path": "output/full.jsonl",
+            "locator": "global_system_template",
+            "category": "规范定义"
+          }
+        ],
+        "dependencies": [
+          "RGQ-001"
+        ],
+        "basis": "definition_or_implementation"
+      }
+    },
+    {
+      "id": "RGQ-004",
+      "title": "从 bbox 计算中心",
+      "hit_reasons": [
+        {
+          "kind": "query_trigger",
+          "matched": [
+            "最下"
+          ],
+          "score": 2
+        },
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-017"
+        },
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-018"
+        },
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-013"
+        }
+      ],
+      "entry": {
+        "id": "RGQ-004",
+        "task_id": "rs_graph_qa",
+        "title": "从 bbox 计算中心",
+        "type": "geometry",
+        "triggers": [
+          "中心",
+          "最上",
+          "最下",
+          "最左",
+          "最右"
+        ],
+        "applies_when": "规则需要对象中心且有合法 bbox 时。",
+        "required_evidence": [
+          {
+            "field": "TEXT.E[].bbox",
+            "need": "合法边界框；中心可由该字段推导"
+          }
+        ],
+        "steps": [
+          "cx=(xmin+xmax)/2，cy=(ymin+ymax)/2。",
+          "计算保留输入精度，不先取整。",
+          "中心不依赖额外 center 字段。"
+        ],
+        "exceptions": [
+          "标准导出和严格 validator 不支持新增 center 字段；扩展输入中该字段与 bbox 的冲突优先级未定义，不纳入本条。"
+        ],
+        "if_missing": [
+          "没有合法 bbox 时不能推导中心；需要该中心且会改变答案时保持未知。"
+        ],
+        "sources": [
+          {
+            "source_id": "SRC-GEOMETRY",
+            "path": "src/rs_agent/geometry.py",
+            "locator": "_center",
+            "category": "实现行为"
+          },
+          {
+            "source_id": "SRC-GRAPH",
+            "path": "src/rs_agent/graph_io.py",
+            "locator": "validate_record",
+            "category": "实现行为"
+          }
+        ],
+        "dependencies": [
+          "RGQ-003"
+        ],
+        "basis": "definition_or_implementation"
+      }
+    },
+    {
+      "id": "RGQ-017",
+      "title": "两中心欧氏距离",
+      "hit_reasons": [
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-019"
+        }
+      ],
+      "entry": {
+        "id": "RGQ-017",
+        "task_id": "rs_graph_qa",
+        "title": "两中心欧氏距离",
+        "type": "distance",
+        "triggers": [
+          "中心距离",
+          "两中心",
+          "dist_center_px"
+        ],
+        "applies_when": "适用指标为 dist_center_px 时。",
+        "required_evidence": [
+          {
+            "field": "TEXT.V[候选,'dist_center_px',参照,数值] 或双方 bbox",
+            "need": "对应中心距离"
+          }
+        ],
+        "steps": [
+          "读取正确端点的 dist_center_px；无该边时由双方 bbox 计算中心。",
+          "d=sqrt((cxA-cxB)^2+(cyA-cyB)^2)，单位像素。",
+          "中心距离数值对称；不因此推断方向边或 dist_box_px 也对称。"
+        ],
+        "exceptions": [
+          "构图实现将距离边保留 6 位小数；不用显示取整后的值重排原始候选。"
+        ],
+        "if_missing": [
+          "没有距离边且无法得到双方中心时，该距离未知。"
+        ],
+        "sources": [
+          {
+            "source_id": "SRC-GEOMETRY",
+            "path": "src/rs_agent/geometry.py",
+            "locator": "build_edges",
+            "category": "实现行为"
+          },
+          {
+            "source_id": "SRC-GRAPH",
+            "path": "src/rs_agent/graph_io.py",
+            "locator": "validate_record",
+            "category": "实现行为"
+          }
+        ],
+        "dependencies": [
+          "RGQ-004",
+          "RGQ-005"
+        ],
+        "basis": "definition_or_implementation"
+      }
+    },
+    {
+      "id": "RGQ-018",
+      "title": "候选中心到参照框的有向最短距离",
+      "hit_reasons": [
+        {
+          "kind": "dependency",
+          "required_by": "RGQ-019"
+        }
+      ],
+      "entry": {
+        "id": "RGQ-018",
+        "task_id": "rs_graph_qa",
+        "title": "候选中心到参照框的有向最短距离",
+        "type": "distance",
+        "triggers": [
+          "框距离",
+          "边界框距离",
+          "dist_box_px"
+        ],
+        "applies_when": "适用指标为 dist_box_px 时。",
+        "required_evidence": [
+          {
+            "field": "TEXT.V[候选,'dist_box_px',参照,数值] 或双方 bbox",
+            "need": "候选中心和参照框"
+          }
+        ],
+        "steps": [
+          "令候选中心为 (cx,cy)，参照框为 [xmin,ymin,xmax,ymax]。",
+          "dx=max(xmin-cx,0,cx-xmax)，dy=max(ymin-cy,0,cy-ymax)，d=sqrt(dx^2+dy^2)。",
+          "只能读取正确方向的距离边；反向距离比较的是另一个中心到另一个框，不可代替。"
+        ],
+        "exceptions": [
+          "该值不是框与框之间最短距离；候选中心落在参照框内时为 0。",
+          "方位过滤与距离比较分别核验，不能只按距离挑邻近对象。"
+        ],
+        "if_missing": [
+          "缺边时可按同一定义从合法框补算；框也不足时保持未知。"
+        ],
+        "sources": [
+          {
+            "source_id": "SRC-GEOMETRY",
+            "path": "src/rs_agent/geometry.py",
+            "locator": "build_edges",
+            "category": "实现行为"
+          },
+          {
+            "source_id": "SRC-GRAPH",
+            "path": "src/rs_agent/graph_io.py",
+            "locator": "validate_record",
+            "category": "实现行为"
+          },
+          {
+            "source_id": "SRC-SYSTEM",
+            "path": "output/full.jsonl",
+            "locator": "global_system_template",
+            "category": "规范定义"
+          }
+        ],
+        "dependencies": [
+          "RGQ-004",
+          "RGQ-005"
+        ],
+        "basis": "definition_or_implementation"
+      }
+    },
+    {
+      "id": "RGQ-019",
+      "title": "从完整合格候选中选择最近的 k 个",
+      "hit_reasons": [
+        {
+          "kind": "query_trigger",
+          "matched": [
+            "最近",
+            "最近的"
+          ],
+          "score": 5
+        }
+      ],
+      "entry": {
+        "id": "RGQ-019",
+        "task_id": "rs_graph_qa",
+        "title": "从完整合格候选中选择最近的 k 个",
+        "type": "selection",
+        "triggers": [
+          "最近",
+          "最近的",
+          "nearest"
+        ],
+        "applies_when": "query 要求最近的一个或多个目标时。",
+        "required_evidence": [
+          {
+            "field": "query、全部合格候选的 TEXT.V 距离或可推导 bbox",
+            "need": "返回数量 k、正确距离指标和完整候选集合"
+          }
+        ],
+        "steps": [
+          "由 query 确定 k，并完成全候选方位筛选。",
+          "按照适用距离升序排列完整合格候选，再选择前 k 个。",
+          "输出顺序仅在 query 明确要求时按指定顺序；集合正确性不能替代选取正确性。"
+        ],
+        "exceptions": [
+          "边界并列没有默认破同分规则。",
+          "合格候选少于 k 的返回约定尚未明确，不把短列表当作完成了 k 目标请求。"
+        ],
+        "if_missing": [
+          "未知距离、边界并列或未知候选可能改变所选集合时，不做任意选择。"
+        ],
+        "sources": [
+          {
+            "source_id": "SRC-SYSTEM",
+            "path": "output/full.jsonl",
+            "locator": "global_system_template",
+            "category": "规范定义"
+          }
+        ],
+        "dependencies": [
+          "RGQ-015",
+          "RGQ-016",
+          "RGQ-017",
+          "RGQ-018"
+        ],
+        "basis": "logical_derivation_of_distance_top_k"
+      }
+    },
+    {
+      "id": "RGQ-013",
+      "title": "极值位置参照按框中心选择",
+      "hit_reasons": [
+        {
+          "kind": "query_trigger",
+          "matched": [
+            "最下方"
+          ],
+          "score": 3
+        }
+      ],
+      "entry": {
+        "id": "RGQ-013",
+        "task_id": "rs_graph_qa",
+        "title": "极值位置参照按框中心选择",
+        "type": "reference",
+        "triggers": [
+          "最上方",
+          "最下方",
+          "最左侧",
+          "最右侧",
+          "最上面",
+          "最下面"
+        ],
+        "applies_when": "query 用极值位置限定参照物时。",
+        "required_evidence": [
+          {
+            "field": "参照类别的全部 TEXT.E[].bbox",
+            "need": "该类别的中心坐标"
+          }
+        ],
+        "steps": [
+          "最上/最下比较中心 cy 的最小/最大值；最左/最右比较中心 cx 的最小/最大值。",
+          "只在 query 指定的参照类别及限定范围中比较。",
+          "query 明确并列限定时执行该限定。"
+        ],
+        "exceptions": [
+          "未定义统一并列规则；不能以节点 ID 或 E/V 顺序破同分。"
+        ],
+        "if_missing": [
+          "并列或缺失中心可能改变参照及答案时，记录歧义并按信息不足约定处理。"
+        ],
+        "sources": [
+          {
+            "source_id": "SRC-SYSTEM",
+            "path": "output/full.jsonl",
+            "locator": "global_system_template",
+            "category": "规范定义"
+          },
+          {
+            "source_id": "SRC-GEOMETRY",
+            "path": "src/rs_agent/geometry.py",
+            "locator": "_center",
+            "category": "实现行为"
+          }
+        ],
+        "dependencies": [
+          "RGQ-004",
+          "RGQ-012"
+        ],
+        "basis": "definition_or_implementation"
+      }
+    },
+    {
+      "id": "RGQ-024",
+      "title": "可能改变答案的未知证据触发信息不足",
+      "hit_reasons": [
+        {
+          "kind": "protocol_baseline"
+        }
+      ],
+      "entry": {
+        "id": "RGQ-024",
+        "task_id": "rs_graph_qa",
+        "title": "可能改变答案的未知证据触发信息不足",
+        "type": "uncertainty",
+        "triggers": [
+          "未知",
+          "缺失",
+          "缺少",
+          "没有证据",
+          "无法确定"
+        ],
+        "applies_when": "当前事实不足以唯一确定所请求的答案集合时。",
+        "required_evidence": [
+          {
+            "field": "query 与相关 TEXT.E/V",
+            "need": "可判定与未知的条件及未知条件对答案的影响"
+          }
+        ],
+        "steps": [
+          "对每个必要判断区分已知成立、已知不成立和未知。",
+          "先检查未知几何是否能按规范从现有 bbox 补算。",
+          "若某种未知关系、参照或距离的不同可能取值会改变答案，就不能只输出已知部分。",
+          "按协议返回 {\"target_ids\":null}，不把不确定包装成确定目标或空列表。"
+        ],
+        "exceptions": [
+          "与本题答案无关的缺失不自动导致 null。",
+          "本条不把缺少检测解释为真实图像无对象。"
+        ],
+        "if_missing": [
+          "无法核实的事实继续保持未知，不用检索到的通用规则充当当前场景事实。"
+        ],
+        "sources": [
+          {
+            "source_id": "SRC-SYSTEM",
+            "path": "output/full.jsonl",
+            "locator": "global_system_template",
+            "category": "规范定义"
+          },
+          {
+            "source_id": "SRC-TOOLS",
+            "path": "skill.md",
+            "locator": "Shared contract",
+            "category": "规范定义"
+          }
+        ],
+        "dependencies": [
+          "RGQ-005"
+        ],
+        "basis": "definition_or_implementation"
+      }
+    },
+    {
+      "id": "RGQ-025",
+      "title": "最终答案只包含合法 target_ids",
+      "hit_reasons": [
+        {
+          "kind": "protocol_baseline"
+        }
+      ],
+      "entry": {
+        "id": "RGQ-025",
+        "task_id": "rs_graph_qa",
+        "title": "最终答案只包含合法 target_ids",
+        "type": "output",
+        "triggers": [
+          "输出",
+          "答案",
+          "标出",
+          "找到",
+          "找出",
+          "有哪些",
+          "target_ids"
+        ],
+        "applies_when": "生成图问答最终答复时。",
+        "required_evidence": [
+          {
+            "field": "TEXT.E[].id 与已判定目标集合",
+            "need": "本图存在的唯一节点 ID"
+          }
+        ],
+        "steps": [
+          "仅输出一个 JSON 对象，唯一键为 target_ids。",
+          "确定答案时值为节点 ID 字符串列表；每个 ID 必须在当前 E 中，且不得重复。",
+          "信息不足时值为 null；确定无匹配时按空答案约定使用 []。",
+          "不输出解释、额外字段或 Markdown 围栏。"
+        ],
+        "exceptions": [
+          "框、类别、规则 ID 和参照物 ID 不能替代目标 ID。",
+          "某些实验的围栏剥离不是标准解析器的通用许可。"
+        ],
+        "if_missing": [
+          "不能为凑足数量编造 ID；判定不足时使用 null。"
+        ],
+        "sources": [
+          {
+            "source_id": "SRC-SYSTEM",
+            "path": "output/full.jsonl",
+            "locator": "global_system_template",
+            "category": "规范定义"
+          },
+          {
+            "source_id": "SRC-PARSER",
+            "path": "src/rs_agent/graph_qa.py",
+            "locator": "parse_target_ids",
+            "category": "实现行为"
+          }
+        ],
+        "dependencies": [
+          "RGQ-001"
+        ],
+        "basis": "definition_or_implementation"
+      }
+    }
+  ],
+  "knowledge_context": [
+    {
+      "id": "RGQ-001",
+      "title": "解析 query 与 E/V 双层图协议",
+      "applies_when": "接收当前题图文本时。",
+      "required_evidence": [
+        {
+          "field": "messages[1].content",
+          "need": "JSON 字符串中的 query 和 TEXT；TEXT 的 E/V 为列表"
+        }
+      ],
+      "steps": [
+        "如输入是完整图记录，解析 user.content 得到 query 与 TEXT。",
+        "将 E 视为节点表、V 视为关系边表；保留原始节点 ID。",
+        "只使用当前题事实，禁止把其他题或知识条目中的对象当作本题对象。"
+      ],
+      "exceptions": [
+        "直接提供 query + TEXT 时无需外层 messages。",
+        "标准导出节点恰为 id/category/bbox；扩展字段不自动获得标准协议地位。"
+      ],
+      "if_missing": [
+        "结构无法解析时不能自行生成场景或目标；按输出契约处理信息不足，工程层应另行记录格式错误。"
+      ]
+    },
+    {
+      "id": "RGQ-002",
+      "title": "以节点类别和任务映射限定对象类别",
+      "applies_when": "query 指定目标或参照物类别时。",
+      "required_evidence": [
+        {
+          "field": "TEXT.E[].category",
+          "need": "当前节点类别及已定义的 DIOR_CATEGORY_ZH 映射"
+        }
+      ],
+      "steps": [
+        "按当前任务定义识别目标类别和参照物类别。",
+        "使用源码中已定义的中英文类别映射；其他标签保留原值。",
+        "类别证据必须绑定当前 E 中的节点 ID。"
+      ],
+      "exceptions": [
+        "不能把映射表外的词语自动当作已核实同义词。",
+        "工具支持哪些类不等于当前 E 已观察到哪些对象。"
+      ],
+      "if_missing": [
+        "类别或别名无法按规范确定且会改变答案时，不能凭常识替换类别。"
+      ]
+    },
+    {
+      "id": "RGQ-012",
+      "title": "先确定 query 指定的参照物",
+      "applies_when": "query 以某个对象作为相对位置或距离参照时。",
+      "required_evidence": [
+        {
+          "field": "query 与 TEXT.E",
+          "need": "参照类别、query 给出的限定条件和当前候选节点"
+        }
+      ],
+      "steps": [
+        "从 E 中完整列出符合参照类别和限定条件的节点。",
+        "query 指定唯一对象时需据当前证据确定该对象，而不是选列表第一项。",
+        "存在多个无法区分的参照，且不同参照可能改变答案时，不擅自选一个。"
+      ],
+      "exceptions": [
+        "知识库不提供任何场景专有的参照 ID。"
+      ],
+      "if_missing": [
+        "参照缺失或无法确定且会影响答案时，使用信息不足的输出约定。"
+      ]
+    },
+    {
+      "id": "RGQ-014",
+      "title": "距离任务排除参照物自身",
+      "applies_when": "距离题的参照和目标可能同类时。",
+      "required_evidence": [
+        {
+          "field": "TEXT.E[].id 与已确定的参照 ID",
+          "need": "当前节点身份"
+        }
+      ],
+      "steps": [
+        "从距离候选中排除与参照 ID 相同的节点。",
+        "保留其他符合类别和方位的节点，不按 ID 字符串相似程度排除。"
+      ],
+      "exceptions": [
+        "中心到框距离为 0 的其他节点仍可能是合法候选；零距离不等于自身。"
+      ],
+      "if_missing": [
+        "参照身份不明确时先解决参照问题，不能把最近的对象默认当作参照。"
+      ]
+    },
+    {
+      "id": "RGQ-015",
+      "title": "完整枚举后再选 top-k",
+      "applies_when": "query 要求按距离选择若干目标时。",
+      "required_evidence": [
+        {
+          "field": "TEXT.E 全部候选及所需 V/bbox",
+          "need": "完整检查当前图中每个目标类别节点的可判定条件"
+        }
+      ],
+      "steps": [
+        "遍历当前 E 中所有目标类别节点并排除参照自身。",
+        "对每个候选核验 query 指定的全部条件，区分满足、不满足、未知。",
+        "得到完整候选集合后再比较距离并截取 k 个。",
+        "k 是返回数量，不是停止扫描条件；E/V 顺序与节点 ID 不提供距离优先级。"
+      ],
+      "exceptions": [
+        "若未知候选可能进入 top-k，不能仅从已知部分拼出确定答案。"
+      ],
+      "if_missing": [
+        "缺失证据无法按规范补算且可能改变结果时，按信息不足约定输出。"
+      ]
+    },
+    {
+      "id": "RGQ-005",
+      "title": "按主体—关系—参照物读取有向边",
+      "applies_when": "依据 V 中某条边判断关系时。",
+      "required_evidence": [
+        {
+          "field": "TEXT.V[]",
+          "need": "[主体ID,关系,参照ID]；距离边第四项为数值"
+        }
+      ],
+      "steps": [
+        "先绑定第一项主体和第三项参照，再解释第二项关系。",
+        "边端点必须是当前 E 的不同节点。",
+        "换向读取只能遵守该关系本身的规则，不能默认所有关系对称。"
+      ],
+      "exceptions": [
+        "语义朝向关系允许反向读取；inside 和中心到框距离没有此一般许可。"
+      ],
+      "if_missing": [
+        "边缺失表示没有这条已提供的边事实；是否能另由 bbox 推导需查对应几何规则。"
+      ]
+    },
+    {
+      "id": "RGQ-016",
+      "title": "按是否限定方位选择距离指标",
+      "applies_when": "当前任务 query 要求距离比较时。",
+      "required_evidence": [
+        {
+          "field": "query 的方位限定、TEXT.V 距离边或 E 中双方 bbox",
+          "need": "确定参照、候选及适用指标"
+        }
+      ],
+      "steps": [
+        "不限相对方位时使用 dist_center_px，即两中心欧氏距离。",
+        "限定方位时使用候选中心到参照轴对齐框的最短欧氏距离 dist_box_px。",
+        "读取距离时保持候选为主体、参照物为第三项。"
+      ],
+      "exceptions": [
+        "不能因两种距离常有相同排序而混用定义。",
+        "附近等模糊词的半径阈值没有统一定义，不自创阈值。"
+      ],
+      "if_missing": [
+        "query 或规范无法确定所需距离条件时，不任意选择对答案有利的口径。"
+      ]
+    },
+    {
+      "id": "RGQ-003",
+      "title": "按图像像素坐标读取 bbox",
+      "applies_when": "需要由框判断位置或距离时。",
+      "required_evidence": [
+        {
+          "field": "TEXT.E[].bbox",
+          "need": "四个有限数 [xmin,ymin,xmax,ymax] 且正面积"
+        }
+      ],
+      "steps": [
+        "图像左上角为原点，x 向右增大，y 向下增大。",
+        "保持原像素坐标，不擅自归一化、交换轴或引入 +1 面积约定。",
+        "用于几何计算前确认 xmin<xmax 且 ymin<ymax。"
+      ],
+      "exceptions": [
+        "E 中没有必填图像宽高字段，不从知识库假设固定图像大小。"
+      ],
+      "if_missing": [
+        "所需框缺失或非法时，该几何判断未知；不能虚构数值。"
+      ]
+    },
+    {
+      "id": "RGQ-004",
+      "title": "从 bbox 计算中心",
+      "applies_when": "规则需要对象中心且有合法 bbox 时。",
+      "required_evidence": [
+        {
+          "field": "TEXT.E[].bbox",
+          "need": "合法边界框；中心可由该字段推导"
+        }
+      ],
+      "steps": [
+        "cx=(xmin+xmax)/2，cy=(ymin+ymax)/2。",
+        "计算保留输入精度，不先取整。",
+        "中心不依赖额外 center 字段。"
+      ],
+      "exceptions": [
+        "标准导出和严格 validator 不支持新增 center 字段；扩展输入中该字段与 bbox 的冲突优先级未定义，不纳入本条。"
+      ],
+      "if_missing": [
+        "没有合法 bbox 时不能推导中心；需要该中心且会改变答案时保持未知。"
+      ]
+    },
+    {
+      "id": "RGQ-017",
+      "title": "两中心欧氏距离",
+      "applies_when": "适用指标为 dist_center_px 时。",
+      "required_evidence": [
+        {
+          "field": "TEXT.V[候选,'dist_center_px',参照,数值] 或双方 bbox",
+          "need": "对应中心距离"
+        }
+      ],
+      "steps": [
+        "读取正确端点的 dist_center_px；无该边时由双方 bbox 计算中心。",
+        "d=sqrt((cxA-cxB)^2+(cyA-cyB)^2)，单位像素。",
+        "中心距离数值对称；不因此推断方向边或 dist_box_px 也对称。"
+      ],
+      "exceptions": [
+        "构图实现将距离边保留 6 位小数；不用显示取整后的值重排原始候选。"
+      ],
+      "if_missing": [
+        "没有距离边且无法得到双方中心时，该距离未知。"
+      ]
+    },
+    {
+      "id": "RGQ-018",
+      "title": "候选中心到参照框的有向最短距离",
+      "applies_when": "适用指标为 dist_box_px 时。",
+      "required_evidence": [
+        {
+          "field": "TEXT.V[候选,'dist_box_px',参照,数值] 或双方 bbox",
+          "need": "候选中心和参照框"
+        }
+      ],
+      "steps": [
+        "令候选中心为 (cx,cy)，参照框为 [xmin,ymin,xmax,ymax]。",
+        "dx=max(xmin-cx,0,cx-xmax)，dy=max(ymin-cy,0,cy-ymax)，d=sqrt(dx^2+dy^2)。",
+        "只能读取正确方向的距离边；反向距离比较的是另一个中心到另一个框，不可代替。"
+      ],
+      "exceptions": [
+        "该值不是框与框之间最短距离；候选中心落在参照框内时为 0。",
+        "方位过滤与距离比较分别核验，不能只按距离挑邻近对象。"
+      ],
+      "if_missing": [
+        "缺边时可按同一定义从合法框补算；框也不足时保持未知。"
+      ]
+    },
+    {
+      "id": "RGQ-019",
+      "title": "从完整合格候选中选择最近的 k 个",
+      "applies_when": "query 要求最近的一个或多个目标时。",
+      "required_evidence": [
+        {
+          "field": "query、全部合格候选的 TEXT.V 距离或可推导 bbox",
+          "need": "返回数量 k、正确距离指标和完整候选集合"
+        }
+      ],
+      "steps": [
+        "由 query 确定 k，并完成全候选方位筛选。",
+        "按照适用距离升序排列完整合格候选，再选择前 k 个。",
+        "输出顺序仅在 query 明确要求时按指定顺序；集合正确性不能替代选取正确性。"
+      ],
+      "exceptions": [
+        "边界并列没有默认破同分规则。",
+        "合格候选少于 k 的返回约定尚未明确，不把短列表当作完成了 k 目标请求。"
+      ],
+      "if_missing": [
+        "未知距离、边界并列或未知候选可能改变所选集合时，不做任意选择。"
+      ]
+    },
+    {
+      "id": "RGQ-013",
+      "title": "极值位置参照按框中心选择",
+      "applies_when": "query 用极值位置限定参照物时。",
+      "required_evidence": [
+        {
+          "field": "参照类别的全部 TEXT.E[].bbox",
+          "need": "该类别的中心坐标"
+        }
+      ],
+      "steps": [
+        "最上/最下比较中心 cy 的最小/最大值；最左/最右比较中心 cx 的最小/最大值。",
+        "只在 query 指定的参照类别及限定范围中比较。",
+        "query 明确并列限定时执行该限定。"
+      ],
+      "exceptions": [
+        "未定义统一并列规则；不能以节点 ID 或 E/V 顺序破同分。"
+      ],
+      "if_missing": [
+        "并列或缺失中心可能改变参照及答案时，记录歧义并按信息不足约定处理。"
+      ]
+    },
+    {
+      "id": "RGQ-024",
+      "title": "可能改变答案的未知证据触发信息不足",
+      "applies_when": "当前事实不足以唯一确定所请求的答案集合时。",
+      "required_evidence": [
+        {
+          "field": "query 与相关 TEXT.E/V",
+          "need": "可判定与未知的条件及未知条件对答案的影响"
+        }
+      ],
+      "steps": [
+        "对每个必要判断区分已知成立、已知不成立和未知。",
+        "先检查未知几何是否能按规范从现有 bbox 补算。",
+        "若某种未知关系、参照或距离的不同可能取值会改变答案，就不能只输出已知部分。",
+        "按协议返回 {\"target_ids\":null}，不把不确定包装成确定目标或空列表。"
+      ],
+      "exceptions": [
+        "与本题答案无关的缺失不自动导致 null。",
+        "本条不把缺少检测解释为真实图像无对象。"
+      ],
+      "if_missing": [
+        "无法核实的事实继续保持未知，不用检索到的通用规则充当当前场景事实。"
+      ]
+    },
+    {
+      "id": "RGQ-025",
+      "title": "最终答案只包含合法 target_ids",
+      "applies_when": "生成图问答最终答复时。",
+      "required_evidence": [
+        {
+          "field": "TEXT.E[].id 与已判定目标集合",
+          "need": "本图存在的唯一节点 ID"
+        }
+      ],
+      "steps": [
+        "仅输出一个 JSON 对象，唯一键为 target_ids。",
+        "确定答案时值为节点 ID 字符串列表；每个 ID 必须在当前 E 中，且不得重复。",
+        "信息不足时值为 null；确定无匹配时按空答案约定使用 []。",
+        "不输出解释、额外字段或 Markdown 围栏。"
+      ],
+      "exceptions": [
+        "框、类别、规则 ID 和参照物 ID 不能替代目标 ID。",
+        "某些实验的围栏剥离不是标准解析器的通用许可。"
+      ],
+      "if_missing": [
+        "不能为凑足数量编造 ID；判定不足时使用 null。"
+      ]
+    }
+  ],
+  "knowledge_context_characters": 5854,
+  "serialized_rule_characters": 14054
+}

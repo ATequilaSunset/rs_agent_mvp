@@ -1,0 +1,156 @@
+{
+  "status": "ready",
+  "query": "找到最左侧那架飞机下方最远的一架飞机。",
+  "TEXT_star": {
+    "E": [
+      {
+        "id": "o001",
+        "category": "飞机",
+        "bbox": [
+          529.0,
+          109.0,
+          669.0,
+          213.0
+        ],
+        "center": [
+          599.0,
+          161.0
+        ]
+      },
+      {
+        "id": "o002",
+        "category": "飞机",
+        "bbox": [
+          24.0,
+          266.0,
+          120.0,
+          385.0
+        ],
+        "center": [
+          72.0,
+          325.5
+        ]
+      },
+      {
+        "id": "o003",
+        "category": "飞机",
+        "bbox": [
+          230.0,
+          587.0,
+          374.0,
+          690.0
+        ],
+        "center": [
+          302.0,
+          638.5
+        ]
+      },
+      {
+        "id": "o004",
+        "category": "飞机",
+        "bbox": [
+          531.0,
+          582.0,
+          673.0,
+          684.0
+        ],
+        "center": [
+          602.0,
+          633.0
+        ]
+      }
+    ],
+    "V": [
+      [
+        "o001",
+        "right",
+        "o002"
+      ],
+      [
+        "o001",
+        "above",
+        "o002"
+      ],
+      [
+        "o001",
+        "dist_center_px",
+        "o002",
+        552.0772138025623
+      ],
+      [
+        "o003",
+        "right",
+        "o002"
+      ],
+      [
+        "o003",
+        "below",
+        "o002"
+      ],
+      [
+        "o003",
+        "dist_center_px",
+        "o002",
+        388.4185886385975
+      ],
+      [
+        "o004",
+        "right",
+        "o002"
+      ],
+      [
+        "o004",
+        "below",
+        "o002"
+      ],
+      [
+        "o004",
+        "dist_center_px",
+        "o002",
+        612.7448490195573
+      ]
+    ]
+  },
+  "bindings": {
+    "reference_category": "airplane",
+    "target_category": "airplane",
+    "reference_mode": "leftmost",
+    "reference_tie_break": null,
+    "reference_expression": "找到最左侧那架飞机",
+    "direction": "below",
+    "rank": "farthest",
+    "top_k": 1,
+    "all": false,
+    "reference_id": "o002",
+    "reference_ids": [
+      "o002"
+    ],
+    "candidate_ids": [
+      "o001",
+      "o003",
+      "o004"
+    ]
+  },
+  "geometry_semantics": "center_v1",
+  "audit": {
+    "centers_derived_from_bbox": [],
+    "centers_normalized_to_bbox": [],
+    "omitted_node_fields": {},
+    "ignored_source_V_indices": [],
+    "input_edge_count": 9,
+    "input_node_count": 4,
+    "output_node_count": 4,
+    "output_edge_count": 9,
+    "E_order_preserved": true,
+    "node_ids_categories_bboxes_preserved": true,
+    "geometry_policy": "derive_center_v1_from_observed_E_bbox_or_consistent_center",
+    "source_V_semantics_assumed": false,
+    "output_V_provenance": "TEXT.E bbox/center; deterministic center_v1 geometry",
+    "derived_relation_count": 0,
+    "candidate_filter": "category only; exclude reference; no direction or distance or top-k filtering",
+    "labels_or_gold_read": false,
+    "observation_coverage": "unknown; consistency does not certify detection completeness",
+    "truncated": false
+  },
+  "feedback": []
+}

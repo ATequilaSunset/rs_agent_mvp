@@ -1,0 +1,159 @@
+{
+  "sequence": 9,
+  "sample_id": "dior-15972-distance_top_k",
+  "image_id": "15972",
+  "cohort": "new_focused",
+  "cohort_label": "未做专项下游对照",
+  "historical_end_to_end_exposure": true,
+  "group": "multiple_objects_multiple_classes",
+  "group_label": "多类别",
+  "question": "找到体育场上方最远的三块网球场。",
+  "object_count": 6,
+  "candidate_count_excluding_reference": 5,
+  "distance": "farthest",
+  "distance_label": "最远",
+  "top_k": 3,
+  "directional": true,
+  "landmark": {
+    "category": "stadium",
+    "bbox": [
+      160,
+      286,
+      604,
+      585
+    ],
+    "description": "图中唯一的体育场。"
+  },
+  "reference_xml_ids": [
+    "o006"
+  ],
+  "answer": {
+    "text": "按距离从远到近，边界框分别为[168, 155, 203, 241]、[209, 168, 241, 244]、[244, 172, 287, 259]。",
+    "count": 3,
+    "objects": [
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          168,
+          155,
+          203,
+          241
+        ]
+      },
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          209,
+          168,
+          241,
+          244
+        ]
+      },
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          244,
+          172,
+          287,
+          259
+        ]
+      }
+    ]
+  },
+  "answer_xml_ids": [
+    "o001",
+    "o002",
+    "o003"
+  ],
+  "selection_rule": {
+    "candidate_category": "tenniscourt",
+    "spatial_filter": "网球场中心点的y坐标小于地标框的ymin。候选集合排除地标自身。",
+    "distance_metric": "网球场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选网球场按距离从大到小排序，选取最远的三块。",
+    "top_k": 3
+  },
+  "actual_image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "xml_size": {
+    "width": 800,
+    "height": 800
+  },
+  "review_flags": [],
+  "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/15972.json",
+  "source_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/15972.jpg",
+  "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/15972.xml",
+  "offline_geometry_audit": {
+    "image_id": "15972",
+    "query": "找到体育场上方最远的三块网球场。",
+    "node_count": 6,
+    "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/15972.json",
+    "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/15972.xml",
+    "reference_exact_xml_matches": [
+      "o006"
+    ],
+    "answer_exact_xml_matches": [
+      [
+        "o001"
+      ],
+      [
+        "o002"
+      ],
+      [
+        "o003"
+      ]
+    ],
+    "gold_ids_in_answer_order": [
+      "o001",
+      "o002",
+      "o003"
+    ],
+    "projector_supported": true,
+    "projector_reference_id": "o006",
+    "projector_candidate_count": 5,
+    "projector_reference_matches_gold": true,
+    "candidate_count": 5,
+    "eligible_count": 5,
+    "metric": "dist_box_px",
+    "oracle_ids": [
+      "o001",
+      "o002",
+      "o003"
+    ],
+    "oracle_set_matches_gold": true,
+    "oracle_order_matches_gold": true,
+    "top_k": 3,
+    "ranked_distance_excerpt": [
+      {
+        "id": "o001",
+        "distance": 88.0
+      },
+      {
+        "id": "o002",
+        "distance": 80.0
+      },
+      {
+        "id": "o003",
+        "distance": 70.5
+      },
+      {
+        "id": "o004",
+        "distance": 63.0
+      }
+    ],
+    "top_k_cutoff_gap_px": 7.5,
+    "query_unique_reference_matches_gold": true,
+    "issues": []
+  },
+  "source_sha256": {
+    "gold": "493104bf0bbd67b6ce98a0bb3359a72a546b7fcce52e2653daa15ab7022381ec",
+    "image": "712dd9edf7da8baea74f46c6b2c7bf0b8c03f7c7e1b9095a4e1516723d78e82e",
+    "xml": "a7419092d0b63bc54634c3b9d271ab4ce08fcac20e4bb68234a1c437dd6054b8"
+  },
+  "all_xml_objects_preserved": true,
+  "image_pixels_modified": false,
+  "model_prediction": null,
+  "manual_review_status": "pending",
+  "review_image": "cases/dior-15972-distance_top_k/review.png"
+}

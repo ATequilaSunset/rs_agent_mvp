@@ -1,0 +1,88 @@
+{
+  "sample_id": "dior-center-18715",
+  "image_id": "18715",
+  "question": "找到那座立交桥右侧最近的三台风力发电机。",
+  "task_type": "directional_distance_top_k",
+  "answer": {
+    "target_ids": [
+      "o006",
+      "o002",
+      "o003"
+    ],
+    "count": 3,
+    "objects": [
+      {
+        "id": "o006",
+        "category": "windmill",
+        "bbox": [
+          599.0,
+          519.0,
+          637.0,
+          551.0
+        ],
+        "center": [
+          618.0,
+          535.0
+        ]
+      },
+      {
+        "id": "o002",
+        "category": "windmill",
+        "bbox": [
+          578.0,
+          358.0,
+          608.0,
+          378.0
+        ],
+        "center": [
+          593.0,
+          368.0
+        ]
+      },
+      {
+        "id": "o003",
+        "category": "windmill",
+        "bbox": [
+          672.0,
+          207.0,
+          691.0,
+          235.0
+        ],
+        "center": [
+          681.5,
+          221.0
+        ]
+      }
+    ],
+    "text": "按距离从近到远，边界框为[599,519,637,551]、[578,358,608,378]、[672,207,691,235]。"
+  },
+  "reference": {
+    "id": "o007",
+    "category": "overpass",
+    "bbox": [
+      475.0,
+      524.0,
+      493.0,
+      579.0
+    ],
+    "center": [
+      484.0,
+      551.5
+    ],
+    "query_description": "unique"
+  },
+  "selection_rule": {
+    "geometry_semantics": "center_v1",
+    "direction": "right",
+    "candidate_category": "windmill",
+    "distance_metric": "center_to_center_euclidean_px",
+    "rank": "nearest",
+    "top_k": 3,
+    "exclude_reference_itself": true
+  },
+  "sources": {
+    "image": "/data/lz/DIOR/JPEGImages-test/18715.jpg",
+    "annotation": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/18715.xml",
+    "split": "DIOR native test"
+  }
+}

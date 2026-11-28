@@ -1,0 +1,162 @@
+{
+  "sequence": 4,
+  "sample_id": "dior-14333-distance_top_k",
+  "image_id": "14333",
+  "cohort": "new_focused",
+  "cohort_label": "未做专项下游对照",
+  "historical_end_to_end_exposure": true,
+  "group": "multiple_objects_single_class",
+  "group_label": "同类别",
+  "question": "找到最上方那台风力发电机的左侧最近的三台风力发电机。",
+  "object_count": 7,
+  "candidate_count_excluding_reference": 6,
+  "distance": "nearest",
+  "distance_label": "最近",
+  "top_k": 3,
+  "directional": true,
+  "landmark": {
+    "category": "windmill",
+    "bbox": [
+      167,
+      44,
+      201,
+      86
+    ],
+    "description": "图中最上方的风力发电机（按标注框中心点判定）。"
+  },
+  "reference_xml_ids": [
+    "o007"
+  ],
+  "answer": {
+    "text": "按距离从近到远，边界框分别为[16, 229, 53, 267]、[94, 411, 129, 452]、[88, 610, 112, 658]。",
+    "count": 3,
+    "objects": [
+      {
+        "category": "windmill",
+        "bbox": [
+          16,
+          229,
+          53,
+          267
+        ]
+      },
+      {
+        "category": "windmill",
+        "bbox": [
+          94,
+          411,
+          129,
+          452
+        ]
+      },
+      {
+        "category": "windmill",
+        "bbox": [
+          88,
+          610,
+          112,
+          658
+        ]
+      }
+    ]
+  },
+  "answer_xml_ids": [
+    "o001",
+    "o002",
+    "o003"
+  ],
+  "selection_rule": {
+    "candidate_category": "windmill",
+    "spatial_filter": "风力发电机中心点的x坐标小于地标框的xmin。候选集合排除地标自身。",
+    "distance_metric": "风力发电机中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选风力发电机按距离从小到大排序，选取最近的三台。",
+    "top_k": 3
+  },
+  "actual_image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "xml_size": {
+    "width": 800,
+    "height": 800
+  },
+  "review_flags": [],
+  "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_single_class/14333.json",
+  "source_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_single_class/14333.jpg",
+  "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_single_class/14333.xml",
+  "offline_geometry_audit": {
+    "image_id": "14333",
+    "query": "找到最上方那台风力发电机的左侧最近的三台风力发电机。",
+    "node_count": 7,
+    "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_single_class/14333.json",
+    "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_single_class/14333.xml",
+    "reference_exact_xml_matches": [
+      "o007"
+    ],
+    "answer_exact_xml_matches": [
+      [
+        "o001"
+      ],
+      [
+        "o002"
+      ],
+      [
+        "o003"
+      ]
+    ],
+    "gold_ids_in_answer_order": [
+      "o001",
+      "o002",
+      "o003"
+    ],
+    "projector_supported": true,
+    "projector_reference_id": "o007",
+    "projector_candidate_count": 6,
+    "projector_reference_matches_gold": true,
+    "candidate_count": 6,
+    "eligible_count": 4,
+    "metric": "dist_box_px",
+    "oracle_ids": [
+      "o001",
+      "o002",
+      "o003"
+    ],
+    "oracle_set_matches_gold": true,
+    "oracle_order_matches_gold": true,
+    "top_k": 3,
+    "ranked_distance_excerpt": [
+      {
+        "id": "o001",
+        "distance": 209.285092637
+      },
+      {
+        "id": "o002",
+        "distance": 349.929278569
+      },
+      {
+        "id": "o003",
+        "distance": 552.080610056
+      },
+      {
+        "id": "o004",
+        "distance": 710.728147747
+      }
+    ],
+    "top_k_cutoff_gap_px": 158.647537691,
+    "reference_primary_extremum_tied_ids": [
+      "o007"
+    ],
+    "query_extremum_reference_matches_gold": true,
+    "issues": []
+  },
+  "source_sha256": {
+    "gold": "ebe2d4875308572394bc648a30227f506dd99b14a9fc6fc6f60156b384e99383",
+    "image": "b63de94d9cf5039a23ea5a85871c853766cabeb64c6c7fcf7fb72d9f379ef0e1",
+    "xml": "ea4aec605fc72833ee8ec87a3c70fdc762d8f77ffcc1fe80c9a2283f90af4904"
+  },
+  "all_xml_objects_preserved": true,
+  "image_pixels_modified": false,
+  "model_prediction": null,
+  "manual_review_status": "pending",
+  "review_image": "cases/dior-14333-distance_top_k/review.png"
+}

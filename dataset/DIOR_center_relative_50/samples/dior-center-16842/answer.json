@@ -1,0 +1,88 @@
+{
+  "sample_id": "dior-center-16842",
+  "image_id": "16842",
+  "question": "找到最上方那台风力发电机右下方最远的三台风力发电机。",
+  "task_type": "directional_distance_top_k",
+  "answer": {
+    "target_ids": [
+      "o006",
+      "o005",
+      "o004"
+    ],
+    "count": 3,
+    "objects": [
+      {
+        "id": "o006",
+        "category": "windmill",
+        "bbox": [
+          749.0,
+          550.0,
+          786.0,
+          599.0
+        ],
+        "center": [
+          767.5,
+          574.5
+        ]
+      },
+      {
+        "id": "o005",
+        "category": "windmill",
+        "bbox": [
+          696.0,
+          435.0,
+          733.0,
+          489.0
+        ],
+        "center": [
+          714.5,
+          462.0
+        ]
+      },
+      {
+        "id": "o004",
+        "category": "windmill",
+        "bbox": [
+          285.0,
+          721.0,
+          322.0,
+          769.0
+        ],
+        "center": [
+          303.5,
+          745.0
+        ]
+      }
+    ],
+    "text": "按距离从远到近，边界框为[749,550,786,599]、[696,435,733,489]、[285,721,322,769]。"
+  },
+  "reference": {
+    "id": "o001",
+    "category": "windmill",
+    "bbox": [
+      114.0,
+      110.0,
+      165.0,
+      160.0
+    ],
+    "center": [
+      139.5,
+      135.0
+    ],
+    "query_description": "top"
+  },
+  "selection_rule": {
+    "geometry_semantics": "center_v1",
+    "direction": "right_below",
+    "candidate_category": "windmill",
+    "distance_metric": "center_to_center_euclidean_px",
+    "rank": "farthest",
+    "top_k": 3,
+    "exclude_reference_itself": true
+  },
+  "sources": {
+    "image": "/data/lz/DIOR/JPEGImages-test/16842.jpg",
+    "annotation": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/16842.xml",
+    "split": "DIOR native test"
+  }
+}

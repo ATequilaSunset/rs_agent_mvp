@@ -1,0 +1,141 @@
+{
+  "sample_id": "dior-center-11896",
+  "question": "标出最上方那块棒球场左下方的所有网球场。",
+  "image": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-11896/original.jpg",
+  "gold_used_for_inference": false,
+  "upstream": {
+    "sample_id": "dior-center-11896",
+    "execution_status": "completed",
+    "finished": true,
+    "n_nodes": 11,
+    "n_edges": 380,
+    "tool_calls": [
+      "hbb_detect",
+      "obb_detect"
+    ],
+    "elapsed_seconds": 42.729,
+    "limitations": [
+      "semantic_inside_and_directed_heading_unknown"
+    ],
+    "error": null
+  },
+  "upstream_validation_passed": true,
+  "downstream_status": "answered",
+  "target_ids": [
+    "o004",
+    "o006",
+    "o008",
+    "o010"
+  ],
+  "objects": [
+    {
+      "id": "o004",
+      "category": "网球场",
+      "bbox": [
+        24.34486198425293,
+        221.9298553466797,
+        77.03094482421875,
+        334.8857727050781
+      ],
+      "center": [
+        50.68790340423584,
+        278.4078140258789
+      ]
+    },
+    {
+      "id": "o006",
+      "category": "网球场",
+      "bbox": [
+        93.86033630371094,
+        222.45326232910156,
+        146.7722930908203,
+        335.2933349609375
+      ],
+      "center": [
+        120.31631469726562,
+        278.87329864501953
+      ]
+    },
+    {
+      "id": "o008",
+      "category": "网球场",
+      "bbox": [
+        173.12252807617188,
+        223.39019775390625,
+        226.4737091064453,
+        336.1411437988281
+      ],
+      "center": [
+        199.7981185913086,
+        279.7656707763672
+      ]
+    },
+    {
+      "id": "o010",
+      "category": "网球场",
+      "bbox": [
+        242.3890838623047,
+        223.806640625,
+        295.2105712890625,
+        336.1304626464844
+      ],
+      "center": [
+        268.7998275756836,
+        279.9685516357422
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "stage": "evidence_scope",
+      "code": "upstream_coverage_unknown",
+      "message": "只能核查当前 TEXT 内的一致性；上游是否漏检、错检仍未知。"
+    }
+  ],
+  "downstream_model_calls": 1,
+  "answer_received_and_consistent": true,
+  "accuracy_evaluated": true,
+  "offline_evaluation": {
+    "answer_set_correct": true,
+    "count_correct": true,
+    "predicted_count": 4,
+    "gold_count": 4,
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "iou_threshold": 0.5,
+    "matched_ids": [
+      {
+        "predicted_id": "o004",
+        "gold_id": "o008",
+        "iou": 0.9497579102253336
+      },
+      {
+        "predicted_id": "o006",
+        "gold_id": "o007",
+        "iou": 0.9576519387441775
+      },
+      {
+        "predicted_id": "o008",
+        "gold_id": "o003",
+        "iou": 0.9515854244660241
+      },
+      {
+        "predicted_id": "o010",
+        "gold_id": "o002",
+        "iou": 0.9577539113114043
+      }
+    ],
+    "reference_iou": 0.9870542288610481,
+    "comparison_file": "evaluation/comparison.json",
+    "evaluation_scope": "single selected sample; not dataset accuracy"
+  },
+  "temporary_service_stopped": true,
+  "initial_failed_attempt": "../lae_dino_11896_20261127",
+  "service_compatibility_fix": "Per-request enable_thinking policy in src/rs_agent/vllm_compat.py; original responses are preserved",
+  "regression_tests": {
+    "passed": 89,
+    "failed": 0,
+    "record": "output/test_summary_lae_hbb_20261127.json"
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "sample_id": "dior-23416-distance_top_k",
+  "query": "找到那辆车的左下方最近的三艘船。",
+  "created_at_utc": "2026-11-23T08:49:23.240409+00:00",
+  "input_graph_source": "/data/lz/pythonProjects/RS_Agent_MVP/results/exp_downstream/exp6/rerun_top9_removed/graph.jsonl",
+  "input_graph_sha256": "f9cd2a09884c31f11f6acbad4598558cdc2bc13787d20a35bc7c460e7533aad1",
+  "nodes": 7,
+  "edges": 152,
+  "node_order": [
+    "o004",
+    "o008",
+    "o011",
+    "o014",
+    "o015",
+    "o016",
+    "o022"
+  ],
+  "kb_version": "v0.1.0",
+  "kb_entries_sha256": "bc621056a0a9010e8cb89ebc5bf35b7e6c0518c0346841929332370cb5f1b143",
+  "kb_manifest_sha256": "9a2ea79287401f90555c2f1b57e742e1cc222842ab354d58821f0813da7007eb",
+  "kb_rule_ids_in_order": [
+    "RGQ-001",
+    "RGQ-003",
+    "RGQ-004",
+    "RGQ-005",
+    "RGQ-009",
+    "RGQ-002",
+    "RGQ-012",
+    "RGQ-014",
+    "RGQ-015",
+    "RGQ-016",
+    "RGQ-017",
+    "RGQ-018",
+    "RGQ-019",
+    "RGQ-006",
+    "RGQ-007",
+    "RGQ-008",
+    "RGQ-010",
+    "RGQ-024",
+    "RGQ-025"
+  ],
+  "kb_rule_count": 19,
+  "rule_serialization": "compact UTF-8 JSON of knowledge_context; unchanged list order",
+  "generation": {
+    "model": "qwen3-32b",
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "max_tokens": 11487,
+    "extra_body": {
+      "top_k": 20,
+      "min_p": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": true
+      }
+    }
+  },
+  "model_path": "/data/lz/models/Qwen3-32B",
+  "base_url": "http://127.0.0.1:18000/v1",
+  "service_settings": {
+    "max_model_len": 40960,
+    "dtype": "bfloat16",
+    "tensor_parallel_size": 2,
+    "reasoning_parser": "deepseek_r1"
+  },
+  "cases": [
+    {
+      "name": "A_baseline",
+      "label": "A: original input",
+      "input_tokens": 4186,
+      "baseline_input_tokens": 4186,
+      "additional_prompt_tokens": 0,
+      "suffix_tokens_standalone": 0,
+      "fits_context": true,
+      "user_message_byte_identical": true,
+      "query_and_TEXT_order_unchanged": true,
+      "only_system_suffix_changed": true,
+      "generation_settings_unchanged": true,
+      "request_sha256": "5b8143c8582df053a09cb4271ed74117a45e821a63047e89a36bb1b39ad0ced9",
+      "system_suffix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "B_workflow",
+      "label": "B: fixed workflow",
+      "input_tokens": 4283,
+      "baseline_input_tokens": 4186,
+      "additional_prompt_tokens": 97,
+      "suffix_tokens_standalone": 98,
+      "fits_context": true,
+      "user_message_byte_identical": true,
+      "query_and_TEXT_order_unchanged": true,
+      "only_system_suffix_changed": true,
+      "generation_settings_unchanged": true,
+      "request_sha256": "7f465cdb1c44188bc6c5c7dbf2db03f01a0998f41fe2614c5f5a9ae95fad4a20",
+      "system_suffix_sha256": "c05cf0921402dc081ee540677cec1db6e2903f3567e3786831ad371faa9b6cb8"
+    },
+    {
+      "name": "C_retrieved_kb",
+      "label": "C: retrieved frozen rules",
+      "input_tokens": 7667,
+      "baseline_input_tokens": 4186,
+      "additional_prompt_tokens": 3481,
+      "suffix_tokens_standalone": 3482,
+      "fits_context": true,
+      "user_message_byte_identical": true,
+      "query_and_TEXT_order_unchanged": true,
+      "only_system_suffix_changed": true,
+      "generation_settings_unchanged": true,
+      "request_sha256": "7ce36b86e4c324f4e725b0372c04fb162ebd98653c003eb25137b06082a0bfbb",
+      "system_suffix_sha256": "fbd306d77648677d95cc6bb9df96561a515dd8d9d75870f620b33226869b18c3"
+    }
+  ],
+  "automatic_retries": 0,
+  "samples_per_condition": 1,
+  "seed": 42,
+  "primary_parser": "strict rs_agent.graph_qa.parse_target_ids on raw final content",
+  "secondary_parser": "uniformly remove a sole outer Markdown code fence; no ID repair or answer changes",
+  "primary_scoring": "existing evaluator, same category continuous IoU >= 0.5, unordered answer sets",
+  "scope": "one previously seen exp6 sample, original seven-node ordering, development diagnostic only",
+  "gold_policy": "all raw responses persisted before opening gold; no synthetic cases or correct IDs supplied to LLM",
+  "source_schema_note": "Preserves prior experimental center fields exactly; no strict-standard schema migration",
+  "script_sha256": "9fc8c58f697b792801c603961a438fdc2b0adaf7b4cdd5623fcbca08e9515cc2"
+}

@@ -1,0 +1,126 @@
+{
+  "sequence": 25,
+  "sample_id": "dior-20702-distance_top_k",
+  "image_id": "20702",
+  "cohort": "seen_control",
+  "cohort_label": "已见诊断对照",
+  "historical_end_to_end_exposure": true,
+  "group": "multiple_objects_single_class",
+  "group_label": "同类别",
+  "question": "找到最上方那辆车左下方最远的一辆车。",
+  "object_count": 3,
+  "candidate_count_excluding_reference": 2,
+  "distance": "farthest",
+  "distance_label": "最远",
+  "top_k": 1,
+  "directional": true,
+  "landmark": {
+    "category": "vehicle",
+    "bbox": [
+      723,
+      232,
+      787,
+      265
+    ],
+    "description": "图中最上方的车（按标注框中心点判定）。"
+  },
+  "reference_xml_ids": [
+    "o001"
+  ],
+  "answer": {
+    "text": "边界框为[22, 518, 84, 557]。",
+    "count": 1,
+    "objects": [
+      {
+        "category": "vehicle",
+        "bbox": [
+          22,
+          518,
+          84,
+          557
+        ]
+      }
+    ]
+  },
+  "answer_xml_ids": [
+    "o003"
+  ],
+  "selection_rule": {
+    "candidate_category": "vehicle",
+    "spatial_filter": "车中心点的y坐标大于地标框的ymax，且车中心点的x坐标小于地标框的xmin。候选集合排除地标自身。",
+    "distance_metric": "车中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选车按距离从大到小排序，选取最远的一辆。",
+    "top_k": 1
+  },
+  "actual_image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "xml_size": {
+    "width": 800,
+    "height": 800
+  },
+  "review_flags": [
+    "已见诊断用例，后续效果应与 26 题分开报告"
+  ],
+  "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_single_class/20702.json",
+  "source_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_single_class/20702.jpg",
+  "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_single_class/20702.xml",
+  "offline_geometry_audit": {
+    "image_id": "20702",
+    "query": "找到最上方那辆车左下方最远的一辆车。",
+    "node_count": 3,
+    "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_single_class/20702.json",
+    "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_single_class/20702.xml",
+    "reference_exact_xml_matches": [
+      "o001"
+    ],
+    "answer_exact_xml_matches": [
+      [
+        "o003"
+      ]
+    ],
+    "gold_ids_in_answer_order": [
+      "o003"
+    ],
+    "projector_supported": true,
+    "projector_reference_id": "o001",
+    "projector_candidate_count": 2,
+    "projector_reference_matches_gold": true,
+    "candidate_count": 2,
+    "eligible_count": 2,
+    "metric": "dist_box_px",
+    "oracle_ids": [
+      "o003"
+    ],
+    "oracle_set_matches_gold": true,
+    "oracle_order_matches_gold": true,
+    "top_k": 1,
+    "ranked_distance_excerpt": [
+      {
+        "id": "o003",
+        "distance": 723.295409912
+      },
+      {
+        "id": "o002",
+        "distance": 563.327835279
+      }
+    ],
+    "top_k_cutoff_gap_px": 159.967574633,
+    "reference_primary_extremum_tied_ids": [
+      "o001"
+    ],
+    "query_extremum_reference_matches_gold": true,
+    "issues": []
+  },
+  "source_sha256": {
+    "gold": "55a0848df4e91b47903bb69eb11cf0cb2f5d409274d43e13f4241b72ffcd2f95",
+    "image": "f8f08e5ed473781f1ecf38e3242b912d3c0d4e2c34bcb48e41e83789981780dd",
+    "xml": "a30c14238cecfafee1c5489ae3cb99b3b1222afe267769d92117e13b58c96fd3"
+  },
+  "all_xml_objects_preserved": true,
+  "image_pixels_modified": false,
+  "model_prediction": null,
+  "manual_review_status": "pending",
+  "review_image": "cases/dior-20702-distance_top_k/review.png"
+}

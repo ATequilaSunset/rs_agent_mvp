@@ -1,0 +1,142 @@
+{
+  "sequence": 19,
+  "sample_id": "dior-19031-distance_top_k",
+  "image_id": "19031",
+  "cohort": "new_focused",
+  "cohort_label": "未做专项下游对照",
+  "historical_end_to_end_exposure": true,
+  "group": "multiple_objects_multiple_classes",
+  "group_label": "多类别",
+  "question": "找到距水坝最近的两座桥梁。",
+  "object_count": 4,
+  "candidate_count_excluding_reference": 3,
+  "distance": "nearest",
+  "distance_label": "最近",
+  "top_k": 2,
+  "directional": false,
+  "landmark": {
+    "category": "dam",
+    "bbox": [
+      115,
+      446,
+      167,
+      540
+    ],
+    "description": "图中唯一的水坝。"
+  },
+  "reference_xml_ids": [
+    "o001"
+  ],
+  "answer": {
+    "text": "按距离从近到远，边界框分别为[16, 567, 109, 596]、[362, 605, 413, 638]。",
+    "count": 2,
+    "objects": [
+      {
+        "category": "bridge",
+        "bbox": [
+          16,
+          567,
+          109,
+          596
+        ]
+      },
+      {
+        "category": "bridge",
+        "bbox": [
+          362,
+          605,
+          413,
+          638
+        ]
+      }
+    ]
+  },
+  "answer_xml_ids": [
+    "o004",
+    "o003"
+  ],
+  "selection_rule": {
+    "candidate_category": "bridge",
+    "spatial_filter": "在图中全部已标注桥梁中搜索，不限制相对方向。候选集合排除地标自身。",
+    "distance_metric": "桥梁标注框中心到地标标注框中心的欧氏距离，单位为像素。",
+    "selection": "将候选桥梁按距离从小到大排序，选取最近的两座。",
+    "top_k": 2
+  },
+  "actual_image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "xml_size": {
+    "width": 800,
+    "height": 800
+  },
+  "review_flags": [
+    "无方位限制：标注采用中心到中心距离；当前投影器需核查语法支持"
+  ],
+  "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/19031.json",
+  "source_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/19031.jpg",
+  "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/19031.xml",
+  "offline_geometry_audit": {
+    "image_id": "19031",
+    "query": "找到距水坝最近的两座桥梁。",
+    "node_count": 4,
+    "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/19031.json",
+    "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/19031.xml",
+    "reference_exact_xml_matches": [
+      "o001"
+    ],
+    "answer_exact_xml_matches": [
+      [
+        "o004"
+      ],
+      [
+        "o003"
+      ]
+    ],
+    "gold_ids_in_answer_order": [
+      "o004",
+      "o003"
+    ],
+    "projector_supported": false,
+    "projector_error": "Reference qualifier outside validated syntax",
+    "candidate_count": 3,
+    "eligible_count": 3,
+    "metric": "dist_center_px",
+    "oracle_ids": [
+      "o004",
+      "o003"
+    ],
+    "oracle_set_matches_gold": true,
+    "oracle_order_matches_gold": true,
+    "top_k": 2,
+    "ranked_distance_excerpt": [
+      {
+        "id": "o004",
+        "distance": 118.298351637
+      },
+      {
+        "id": "o003",
+        "distance": 277.982913144
+      },
+      {
+        "id": "o002",
+        "distance": 613.080948978
+      }
+    ],
+    "top_k_cutoff_gap_px": 335.098035834,
+    "query_unique_reference_matches_gold": true,
+    "issues": [
+      "current_query_projector_unsupported"
+    ]
+  },
+  "source_sha256": {
+    "gold": "b4c91293fa6bb21368fc6ec4fadb1ab779a05c874f36582a8dea91fbda24332c",
+    "image": "a50c51f6cf73d7c87a53708ee4fdaafbf3da2ae8c864817efb280b90b9208a57",
+    "xml": "93da102b942458fce401b94f08cba31e1a3aca79236717b5d21a6534ef6109c3"
+  },
+  "all_xml_objects_preserved": true,
+  "image_pixels_modified": false,
+  "model_prediction": null,
+  "manual_review_status": "pending",
+  "review_image": "cases/dior-19031-distance_top_k/review.png"
+}

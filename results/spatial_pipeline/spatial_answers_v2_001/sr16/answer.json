@@ -1,0 +1,199 @@
+{
+  "status": "excluded_ambiguous_axis",
+  "answer_schema_version": "spatial_answers_v2",
+  "answer_type": "objects",
+  "target_ids": null,
+  "raw_target_ids": [],
+  "reference_ids": [
+    "o002",
+    "o003"
+  ],
+  "reference_objects": [
+    {
+      "id": "o002",
+      "category": "ship",
+      "bbox": [
+        5.426845073699951,
+        439.4546813964844,
+        12.609064102172852,
+        454.4996032714844
+      ],
+      "center": [
+        9.017954587936401,
+        446.9771423339844
+      ],
+      "attributes": {
+        "obb_corners": [
+          [
+            11.782014846801758,
+            454.4996032714844
+          ],
+          [
+            12.609064102172852,
+            439.8125305175781
+          ],
+          [
+            6.253894329071045,
+            439.4546813964844
+          ],
+          [
+            5.426845073699951,
+            454.1417541503906
+          ]
+        ],
+        "axis_orientation_deg": 93.22300029800621,
+        "axis_length_px": 14.710340463406862,
+        "minor_axis_length_px": 6.365236746454482,
+        "axis_aspect_ratio": 2.3110437285150014,
+        "axis_status": "valid",
+        "axis_reason": null,
+        "tool_axis_ambiguous": false,
+        "confidence": 0.25493860244750977
+      },
+      "provenance": {
+        "tool": "obb_detect",
+        "source_id": "obb_detect:7"
+      }
+    },
+    {
+      "id": "o003",
+      "category": "ship",
+      "bbox": [
+        11.32119369506836,
+        351.7889404296875,
+        34.17911148071289,
+        382.18408203125
+      ],
+      "center": [
+        22.750152587890625,
+        366.98651123046875
+      ],
+      "attributes": {
+        "obb_corners": [
+          [
+            30.105030059814453,
+            382.18408203125
+          ],
+          [
+            34.17911148071289,
+            354.55914306640625
+          ],
+          [
+            15.395273208618164,
+            351.7889404296875
+          ],
+          [
+            11.32119369506836,
+            379.41387939453125
+          ]
+        ],
+        "axis_orientation_deg": 98.38941500584383,
+        "axis_length_px": 27.92374244680416,
+        "minor_axis_length_px": 18.98700953878839,
+        "axis_aspect_ratio": 1.4706761688700372,
+        "axis_status": "ambiguous",
+        "axis_reason": "near_square_or_tool_flagged",
+        "tool_axis_ambiguous": false,
+        "confidence": 0.5348623394966125
+      },
+      "provenance": {
+        "tool": "obb_detect",
+        "source_id": "obb_detect:4"
+      }
+    }
+  ],
+  "relation": null,
+  "value": null,
+  "object_ids": null,
+  "angle_difference_deg": null,
+  "angle_evidence": [],
+  "evidence": [],
+  "objects": [],
+  "reason": "左上角的船为o002（坐标[9.02, 446.98]）或o003（坐标[22.75, 366.99]）。o002与tenniscourt o008的长轴夹角仅1.36°，但o008不是船；o003与其他船的长轴夹角均超过10°容差。所有其他船的长轴方向均不与左上角船平行。",
+  "raw_answer": {
+    "answer_type": "objects",
+    "answer": [],
+    "evidence": [
+      {
+        "kind": "node",
+        "object_id": "o002",
+        "attribute": "center",
+        "value": [
+          9.017954587936401,
+          446.9771423339844
+        ]
+      },
+      {
+        "kind": "node",
+        "object_id": "o003",
+        "attribute": "center",
+        "value": [
+          22.750152587890625,
+          366.98651123046875
+        ]
+      },
+      {
+        "kind": "node",
+        "object_id": "o002",
+        "attribute": "axis_orientation_deg",
+        "value": 93.22300029800621
+      },
+      {
+        "kind": "node",
+        "object_id": "o003",
+        "attribute": "axis_orientation_deg",
+        "value": 98.38941500584383
+      },
+      {
+        "kind": "edge",
+        "source": "o002",
+        "relation": "axis_angle_difference",
+        "target": "o008",
+        "value": 1.3587760948869771,
+        "unit": "degree"
+      },
+      {
+        "kind": "edge",
+        "source": "o003",
+        "relation": "axis_angle_difference",
+        "target": "o002",
+        "value": 81.160793,
+        "unit": "degree"
+      }
+    ],
+    "reason": "左上角的船为o002（坐标[9.02, 446.98]）或o003（坐标[22.75, 366.99]）。o002与tenniscourt o008的长轴夹角仅1.36°，但o008不是船；o003与其他船的长轴夹角均超过10°容差。所有其他船的长轴方向均不与左上角船平行。",
+    "reference_ids": [
+      "o002",
+      "o003"
+    ],
+    "relation": "parallel"
+  },
+  "finish_reason": "stop",
+  "strict_json_valid": true,
+  "evidence_consistency": "insufficient",
+  "checks": {},
+  "validation_scope": "graph_facts_and_declared_axis_relation",
+  "question_semantics_certified": false,
+  "selection_completeness": "not_certified",
+  "observation_coverage_certified": false,
+  "upstream_coverage": "unknown",
+  "model_answer_format": "spatial_answers_v2",
+  "sample_id": "dior-spatial-SR16",
+  "query": "找到与图中左上角那艘船朝向一致的船",
+  "execution_mode": "live",
+  "replay_only": false,
+  "model_called": true,
+  "model_call_count": 1,
+  "feedback": [
+    {
+      "stage": "evidence_scope",
+      "code": "upstream_coverage_unknown",
+      "message": "只能核查当前 TEXT 内的一致性；上游是否漏检、错检仍未知。"
+    },
+    {
+      "stage": "spatial_evidence",
+      "code": "ambiguous_long_axis",
+      "message": "本题涉及的比较对象长轴不明确，应剔除并保留原因。"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "sample_id": "dior-12995-distance_top_k",
+  "graph_source": "/data/lz/pythonProjects/RS_Agent_MVP/output/runs/dior39_001/graph.jsonl",
+  "graph_sha256": "5cf6cccb0bc3e3fe1f4458dde7de620be8683832a2734a5836557868731e3412",
+  "baseline_trace_sha256": "47631ce21b902503da2d01ed9cf9cecc5f30aa24dd8b74117b3c146fa857a7c5",
+  "input_messages_equal_no_think": true,
+  "input_tokens_think_template": 9080,
+  "max_model_len": 30720,
+  "generation": {
+    "model": "qwen3-32b",
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "max_tokens": 16384,
+    "extra_body": {
+      "top_k": 20,
+      "min_p": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": true
+      }
+    }
+  },
+  "reasoning_parser": "deepseek_r1",
+  "base_url": "http://127.0.0.1:18000/v1",
+  "completed_generations_planned": 1,
+  "gold_supplied_to_model": false,
+  "prior_interrupted_attempt": "interrupted_attempt.json",
+  "configuration_differences_from_baseline": [
+    "thinking enabled",
+    "temperature 0 -> 0.6",
+    "top_p 1 -> 0.95",
+    "max_tokens 512 -> 16384",
+    "reasoning parser enabled",
+    "response_format constraint omitted to avoid constraining think tokens in this vLLM V1 version"
+  ],
+  "interpretation": "Single thinking-mode capability retest, not a single-variable ablation or a reliability estimate.",
+  "source_sha256": {
+    "scripts/run_exp2_think.py": "bb8de4af911a7527d5eda5e1735be617ff019f0f0a6ff70dbfd1ee45cbafd4d3",
+    "scripts/start_planner.py": "cee04a283fba43350b8950ebf517e7fe9f7ad742e87259d7c619eb0532da6088",
+    "scripts/serve_planner.sh": "cfcd22a6e77e50f79c518dfc08436b1d1ff187dbbb0b6cc19519cb6c2fc2bbf0",
+    "src/rs_agent/graph_qa.py": "ef870ae6a72d1178493f8b1d45e1b7f8fecbbb5a5f22c608b147a61591b2ce7c",
+    "src/rs_agent/evaluation.py": "0a4d040463f227e763dee4f9534d12cc9b1ce20cf00b193b47dcbae671f69e50"
+  },
+  "request_attempts": 2,
+  "completed_responses": 1,
+  "runtime_versions_file": "runtime_versions.json"
+}

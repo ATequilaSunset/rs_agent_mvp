@@ -1,0 +1,1 @@
+相较exp2，在graph阶段多了object的中心点信息

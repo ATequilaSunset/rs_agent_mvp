@@ -1,0 +1,176 @@
+{
+  "status": "ready",
+  "query": "找到那座桥梁左下方最近的两辆车。",
+  "TEXT_star": {
+    "E": [
+      {
+        "id": "bridge",
+        "category": "桥梁",
+        "bbox": [
+          90,
+          90,
+          110,
+          110
+        ],
+        "center": [
+          100.0,
+          100.0
+        ]
+      },
+      {
+        "id": "car_far",
+        "category": "车",
+        "bbox": [
+          35,
+          135,
+          45,
+          145
+        ],
+        "center": [
+          40.0,
+          140.0
+        ]
+      },
+      {
+        "id": "car_near",
+        "category": "车",
+        "bbox": [
+          75,
+          115,
+          85,
+          125
+        ],
+        "center": [
+          80.0,
+          120.0
+        ]
+      },
+      {
+        "id": "car_outside",
+        "category": "车",
+        "bbox": [
+          120,
+          120,
+          130,
+          130
+        ],
+        "center": [
+          125.0,
+          125.0
+        ]
+      },
+      {
+        "id": "ship",
+        "category": "船",
+        "bbox": [
+          150,
+          150,
+          180,
+          180
+        ],
+        "center": [
+          165.0,
+          165.0
+        ]
+      }
+    ],
+    "V": [
+      [
+        "car_far",
+        "left",
+        "bridge"
+      ],
+      [
+        "car_far",
+        "below",
+        "bridge"
+      ],
+      [
+        "car_far",
+        "dist_center_px",
+        "bridge",
+        72.11102550927978
+      ],
+      [
+        "car_near",
+        "left",
+        "bridge"
+      ],
+      [
+        "car_near",
+        "below",
+        "bridge"
+      ],
+      [
+        "car_near",
+        "dist_center_px",
+        "bridge",
+        28.284271247461902
+      ],
+      [
+        "car_outside",
+        "right",
+        "bridge"
+      ],
+      [
+        "car_outside",
+        "below",
+        "bridge"
+      ],
+      [
+        "car_outside",
+        "dist_center_px",
+        "bridge",
+        35.35533905932738
+      ]
+    ]
+  },
+  "bindings": {
+    "reference_category": "bridge",
+    "target_category": "vehicle",
+    "reference_mode": "unique",
+    "reference_tie_break": null,
+    "reference_expression": "找到那座桥梁",
+    "direction": "left_below",
+    "rank": "nearest",
+    "top_k": 2,
+    "all": false,
+    "reference_id": "bridge",
+    "reference_ids": [
+      "bridge"
+    ],
+    "candidate_ids": [
+      "car_far",
+      "car_near",
+      "car_outside"
+    ]
+  },
+  "geometry_semantics": "center_v1",
+  "audit": {
+    "centers_derived_from_bbox": [
+      "bridge",
+      "car_far",
+      "car_near",
+      "car_outside",
+      "ship"
+    ],
+    "centers_normalized_to_bbox": [],
+    "omitted_node_fields": {},
+    "ignored_source_V_indices": [],
+    "input_edge_count": 0,
+    "input_node_count": 5,
+    "output_node_count": 5,
+    "output_edge_count": 9,
+    "E_order_preserved": true,
+    "node_ids_categories_bboxes_preserved": true,
+    "geometry_policy": "derive_center_v1_from_observed_E_bbox_or_consistent_center",
+    "source_V_semantics_assumed": false,
+    "output_V_provenance": "TEXT.E bbox/center; deterministic center_v1 geometry",
+    "derived_relation_count": 9,
+    "candidate_filter": "category only; exclude reference; no direction or distance or top-k filtering",
+    "labels_or_gold_read": false,
+    "observation_coverage": "unknown; consistency does not certify detection completeness",
+    "truncated": false
+  },
+  "feedback": []
+}

@@ -1,0 +1,73 @@
+{
+  "sample_id": "dior-center-15481",
+  "image_id": "15481",
+  "question": "找到最右侧那架飞机左上方最近的两架飞机。",
+  "task_type": "directional_distance_top_k",
+  "answer": {
+    "target_ids": [
+      "o006",
+      "o005"
+    ],
+    "count": 2,
+    "objects": [
+      {
+        "id": "o006",
+        "category": "airplane",
+        "bbox": [
+          422.0,
+          330.0,
+          504.0,
+          414.0
+        ],
+        "center": [
+          463.0,
+          372.0
+        ]
+      },
+      {
+        "id": "o005",
+        "category": "airplane",
+        "bbox": [
+          349.0,
+          265.0,
+          429.0,
+          360.0
+        ],
+        "center": [
+          389.0,
+          312.5
+        ]
+      }
+    ],
+    "text": "按距离从近到远，边界框为[422,330,504,414]、[349,265,429,360]。"
+  },
+  "reference": {
+    "id": "o007",
+    "category": "airplane",
+    "bbox": [
+      653.0,
+      381.0,
+      796.0,
+      528.0
+    ],
+    "center": [
+      724.5,
+      454.5
+    ],
+    "query_description": "rightmost"
+  },
+  "selection_rule": {
+    "geometry_semantics": "center_v1",
+    "direction": "left_above",
+    "candidate_category": "airplane",
+    "distance_metric": "center_to_center_euclidean_px",
+    "rank": "nearest",
+    "top_k": 2,
+    "exclude_reference_itself": true
+  },
+  "sources": {
+    "image": "/data/lz/DIOR/JPEGImages-test/15481.jpg",
+    "annotation": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/15481.xml",
+    "split": "DIOR native test"
+  }
+}

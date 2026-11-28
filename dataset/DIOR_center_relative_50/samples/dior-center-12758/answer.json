@@ -1,0 +1,73 @@
+{
+  "sample_id": "dior-center-12758",
+  "image_id": "12758",
+  "question": "找到最左侧那台风力发电机上方最远的两台风力发电机。",
+  "task_type": "directional_distance_top_k",
+  "answer": {
+    "target_ids": [
+      "o005",
+      "o004"
+    ],
+    "count": 2,
+    "objects": [
+      {
+        "id": "o005",
+        "category": "windmill",
+        "bbox": [
+          718.0,
+          135.0,
+          754.0,
+          187.0
+        ],
+        "center": [
+          736.0,
+          161.0
+        ]
+      },
+      {
+        "id": "o004",
+        "category": "windmill",
+        "bbox": [
+          481.0,
+          118.0,
+          531.0,
+          158.0
+        ],
+        "center": [
+          506.0,
+          138.0
+        ]
+      }
+    ],
+    "text": "按距离从远到近，边界框为[718,135,754,187]、[481,118,531,158]。"
+  },
+  "reference": {
+    "id": "o002",
+    "category": "windmill",
+    "bbox": [
+      24.0,
+      520.0,
+      74.0,
+      568.0
+    ],
+    "center": [
+      49.0,
+      544.0
+    ],
+    "query_description": "leftmost"
+  },
+  "selection_rule": {
+    "geometry_semantics": "center_v1",
+    "direction": "above",
+    "candidate_category": "windmill",
+    "distance_metric": "center_to_center_euclidean_px",
+    "rank": "farthest",
+    "top_k": 2,
+    "exclude_reference_itself": true
+  },
+  "sources": {
+    "image": "/data/lz/DIOR/JPEGImages-test/12758.jpg",
+    "annotation": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/12758.xml",
+    "split": "DIOR native test"
+  }
+}

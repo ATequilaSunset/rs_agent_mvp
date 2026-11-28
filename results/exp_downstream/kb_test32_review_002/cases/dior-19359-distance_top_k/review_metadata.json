@@ -1,0 +1,162 @@
+{
+  "sequence": 21,
+  "sample_id": "dior-19359-distance_top_k",
+  "image_id": "19359",
+  "cohort": "new_focused",
+  "cohort_label": "未做专项下游对照",
+  "historical_end_to_end_exposure": true,
+  "group": "multiple_objects_multiple_classes",
+  "group_label": "多类别",
+  "question": "找到最下方那辆车的左上方最远的三艘船。",
+  "object_count": 14,
+  "candidate_count_excluding_reference": 6,
+  "distance": "farthest",
+  "distance_label": "最远",
+  "top_k": 3,
+  "directional": true,
+  "landmark": {
+    "category": "vehicle",
+    "bbox": [
+      708,
+      772,
+      742,
+      796
+    ],
+    "description": "图中最下方的车（按标注框中心点判定）。"
+  },
+  "reference_xml_ids": [
+    "o013"
+  ],
+  "answer": {
+    "text": "按距离从远到近，边界框分别为[434, 594, 476, 635]、[372, 693, 478, 761]、[542, 579, 587, 617]。",
+    "count": 3,
+    "objects": [
+      {
+        "category": "ship",
+        "bbox": [
+          434,
+          594,
+          476,
+          635
+        ]
+      },
+      {
+        "category": "ship",
+        "bbox": [
+          372,
+          693,
+          478,
+          761
+        ]
+      },
+      {
+        "category": "ship",
+        "bbox": [
+          542,
+          579,
+          587,
+          617
+        ]
+      }
+    ]
+  },
+  "answer_xml_ids": [
+    "o006",
+    "o008",
+    "o007"
+  ],
+  "selection_rule": {
+    "candidate_category": "ship",
+    "spatial_filter": "船只中心点的y坐标小于地标框的ymin，且船只中心点的x坐标小于地标框的xmin。候选集合排除地标自身。",
+    "distance_metric": "船只中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选船只按距离从大到小排序，选取最远的三艘。",
+    "top_k": 3
+  },
+  "actual_image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "xml_size": {
+    "width": 800,
+    "height": 800
+  },
+  "review_flags": [],
+  "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/19359.json",
+  "source_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/19359.jpg",
+  "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/19359.xml",
+  "offline_geometry_audit": {
+    "image_id": "19359",
+    "query": "找到最下方那辆车的左上方最远的三艘船。",
+    "node_count": 14,
+    "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/19359.json",
+    "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/19359.xml",
+    "reference_exact_xml_matches": [
+      "o013"
+    ],
+    "answer_exact_xml_matches": [
+      [
+        "o006"
+      ],
+      [
+        "o008"
+      ],
+      [
+        "o007"
+      ]
+    ],
+    "gold_ids_in_answer_order": [
+      "o006",
+      "o008",
+      "o007"
+    ],
+    "projector_supported": true,
+    "projector_reference_id": "o013",
+    "projector_candidate_count": 6,
+    "projector_reference_matches_gold": true,
+    "candidate_count": 6,
+    "eligible_count": 4,
+    "metric": "dist_box_px",
+    "oracle_ids": [
+      "o006",
+      "o008",
+      "o007"
+    ],
+    "oracle_set_matches_gold": true,
+    "oracle_order_matches_gold": true,
+    "top_k": 3,
+    "ranked_distance_excerpt": [
+      {
+        "id": "o006",
+        "distance": 298.018875241
+      },
+      {
+        "id": "o008",
+        "distance": 286.555404765
+      },
+      {
+        "id": "o007",
+        "distance": 225.539907777
+      },
+      {
+        "id": "o010",
+        "distance": 109.911327897
+      }
+    ],
+    "top_k_cutoff_gap_px": 115.62857988,
+    "reference_primary_extremum_tied_ids": [
+      "o013"
+    ],
+    "query_extremum_reference_matches_gold": true,
+    "issues": []
+  },
+  "source_sha256": {
+    "gold": "cc029486a98c61d15b4d6f52d2aad89784d21031e83ff82336dc611986b93d9c",
+    "image": "6eb6ac421ce9dad726f410d85f007fdf78bba49e796b6950f0858acbe26595e2",
+    "xml": "eebe936fd33370e7872306a47108fb9e7e7fe008a8de0e4fd67970645bb91423"
+  },
+  "all_xml_objects_preserved": true,
+  "image_pixels_modified": false,
+  "model_prediction": null,
+  "manual_review_status": "pending",
+  "review_image": "cases/dior-19359-distance_top_k/review.png"
+}

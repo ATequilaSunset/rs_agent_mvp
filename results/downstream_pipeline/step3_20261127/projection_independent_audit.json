@@ -1,0 +1,527 @@
+{
+  "review": "query_graph independent synthetic projection and post-answer audit",
+  "reviewed_source": "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/query_graph.py",
+  "reviewed_source_sha256": "7666700ad0a93ac0067b2885e72c87c7b84a217f6b8dbeada10c9618c081347e",
+  "source_sha256_at_end": "7666700ad0a93ac0067b2885e72c87c7b84a217f6b8dbeada10c9618c081347e",
+  "source_changed_during_review": false,
+  "test_count": 52,
+  "passed_count": 52,
+  "passed": true,
+  "tests": [
+    {
+      "name": "projection_enumerates_all_candidates_without_solving",
+      "passed": true,
+      "details": {
+        "candidate_count": 4,
+        "all_E_preserved": 6,
+        "all_candidate_reference_edges": 12,
+        "has_no_answer_labels": true
+      }
+    },
+    {
+      "name": "projection_not_direction_or_topk_prescreened",
+      "passed": true,
+      "details": {
+        "same_TEXT_star_across_direction_rank_k": true
+      }
+    },
+    {
+      "name": "normalization_does_not_mutate_source_or_leak_extra_fields",
+      "passed": true,
+      "details": {
+        "source_not_mutated": true,
+        "output_not_aliasing_source": true
+      }
+    },
+    {
+      "name": "legacy_V_never_masquerades_as_center_V",
+      "passed": true,
+      "details": {
+        "legacy_box_distance_not_reused": true,
+        "missing_center_relations_derived_from_E": true
+      }
+    },
+    {
+      "name": "insufficient_topk_is_not_pre_solved_during_projection",
+      "passed": true,
+      "details": {
+        "preparation_did_not_compute_qualified_shortfall": true
+      }
+    },
+    {
+      "name": "contradictory_source_direction_rejected",
+      "passed": true,
+      "details": {
+        "status": "invalid_input",
+        "feedback_codes": [
+          "direction_evidence_conflict"
+        ]
+      }
+    },
+    {
+      "name": "contradictory_source_center_distance_rejected",
+      "passed": true,
+      "details": {
+        "status": "invalid_input",
+        "feedback_codes": [
+          "distance_evidence_conflict"
+        ]
+      }
+    },
+    {
+      "name": "duplicate_E_ID_rejected",
+      "passed": true,
+      "details": {
+        "status": "invalid_input",
+        "feedback_codes": [
+          "invalid_node_id"
+        ]
+      }
+    },
+    {
+      "name": "NaN_numeric_ID_rejected_structurally",
+      "passed": true,
+      "details": {
+        "status": "invalid_input",
+        "feedback_codes": [
+          "invalid_node_id"
+        ]
+      }
+    },
+    {
+      "name": "whitespace_only_ID_rejected",
+      "passed": true,
+      "details": {
+        "status": "invalid_input",
+        "feedback_codes": [
+          "invalid_node_id"
+        ]
+      }
+    },
+    {
+      "name": "NaN_bbox_rejected",
+      "passed": true,
+      "details": {
+        "status": "invalid_input",
+        "feedback_codes": [
+          "missing_bbox"
+        ]
+      }
+    },
+    {
+      "name": "infinite_bbox_rejected",
+      "passed": true,
+      "details": {
+        "status": "invalid_input",
+        "feedback_codes": [
+          "missing_bbox"
+        ]
+      }
+    },
+    {
+      "name": "boolean_coordinate_rejected",
+      "passed": true,
+      "details": {
+        "status": "invalid_input",
+        "feedback_codes": [
+          "missing_bbox"
+        ]
+      }
+    },
+    {
+      "name": "huge_JSON_integer_rejected_without_uncaught_exception",
+      "passed": true,
+      "details": {
+        "status": "invalid_input",
+        "feedback_codes": [
+          "missing_bbox"
+        ]
+      }
+    },
+    {
+      "name": "finite_bbox_sum_overflow_rejected",
+      "passed": true,
+      "details": {
+        "status": "invalid_input",
+        "feedback_codes": [
+          "invalid_center"
+        ]
+      }
+    },
+    {
+      "name": "explicit_center_conflict_rejected",
+      "passed": true,
+      "details": {
+        "status": "invalid_input",
+        "feedback_codes": [
+          "center_bbox_conflict"
+        ]
+      }
+    },
+    {
+      "name": "unknown_edge_endpoint_rejected",
+      "passed": true,
+      "details": {
+        "status": "invalid_input",
+        "feedback_codes": [
+          "invalid_edge_endpoint"
+        ]
+      }
+    },
+    {
+      "name": "duplicate_relation_rejected",
+      "passed": true,
+      "details": {
+        "status": "invalid_input",
+        "feedback_codes": [
+          "duplicate_edge"
+        ]
+      }
+    },
+    {
+      "name": "NaN_unknown_metric_rejected",
+      "passed": true,
+      "details": {
+        "status": "invalid_input",
+        "feedback_codes": [
+          "invalid_edge_value"
+        ]
+      }
+    },
+    {
+      "name": "unqualified_unique_reference_is_ambiguous",
+      "passed": true,
+      "details": {
+        "status": "needs_evidence",
+        "feedback_codes": [
+          "ambiguous_reference"
+        ]
+      }
+    },
+    {
+      "name": "unobserved_target_not_silently_empty",
+      "passed": true,
+      "details": {
+        "status": "needs_evidence",
+        "feedback_codes": [
+          "missing_target_category"
+        ]
+      }
+    },
+    {
+      "name": "reject_multi_reference",
+      "passed": true,
+      "details": {
+        "status": "unsupported_query",
+        "code": "multiple_reference_roles"
+      }
+    },
+    {
+      "name": "reject_undefined_nearby",
+      "passed": true,
+      "details": {
+        "status": "unsupported_query",
+        "code": "unsupported_relation"
+      }
+    },
+    {
+      "name": "reject_unparsed_color",
+      "passed": true,
+      "details": {
+        "status": "unsupported_query",
+        "code": "unparsed_condition"
+      }
+    },
+    {
+      "name": "reject_OR_not_AND",
+      "passed": true,
+      "details": {
+        "status": "unsupported_query",
+        "code": "unparsed_condition"
+      }
+    },
+    {
+      "name": "reject_negative_condition",
+      "passed": true,
+      "details": {
+        "status": "unsupported_query",
+        "code": "unparsed_condition"
+      }
+    },
+    {
+      "name": "reject_conflicting_nearest_farthest",
+      "passed": true,
+      "details": {
+        "status": "unsupported_query",
+        "code": "conflicting_rank"
+      }
+    },
+    {
+      "name": "reject_all_vs_topk",
+      "passed": true,
+      "details": {
+        "status": "unsupported_query",
+        "code": "conflicting_selection_scope"
+      }
+    },
+    {
+      "name": "reject_conflicting_tie_clauses",
+      "passed": true,
+      "details": {
+        "status": "unsupported_query",
+        "code": "multiple_reference_tie_breaks"
+      }
+    },
+    {
+      "name": "reject_tie_clause_wrong_role_position",
+      "passed": true,
+      "details": {
+        "status": "unsupported_query",
+        "code": "unsupported_tie_break_scope"
+      }
+    },
+    {
+      "name": "explicit_reference_tie_clause_supported",
+      "passed": true,
+      "details": {
+        "reference_id": "ref"
+      }
+    },
+    {
+      "name": "distance_repeated_reference_binds_same_role",
+      "passed": true,
+      "details": {
+        "reference_category": "vehicle",
+        "target_category": "bridge",
+        "reference_mode": "unique",
+        "reference_tie_break": null,
+        "reference_expression": "找到图中那辆车",
+        "direction": "right_below",
+        "rank": "farthest",
+        "top_k": 2,
+        "all": false
+      }
+    },
+    {
+      "name": "multi_character_count_not_silently_truncated",
+      "passed": true,
+      "details": {
+        "twelve": 12,
+        "malformed_count_rejected": true
+      }
+    },
+    {
+      "name": "aliases_and_same_category_self_exclusion",
+      "passed": true,
+      "details": {
+        "wind_aliases_and_raw_DI0R_category": true
+      }
+    },
+    {
+      "name": "E_permutation_preserves_facts_without_picking_targets",
+      "passed": true,
+      "details": {
+        "all_facts_preserved_under_E_reordering": true
+      }
+    },
+    {
+      "name": "nearest_correct",
+      "passed": true,
+      "details": {
+        "status": "consistent",
+        "feedback_codes": [],
+        "checker_did_not_modify_answer_or_prepared": true
+      }
+    },
+    {
+      "name": "nearest_global_omitted_better_candidate",
+      "passed": true,
+      "details": {
+        "status": "answer_conflict",
+        "feedback_codes": [
+          "selection_rank_conflict"
+        ],
+        "checker_did_not_modify_answer_or_prepared": true
+      }
+    },
+    {
+      "name": "nearest_order_not_automatically_fixed",
+      "passed": true,
+      "details": {
+        "status": "answer_conflict",
+        "feedback_codes": [
+          "selection_order_conflict"
+        ],
+        "checker_did_not_modify_answer_or_prepared": true
+      }
+    },
+    {
+      "name": "farthest_correct",
+      "passed": true,
+      "details": {
+        "status": "consistent",
+        "feedback_codes": [],
+        "checker_did_not_modify_answer_or_prepared": true
+      }
+    },
+    {
+      "name": "farthest_global_omitted_better_candidate",
+      "passed": true,
+      "details": {
+        "status": "answer_conflict",
+        "feedback_codes": [
+          "selection_rank_conflict"
+        ],
+        "checker_did_not_modify_answer_or_prepared": true
+      }
+    },
+    {
+      "name": "all_uses_complete_qualified_set",
+      "passed": true,
+      "details": {
+        "status": "consistent",
+        "feedback_codes": [],
+        "checker_did_not_modify_answer_or_prepared": true
+      }
+    },
+    {
+      "name": "all_omitted_object_diagnosed",
+      "passed": true,
+      "details": {
+        "status": "answer_conflict",
+        "feedback_codes": [
+          "incomplete_all_selection"
+        ],
+        "checker_did_not_modify_answer_or_prepared": true
+      }
+    },
+    {
+      "name": "all_E_order_diagnosed_not_repaired",
+      "passed": true,
+      "details": {
+        "status": "answer_conflict",
+        "feedback_codes": [
+          "selection_order_conflict"
+        ],
+        "checker_did_not_modify_answer_or_prepared": true
+      }
+    },
+    {
+      "name": "wrong_direction_selection_diagnosed",
+      "passed": true,
+      "details": {
+        "status": "answer_conflict",
+        "feedback_codes": [
+          "selected_direction_conflict"
+        ],
+        "checker_did_not_modify_answer_or_prepared": true
+      }
+    },
+    {
+      "name": "known_wrong_category_ID_rejected",
+      "passed": true,
+      "details": {
+        "status": "answer_conflict",
+        "feedback_codes": [
+          "invalid_candidate_ids"
+        ],
+        "checker_did_not_modify_answer_or_prepared": true
+      }
+    },
+    {
+      "name": "duplicate_answer_IDs_not_deduplicated",
+      "passed": true,
+      "details": {
+        "status": "answer_conflict",
+        "feedback_codes": [
+          "invalid_candidate_ids"
+        ],
+        "checker_did_not_modify_answer_or_prepared": true
+      }
+    },
+    {
+      "name": "unknown_answer_ID_not_replaced",
+      "passed": true,
+      "details": {
+        "status": "answer_conflict",
+        "feedback_codes": [
+          "invalid_candidate_ids"
+        ],
+        "checker_did_not_modify_answer_or_prepared": true
+      }
+    },
+    {
+      "name": "observed_shortfall_diagnosed_after_model_only",
+      "passed": true,
+      "details": {
+        "status": "answer_conflict",
+        "feedback_codes": [
+          "insufficient_qualified_candidates",
+          "selection_count_conflict",
+          "selection_order_conflict"
+        ],
+        "checker_did_not_modify_answer_or_prepared": true
+      }
+    },
+    {
+      "name": "topk_cutoff_tie_not_ID_tiebroken",
+      "passed": true,
+      "details": {
+        "status": "answer_conflict",
+        "checks": {
+          "selected_ids_satisfy_direction": true,
+          "enough_qualified_evidence": true,
+          "requested_count": true,
+          "distance_order": true,
+          "unique_cutoff": false,
+          "global_top_k": true,
+          "observation_coverage_certified": false
+        }
+      }
+    },
+    {
+      "name": "equal_distance_within_selected_set_not_false_rejected",
+      "passed": true,
+      "details": {
+        "status": "consistent",
+        "checks": {
+          "selected_ids_satisfy_direction": true,
+          "enough_qualified_evidence": true,
+          "requested_count": true,
+          "distance_order": true,
+          "unique_cutoff": true,
+          "global_top_k": true,
+          "observation_coverage_certified": false
+        }
+      }
+    },
+    {
+      "name": "strict_center_axes_without_curation_thresholds",
+      "passed": true,
+      "details": {
+        "strict_equal_axis_false": true,
+        "no_curation_axis_threshold_used": true
+      }
+    },
+    {
+      "name": "near_consistent_center_cannot_flip_strict_equal_axis",
+      "passed": true,
+      "details": {
+        "numerical_tolerance_does_not_create_new_direction": true,
+        "status": "ready"
+      }
+    }
+  ],
+  "test_script": "/tmp/audit_downstream_projection_synthetic.py",
+  "dataset_task_gold_or_model_answers_read": false,
+  "files_modified": [
+    "/tmp/audit_downstream_projection_synthetic.py",
+    "/tmp/downstream_projection_audit.json"
+  ],
+  "model_calls": 0,
+  "root_source_or_prompt_files_modified": false,
+  "notes": [
+    "Projection is checked independently of direction/rank/k; deterministic answer checks run only after supplied synthetic IDs.",
+    "Input mutation, aliases, legacy V isolation, unknown constraints and numerical edge cases are explicitly tested."
+  ]
+}

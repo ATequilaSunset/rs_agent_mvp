@@ -1,0 +1,135 @@
+{
+  "scope": "Post-generation audit, not input to LLM",
+  "question": "找到最上方那个篮球场下方最近的一块网球场。",
+  "reference_rule": "minimum basketball court center y",
+  "basketball_court_candidates": [
+    {
+      "id": "o001",
+      "center": [
+        472.3731689453125,
+        295.6570739746094
+      ],
+      "bbox": [
+        415.9632568359375,
+        204.9248046875,
+        528.7830810546875,
+        386.38934326171875
+      ]
+    },
+    {
+      "id": "o002",
+      "center": [
+        479.31285095214844,
+        493.92173767089844
+      ],
+      "bbox": [
+        424.9851989746094,
+        404.2610778808594,
+        533.6405029296875,
+        583.5823974609375
+      ]
+    }
+  ],
+  "reference_id": "o001",
+  "reference_center": [
+    472.3731689453125,
+    295.6570739746094
+  ],
+  "reference_bbox": [
+    415.9632568359375,
+    204.9248046875,
+    528.7830810546875,
+    386.38934326171875
+  ],
+  "spatial_filter": "tennis court center y > reference ymax",
+  "sort": "candidate-to-reference dist_box_px, ascending; top 1",
+  "eligible_candidates": [
+    {
+      "id": "o006",
+      "center": [
+        344.2996826171875,
+        474.2640380859375
+      ],
+      "dist_box_px": 113.391489
+    },
+    {
+      "id": "o004",
+      "center": [
+        243.71544647216797,
+        477.57704162597656
+      ],
+      "dist_box_px": 194.896138
+    }
+  ],
+  "expected_target_ids": [
+    "o006"
+  ],
+  "graph_rule_matches_gold": true,
+  "rule_comparison": {
+    "sample_id": "dior-18001-distance_top_k",
+    "question": "找到最上方那个篮球场下方最近的一块网球场。",
+    "status": "valid",
+    "pred_target_ids": [
+      "o006"
+    ],
+    "predicted_objects": [
+      {
+        "id": "o006",
+        "category": "网球场",
+        "bbox": [
+          303.1224670410156,
+          390.73931884765625,
+          385.4768981933594,
+          557.7887573242188
+        ]
+      }
+    ],
+    "predicted_count": 1,
+    "gold_count": 1,
+    "gold_answer": {
+      "text": "边界框为[303, 389, 385, 557]。",
+      "count": 1,
+      "objects": [
+        {
+          "category": "tenniscourt",
+          "bbox": [
+            303,
+            389,
+            385,
+            557
+          ]
+        }
+      ]
+    },
+    "matches": [
+      {
+        "pred_index": 0,
+        "gold_index": 0,
+        "iou": 0.9779290786550826
+      }
+    ],
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "answer_set_correct": true,
+    "count_correct": true,
+    "graph_answer_coverage": {
+      "matched_gold_objects": 1,
+      "gold_objects": 1,
+      "recall": 1.0,
+      "all_gold_answer_nodes_available": true,
+      "matches": [
+        {
+          "graph_index": 5,
+          "gold_index": 0,
+          "iou": 0.9779290786550826
+        }
+      ],
+      "scope": "answer_node_availability_only_not_solvability"
+    },
+    "reason": "answer_set_matched"
+  }
+}

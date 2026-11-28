@@ -1,0 +1,51 @@
+{
+  "sample_id": "dior-spatial-SR16",
+  "question": "找到与图中左上角那艘船朝向一致的船",
+  "graph_schema": "spatial_v2",
+  "gold_used_for_inference": false,
+  "upstream": {
+    "sample_id": "dior-spatial-SR16",
+    "execution_status": "completed",
+    "finished": true,
+    "n_nodes": 8,
+    "n_edges": 220,
+    "tool_calls": [
+      "obb_detect"
+    ],
+    "elapsed_seconds": 8.867,
+    "limitations": [
+      "semantic_inside_and_directed_heading_unknown",
+      "detection_coverage_unknown"
+    ],
+    "error": null
+  },
+  "upstream_validation_passed": true,
+  "graph_unchanged_for_downstream": true,
+  "planner_selected_obb_only": true,
+  "downstream_status": "context_error",
+  "downstream_model_calls": 0,
+  "relation": null,
+  "value": null,
+  "object_ids": null,
+  "angle_difference_deg": null,
+  "objects": [],
+  "feedback": [
+    {
+      "stage": "evidence_scope",
+      "code": "upstream_coverage_unknown",
+      "message": "只能核查当前 TEXT 内的一致性；上游是否漏检、错检仍未知。"
+    },
+    {
+      "stage": "context",
+      "code": "context_budget_exceeded",
+      "message": "完整输入与输出预算超出上下文，已阻断调用；未截断任何证据。",
+      "details": {
+        "input_tokens": 10809,
+        "max_tokens": 4096,
+        "max_model_len": 8192
+      }
+    }
+  ],
+  "answer_received_and_consistent": false,
+  "accuracy_evaluated": false
+}

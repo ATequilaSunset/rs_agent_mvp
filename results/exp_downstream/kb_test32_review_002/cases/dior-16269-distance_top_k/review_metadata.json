@@ -1,0 +1,145 @@
+{
+  "sequence": 11,
+  "sample_id": "dior-16269-distance_top_k",
+  "image_id": "16269",
+  "cohort": "new_focused",
+  "cohort_label": "未做专项下游对照",
+  "historical_end_to_end_exposure": true,
+  "group": "multiple_objects_multiple_classes",
+  "group_label": "多类别",
+  "question": "找到最上方那个高速公路收费站右侧最远的两辆车。",
+  "object_count": 8,
+  "candidate_count_excluding_reference": 6,
+  "distance": "farthest",
+  "distance_label": "最远",
+  "top_k": 2,
+  "directional": true,
+  "landmark": {
+    "category": "Expressway-toll-station",
+    "bbox": [
+      72,
+      272,
+      197,
+      393
+    ],
+    "description": "图中最上方的高速公路收费站（按标注框中心点判定）。"
+  },
+  "reference_xml_ids": [
+    "o001"
+  ],
+  "answer": {
+    "text": "按距离从远到近，边界框分别为[394, 61, 425, 108]、[224, 2, 262, 53]。",
+    "count": 2,
+    "objects": [
+      {
+        "category": "vehicle",
+        "bbox": [
+          394,
+          61,
+          425,
+          108
+        ]
+      },
+      {
+        "category": "vehicle",
+        "bbox": [
+          224,
+          2,
+          262,
+          53
+        ]
+      }
+    ]
+  },
+  "answer_xml_ids": [
+    "o006",
+    "o008"
+  ],
+  "selection_rule": {
+    "candidate_category": "vehicle",
+    "spatial_filter": "车中心点的x坐标大于地标框的xmax。候选集合排除地标自身。",
+    "distance_metric": "车中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选车按距离从大到小排序，选取最远的两辆。",
+    "top_k": 2
+  },
+  "actual_image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "xml_size": {
+    "width": 800,
+    "height": 800
+  },
+  "review_flags": [
+    "当前投影器的高速公路原始 XML 类别映射未覆盖，正式运行前需适配"
+  ],
+  "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/16269.json",
+  "source_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/16269.jpg",
+  "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/16269.xml",
+  "offline_geometry_audit": {
+    "image_id": "16269",
+    "query": "找到最上方那个高速公路收费站右侧最远的两辆车。",
+    "node_count": 8,
+    "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/16269.json",
+    "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/16269.xml",
+    "reference_exact_xml_matches": [
+      "o001"
+    ],
+    "answer_exact_xml_matches": [
+      [
+        "o006"
+      ],
+      [
+        "o008"
+      ]
+    ],
+    "gold_ids_in_answer_order": [
+      "o006",
+      "o008"
+    ],
+    "projector_supported": false,
+    "projector_error": "Reference not observed in current E",
+    "candidate_count": 6,
+    "eligible_count": 3,
+    "metric": "dist_box_px",
+    "oracle_ids": [
+      "o006",
+      "o008"
+    ],
+    "oracle_set_matches_gold": true,
+    "oracle_order_matches_gold": true,
+    "top_k": 2,
+    "ranked_distance_excerpt": [
+      {
+        "id": "o006",
+        "distance": 283.394601219
+      },
+      {
+        "id": "o008",
+        "distance": 248.789569717
+      },
+      {
+        "id": "o005",
+        "distance": 86.0
+      }
+    ],
+    "top_k_cutoff_gap_px": 162.789569717,
+    "reference_primary_extremum_tied_ids": [
+      "o001"
+    ],
+    "query_extremum_reference_matches_gold": true,
+    "issues": [
+      "current_query_projector_unsupported"
+    ]
+  },
+  "source_sha256": {
+    "gold": "2b1d6db1bf27df041873e128832acf4fbb590d7b9e87a409bb2981d1eed3e6e3",
+    "image": "616014a9cecee48f2a83ef72a05f4a72598feb94b33c1f5333c3e5d00619aaf8",
+    "xml": "70bb59aae73e20d4e5128e387ef8465d5b11dab792f77939fbfa1c7ebb750641"
+  },
+  "all_xml_objects_preserved": true,
+  "image_pixels_modified": false,
+  "model_prediction": null,
+  "manual_review_status": "pending",
+  "review_image": "cases/dior-16269-distance_top_k/review.png"
+}

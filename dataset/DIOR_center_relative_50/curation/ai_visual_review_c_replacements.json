@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0",
+  "reviewer": "Codex AI visual review group C replacements",
+  "created_at": "2026-11-25T09:44:21.124609+08:00",
+  "scope": "只读逐张查看三题原图、review及中心几何图，共9张；未修改样本或执行下游LLM。",
+  "direction_rule": "中心单轴半平面，对角需双不等式；距离为中心欧氏距离。",
+  "uncertain_policy": "不确认类别/结构时保留uncertain，不补造实例；严格集合暂不自动收录。",
+  "summary": {
+    "total": 3,
+    "pass": 2,
+    "reject": 0,
+    "uncertain": 1
+  },
+  "records": [
+    {
+      "image_id": "23241",
+      "replaces": "19786",
+      "status": "pass",
+      "reason": "原图中带较大看台的体育场唯一，另两处较小田径场可区分；主要河道上方两桥、中部主路桥、体育场左下桥及右侧三座桥均可在叠框图对应单独桥框，未见明显相关合框或会改变最近三名的遗漏实例。中心图保留了更近但位于右侧的桥作为干扰，左侧最近三桥为o010/o004/o005，问题清楚。",
+      "findings": [],
+      "sample_id": "dior-center-23241",
+      "question_at_review": {
+        "sample_id": "dior-center-23241",
+        "image": "samples/dior-center-23241/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到那座体育场左侧最近的三座桥梁。",
+        "TEXT": "samples/dior-center-23241/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "accept_for_strict_set": true,
+      "inspected_images": [
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-23241/original.jpg",
+          "actually_viewed": true,
+          "sha256": "4b766a4d193ed5b2c17cbbda6cf75cdcbf9692ad1c7ed8bc26bcdc6396490b2e"
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-23241/review.png",
+          "actually_viewed": true,
+          "sha256": "5d4b1aa45678fa31521f28953491e7eebffadea5c59af2d5ca58ea4009c9af31"
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-23241/center_geometry.png",
+          "actually_viewed": true,
+          "sha256": "1e21b7243c2ddcf1145ce4edd361c1faad1eb5e9a289287d8bb568f1728b6446"
+        }
+      ]
+    },
+    {
+      "image_id": "19748",
+      "replaces": "20363",
+      "status": "pass",
+      "reason": "八座较大储罐及中央四个小罐、左侧两个小罐均逐个对应独立标框，未见将一组小罐合并为一个实例；最下方可见完整罐o008唯一，底部仅见外部设施阴影而未见另一个可可靠定位的罐体。左上最近两座罐o006/o004明显可辨，右侧更近罐不满足左上方，题意合理。",
+      "findings": [
+        {
+          "kind": "boundary_note",
+          "certainty": "observed_shadow_only",
+          "approx_image_region_xyxy": [
+            349,
+            735,
+            492,
+            800
+          ],
+          "impact": "底边是画外设施投下的深色阴影，未据阴影补造储罐实例；不等同于遗漏可见完整罐。"
+        }
+      ],
+      "sample_id": "dior-center-19748",
+      "question_at_review": {
+        "sample_id": "dior-center-19748",
+        "image": "samples/dior-center-19748/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到最下方那座储罐左上方最近的两座储罐。",
+        "TEXT": "samples/dior-center-19748/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "accept_for_strict_set": true,
+      "inspected_images": [
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-19748/original.jpg",
+          "actually_viewed": true,
+          "sha256": "2ff55c76cd3b953aab55f0e359d19cc85f332273e393aafe8695978bf4eb8c0e"
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-19748/review.png",
+          "actually_viewed": true,
+          "sha256": "87b7229b8118a5c11f7710f4c7614e45c2c282917a44be31619704ace29e281c"
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-19748/center_geometry.png",
+          "actually_viewed": true,
+          "sha256": "b022de9d42c8c940d4facfbda3493a66005708594bc3aad50ab94619d5a27c9f"
+        }
+      ]
+    },
+    {
+      "image_id": "18676",
+      "replaces": "20610",
+      "status": "uncertain",
+      "reason": "最右侧田径场有清楚红色椭圆跑道，参照可辨且唯一，三处已标田径场均有对应。七座已标桥均可在图中找到，但中央纵向窄水道约(431,396)及(445,474)的横向道路相交处似乎还有未标桥段；分辨率不足以确认是跨水桥面还是道路覆盖/其他构造，桥候选完整性不能完全放行。",
+      "findings": [
+        {
+          "kind": "possible_missing_target_instances",
+          "certainty": "uncertain_structure",
+          "approx_image_regions_xyxy": [
+            [
+              411,
+              380,
+              457,
+              415
+            ],
+            [
+              425,
+              456,
+              466,
+              492
+            ]
+          ],
+          "impact": "这些疑点距当前参照较近，即使认定为桥也不替换左下最远两桥o009/o007；但严格高质量集合的桥实例完整性仍待人工复核，暂不自动收录。"
+        }
+      ],
+      "sample_id": "dior-center-18676",
+      "question_at_review": {
+        "sample_id": "dior-center-18676",
+        "image": "samples/dior-center-18676/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到最右侧那块田径场左侧最远的两座桥梁。",
+        "TEXT": "samples/dior-center-18676/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "accept_for_strict_set": false,
+      "inspected_images": [
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-18676/original.jpg",
+          "actually_viewed": true,
+          "sha256": "fdabd8f511aa1a032874797a66fdd838f181a857a14fb97e83fcce7915d31eb6"
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-18676/review.png",
+          "actually_viewed": true,
+          "sha256": "a9c260fdc675378819136a69ac71bcf42f60e2d5b9b03433996dbd197e818153"
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-18676/center_geometry.png",
+          "actually_viewed": true,
+          "sha256": "a2dfc4a5c0ccd8bc50952af69c2f0983dc30e128cf4b11f1d68c1d880c60fbbf"
+        }
+      ]
+    }
+  ]
+}

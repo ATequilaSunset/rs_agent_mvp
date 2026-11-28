@@ -1,0 +1,58 @@
+{
+  "sample_id": "dior-center-20899",
+  "image_id": "20899",
+  "question": "找到最左侧那架飞机下方最远的一架飞机。",
+  "task_type": "directional_distance_top_k",
+  "answer": {
+    "target_ids": [
+      "o004"
+    ],
+    "count": 1,
+    "objects": [
+      {
+        "id": "o004",
+        "category": "airplane",
+        "bbox": [
+          531.0,
+          582.0,
+          673.0,
+          684.0
+        ],
+        "center": [
+          602.0,
+          633.0
+        ]
+      }
+    ],
+    "text": "边界框为[531,582,673,684]。"
+  },
+  "reference": {
+    "id": "o002",
+    "category": "airplane",
+    "bbox": [
+      24.0,
+      266.0,
+      120.0,
+      385.0
+    ],
+    "center": [
+      72.0,
+      325.5
+    ],
+    "query_description": "leftmost"
+  },
+  "selection_rule": {
+    "geometry_semantics": "center_v1",
+    "direction": "below",
+    "candidate_category": "airplane",
+    "distance_metric": "center_to_center_euclidean_px",
+    "rank": "farthest",
+    "top_k": 1,
+    "exclude_reference_itself": true
+  },
+  "sources": {
+    "image": "/data/lz/DIOR/JPEGImages-test/20899.jpg",
+    "annotation": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/20899.xml",
+    "split": "DIOR native test"
+  }
+}

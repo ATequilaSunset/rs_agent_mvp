@@ -1,0 +1,88 @@
+{
+  "sample_id": "dior-center-14525",
+  "image_id": "14525",
+  "question": "找到那个篮球场左侧最远的三块网球场。",
+  "task_type": "directional_distance_top_k",
+  "answer": {
+    "target_ids": [
+      "o005",
+      "o004",
+      "o001"
+    ],
+    "count": 3,
+    "objects": [
+      {
+        "id": "o005",
+        "category": "tenniscourt",
+        "bbox": [
+          92.0,
+          399.0,
+          165.0,
+          555.0
+        ],
+        "center": [
+          128.5,
+          477.0
+        ]
+      },
+      {
+        "id": "o004",
+        "category": "tenniscourt",
+        "bbox": [
+          195.0,
+          400.0,
+          268.0,
+          556.0
+        ],
+        "center": [
+          231.5,
+          478.0
+        ]
+      },
+      {
+        "id": "o001",
+        "category": "tenniscourt",
+        "bbox": [
+          92.0,
+          114.0,
+          165.0,
+          270.0
+        ],
+        "center": [
+          128.5,
+          192.0
+        ]
+      }
+    ],
+    "text": "按距离从远到近，边界框为[92,399,165,555]、[195,400,268,556]、[92,114,165,270]。"
+  },
+  "reference": {
+    "id": "o009",
+    "category": "basketballcourt",
+    "bbox": [
+      380.0,
+      114.0,
+      463.0,
+      191.0
+    ],
+    "center": [
+      421.5,
+      152.5
+    ],
+    "query_description": "unique"
+  },
+  "selection_rule": {
+    "geometry_semantics": "center_v1",
+    "direction": "left",
+    "candidate_category": "tenniscourt",
+    "distance_metric": "center_to_center_euclidean_px",
+    "rank": "farthest",
+    "top_k": 3,
+    "exclude_reference_itself": true
+  },
+  "sources": {
+    "image": "/data/lz/DIOR/JPEGImages-test/14525.jpg",
+    "annotation": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/14525.xml",
+    "split": "DIOR native test"
+  }
+}

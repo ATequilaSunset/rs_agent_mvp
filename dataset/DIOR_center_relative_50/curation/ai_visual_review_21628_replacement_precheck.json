@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "review_stage": "replacement_precheck_only",
+  "sample_being_replaced": "dior-center-21628",
+  "recommended_image_id": "15624",
+  "recommended_proposal_id": "6a53adfd0013b17776dc",
+  "recommendation": "preferred; materialize the formal sample and review original/review/center_geometry again before final pass",
+  "formal_AI_visual_review_status": "pending_formal_figures",
+  "human_review_status": "pending",
+  "precheck_visual_status": "pass_precheck",
+  "proposed_question": "找到最左侧那个篮球场右下方最近的两个篮球场。",
+  "stratum": {
+    "target_category": "basketballcourt",
+    "direction": "right_below",
+    "rank": "nearest",
+    "top_k": 2,
+    "same_category": true,
+    "complexity": "small",
+    "object_count": 8
+  },
+  "actual_visual_evidence": {
+    "original_viewed": "/data/lz/DIOR/JPEGImages-test/15624.jpg",
+    "XML_inspected": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/15624.xml",
+    "additional_display": "In-memory original-image overlay of all eight XML boxes and IDs was actually displayed; no source image or current sample files were changed.",
+    "granularity": "All eight visible and annotated basketball courts have two opposing basket/key areas and a center circle; reference and answer use complete courts, not mixed half/full courts.",
+    "visible_layout": "Six complete courts along the lower slanted row, two complete courts above the right end; the two grass courts below have net/court lines rather than basketball hoops and are not mistaken for basketball targets.",
+    "bbox_uniformity": "All eight original HBB boxes are 126 by 162 pixels, matching the same complete-court instance scale.",
+    "reference_clarity": "o008 is the isolated left end of the court row; next leftmost center is 96 pixels to the right.",
+    "notes": [
+      "One non-answer court o003 has its HBB top at y=3px, but the original image shows its complete marked court boundary; the formal figure should retain and recheck this edge-adjacent candidate.",
+      "No half-court/full-court mixing, obvious merged basketball instances, or obvious omitted basketball candidates was observed."
+    ]
+  },
+  "independent_XML_center_oracle": {
+    "resolved_without_proposal_reference_label": true,
+    "reference_id": "o008",
+    "reference_bbox": [
+      115.0,
+      51.0,
+      241.0,
+      213.0
+    ],
+    "reference_center": [
+      178.0,
+      132.0
+    ],
+    "reference_extremum_gap_px": 96.0,
+    "candidate_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005",
+      "o006",
+      "o007"
+    ],
+    "eligible_ids": [
+      "o001",
+      "o004",
+      "o005",
+      "o006",
+      "o007"
+    ],
+    "ranked_eligible": [
+      {
+        "id": "o007",
+        "bbox": [
+          211.0,
+          78.0,
+          337.0,
+          240.0
+        ],
+        "center": [
+          274.0,
+          159.0
+        ],
+        "distance_px": 99.72462083156798
+      },
+      {
+        "id": "o006",
+        "bbox": [
+          309.0,
+          101.0,
+          435.0,
+          263.0
+        ],
+        "center": [
+          372.0,
+          182.0
+        ],
+        "distance_px": 200.33971149025845
+      },
+      {
+        "id": "o005",
+        "bbox": [
+          407.0,
+          126.0,
+          533.0,
+          288.0
+        ],
+        "center": [
+          470.0,
+          207.0
+        ],
+        "distance_px": 301.4780257332199
+      },
+      {
+        "id": "o004",
+        "bbox": [
+          505.0,
+          151.0,
+          631.0,
+          313.0
+        ],
+        "center": [
+          568.0,
+          232.0
+        ],
+        "distance_px": 402.6164427839479
+      },
+      {
+        "id": "o001",
+        "bbox": [
+          602.0,
+          177.0,
+          728.0,
+          339.0
+        ],
+        "center": [
+          665.0,
+          258.0
+        ],
+        "distance_px": 503.03578401541176
+      }
+    ],
+    "expected_target_ids_nearest_first": [
+      "o007",
+      "o006"
+    ],
+    "minimum_axis_margin_px": 22.0,
+    "topk_cutoff_gap_px": 101.13831424296146,
+    "selected_adjacent_distance_gap_px": 100.61509065869048,
+    "matches_reserve_proposal": true
+  },
+  "source_sha256": {
+    "image": "7ed9eac5dcb508a4e7ca37429bb39105563712bbf98e579be9aad5d1d3b87a46",
+    "xml": "82746e104ac1ac052713d65e12221e9169e5978b58849d49b0fe7912135aae8f"
+  },
+  "exclusion_checks": {
+    "excluded_current_initial_and_rejected_image_count": 59,
+    "excluded_prior_local_samples650_test_image_count": 50,
+    "candidate_in_either_excluded_set": false,
+    "native_test_confirmed": true
+  },
+  "other_small_candidates_actually_viewed": [
+    {
+      "image_id": "19010",
+      "proposal_id": "9a4b49541bb5531c30d5",
+      "status": "not_selected",
+      "reason": "Visible overlaid court markings and short/full extent differences need further granularity review; less clear than15624."
+    },
+    {
+      "image_id": "12391",
+      "proposal_id": "22dbc6e5551e1f22d05f",
+      "status": "backup_not_formally_reviewed",
+      "reason": "Eight similarly sized complete-looking courts; markings are fainter and overlap visually.15624 is cleaner."
+    },
+    {
+      "image_id": "14370",
+      "proposal_id": "15e1d6f39e41baf7222c",
+      "status": "not_selected",
+      "reason": "Multiple overlaid line systems make instance boundaries less immediate; no need to relax quality when15624 is available."
+    }
+  ],
+  "reserve_proposal": {
+    "image_id": "15624",
+    "reference_id": "o008",
+    "reference_category": "basketballcourt",
+    "reference_mode": "leftmost",
+    "reference_extremum_gap_px": 96.0,
+    "target_category": "basketballcourt",
+    "direction": "right_below",
+    "candidate_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005",
+      "o006",
+      "o007"
+    ],
+    "eligible_ids": [
+      "o001",
+      "o004",
+      "o005",
+      "o006",
+      "o007"
+    ],
+    "candidate_count": 7,
+    "eligible_count": 5,
+    "minimum_axis_margin_px": 22.0,
+    "same_category": true,
+    "complexity": "small",
+    "object_count": 8,
+    "task_type": "directional_distance_top_k",
+    "rank": "nearest",
+    "top_k": 2,
+    "answer_ids": [
+      "o007",
+      "o006"
+    ],
+    "cutoff_gap_px": 101.13831424296146,
+    "minimum_answer_distance_gap_px": 100.61509065869048,
+    "quality_score": 4.184255428286409,
+    "proposal_id": "6a53adfd0013b17776dc"
+  },
+  "sample_or_plan_modified": false,
+  "LLM_inference_performed": false,
+  "not_human_approval": true
+}

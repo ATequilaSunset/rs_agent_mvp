@@ -1,0 +1,136 @@
+{
+  "sequence": 14,
+  "sample_id": "dior-18001-distance_top_k",
+  "image_id": "18001",
+  "cohort": "seen_control",
+  "cohort_label": "已见诊断对照",
+  "historical_end_to_end_exposure": true,
+  "group": "multiple_objects_multiple_classes",
+  "group_label": "多类别",
+  "question": "找到最上方那个篮球场下方最近的一块网球场。",
+  "object_count": 6,
+  "candidate_count_excluding_reference": 4,
+  "distance": "nearest",
+  "distance_label": "最近",
+  "top_k": 1,
+  "directional": true,
+  "landmark": {
+    "category": "basketballcourt",
+    "bbox": [
+      419,
+      205,
+      528,
+      385
+    ],
+    "description": "图中最上方的篮球场（按标注框中心点判定）。"
+  },
+  "reference_xml_ids": [
+    "o005"
+  ],
+  "answer": {
+    "text": "边界框为[303, 389, 385, 557]。",
+    "count": 1,
+    "objects": [
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          303,
+          389,
+          385,
+          557
+        ]
+      }
+    ]
+  },
+  "answer_xml_ids": [
+    "o004"
+  ],
+  "selection_rule": {
+    "candidate_category": "tenniscourt",
+    "spatial_filter": "网球场中心点的y坐标大于地标框的ymax。候选集合排除地标自身。",
+    "distance_metric": "网球场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选网球场按距离从小到大排序，选取最近的一块。",
+    "top_k": 1
+  },
+  "actual_image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "xml_size": {
+    "width": 800,
+    "height": 800
+  },
+  "review_flags": [
+    "替换 18404 补入，待人工复核；原图与全部 XML 对象保留",
+    "已见诊断用例（exp5 及前八题 GT 对照），后续效果与 25 题分开报告"
+  ],
+  "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/18001.json",
+  "source_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/18001.jpg",
+  "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/18001.xml",
+  "offline_geometry_audit": {
+    "image_id": "18001",
+    "query": "找到最上方那个篮球场下方最近的一块网球场。",
+    "node_count": 6,
+    "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/18001.json",
+    "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/18001.xml",
+    "reference_exact_xml_matches": [
+      "o005"
+    ],
+    "answer_exact_xml_matches": [
+      [
+        "o004"
+      ]
+    ],
+    "gold_ids_in_answer_order": [
+      "o004"
+    ],
+    "projector_supported": true,
+    "projector_reference_id": "o005",
+    "projector_candidate_count": 4,
+    "projector_reference_matches_gold": true,
+    "candidate_count": 4,
+    "eligible_count": 2,
+    "metric": "dist_box_px",
+    "oracle_ids": [
+      "o004"
+    ],
+    "oracle_set_matches_gold": true,
+    "oracle_order_matches_gold": true,
+    "top_k": 1,
+    "ranked_distance_excerpt": [
+      {
+        "id": "o004",
+        "distance": 115.62439189
+      },
+      {
+        "id": "o003",
+        "distance": 197.676503409
+      }
+    ],
+    "top_k_cutoff_gap_px": 82.052111519,
+    "reference_primary_extremum_tied_ids": [
+      "o005"
+    ],
+    "query_extremum_reference_matches_gold": true,
+    "issues": [],
+    "historical_exposure": {
+      "previously_seen": true,
+      "kind": "prior focused downstream and GT A/B/C experiments",
+      "artifact_paths": [
+        "results/exp_downstream/exp5",
+        "results/exp_downstream/kb_test8_gt_001/samples/dior-18001-distance_top_k",
+        "results/exp_downstream/kb_test8_gt_star_001/samples/dior-18001-distance_top_k"
+      ]
+    }
+  },
+  "source_sha256": {
+    "gold": "4f135b5d4349981ab4bee119a9b51b98248b4e0a60216e84b09624de0108a737",
+    "image": "e4bd0a3e0aa7e433de2a12f55d30375e5771471aabc3c5c9403a93afbec87a0d",
+    "xml": "1ec3ed68e3c543e9f14d975844b0125b857c724317261e185da1dbd814fa8599"
+  },
+  "all_xml_objects_preserved": true,
+  "image_pixels_modified": false,
+  "model_prediction": null,
+  "manual_review_status": "pending",
+  "review_image": "cases/dior-18001-distance_top_k/review.png"
+}

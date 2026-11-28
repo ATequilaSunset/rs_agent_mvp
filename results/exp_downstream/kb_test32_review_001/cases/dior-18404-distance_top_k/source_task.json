@@ -1,0 +1,51 @@
+{
+  "image_id": "18404",
+  "image": "18404.jpg",
+  "image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "question": "找到最下方那个高速公路服务区上方最近的一辆车。",
+  "answer": {
+    "text": "边界框为[522, 278, 536, 290]。",
+    "count": 1,
+    "objects": [
+      {
+        "category": "vehicle",
+        "bbox": [
+          522,
+          278,
+          536,
+          290
+        ]
+      }
+    ]
+  },
+  "landmark": {
+    "category": "Expressway-Service-area",
+    "bbox": [
+      214,
+      436,
+      715,
+      722
+    ],
+    "description": "图中最下方的高速公路服务区（按标注框中心点判定）。"
+  },
+  "coordinate_system": {
+    "bbox_format": "[xmin, ymin, xmax, ymax]",
+    "unit": "pixel",
+    "description": "以图像左上角为参考，x向右、y向下；边界框原样沿用源XML坐标，未进行归一化或索引转换。"
+  },
+  "selection_rule": {
+    "candidate_category": "vehicle",
+    "spatial_filter": "车中心点的y坐标小于地标框的ymin。候选集合排除地标自身。",
+    "distance_metric": "车中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选车按距离从小到大排序，选取最近的一辆。",
+    "top_k": 1
+  },
+  "sources": {
+    "original_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/18404.jpg",
+    "visualization": "/data/lz/DIOR/samples_650/vis_650_category/test/multiple_objects_multiple_classes/18404.jpg",
+    "annotation": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/18404.xml"
+  }
+}

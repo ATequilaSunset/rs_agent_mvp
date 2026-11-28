@@ -1,0 +1,200 @@
+{
+  "scope": "Post-generation audit, not input to LLM",
+  "question": "找到最上方那艘船的下方最远的一艘船。",
+  "reference_rule": "minimum ship center y",
+  "ship_candidates": [
+    {
+      "id": "o001",
+      "center": [
+        221.7083740234375,
+        63.91351890563965
+      ],
+      "bbox": [
+        204.09091186523438,
+        15.33071517944336,
+        239.32583618164062,
+        112.49632263183594
+      ]
+    },
+    {
+      "id": "o002",
+      "center": [
+        250.56492614746094,
+        79.99601554870605
+      ],
+      "bbox": [
+        230.52706909179688,
+        21.56454086303711,
+        270.602783203125,
+        138.427490234375
+      ]
+    },
+    {
+      "id": "o003",
+      "center": [
+        395.0661315917969,
+        101.2347297668457
+      ],
+      "bbox": [
+        370.24676513671875,
+        52.59857940673828,
+        419.885498046875,
+        149.87088012695312
+      ]
+    },
+    {
+      "id": "o004",
+      "center": [
+        419.80902099609375,
+        109.10648155212402
+      ],
+      "bbox": [
+        389.08172607421875,
+        54.43745040893555,
+        450.53631591796875,
+        163.7755126953125
+      ]
+    },
+    {
+      "id": "o005",
+      "center": [
+        575.5303344726562,
+        158.2866554260254
+      ],
+      "bbox": [
+        539.507568359375,
+        70.8915786743164,
+        611.5531005859375,
+        245.68173217773438
+      ]
+    },
+    {
+      "id": "o006",
+      "center": [
+        630.6585083007812,
+        95.01257514953613
+      ],
+      "bbox": [
+        600.4611206054688,
+        43.26700210571289,
+        660.8558959960938,
+        146.75814819335938
+      ]
+    },
+    {
+      "id": "o007",
+      "center": [
+        652.8336791992188,
+        118.02259826660156
+      ],
+      "bbox": [
+        627.492431640625,
+        66.34788513183594,
+        678.1749267578125,
+        169.6973114013672
+      ]
+    }
+  ],
+  "reference_id": "o001",
+  "reference_center": [
+    221.7083740234375,
+    63.91351890563965
+  ],
+  "reference_bbox": [
+    204.09091186523438,
+    15.33071517944336,
+    239.32583618164062,
+    112.49632263183594
+  ],
+  "spatial_filter": "ship center y > reference ymax",
+  "sort": "candidate-to-reference dist_box_px, descending; top 1",
+  "eligible_candidates": [
+    {
+      "id": "o007",
+      "center": [
+        652.8336791992188,
+        118.02259826660156
+      ],
+      "dist_box_px": 413.544769
+    },
+    {
+      "id": "o005",
+      "center": [
+        575.5303344726562,
+        158.2866554260254
+      ],
+      "dist_box_px": 339.308443
+    }
+  ],
+  "expected_target_ids": [
+    "o007"
+  ],
+  "graph_rule_matches_gold": true,
+  "rule_comparison": {
+    "sample_id": "dior-21994-distance_top_k",
+    "question": "找到最上方那艘船的下方最远的一艘船。",
+    "status": "valid",
+    "pred_target_ids": [
+      "o007"
+    ],
+    "predicted_objects": [
+      {
+        "id": "o007",
+        "category": "船",
+        "bbox": [
+          627.492431640625,
+          66.34788513183594,
+          678.1749267578125,
+          169.6973114013672
+        ]
+      }
+    ],
+    "predicted_count": 1,
+    "gold_count": 1,
+    "gold_answer": {
+      "text": "边界框为[631, 71, 668, 165]。",
+      "count": 1,
+      "objects": [
+        {
+          "category": "ship",
+          "bbox": [
+            631,
+            71,
+            668,
+            165
+          ]
+        }
+      ]
+    },
+    "matches": [
+      {
+        "pred_index": 0,
+        "gold_index": 0,
+        "iou": 0.6639930297785983
+      }
+    ],
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "answer_set_correct": true,
+    "count_correct": true,
+    "graph_answer_coverage": {
+      "matched_gold_objects": 1,
+      "gold_objects": 1,
+      "recall": 1.0,
+      "all_gold_answer_nodes_available": true,
+      "matches": [
+        {
+          "graph_index": 6,
+          "gold_index": 0,
+          "iou": 0.6639930297785983
+        }
+      ],
+      "scope": "answer_node_availability_only_not_solvability"
+    },
+    "reason": "answer_set_matched"
+  }
+}

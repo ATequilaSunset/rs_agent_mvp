@@ -1,0 +1,52 @@
+{
+  "sample_id": "dior-18609-distance_top_k",
+  "image_id": "18609",
+  "image": "18609.jpg",
+  "image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "question": "找到最上方那台风力发电机右下方最远的一台风力发电机。",
+  "answer": {
+    "text": "边界框为[672, 299, 766, 349]。",
+    "count": 1,
+    "objects": [
+      {
+        "category": "windmill",
+        "bbox": [
+          672,
+          299,
+          766,
+          349
+        ]
+      }
+    ]
+  },
+  "landmark": {
+    "category": "windmill",
+    "bbox": [
+      70,
+      169,
+      150,
+      211
+    ],
+    "description": "图中最上方的风力发电机（按标注框中心点判定）。"
+  },
+  "coordinate_system": {
+    "bbox_format": "[xmin, ymin, xmax, ymax]",
+    "unit": "pixel",
+    "description": "以图像左上角为参考，x向右、y向下；边界框原样沿用源XML坐标，未进行归一化或索引转换。"
+  },
+  "selection_rule": {
+    "candidate_category": "windmill",
+    "spatial_filter": "风力发电机中心点的y坐标大于地标框的ymax，且风力发电机中心点的x坐标大于地标框的xmax。候选集合排除地标自身。",
+    "distance_metric": "风力发电机中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选风力发电机按距离从大到小排序，选取最远的一台。",
+    "top_k": 1
+  },
+  "sources": {
+    "original_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_single_class/18609.jpg",
+    "visualization": "/data/lz/DIOR/samples_650/vis_650_category/test/multiple_objects_single_class/18609.jpg",
+    "annotation": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_single_class/18609.xml"
+  }
+}

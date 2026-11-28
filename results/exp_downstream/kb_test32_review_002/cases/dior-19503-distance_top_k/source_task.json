@@ -1,0 +1,69 @@
+{
+  "image_id": "19503",
+  "image": "19503.jpg",
+  "image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "question": "找到最下方那艘船的左上方最近的三艘船。",
+  "answer": {
+    "text": "按距离从近到远，边界框分别为[666, 547, 672, 569]、[623, 441, 647, 485]、[441, 504, 454, 521]。",
+    "count": 3,
+    "objects": [
+      {
+        "category": "ship",
+        "bbox": [
+          666,
+          547,
+          672,
+          569
+        ]
+      },
+      {
+        "category": "ship",
+        "bbox": [
+          623,
+          441,
+          647,
+          485
+        ]
+      },
+      {
+        "category": "ship",
+        "bbox": [
+          441,
+          504,
+          454,
+          521
+        ]
+      }
+    ]
+  },
+  "landmark": {
+    "category": "ship",
+    "bbox": [
+      708,
+      748,
+      724,
+      791
+    ],
+    "description": "图中最下方的船只（按标注框中心点判定）。"
+  },
+  "coordinate_system": {
+    "bbox_format": "[xmin, ymin, xmax, ymax]",
+    "unit": "pixel",
+    "description": "以图像左上角为参考，x向右、y向下；边界框原样沿用源XML坐标，未进行归一化或索引转换。"
+  },
+  "selection_rule": {
+    "candidate_category": "ship",
+    "spatial_filter": "船只中心点的y坐标小于地标框的ymin，且船只中心点的x坐标小于地标框的xmin。候选集合排除地标自身。",
+    "distance_metric": "船只中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选船只按距离从小到大排序，选取最近的三艘。",
+    "top_k": 3
+  },
+  "sources": {
+    "original_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_single_class/19503.jpg",
+    "visualization": "/data/lz/DIOR/samples_650/vis_650_category/test/multiple_objects_single_class/19503.jpg",
+    "annotation": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_single_class/19503.xml"
+  }
+}

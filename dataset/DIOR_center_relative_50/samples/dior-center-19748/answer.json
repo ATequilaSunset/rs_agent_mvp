@@ -1,0 +1,73 @@
+{
+  "sample_id": "dior-center-19748",
+  "image_id": "19748",
+  "question": "找到最下方那座储罐左上方最近的两座储罐。",
+  "task_type": "directional_distance_top_k",
+  "answer": {
+    "target_ids": [
+      "o006",
+      "o004"
+    ],
+    "count": 2,
+    "objects": [
+      {
+        "id": "o006",
+        "category": "storagetank",
+        "bbox": [
+          263.0,
+          491.0,
+          404.0,
+          608.0
+        ],
+        "center": [
+          333.5,
+          549.5
+        ]
+      },
+      {
+        "id": "o004",
+        "category": "storagetank",
+        "bbox": [
+          384.0,
+          304.0,
+          525.0,
+          421.0
+        ],
+        "center": [
+          454.5,
+          362.5
+        ]
+      }
+    ],
+    "text": "按距离从近到远，边界框为[263,491,404,608]、[384,304,525,421]。"
+  },
+  "reference": {
+    "id": "o008",
+    "category": "storagetank",
+    "bbox": [
+      484.0,
+      630.0,
+      670.0,
+      788.0
+    ],
+    "center": [
+      577.0,
+      709.0
+    ],
+    "query_description": "bottom"
+  },
+  "selection_rule": {
+    "geometry_semantics": "center_v1",
+    "direction": "left_above",
+    "candidate_category": "storagetank",
+    "distance_metric": "center_to_center_euclidean_px",
+    "rank": "nearest",
+    "top_k": 2,
+    "exclude_reference_itself": true
+  },
+  "sources": {
+    "image": "/data/lz/DIOR/JPEGImages-test/19748.jpg",
+    "annotation": "/data/lz/DIOR/Annotations/Horizontal Bounding Boxes/19748.xml",
+    "split": "DIOR native test"
+  }
+}

@@ -1,0 +1,38 @@
+# src/rs_agent/geometry.py:37-38 :: _center
+def _center(box):
+    return ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+
+# src/rs_agent/geometry.py:129-160 :: build_edges
+def build_edges(nodes: list[dict]) -> list[list]:
+    """Compute all ordered-pair directional and distance facts; no semantics.
+
+    A directional fact requires the subject *center* to lie strictly outside the
+    reference *boundary*. Center-to-box distance is directed and may be zero.
+    No inside, heading, or implicit inverse-direction facts are manufactured.
+    """
+    boxes = {}
+    for node in nodes:
+        node_id = node.get("id")
+        if not isinstance(node_id, str) or not node_id or node_id in boxes:
+            raise ValueError("nodes require unique nonempty string IDs")
+        boxes[node_id] = _bbox(node.get("bbox"))
+    edges = []
+    for subject in sorted(boxes):
+        cx, cy = _center(boxes[subject])
+        for reference in sorted(boxes):
+            if subject == reference:
+                continue
+            box = boxes[reference]
+            for relation, applies in (
+                ("left", cx < box[0]), ("right", cx > box[2]),
+                ("above", cy < box[1]), ("below", cy > box[3]),
+            ):
+                if applies:
+                    edges.append([subject, relation, reference])
+            rx, ry = _center(box)
+            edges.append([subject, "dist_center_px", reference, round(math.hypot(cx - rx, cy - ry), 6)])
+            dx = max(box[0] - cx, 0, cx - box[2])
+            dy = max(box[1] - cy, 0, cy - box[3])
+            edges.append([subject, "dist_box_px", reference, round(math.hypot(dx, dy), 6)])
+    return edges
+

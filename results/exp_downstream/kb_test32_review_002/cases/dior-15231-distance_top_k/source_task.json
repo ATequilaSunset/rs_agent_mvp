@@ -1,0 +1,60 @@
+{
+  "image_id": "15231",
+  "image": "15231.jpg",
+  "image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "question": "找到最上方那个网球场（以左边为先）右下方最近的两辆车。",
+  "answer": {
+    "text": "按距离从近到远，边界框分别为[726, 500, 750, 513]、[773, 656, 782, 682]。",
+    "count": 2,
+    "objects": [
+      {
+        "category": "vehicle",
+        "bbox": [
+          726,
+          500,
+          750,
+          513
+        ]
+      },
+      {
+        "category": "vehicle",
+        "bbox": [
+          773,
+          656,
+          782,
+          682
+        ]
+      }
+    ]
+  },
+  "landmark": {
+    "category": "tenniscourt",
+    "bbox": [
+      225,
+      437,
+      338,
+      489
+    ],
+    "description": "图中最上方的网球场（按标注框中心点判定）。"
+  },
+  "coordinate_system": {
+    "bbox_format": "[xmin, ymin, xmax, ymax]",
+    "unit": "pixel",
+    "description": "以图像左上角为参考，x向右、y向下；边界框原样沿用源XML坐标，未进行归一化或索引转换。"
+  },
+  "selection_rule": {
+    "candidate_category": "vehicle",
+    "spatial_filter": "车中心点的y坐标大于地标框的ymax，且车中心点的x坐标大于地标框的xmax。候选集合排除地标自身。",
+    "distance_metric": "车中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选车按距离从小到大排序，选取最近的两辆。",
+    "top_k": 2
+  },
+  "sources": {
+    "original_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/15231.jpg",
+    "visualization": "/data/lz/DIOR/samples_650/vis_650_category/test/multiple_objects_multiple_classes/15231.jpg",
+    "annotation": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/15231.xml"
+  }
+}

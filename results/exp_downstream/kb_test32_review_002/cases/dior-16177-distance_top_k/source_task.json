@@ -1,0 +1,69 @@
+{
+  "image_id": "16177",
+  "image": "16177.jpg",
+  "image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "question": "找到最上方那个篮球场（并列时选最左侧的）左侧最远的三块网球场。",
+  "answer": {
+    "text": "按距离从远到近，边界框分别为[42, 430, 94, 541]、[111, 430, 163, 541]、[179, 429, 231, 540]。",
+    "count": 3,
+    "objects": [
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          42,
+          430,
+          94,
+          541
+        ]
+      },
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          111,
+          430,
+          163,
+          541
+        ]
+      },
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          179,
+          429,
+          231,
+          540
+        ]
+      }
+    ]
+  },
+  "landmark": {
+    "category": "basketballcourt",
+    "bbox": [
+      272,
+      89,
+      344,
+      210
+    ],
+    "description": "图中最上方的篮球场（按标注框中心点判定；若并列，取其中最左侧者）。"
+  },
+  "coordinate_system": {
+    "bbox_format": "[xmin, ymin, xmax, ymax]",
+    "unit": "pixel",
+    "description": "以图像左上角为参考，x向右、y向下；边界框原样沿用源XML坐标，未进行归一化或索引转换。"
+  },
+  "selection_rule": {
+    "candidate_category": "tenniscourt",
+    "spatial_filter": "网球场中心点的x坐标小于地标框的xmin。候选集合排除地标自身。",
+    "distance_metric": "网球场中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选网球场按距离从大到小排序，选取最远的三块。",
+    "top_k": 3
+  },
+  "sources": {
+    "original_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/16177.jpg",
+    "visualization": "/data/lz/DIOR/samples_650/vis_650_category/test/multiple_objects_multiple_classes/16177.jpg",
+    "annotation": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/16177.xml"
+  }
+}

@@ -1,0 +1,747 @@
+{
+  "schema_version": "1.0",
+  "reviewer": "Codex AI visual review group C",
+  "created_at": "2026-11-25T09:38:53.525446+08:00",
+  "review_mode": "实际查看16张原图、16张review.png和16张center_geometry.png；只写本报告，未运行下游LLM。",
+  "interpretation": {
+    "axis_directions": "中心x/y严格单轴半平面",
+    "diagonal_directions": "中心x/y同时满足双不等式",
+    "distance": "bbox中心到参照bbox中心的欧氏距离",
+    "uncertain_policy": "不确定样本不进入严格高质量集合，保留疑点及影响，交由主审替换。",
+    "limitations": "这是AI视觉审阅，未宣称穷尽原图所有20类对象；原XML对象全保留不等于源标注完全。"
+  },
+  "summary": {
+    "total": 16,
+    "pass": 13,
+    "reject": 1,
+    "uncertain": 2
+  },
+  "records": [
+    {
+      "image_id": "19387",
+      "sample_id": "dior-center-19387",
+      "status": "pass",
+      "accept_for_strict_set": true,
+      "question_at_review": {
+        "sample_id": "dior-center-19387",
+        "image": "samples/dior-center-19387/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到最左侧那架飞机右下方最近的两架飞机。",
+        "TEXT": "samples/dior-center-19387/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "reason": "原图六架飞机各自可辨，未见相关飞机漏框或两架合框；最左侧参照为机库左侧o003，右下方三架依次展开，最近两架的图示与中心排序一致。",
+      "findings": [],
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/19387.jpg",
+          "sha256": "40d217bb0ec2d4d7693c2dda773142467fe697d8dbad06b0d5a9b129ab536ff5",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-19387/review.png",
+          "sha256": "6705100dc1b750d77383426aabd863579b9197cb2daa87b04ab915752af4aae6",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-19387/center_geometry.png",
+          "sha256": "db1567c9acdbce20d4429bf2408b7b2e1de7496743b5e153d4f5f018c961bee9",
+          "actually_viewed": true
+        }
+      ],
+      "reference_description_check": "clear",
+      "question_geometry_check": "center half-plane / center Euclidean distance inspected in center_geometry.png; not octant sectors",
+      "annotation_check_scope": "视觉核查本题参照和目标类别；其他类别疑点只记覆盖提示；不以XML自洽等同视觉正确。"
+    },
+    {
+      "image_id": "19783",
+      "sample_id": "dior-center-19783",
+      "status": "pass",
+      "accept_for_strict_set": true,
+      "question_at_review": {
+        "sample_id": "dior-center-19783",
+        "image": "samples/dior-center-19783/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到最右侧那座储罐左上方最远的一座储罐。",
+        "TEXT": "samples/dior-center-19783/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "reason": "五座完整储罐各自有框，罐体与阴影可分；最右侧o003唯一，左上方两座完整罐中左上角o001明显更远，问题与答案图合理。",
+      "findings": [],
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/19783.jpg",
+          "sha256": "75d2fd66da88db4c68e0eab2b9d5b9e1bdd9be273d0648aad8b87603e65b4221",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-19783/review.png",
+          "sha256": "0502b37167208026bbfd94f47e8861e0a97cb372fd43c1c69d10b602183dd36d",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-19783/center_geometry.png",
+          "sha256": "1642dc858438d687a6f71f0e3c76381120d7d9b9e8f2b346a290709371679890",
+          "actually_viewed": true
+        }
+      ],
+      "reference_description_check": "clear",
+      "question_geometry_check": "center half-plane / center Euclidean distance inspected in center_geometry.png; not octant sectors",
+      "annotation_check_scope": "视觉核查本题参照和目标类别；其他类别疑点只记覆盖提示；不以XML自洽等同视觉正确。"
+    },
+    {
+      "image_id": "19786",
+      "sample_id": "dior-center-19786",
+      "status": "reject",
+      "accept_for_strict_set": false,
+      "question_at_review": {
+        "sample_id": "dior-center-19786",
+        "image": "samples/dior-center-19786/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到最左侧那块田径场左侧最近的三座桥梁。",
+        "TEXT": "samples/dior-center-19786/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "reason": "原图上方约(211,57)可见横向道路跨越纵向河道的桥段，但全部XML叠框图未给该桥对象框；该桥位于参照o001左侧，距离约244px，小于当前第三答案o006的292px，可能直接改变最近三座桥。",
+      "findings": [
+        {
+          "kind": "missing_target_instance",
+          "certainty": "visually_supported",
+          "approx_image_region_xyxy": [
+            177,
+            45,
+            240,
+            73
+          ],
+          "impact": "遗漏桥在左半平面且比当前第3名近；当前答案不可信，建议更换样本。"
+        }
+      ],
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/19786.jpg",
+          "sha256": "d8860833408901d6bb82c87c4a47693896ebda0acfff4cfe7af9bdc1febdfa14",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-19786/review.png",
+          "sha256": "22ab89c432f5336f1b74fef8485b4919fe7a1916f8fa02fec15d9cae2c3c1e34",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-19786/center_geometry.png",
+          "sha256": "f94caf8c875302bd5f2338c0b3652674aaf34cde9f844100c0b510ff962ef357",
+          "actually_viewed": true
+        }
+      ],
+      "reference_description_check": "see findings",
+      "question_geometry_check": "center half-plane / center Euclidean distance inspected in center_geometry.png; not octant sectors",
+      "annotation_check_scope": "视觉核查本题参照和目标类别；其他类别疑点只记覆盖提示；不以XML自洽等同视觉正确。"
+    },
+    {
+      "image_id": "20223",
+      "sample_id": "dior-center-20223",
+      "status": "pass",
+      "accept_for_strict_set": true,
+      "question_at_review": {
+        "sample_id": "dior-center-20223",
+        "image": "samples/dior-center-20223/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到最右侧那座储罐左下方最远的一座储罐。",
+        "TEXT": "samples/dior-center-20223/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "reason": "四座完整储罐可辨且单实例框分离；右上小罐为最右参照，左下方两座候选中左下大罐明显更远，未见相关类别漏标或合框。",
+      "findings": [],
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/20223.jpg",
+          "sha256": "9bb07856a8eb2cb8cf5c86105ade93cd4f491509607f8146f9da2d9f41590b8a",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-20223/review.png",
+          "sha256": "85128ca08793c837b0d58657c14c70f71f007ccf22e3e4c661c344983c7ff15a",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-20223/center_geometry.png",
+          "sha256": "e01fe16cfb02db092fe9cd37d2f3e4c41a180827098740c8e5f49f36497d3c06",
+          "actually_viewed": true
+        }
+      ],
+      "reference_description_check": "clear",
+      "question_geometry_check": "center half-plane / center Euclidean distance inspected in center_geometry.png; not octant sectors",
+      "annotation_check_scope": "视觉核查本题参照和目标类别；其他类别疑点只记覆盖提示；不以XML自洽等同视觉正确。"
+    },
+    {
+      "image_id": "20363",
+      "sample_id": "dior-center-20363",
+      "status": "uncertain",
+      "accept_for_strict_set": false,
+      "question_at_review": {
+        "sample_id": "dior-center-20363",
+        "image": "samples/dior-center-20363/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到最下方那座储罐左上方最近的两座储罐。",
+        "TEXT": "samples/dior-center-20363/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "reason": "九座大罐均有独立框；右上约(706,170)另有小圆顶状设施和短阴影，无法从当前分辨率确认是小储罐还是其他设备，XML无框。当前问答目标也是储罐，候选完整性仍有疑点，严格高质量集合暂不收录。",
+      "findings": [
+        {
+          "kind": "possible_missing_target_instance",
+          "certainty": "uncertain_category",
+          "approx_image_region_xyxy": [
+            696,
+            157,
+            719,
+            182
+          ],
+          "impact": "该设施在当前参照右上，若是储罐也不满足左上条件，单凭这一设施不改变现答案；但不能确认目标类别完整覆盖。"
+        }
+      ],
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/20363.jpg",
+          "sha256": "8adf148a2c1fb8a8cebe3142f1c7042520444dd8602225ab6f6269d7c0e172bd",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-20363/review.png",
+          "sha256": "69fc619b3b2a64c720818d83b18e2a22b008ea99f7da1c9d2ac6e3b220062504",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-20363/center_geometry.png",
+          "sha256": "2da4b0fd1d3413b79c44d46ff2722aa9e9d330d7ddcdbe97336c4798db213089",
+          "actually_viewed": true
+        }
+      ],
+      "reference_description_check": "see findings",
+      "question_geometry_check": "center half-plane / center Euclidean distance inspected in center_geometry.png; not octant sectors",
+      "annotation_check_scope": "视觉核查本题参照和目标类别；其他类别疑点只记覆盖提示；不以XML自洽等同视觉正确。"
+    },
+    {
+      "image_id": "20496",
+      "sample_id": "dior-center-20496",
+      "status": "pass",
+      "accept_for_strict_set": true,
+      "question_at_review": {
+        "sample_id": "dior-center-20496",
+        "image": "samples/dior-center-20496/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到那块田径场左侧最近的两块棒球场。",
+        "TEXT": "samples/dior-center-20496/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "reason": "唯一田径场及四处棒球内场轮廓清楚，参照无歧义；左侧三处棒球场完整可辨，中心距离最近的中上和左上两处与答案一致。未见相关实例合框。",
+      "findings": [
+        {
+          "kind": "non_task_coverage_note",
+          "certainty": "uncertain_category",
+          "approx_image_region_xyxy": [
+            104,
+            569,
+            181,
+            612
+          ],
+          "impact": "左侧另有小型围网运动设施未在XML中；不属于本题参照或棒球候选，未据此否定本题。"
+        }
+      ],
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/20496.jpg",
+          "sha256": "64bf60d866b39621ea3ff34a605c5f63d9b4f7401202795e18ec5990561dc14e",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-20496/review.png",
+          "sha256": "11a30743174c136059a24fbc9b9ab6c417e2f8b553c42ae3bcf09e9c164220ae",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-20496/center_geometry.png",
+          "sha256": "d9f730eb313c8fc5a49a8920447c0d5f196df9190ce6314d1b98225154dd309e",
+          "actually_viewed": true
+        }
+      ],
+      "reference_description_check": "clear",
+      "question_geometry_check": "center half-plane / center Euclidean distance inspected in center_geometry.png; not octant sectors",
+      "annotation_check_scope": "视觉核查本题参照和目标类别；其他类别疑点只记覆盖提示；不以XML自洽等同视觉正确。"
+    },
+    {
+      "image_id": "20610",
+      "sample_id": "dior-center-20610",
+      "status": "uncertain",
+      "accept_for_strict_set": false,
+      "question_at_review": {
+        "sample_id": "dior-center-20610",
+        "image": "samples/dior-center-20610/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到最下方那块田径场左侧最远的两座桥梁。",
+        "TEXT": "samples/dior-center-20610/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "reason": "原图左下约(76,665)有竖向椭圆跑道状运动场，全部XML叠框图未标为田径场；其中心比当前最下田径场o003的y=595.5更靠下。若确属田径场会改变参照，不能以XML极值自洽代替图像判断，建议更换。",
+      "findings": [
+        {
+          "kind": "possible_missing_reference_instance",
+          "certainty": "visually_strong_but_resolution_limited",
+          "approx_image_region_xyxy": [
+            45,
+            602,
+            114,
+            744
+          ],
+          "impact": "疑似遗漏田径场会改变“最下方”参照，从而改变全部关系与答案。"
+        },
+        {
+          "kind": "reference_class_clarity",
+          "certainty": "uncertain_shape",
+          "approx_image_region_xyxy": [
+            558,
+            267,
+            642,
+            353
+          ],
+          "impact": "XML o001对应非标准椭圆红绿运动场，类别从原图不如其余标准跑道清晰；进一步降低作为严格标准样本的可靠性。"
+        }
+      ],
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/20610.jpg",
+          "sha256": "1e17c4e20141a2e63d2fa93f38db169dd7f133c4c8747a766529b72aebfcfe1e",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-20610/review.png",
+          "sha256": "db75d7600bfc30bec3641c61d3f5dcf9cb3ecf7c40390d90299ad2ef71475fa2",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-20610/center_geometry.png",
+          "sha256": "e7334c8f3ea334ae8deae2cda51363223b6fd3f03d9a078bce3446b8f8f4ace5",
+          "actually_viewed": true
+        }
+      ],
+      "reference_description_check": "see findings",
+      "question_geometry_check": "center half-plane / center Euclidean distance inspected in center_geometry.png; not octant sectors",
+      "annotation_check_scope": "视觉核查本题参照和目标类别；其他类别疑点只记覆盖提示；不以XML自洽等同视觉正确。"
+    },
+    {
+      "image_id": "20899",
+      "sample_id": "dior-center-20899",
+      "status": "pass",
+      "accept_for_strict_set": true,
+      "question_at_review": {
+        "sample_id": "dior-center-20899",
+        "image": "samples/dior-center-20899/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到最左侧那架飞机下方最远的一架飞机。",
+        "TEXT": "samples/dior-center-20899/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "reason": "四架小飞机清楚可辨且每架独立框；最左飞机参照唯一，下面两架中右下飞机更远。单轴下方按中心半平面理解时题意与几何图一致。",
+      "findings": [],
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/20899.jpg",
+          "sha256": "0669177f79703335000d8b1c1e77a147ef39be50e03ee5f7fd563ec71c179904",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-20899/review.png",
+          "sha256": "a1a9dac7e0baa0051bdf4376cfde5604c1ad11ebad5a1489259fcd2c40e2a879",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-20899/center_geometry.png",
+          "sha256": "8675dbe331fde50c72df8465302b13eac1bf1ab5c41d97dd6895040371dc80be",
+          "actually_viewed": true
+        }
+      ],
+      "reference_description_check": "clear",
+      "question_geometry_check": "center half-plane / center Euclidean distance inspected in center_geometry.png; not octant sectors",
+      "annotation_check_scope": "视觉核查本题参照和目标类别；其他类别疑点只记覆盖提示；不以XML自洽等同视觉正确。"
+    },
+    {
+      "image_id": "21589",
+      "sample_id": "dior-center-21589",
+      "status": "pass",
+      "accept_for_strict_set": true,
+      "question_at_review": {
+        "sample_id": "dior-center-21589",
+        "image": "samples/dior-center-21589/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到最上方那架飞机右下方最近的一架飞机。",
+        "TEXT": "samples/dior-center-21589/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "reason": "四架大飞机轮廓完整、各一框，最上飞机唯一；另外三架中两架位于其右下，靠中飞机最近，问题与中心图一致。",
+      "findings": [
+        {
+          "kind": "non_task_coverage_note",
+          "certainty": "uncertain_vehicle_or_ground_equipment",
+          "impact": "停机坪上有小车辆/地勤设备状物，XML仅标飞机；不影响飞机参照与候选集合，不强行判为已确认车辆漏标。"
+        }
+      ],
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/21589.jpg",
+          "sha256": "46f9d971d0eaab8e4ad1728f6b6a186dcd5971b13a8a9bb773f5132b30405406",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-21589/review.png",
+          "sha256": "923dfbcf48f8e0540023432090a206aabf511da623cf535f5787c51890476860",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-21589/center_geometry.png",
+          "sha256": "1bbb3b32ced2e52de0a8d70e2e2a19616fbdd296bbaef8c1102e2f363be3b5b4",
+          "actually_viewed": true
+        }
+      ],
+      "reference_description_check": "clear",
+      "question_geometry_check": "center half-plane / center Euclidean distance inspected in center_geometry.png; not octant sectors",
+      "annotation_check_scope": "视觉核查本题参照和目标类别；其他类别疑点只记覆盖提示；不以XML自洽等同视觉正确。"
+    },
+    {
+      "image_id": "22071",
+      "sample_id": "dior-center-22071",
+      "status": "pass",
+      "accept_for_strict_set": true,
+      "question_at_review": {
+        "sample_id": "dior-center-22071",
+        "image": "samples/dior-center-22071/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "标出最右侧那个篮球场左下方的所有篮球场。",
+        "TEXT": "samples/dior-center-22071/TEXT.json",
+        "task_type": "relative_position"
+      },
+      "reason": "四块篮球场白线完整，各框分别对应一块旋转球场，未见两场合成一框；最右上球场中心唯一最右，下面两场中心均在其左下，答案合理。",
+      "findings": [],
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/22071.jpg",
+          "sha256": "d8465af5ea6062c8b0eb30d23115f5e4762f7df42b6c27ebf82e57c1d7b1970c",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-22071/review.png",
+          "sha256": "674823f3c5ef2fc99dcf4d9794d0f699437415c7da1fda224b679ee226b0c335",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-22071/center_geometry.png",
+          "sha256": "380d2d47686346002270a682c23611b0794f0a7c9a0443b6d5c3d25d642496ca",
+          "actually_viewed": true
+        }
+      ],
+      "reference_description_check": "clear",
+      "question_geometry_check": "center half-plane / center Euclidean distance inspected in center_geometry.png; not octant sectors",
+      "annotation_check_scope": "视觉核查本题参照和目标类别；其他类别疑点只记覆盖提示；不以XML自洽等同视觉正确。"
+    },
+    {
+      "image_id": "22225",
+      "sample_id": "dior-center-22225",
+      "status": "pass",
+      "accept_for_strict_set": true,
+      "question_at_review": {
+        "sample_id": "dior-center-22225",
+        "image": "samples/dior-center-22225/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到那个篮球场右侧最远的三艘船。",
+        "TEXT": "samples/dior-center-22225/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "reason": "五艘船分别可辨，右侧三个大船无合框；仓库旁小篮球场虽小但白色边线和中圈可辨，参照在图中唯一。右侧四艘中远端三艘被选中，与图示中心距离一致。",
+      "findings": [
+        {
+          "kind": "box_quality_note",
+          "certainty": "observed",
+          "node_id": "o002",
+          "impact": "o002原HBB覆盖船及部分坞周边，较船体宽；仍仅对应一艘船，当前三艘最远目标与该较近船的距离间隔充分，未判为合框。"
+        }
+      ],
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/22225.jpg",
+          "sha256": "b623b991b37b3360181cf0f74b1a8ae174d8722e9e90d3d7336b1cd95d29054c",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-22225/review.png",
+          "sha256": "e8af12e4aacf41db376ef84816fee54337cc36ff6b2783e27c433fcc64b4f72c",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-22225/center_geometry.png",
+          "sha256": "63059e1ec8e9a2801ba5a0d77c240bc6764063c6674f1444dc897a1392e7f89a",
+          "actually_viewed": true
+        }
+      ],
+      "reference_description_check": "clear",
+      "question_geometry_check": "center half-plane / center Euclidean distance inspected in center_geometry.png; not octant sectors",
+      "annotation_check_scope": "视觉核查本题参照和目标类别；其他类别疑点只记覆盖提示；不以XML自洽等同视觉正确。"
+    },
+    {
+      "image_id": "22570",
+      "sample_id": "dior-center-22570",
+      "status": "pass",
+      "accept_for_strict_set": true,
+      "question_at_review": {
+        "sample_id": "dior-center-22570",
+        "image": "samples/dior-center-22570/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到最右侧那块棒球场左上方最近的一块棒球场。",
+        "TEXT": "samples/dior-center-22570/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "reason": "四处完整棒球内场各有单框；右侧较下方内场为唯一最右参照，左上相邻内场显著最近。",
+      "findings": [
+        {
+          "kind": "boundary_visibility_note",
+          "certainty": "unidentifiable_fragment",
+          "approx_image_region_xyxy": [
+            408,
+            783,
+            470,
+            800
+          ],
+          "impact": "底边有极小砂土弧形片段，无法确认为完整棒球实例；且位于参照下方，不改变左上方最近目标。未据片段补造对象。"
+        }
+      ],
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/22570.jpg",
+          "sha256": "3c3717872bf6d9fc99e7dd049f0af44778ea553faa00fb7b0affad6fb8f16be8",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-22570/review.png",
+          "sha256": "1ace61fec5fe5bc73034c34c735f127430b6836dbc568139fa8c076cdc728948",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-22570/center_geometry.png",
+          "sha256": "d28b305108bf7dfee815bfddd44674c93c16c18bcfbd46b5027320c9e53a4448",
+          "actually_viewed": true
+        }
+      ],
+      "reference_description_check": "clear",
+      "question_geometry_check": "center half-plane / center Euclidean distance inspected in center_geometry.png; not octant sectors",
+      "annotation_check_scope": "视觉核查本题参照和目标类别；其他类别疑点只记覆盖提示；不以XML自洽等同视觉正确。"
+    },
+    {
+      "image_id": "22795",
+      "sample_id": "dior-center-22795",
+      "status": "pass",
+      "accept_for_strict_set": true,
+      "question_at_review": {
+        "sample_id": "dior-center-22795",
+        "image": "samples/dior-center-22795/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到最左侧那块棒球场右上方最远的一块棒球场。",
+        "TEXT": "samples/dior-center-22795/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "reason": "四处棒球内场和六个网球场可逐一辨认，相关对象无合框；最左棒球场唯一，其右上两处内场中右上角较远者正确入选。",
+      "findings": [],
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/22795.jpg",
+          "sha256": "dd107fa744117b45b2d44228ac6f7b6e6374add9102f7c6e4e409cba90656c98",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-22795/review.png",
+          "sha256": "0945ed5455fe13f38eb80052311776aa1fcc5d896c0f28de4d049122a3cf09fa",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-22795/center_geometry.png",
+          "sha256": "98eec180cd1b1488d6fa89d25323861be072bd2395989a009908b8a68e3c400c",
+          "actually_viewed": true
+        }
+      ],
+      "reference_description_check": "clear",
+      "question_geometry_check": "center half-plane / center Euclidean distance inspected in center_geometry.png; not octant sectors",
+      "annotation_check_scope": "视觉核查本题参照和目标类别；其他类别疑点只记覆盖提示；不以XML自洽等同视觉正确。"
+    },
+    {
+      "image_id": "22841",
+      "sample_id": "dior-center-22841",
+      "status": "pass",
+      "accept_for_strict_set": true,
+      "question_at_review": {
+        "sample_id": "dior-center-22841",
+        "image": "samples/dior-center-22841/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到那个篮球场上方最近的一艘船。",
+        "TEXT": "samples/dior-center-22841/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "reason": "唯一篮球场红绿布局清楚；十二艘船含顶部小船均能对应独立框，未见相关船只遗漏或合框。篮球场上方最近为岸边中段大船o003，下面一艘虽更近但不满足上方，题目有有效干扰。",
+      "findings": [
+        {
+          "kind": "non_task_coverage_note",
+          "certainty": "observed_partial_facilities",
+          "impact": "图右上有污水处理/圆池状设施及截断设施，未据此推定为任务类别；不影响篮球场和船。"
+        }
+      ],
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/22841.jpg",
+          "sha256": "fe8382b6cb8c70dc157d2322327a840044260175320e5d506eb754db4487f67e",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-22841/review.png",
+          "sha256": "01ef116b0dce1b49f434b302055ff103de0d3898e4b472ef9c286dd67cc19f9f",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-22841/center_geometry.png",
+          "sha256": "b05a54d60226aae0fbbf1e512fa99bc7bced3561843a363292ef27df080e3feb",
+          "actually_viewed": true
+        }
+      ],
+      "reference_description_check": "clear",
+      "question_geometry_check": "center half-plane / center Euclidean distance inspected in center_geometry.png; not octant sectors",
+      "annotation_check_scope": "视觉核查本题参照和目标类别；其他类别疑点只记覆盖提示；不以XML自洽等同视觉正确。"
+    },
+    {
+      "image_id": "22915",
+      "sample_id": "dior-center-22915",
+      "status": "pass",
+      "accept_for_strict_set": true,
+      "question_at_review": {
+        "sample_id": "dior-center-22915",
+        "image": "samples/dior-center-22915/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到最上方那座储罐右下方最远的一座储罐。",
+        "TEXT": "samples/dior-center-22915/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "reason": "四座主要完整储罐各自可辨、单独标框；最上大罐唯一，右下方两罐中右侧罐更远，几何图和题意一致。",
+      "findings": [
+        {
+          "kind": "boundary_visibility_note",
+          "certainty": "unidentifiable_edge_fragment_or_shadow",
+          "approx_image_region_xyxy": [
+            0,
+            754,
+            58,
+            800
+          ],
+          "impact": "左下边缘有少量设施/阴影片段，不能可靠认定为另一个可见完整罐；即使外侧另有罐，其片段位于参照左侧，不改变右下方本题答案。未据此强判漏标。"
+        }
+      ],
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/22915.jpg",
+          "sha256": "0529edcff1822c8096f8d804f5b8130bf7f3d6e9d3460c89a9ac19bc7df669c8",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-22915/review.png",
+          "sha256": "82da6a6c9f8dce9173cd10203eb357fa4a3f3f48c398ba273cbd8e549883870c",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-22915/center_geometry.png",
+          "sha256": "d89a68c1fa3b29594bad31df5c181a8cd16e126e8594d6a5cd81462448f962bc",
+          "actually_viewed": true
+        }
+      ],
+      "reference_description_check": "clear",
+      "question_geometry_check": "center half-plane / center Euclidean distance inspected in center_geometry.png; not octant sectors",
+      "annotation_check_scope": "视觉核查本题参照和目标类别；其他类别疑点只记覆盖提示；不以XML自洽等同视觉正确。"
+    },
+    {
+      "image_id": "23259",
+      "sample_id": "dior-center-23259",
+      "status": "pass",
+      "accept_for_strict_set": true,
+      "question_at_review": {
+        "sample_id": "dior-center-23259",
+        "image": "samples/dior-center-23259/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "标出那块棒球场左下方的所有网球场。",
+        "TEXT": "samples/dior-center-23259/TEXT.json",
+        "task_type": "relative_position"
+      },
+      "reason": "棒球场唯一且内场明显，九块网球场按三行三列独立框；上排右侧轻微树遮挡仍能辨为一个场。最下排三场中心均在棒球场左下，其余两排在上方，题意及答案合理。",
+      "findings": [],
+      "inspected_images": [
+        {
+          "path": "/data/lz/DIOR/JPEGImages-test/23259.jpg",
+          "sha256": "8d8b55952da5446f537dd48965017e912c016102c9c9556a872043a4b2a1549e",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-23259/review.png",
+          "sha256": "aeb6a5b27a62bac43359d5887dbbdaf4613a7c03705dc0739a2bba1be63e5ed8",
+          "actually_viewed": true
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-23259/center_geometry.png",
+          "sha256": "9f8522830068995368edd6987d4d170a797fd1fbcb7dc5a7134b18f5915fd6ab",
+          "actually_viewed": true
+        }
+      ],
+      "reference_description_check": "clear",
+      "question_geometry_check": "center half-plane / center Euclidean distance inspected in center_geometry.png; not octant sectors",
+      "annotation_check_scope": "视觉核查本题参照和目标类别；其他类别疑点只记覆盖提示；不以XML自洽等同视觉正确。"
+    }
+  ]
+}

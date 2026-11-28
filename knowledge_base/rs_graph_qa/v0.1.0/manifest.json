@@ -1,0 +1,160 @@
+{
+  "task_id": "rs_graph_qa",
+  "task": "遥感场景图 query + TEXT → target_ids",
+  "kb_version": "v0.1.0",
+  "created_at_utc": "2026-11-23T08:14:25.745802+00:00",
+  "repository_root": "/data/lz/pythonProjects/RS_Agent_MVP",
+  "git_commit": null,
+  "git_status_note": "workspace is not a Git repository; version is frozen by source and artifact SHA-256",
+  "frozen": true,
+  "entry_count": 27,
+  "source_count": 10,
+  "entries_sha256": "bc621056a0a9010e8cb89ebc5bf35b7e6c0518c0346841929332370cb5f1b143",
+  "retrieval_config_sha256": "77b1f8e22076f860c6bcc689291f1e094ce75aac9d478749a94e8479af927203",
+  "source_registry": "sources.jsonl",
+  "sources": [
+    {
+      "id": "SRC-GRAPH",
+      "path": "src/rs_agent/graph_io.py",
+      "sha256": "637d4bb436fb81304f616f250483c19270e9b6aef124353b359534803c751ee5",
+      "purpose": "protocol"
+    },
+    {
+      "id": "SRC-GEOMETRY",
+      "path": "src/rs_agent/geometry.py",
+      "sha256": "1de5953032657db51239ebaae47249f7505d4568971f1cbecf3e9b696a820fc9",
+      "purpose": "geometry"
+    },
+    {
+      "id": "SRC-PARSER",
+      "path": "src/rs_agent/graph_qa.py",
+      "sha256": "ef870ae6a72d1178493f8b1d45e1b7f8fecbbb5a5f22c608b147a61591b2ce7c",
+      "purpose": "output_and_inference_contract"
+    },
+    {
+      "id": "SRC-SCORING",
+      "path": "src/rs_agent/evaluation.py",
+      "sha256": "0a4d040463f227e763dee4f9534d12cc9b1ce20cf00b193b47dcbae671f69e50",
+      "purpose": "scoring_metadata_only"
+    },
+    {
+      "id": "SRC-SPLIT",
+      "path": "src/rs_agent/data.py",
+      "sha256": "78e60a2fefe7f7c179e76fe564427fa403eab7c42ef26a55c48acb10674bfb19",
+      "purpose": "split_metadata_only"
+    },
+    {
+      "id": "SRC-CONFIG",
+      "path": "configs/default.yaml",
+      "sha256": "0c750918ebd2a747af9726cbadf3821ab199271f4b61baf03a1ac0dd4c23fbb2",
+      "purpose": "configuration_metadata"
+    },
+    {
+      "id": "SRC-TOOLS",
+      "path": "skill.md",
+      "sha256": "03bf25713347cd5736fdd877a48d13ff7e063fb2bca7dce83081eb6e8f2b10af",
+      "purpose": "perception_limitations"
+    },
+    {
+      "id": "SRC-PLANNER",
+      "path": "prompts/planner_system.txt",
+      "sha256": "8288baebcf5c469dcd6545f0acef4d0a6c3f613e034d9fe7c407728e39fd0d75",
+      "purpose": "upstream_phase_boundary"
+    },
+    {
+      "id": "SRC-README",
+      "path": "README.md",
+      "sha256": "4fc192749a11e08a40f32df3c00eb332dbc0955cbb03157936e220326311ee49",
+      "purpose": "selected_architecture_only"
+    },
+    {
+      "id": "SRC-SYSTEM",
+      "path": "output/full.jsonl",
+      "sha256": "e700ba89ce4a3e78cca02baf9da53a33dc2d52233b1d48dd7950355d8d75d066",
+      "purpose": "globally_uniform_system_template_only"
+    }
+  ],
+  "data_split": {
+    "basis": "src/rs_agent/data.py module_docstring and _test_root; configs/default.yaml test paths",
+    "confirmed_training_sources": [],
+    "training_examples_used": 0,
+    "validation_examples_used": 0,
+    "test_examples_used": 0,
+    "reference_container_split": "unconfirmed; only its uniform system protocol was isolated; no scene sample admitted"
+  },
+  "source_exclusions": [
+    "validation/test scene samples",
+    "dataset/**/ground_truth.jsonl",
+    "gold annotations and answer fields",
+    "output/runs/** scene graphs, observations and traces",
+    "output/qa/** predictions and metrics",
+    "results/** experimental outputs, reasoning and analyses"
+  ],
+  "reference_template_exception": {
+    "path": "output/full.jsonl",
+    "scope": "uniform messages[0].content only",
+    "user_content_decoded": false,
+    "sample_ids_decoded": false,
+    "requires_uniformity": true
+  },
+  "development_exposure": "The method was proposed after prior test observations; this is a development KB, not a claim of unseen-test design. No prior sample answer or reasoning is used as entry evidence.",
+  "coverage": [
+    "protocol",
+    "category grounding",
+    "bbox centers",
+    "strict boundary directions",
+    "direction composition",
+    "reference selection",
+    "complete candidate enumeration",
+    "self exclusion",
+    "distance mode and directed distance",
+    "distance top-k",
+    "allowed geometric derivation",
+    "inside/heading evidence",
+    "uncertainty and strict output"
+  ],
+  "coverage_gaps": "coverage_gaps.md",
+  "conflicts": "conflicts.jsonl",
+  "retrieval": {
+    "entry": "retrieve.py",
+    "config": "retrieval_config.json",
+    "seed_top_k": 6,
+    "dependency_expansion": true,
+    "text_used_for_ranking": false,
+    "hard_rule_cap": null
+  },
+  "effectiveness_claim": "No model inference or accuracy experiment performed; retrieval and synthetic selfchecks only",
+  "runtime_dependencies": "Python standard library only; build selfchecks load pure geometry/graph_io code with bytecode writes disabled",
+  "frozen_at_utc": "2026-11-23T08:19:03.131584+00:00",
+  "freeze_policy": "Never overwrite this version; edits require a new version directory",
+  "artifact_sha256": {
+    "README.md": "8a834d34efb01c550b5d5b6ee0cb39f256c26150e83658432e4afba325ac5bf8",
+    "build.py": "7f913cec174ffd48de80e9cadcc25dac4e65f014b061b49dc0a1cfe8be554f44",
+    "build_access_log.json": "5500619376e5c12cf3532f50c62b57b2c659a7951dbdddf40a0f37ff3e8e3c2a",
+    "cli_selfcheck.json": "525b9d512c90406d967e0138cafb34fee82fd04461c2b494622a98956f1aab50",
+    "conflicts.jsonl": "5a6195001afbe2d7f3cfe2793f1cc5cff93734bd6757f2cd158c8dae4e664eb1",
+    "coverage_gaps.md": "119e9ea1fcbfac1c20260b69f7f606a8ccbff4f7922d136a26caf9f65d2ab877",
+    "entries.jsonl": "bc621056a0a9010e8cb89ebc5bf35b7e6c0518c0346841929332370cb5f1b143",
+    "experiment_plan.md": "e05851cdcdae0d2cd648375011c7c0e4749001216fbde63493da47b626074b91",
+    "freeze.py": "eaf95ba01aa269a7077b6740f507f485bdbc9f32307619e7e5ea02cee72e4ece",
+    "retrieval_config.json": "77b1f8e22076f860c6bcc689291f1e094ce75aac9d478749a94e8479af927203",
+    "retrieve.py": "2144d38385b1d316190d038ad3fc2a88a4db42806e442f51449ec7c20a2078bd",
+    "selfcheck_cases.jsonl": "5dd82422d72f3b0c04d67955b2e61676df12c74dc84d550547771378ba7a83aa",
+    "selfcheck_results.json": "01ca41d83fd24dee8a52f4adaf63dca42c98bb58dbbad0dccc2b6922f6c5fb55",
+    "sources/SRC-CONFIG.txt": "988aae265716b231050343623ca8f28763fdea6f600003e0c80f2d10f939a7b4",
+    "sources/SRC-GEOMETRY.txt": "69d25fe5c06a4eb8cefb44063cc1d2c8bb7b7f05411a74dd2650401078064a93",
+    "sources/SRC-GRAPH.txt": "e09f11007547fc7d9173ee813a042bbe7d3d418783c0b34c1df1da17c5442af8",
+    "sources/SRC-PARSER.txt": "22b4d99f613e0ee595a324badb59785b0a5353d15dadda9975274b8d9dfbeef0",
+    "sources/SRC-PLANNER.txt": "7022f935176e4c75ea7097dacd68e6fe37347ff9b7ec4777b4b01b43f57e58e1",
+    "sources/SRC-README.txt": "f1fa79b9931aade5611a237a7513b9eeebf6e5976e421e0557bada2795b4b032",
+    "sources/SRC-SCORING.txt": "3c32e2c10178aeb7ca3932ce448355ffb08d74ff35fdee5258c30cf3e6c5564c",
+    "sources/SRC-SPLIT.txt": "41fe13797788b1055065974b17d07ffc08568b4e2237fac25a8fdeb7310b3bb1",
+    "sources/SRC-TOOLS.txt": "6ee71a2de6ab713ea7a4165e741196666f7fe439d3ff6519e004117b1f43281d",
+    "sources/system_template.txt": "4a2bc3904ae15702ccdf581bfe3fa472dca7bc16ddf28094b0c266f5373f552e",
+    "sources.jsonl": "995dcdbd7bbfac4177fabd16416b48eb8882a4c0b1252d6ef5f158c5799f538e",
+    "validate.py": "e7c8c970731e81c281552fea9e24fdc878236c21317c7049490946dc798cf64d",
+    "validation_report.json": "c6eb269c80dc17aae2ae325c81a8c810c6c4163281f748a115ee8622e427aca9"
+  },
+  "validation_report_sha256": "c6eb269c80dc17aae2ae325c81a8c810c6c4163281f748a115ee8622e427aca9",
+  "selfcheck_results_sha256": "01ca41d83fd24dee8a52f4adaf63dca42c98bb58dbbad0dccc2b6922f6c5fb55"
+}

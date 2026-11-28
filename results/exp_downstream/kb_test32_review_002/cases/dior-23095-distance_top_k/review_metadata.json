@@ -1,0 +1,143 @@
+{
+  "sequence": 30,
+  "sample_id": "dior-23095-distance_top_k",
+  "image_id": "23095",
+  "cohort": "new_focused",
+  "cohort_label": "未做专项下游对照",
+  "historical_end_to_end_exposure": true,
+  "group": "multiple_objects_multiple_classes",
+  "group_label": "多类别",
+  "question": "找到最下方那艘船的下方最近的两座储罐。",
+  "object_count": 6,
+  "candidate_count_excluding_reference": 4,
+  "distance": "nearest",
+  "distance_label": "最近",
+  "top_k": 2,
+  "directional": true,
+  "landmark": {
+    "category": "ship",
+    "bbox": [
+      570,
+      384,
+      668,
+      511
+    ],
+    "description": "图中最下方的船只（按标注框中心点判定）。"
+  },
+  "reference_xml_ids": [
+    "o005"
+  ],
+  "answer": {
+    "text": "按距离从近到远，边界框分别为[718, 511, 742, 539]、[654, 560, 699, 597]。",
+    "count": 2,
+    "objects": [
+      {
+        "category": "storagetank",
+        "bbox": [
+          718,
+          511,
+          742,
+          539
+        ]
+      },
+      {
+        "category": "storagetank",
+        "bbox": [
+          654,
+          560,
+          699,
+          597
+        ]
+      }
+    ]
+  },
+  "answer_xml_ids": [
+    "o003",
+    "o001"
+  ],
+  "selection_rule": {
+    "candidate_category": "storagetank",
+    "spatial_filter": "储罐中心点的y坐标大于地标框的ymax。候选集合排除地标自身。",
+    "distance_metric": "储罐中心点到地标轴对齐标注框的最短欧氏距离，单位为像素。",
+    "selection": "将候选储罐按距离从小到大排序，选取最近的两座。",
+    "top_k": 2
+  },
+  "actual_image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "xml_size": {
+    "width": 800,
+    "height": 800
+  },
+  "review_flags": [],
+  "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/23095.json",
+  "source_image": "/data/lz/DIOR/samples_650/images_category/test/multiple_objects_multiple_classes/23095.jpg",
+  "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/23095.xml",
+  "offline_geometry_audit": {
+    "image_id": "23095",
+    "query": "找到最下方那艘船的下方最近的两座储罐。",
+    "node_count": 6,
+    "source_gold": "/data/lz/DIOR/samples_650/gold_category/test/multiple_objects_multiple_classes/23095.json",
+    "source_xml": "/data/lz/DIOR/samples_650/annotation_category/test/multiple_objects_multiple_classes/23095.xml",
+    "reference_exact_xml_matches": [
+      "o005"
+    ],
+    "answer_exact_xml_matches": [
+      [
+        "o003"
+      ],
+      [
+        "o001"
+      ]
+    ],
+    "gold_ids_in_answer_order": [
+      "o003",
+      "o001"
+    ],
+    "projector_supported": true,
+    "projector_reference_id": "o005",
+    "projector_candidate_count": 4,
+    "projector_reference_matches_gold": true,
+    "candidate_count": 4,
+    "eligible_count": 3,
+    "metric": "dist_box_px",
+    "oracle_ids": [
+      "o003",
+      "o001"
+    ],
+    "oracle_set_matches_gold": true,
+    "oracle_order_matches_gold": true,
+    "top_k": 2,
+    "ranked_distance_excerpt": [
+      {
+        "id": "o003",
+        "distance": 63.560994328
+      },
+      {
+        "id": "o001",
+        "distance": 68.033080189
+      },
+      {
+        "id": "o004",
+        "distance": 93.446508763
+      }
+    ],
+    "top_k_cutoff_gap_px": 25.413428574,
+    "reference_primary_extremum_tied_ids": [
+      "o005"
+    ],
+    "query_extremum_reference_matches_gold": true,
+    "issues": []
+  },
+  "source_sha256": {
+    "gold": "381eaef4e6ee72eabbde47b1660ae21f532c90fa29839202a6855cc39e1ba339",
+    "image": "8862a0b5d48086b0d11723830d8f2391a4b8998993b0552591ff9c69288aca49",
+    "xml": "5aad53e7005069ec93799b2db4811a4dfefa63f47d2674974a449503cc4f38db"
+  },
+  "all_xml_objects_preserved": true,
+  "image_pixels_modified": false,
+  "model_prediction": null,
+  "manual_review_status": "pending",
+  "review_image": "cases/dior-23095-distance_top_k/review.png"
+}

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rs-agent-mvp"
+version = "0.1.0"
+description = "A minimal remote-sensing planner, perception tools and graph exporter"
+requires-python = ">=3.10"
+dependencies = ["openai>=1.52,<2", "PyYAML>=6", "Pillow>=10", "numpy>=1.26", "scipy>=1.10", "ultralytics>=8.4", "transformers>=4.51,<5"]
+
+[project.scripts]
+rs-agent = "rs_agent.cli:main"
+rs-downstream = "rs_agent.downstream_cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

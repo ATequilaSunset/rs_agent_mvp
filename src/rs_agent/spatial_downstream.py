@@ -1,0 +1,290 @@
+"""Full graph -> LLM -> typed answer, with graph-local evidence checks.
+
+Question interpretation, reference grounding and candidate selection belong to
+LLM inference. There is no question-keyword routing, category-count gate, or
+preselected reference. Checks do not certify interpretation or completeness.
+"""
+from __future__ import annotations
+
+import copy
+import json
+import math
+import re
+
+from .spatial_graph import SCHEMA_VERSION, number, validate_spatial_graph
+
+ANSWER_VERSION = "spatial_answers_v2"
+AXIS_RELATIONS = {"parallel", "perpendicular"}
+
+
+def _feedback(code, message, **details):
+    item = {"stage": "spatial_evidence", "code": code, "message": message}
+    if details:
+        item["details"] = details
+    return item
+
+
+def prepare_full_graph(query, graph):
+    result = {"status": "invalid_input", "query": query, "TEXT_star": None,
+              "bindings": None, "schema_version": SCHEMA_VERSION, "feedback": [],
+              "audit": {"projection": "none", "attribute_filtering": "none", "graph_unchanged": False,
+                        "answer_schema_version": ANSWER_VERSION, "reference_prebinding": False}}
+    try:
+        if not isinstance(query, str) or not query.strip():
+            raise ValueError("Question must be a nonempty string")
+        validate_spatial_graph(graph)
+    except (ValueError, TypeError, KeyError, OverflowError) as error:
+        result["feedback"].append(_feedback("invalid_spatial_graph", str(error)))
+        return result
+    result.update(status="ready", TEXT_star=copy.deepcopy(graph))
+    result["audit"].update(graph_unchanged=True, input_node_count=len(graph["E"]),
+                           input_edge_count=len(graph["V"]), output_node_count=len(graph["E"]),
+                           output_edge_count=len(graph["V"]))
+    return result
+
+
+def _ids(value, known, name):
+    if (not isinstance(value, list) or any(not isinstance(i, str) for i in value)
+            or len(value) != len(set(value)) or not set(value) <= known):
+        raise ValueError(name + " must contain unique IDs from the current graph")
+    return value
+
+
+def _parse_answer(parsed, known):
+    """Accept the new typed contract and explicitly translate old saved outputs."""
+    if not isinstance(parsed, dict):
+        raise ValueError("Final answer must be an object")
+    legacy = {"relation", "value", "object_ids", "angle_difference_deg", "reason"}
+    if set(parsed) == legacy:
+        ids = _ids(parsed["object_ids"], known, "object_ids")
+        value, angle = parsed["value"], parsed["angle_difference_deg"]
+        if parsed["relation"] not in AXIS_RELATIONS or (value is not None and type(value) is not bool):
+            raise ValueError("Invalid legacy boolean relation answer")
+        if angle is not None and (not number(angle) or not 0 <= angle <= 90):
+            raise ValueError("angle_difference_deg must be null or in [0,90]")
+        if value is not None and (len(ids) != 2 or angle is None):
+            raise ValueError("Legacy boolean answer needs two IDs and an angle")
+        evidence = []
+        if len(ids) == 2 and angle is not None:
+            evidence.append({"kind": "edge", "source": ids[0], "target": ids[1],
+                             "relation": "axis_angle_difference", "value": angle, "unit": "degree"})
+        answer = {"answer_type": "boolean", "answer": value, "reference_ids": [],
+                  "relation": parsed["relation"], "evidence": evidence, "reason": parsed["reason"]}
+        participants = ids
+        model_format = "legacy_axis_pair"
+    else:
+        required = {"answer_type", "answer", "evidence", "reason"}
+        allowed = required | {"reference_ids", "relation"}
+        if not required <= set(parsed) or set(parsed) - allowed:
+            raise ValueError("Expected answer_type/answer/evidence/reason, optional reference_ids/relation")
+        answer = copy.deepcopy(parsed)
+        answer.setdefault("reference_ids", [])
+        answer.setdefault("relation", None)
+        if answer["answer_type"] not in {"objects", "boolean"}:
+            raise ValueError("Supported answer types: objects, boolean")
+        value = answer["answer"]
+        if answer["answer_type"] == "objects":
+            if value is not None:
+                _ids(value, known, "answer")
+        elif value is not None and type(value) is not bool:
+            raise ValueError("Boolean answer must be true, false or null")
+        _ids(answer["reference_ids"], known, "reference_ids")
+        relation = answer["relation"]
+        if relation is not None and (not isinstance(relation, str) or not relation.strip()):
+            raise ValueError("relation must be null or a nonempty string")
+        participants = (value or []) if answer["answer_type"] == "objects" else []
+        model_format = ANSWER_VERSION
+    if not isinstance(answer["reason"], str) or not answer["reason"].strip():
+        raise ValueError("reason must be a nonempty string")
+    if not isinstance(answer["evidence"], list):
+        raise ValueError("evidence must be a list")
+    return answer, participants, model_format
+
+
+class EvidenceIssue(ValueError):
+    def __init__(self, status, code, message):
+        super().__init__(message)
+        self.status, self.code = status, code
+
+
+def _equal(a, b):
+    if number(a) and number(b):
+        return math.isclose(a, b, rel_tol=0, abs_tol=0.05)
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, list):
+        return len(a) == len(b) and all(_equal(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict):
+        return set(a) == set(b) and all(_equal(a[k], b[k]) for k in a)
+    return a == b
+
+
+def _axis_quality(ids, nodes):
+    states = [nodes[i]["attributes"]["axis_status"] for i in ids]
+    if "ambiguous" in states:
+        raise EvidenceIssue("excluded_ambiguous_axis", "ambiguous_long_axis", "本题涉及的比较对象长轴不明确，应剔除并保留原因。")
+    if any(state != "valid" for state in states):
+        raise EvidenceIssue("needs_evidence", "axis_measurement_missing", "证据不足：参与比较的对象缺少可靠长轴。")
+
+
+def _verify_evidence(items, graph):
+    """Check claimed facts only. Never choose references or generate target IDs."""
+    nodes = {n["id"]: n for n in graph["E"]}
+    verified, covered = [], set()
+    for item in items:
+        if not isinstance(item, dict):
+            raise ValueError("Evidence items must be objects")
+        kind = item.get("kind")
+        if kind == "node":
+            if set(item) != {"kind", "object_id", "attribute", "value"}:
+                raise ValueError("Node evidence needs kind/object_id/attribute/value")
+            identifier, path = item["object_id"], item["attribute"]
+            _ids([identifier], set(nodes), "evidence object_id")
+            if not isinstance(path, str) or not path:
+                raise ValueError("Evidence attribute must be a dotted attribute name")
+            actual = nodes[identifier]
+            for key in path.split("."):
+                if not isinstance(actual, dict) or key not in actual:
+                    raise EvidenceIssue("needs_evidence", "attribute_missing", "图中缺少模型引用的实体属性。")
+                actual = actual[key]
+            if not _equal(item["value"], actual):
+                raise EvidenceIssue("answer_conflict", "attribute_value_conflict", "模型引用的属性值与当前图不一致。")
+            covered.add(identifier)
+            verified.append(copy.deepcopy(item))
+        elif kind == "edge":
+            required = {"kind", "source", "relation", "target"}
+            if not required <= set(item) or set(item) - (required | {"value", "unit", "symmetric"}):
+                raise ValueError("Edge evidence needs kind/source/relation/target and optional value/unit")
+            source, target, relation = item["source"], item["target"], item["relation"]
+            _ids([source, target], set(nodes), "evidence endpoints")
+            if not isinstance(relation, str) or not relation:
+                raise ValueError("Evidence relation must be a nonempty string")
+            if relation == "axis_angle_difference":
+                _axis_quality([source, target], nodes)
+            actual = next((e for e in graph["V"] if e["relation"] == relation and
+                           ((e["source"] == source and e["target"] == target) or
+                            (e.get("symmetric") is True and e["source"] == target and e["target"] == source))), None)
+            if actual is None:
+                raise EvidenceIssue("needs_evidence", "relation_missing", "图中缺少模型引用的关系证据。")
+            for key in ("value", "unit"):
+                if key in actual and (key not in item or not _equal(item[key], actual[key])):
+                    raise EvidenceIssue("answer_conflict", "relation_value_conflict", "模型引用的关系数值或单位与当前图不一致。")
+                if key in item and key not in actual:
+                    raise EvidenceIssue("answer_conflict", "invented_relation_value", "模型为图中关系添加了没有记录的值。")
+            if "symmetric" in item and item["symmetric"] != actual.get("symmetric", False):
+                raise EvidenceIssue("answer_conflict", "relation_symmetry_conflict", "关系对称性与图中记录不一致。")
+            covered.update([source, target])
+            verified.append(copy.deepcopy(item))
+        else:
+            raise ValueError("Evidence kind must be node or edge")
+    return verified, covered
+
+
+def _check_axis_claim(answer, evidence, graph):
+    relation = answer["relation"]
+    if relation not in AXIS_RELATIONS:
+        if answer["answer_type"] == "boolean":
+            raise EvidenceIssue("unsupported_relation", "boolean_relation_not_implemented", "当前布尔数值校验支持平行和垂直；其他关系需增加对应校验器。")
+        if relation is not None:
+            raise EvidenceIssue("unsupported_relation", "selection_relation_not_implemented", "当前显式关系筛选支持平行和垂直；其他筛选可引用节点属性与原始关系，relation 设为 null。")
+        return []
+    edges = [e for e in evidence if e["kind"] == "edge" and e["relation"] == "axis_angle_difference"]
+    if answer["answer_type"] == "objects":
+        selected, refs = set(answer["answer"]), set(answer["reference_ids"])
+        if selected & refs:
+            raise EvidenceIssue("answer_conflict", "reference_returned_as_axis_target", "参照物不应通过自身长轴一致性被返回为关系筛选目标。")
+        edges = [e for e in edges if
+                 ((e["source"] in selected and e["target"] in refs) or (e["target"] in selected and e["source"] in refs))
+                 or (not refs and e["source"] in selected and e["target"] in selected)]
+        covered = {i for e in edges for i in (e["source"], e["target"])}
+        if not selected <= covered:
+            raise EvidenceIssue("needs_evidence", "target_angle_missing", "所选对象缺少与参照物（或同组对象）的夹角证据。")
+        if not selected:
+            return []
+    if not edges:
+        raise EvidenceIssue("needs_evidence", "pair_angle_missing", "证据不足：缺少所判断对象的夹角证据。")
+    policy = graph["metadata"]["policy"]
+    matches = [(e["value"] <= policy["parallel_tolerance_deg"] if relation == "parallel"
+                else 90 - e["value"] <= policy["perpendicular_tolerance_deg"]) for e in edges]
+    expected = all(matches)
+    if (answer["answer_type"] == "objects" and not expected) or (answer["answer_type"] == "boolean" and answer["answer"] is not expected):
+        raise EvidenceIssue("answer_conflict", "axis_answer_conflict", "模型的关系结论与图中夹角及配置容差不一致，未替换模型答案。")
+    return edges
+
+
+def decode_spatial_response(response, prepared):
+    from .downstream import _response_dict, _unique_fields, _reject_constant, _finite_json
+    result = {"status": "invalid_response", "answer_schema_version": ANSWER_VERSION,
+              "answer_type": None, "target_ids": None, "raw_target_ids": None,
+              "reference_ids": [], "reference_objects": [], "relation": None, "value": None,
+              "object_ids": None, "angle_difference_deg": None, "angle_evidence": [], "evidence": [],
+              "objects": [], "reason": None, "raw_answer": None, "finish_reason": None,
+              "strict_json_valid": False, "evidence_consistency": None, "checks": {}, "feedback": [],
+              "validation_scope": "graph_facts_and_declared_axis_relation",
+              "question_semantics_certified": False, "selection_completeness": "not_certified",
+              "observation_coverage_certified": False, "upstream_coverage": "unknown"}
+    if prepared.get("status") != "ready":
+        result.update(status=prepared.get("status", "invalid_input"), feedback=copy.deepcopy(prepared.get("feedback", [])))
+        return result
+    graph = prepared["TEXT_star"]
+    nodes = {n["id"]: n for n in graph["E"]}
+    try:
+        raw = _response_dict(response)
+        choice = raw["choices"][0]
+        result["finish_reason"] = choice.get("finish_reason")
+        content = choice["message"].get("content")
+        if not isinstance(content, str):
+            raise ValueError("Final content must be text")
+        # Accept a single whole-response JSON fence as a transport wrapper only.
+        # Embedded JSON, prose, multiple blocks and altered values are rejected.
+        stripped = content.strip()
+        fenced = re.fullmatch(r"```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```", stripped, flags=re.IGNORECASE)
+        result["transport_format"] = "json_code_fence" if fenced else "json"
+        result["transport_wrapper_removed"] = fenced is not None
+        parsed = json.loads(fenced.group(1) if fenced else content,
+                            object_pairs_hook=_unique_fields, parse_constant=_reject_constant)
+        result["raw_answer"] = copy.deepcopy(parsed) if _finite_json(parsed) else None
+        if not _finite_json(parsed):
+            raise ValueError("Nonfinite answer value")
+        answer, participants, model_format = _parse_answer(parsed, set(nodes))
+        result.update(strict_json_valid=True, model_answer_format=model_format, answer_type=answer["answer_type"])
+        if answer["answer_type"] == "objects":
+            result["raw_target_ids"] = copy.deepcopy(answer["answer"])
+        if result["finish_reason"] != "stop":
+            result["feedback"].append(_feedback("incomplete_generation", "模型生成未正常结束，保留原始响应供检查。"))
+            return result
+        refs = answer["reference_ids"]
+        result.update(reference_ids=copy.deepcopy(refs), reference_objects=[copy.deepcopy(nodes[i]) for i in refs],
+                      reason=answer["reason"])
+        if answer["relation"] in AXIS_RELATIONS:
+            _axis_quality(list(dict.fromkeys(refs + participants)), nodes)
+        evidence, covered = _verify_evidence(answer["evidence"], graph)
+        result["evidence"] = evidence
+        if answer["answer"] is None:
+            result.update(status="needs_evidence", evidence_consistency="insufficient")
+            result["feedback"].append(_feedback("model_reported_insufficient_evidence", answer["reason"]))
+            return result
+        if answer["answer_type"] == "objects" and not set(answer["answer"]) <= covered:
+            raise EvidenceIssue("needs_evidence", "target_evidence_missing", "返回的目标缺少可核验的实体属性或关系证据。")
+        angles = _check_axis_claim(answer, evidence, graph)
+        result.update(status="answered", relation=answer["relation"], evidence_consistency="consistent",
+                      angle_evidence=copy.deepcopy(angles),
+                      checks={"ids_exist": True, "evidence_matches_graph": True, "declared_relation_consistent": True})
+        if answer["answer_type"] == "objects":
+            ids = answer["answer"]
+            result.update(target_ids=copy.deepcopy(ids), object_ids=copy.deepcopy(ids),
+                          objects=[copy.deepcopy(nodes[i]) for i in ids])
+        else:
+            ids = list(dict.fromkeys([i for e in evidence for i in
+                        ([e["object_id"]] if e["kind"] == "node" else [e["source"], e["target"]])]))
+            result.update(value=answer["answer"], object_ids=ids, objects=[copy.deepcopy(nodes[i]) for i in ids],
+                          selection_completeness="not_applicable")
+        if len(angles) == 1:
+            result["angle_difference_deg"] = angles[0]["value"]
+    except EvidenceIssue as issue:
+        result.update(status=issue.status, evidence_consistency="conflicting" if issue.status == "answer_conflict" else "insufficient")
+        result["feedback"].append(_feedback(issue.code, str(issue)))
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError, OverflowError, RecursionError) as error:
+        result.update(status="invalid_response")
+        result["feedback"].append(_feedback("invalid_final_JSON", "模型输出未通过答案协议校验。", error=str(error)))
+    return result

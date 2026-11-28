@@ -1,0 +1,42 @@
+# skill.md:10-49 :: Shared contract
+## Shared contract
+
+- Read `capabilities()` first. It loads the actual checkpoint class tables on CPU
+  and reports each tool's `task`, `raw_names`, `supported_categories`, local model
+  path and SHA-256. Unsupported categories remain unknown.
+- Call arguments are `conf`, `imgsz`, and `max_det`. Defaults are confidence
+  `0.25`, maximum detections `300`, and the image size stated below. Confidence
+  must be finite in `[0,1]`; image size must be a multiple of 32 in `[32,2048]`;
+  maximum detections must be an integer in `[1,1000]`. The runtime supplies the
+  image path, device and artifact directory. Do not specify class-ID filters.
+- Every successful observation contains the tool name, `status: ok`, original
+  image dimensions, model provenance, raw class names, supported categories,
+  detections, warnings and elapsed seconds. A detection preserves its `source_id`,
+  raw class ID/name, canonical category, confidence, and pixel-coordinate HBB.
+  Image coordinates use the upper-left origin, with x rightwards and y downwards.
+- `car`, `bus`, `truck`, `large-vehicle`, and `small-vehicle` map to the broad
+  `vehicle` category. `boat` maps to `ship`, `plane` to `airplane`,
+  `storage-tank` to `storagetank`, and `baseball-diamond` to `baseballfield`.
+  Known court/track labels retain their corresponding DIOR category. DOTA's
+  `helicopter` and `roundabout` remain explicit additional categories.
+  Other classes use `unmapped:<original class name>` and must not be discarded.
+  In particular, `soccer-ball-field` is not a golf course, and `swimming-pool`
+  has no trusted DIOR mapping.
+- Zero detections mean this invocation found no objects at its configured
+  threshold. They do not prove that the image contains no objects or that an
+  unsupported class is absent. Tool errors propagate to the runtime and must be
+  recorded as failures, never represented as successful observations.
+- Select follow-up tools from the question, known class coverage and prior
+  observations. Respect the runtime's round and retry limits. Repeated calls
+  require a concrete reason such as obtaining orientation, mask geometry or a
+  lower-threshold follow-up. The graph includes all retained observations after
+  deterministic cross-tool matching; the question must not silently erase
+  unrelated objects detected by a selected tool.
+- Python geometry computes coordinates, sizes, distances and geometric
+  relations. The LLM must not invent numerical attributes. A rotated box gives
+  a long-axis orientation modulo 180 degrees; it does not identify head/tail,
+  travel direction or semantic `same_heading` / `different_heading`. Mask or box
+  containment does not establish semantic `inside`. Leave these unsupported
+  attributes/relations unknown according to the graph schema.
+
+

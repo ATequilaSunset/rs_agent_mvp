@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "reviewer": "Codex AI visual review group C replacement round 3",
+  "created_at": "2026-11-25T09:50:20.992172+08:00",
+  "scope": "正式生成后重新实际查看15897原图、review.png、center_geometry.png三图；非沿用预览结论；未修改样本或运行LLM。",
+  "summary": {
+    "total": 1,
+    "pass": 1,
+    "reject": 0,
+    "uncertain": 0
+  },
+  "records": [
+    {
+      "image_id": "15897",
+      "sample_id": "dior-center-15897",
+      "replaces": "21002",
+      "status": "pass",
+      "accept_for_strict_set": true,
+      "question_at_review": {
+        "sample_id": "dior-center-15897",
+        "image": "samples/dior-center-15897/original.jpg",
+        "image_size": {
+          "width": 800,
+          "height": 800
+        },
+        "question": "找到最下方那辆车左侧最远的两座桥梁。",
+        "TEXT": "samples/dior-center-15897/TEXT.json",
+        "task_type": "directional_distance_top_k"
+      },
+      "reason": "原图中四座桥梁均可逐个定位：左下木桥o001、其右上窄木桥o002、中间斜道路桥o004及右侧道路桥o003。叠框图每框对应一座可见桥，没有把两桥合为一个，也未见其他明确可见的相关桥实例漏框。车辆亦可逐个对应标框，右下白车o005显著是最下方车辆，参照清楚。中心图显示左侧三桥中o001/o002距离536.634/450.381px，大于o004的321.368px，最远两座答案与视觉空间布局一致。",
+      "reference_check": {
+        "reference_id": "o005",
+        "reference_center_xy": [
+          654,
+          657
+        ],
+        "description": "最下方那辆车",
+        "clear_and_unique": true
+      },
+      "target_check": {
+        "category": "bridge",
+        "visible_annotated_instance_ids": [
+          "o001",
+          "o002",
+          "o003",
+          "o004"
+        ],
+        "no_obvious_missing_or_merged_relevant_instance": true,
+        "eligible_ids": [
+          "o001",
+          "o002",
+          "o004"
+        ],
+        "answer_ids": [
+          "o001",
+          "o002"
+        ]
+      },
+      "findings": [
+        {
+          "kind": "boundary_rule_note",
+          "certainty": "confirmed_by_center_plot",
+          "node_id": "o003",
+          "impact": "右侧道路桥中心x=663，参照中心x=654；中心相差9px，所以按单轴中心半平面它不在参照左侧。框有横向重叠不改变该判定；本题规则明确中心比较，未把框边缘或扇区作为依据。"
+        },
+        {
+          "kind": "non_bridge_structure_note",
+          "certainty": "visually_distinct_utility_or_bank_structure",
+          "approx_image_region_xyxy": [
+            0,
+            655,
+            94,
+            710
+          ],
+          "impact": "左下另有斜向细线沿岸结构，不具桥面且不连接两岸通行路径；未将其强作第五桥。与21002横贯河道且连通路径的疑点不同。"
+        }
+      ],
+      "inspected_images": [
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-15897/original.jpg",
+          "actually_viewed": true,
+          "sha256": "9be5338391a62c0feb771b4b64d83d3db0f5993bbb21e6d02aae84ea7292f455"
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-15897/review.png",
+          "actually_viewed": true,
+          "sha256": "c5977a86cd3e7b3a0032fdc68c5aa634101204af30ea7b3f90456608c2e8346a"
+        },
+        {
+          "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-15897/center_geometry.png",
+          "actually_viewed": true,
+          "sha256": "0260bacaaab3e3e808f22a9fcd68b19197f3ec88fe555e622ca42a6a343b1af5"
+        }
+      ]
+    }
+  ],
+  "limitations": "AI视觉核查确认本题相关实例清晰；不宣称对画面全部物类穷尽检出。"
+}
