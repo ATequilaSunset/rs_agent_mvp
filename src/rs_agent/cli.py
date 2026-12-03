@@ -29,6 +29,9 @@ def load_config(path):
         raise ValueError("Missing hbb configuration; see configs/default.yaml for LAE-DINO paths")
     for key in ["python", "repo_dir", "model_config", "checkpoint", "bert_dir", "vocabulary_file"]:
         config["hbb"][key] = str((ROOT / config["hbb"][key]).resolve())
+    if config.get("segmentation") is not None:
+        for key in ("python", "checkpoint", "bpe_path", "vocabulary_file"):
+            config["segmentation"][key] = str((ROOT / config["segmentation"][key]).resolve())
     return config
 
 
@@ -62,7 +65,8 @@ def environment(config=None):
 
 def tool_registry(config):
     from .tools import ToolRegistry
-    return ToolRegistry(config["weights_dir"], device=config["tool_device"], hbb=config["hbb"])
+    return ToolRegistry(config["weights_dir"], device=config["tool_device"], hbb=config["hbb"],
+                        segmentation=config.get("segmentation"))
 
 
 def write_report(run_dir, statuses):
@@ -85,9 +89,13 @@ def write_report(run_dir, statuses):
 
 def run(config, args):
     from .agent import run_sample
-    from .graph_io import load_system_template
     from .planner import Planner
-    inputs = load_inputs(config["dataset_dir"], args.split)
+    # Historical records remain verifiable, but new runs emit one graph schema.
+    config = dict(config)
+    if config.get("graph_mode", "spatial_v2") != "spatial_v2":
+        raise ValueError("New upstream runs require spatial_v2; use historical artifacts for legacy replay")
+    config["graph_mode"] = "spatial_v2"
+    inputs = load_inputs(config["dataset_dir"], args.split, allow_prepared_fields=True)
     requested_count = len(inputs)
     if args.limit is not None:
         if args.limit < 1:
@@ -100,13 +108,12 @@ def run(config, args):
     if run_dir.exists() and any(run_dir.iterdir()):
         raise FileExistsError(f"Run directory already exists: {run_dir}; choose a new --run-id")
     run_dir.mkdir(parents=True, exist_ok=True)
-    spatial = config.get("graph_mode") == "spatial_v2"
     resolved = {**config, "split": args.split, "limit": args.limit, "requested_count": requested_count,
                 "input_ids": [s["sample_id"] for s in inputs],
                 "input_sha256": sha256(Path(config["dataset_dir"]) / "inputs.jsonl"),
                 "skill_sha256": sha256(config["skill_path"]),
                 "planner_prompt_sha256": sha256(config["planner_prompt"]),
-                "reference_sha256": None if spatial else sha256(config["reference_graph"])}
+                "reference_sha256": None}
     save_json(run_dir / "run_config.json", resolved)
     save_json(run_dir / "environment.json", environment(config))
     with tool_registry(config) as registry:
@@ -114,11 +121,7 @@ def run(config, args):
         save_json(run_dir / "tool_capabilities.json", capabilities)
         planner = Planner(config["planner"])
         planner.client.models.list()
-        if spatial:
-            from .spatial_graph import SYSTEM_TEMPLATE
-            system_template = SYSTEM_TEMPLATE
-        else:
-            system_template = load_system_template(config["reference_graph"])
+        from .spatial_graph import SYSTEM_TEMPLATE as system_template
         prompt = Path(config["planner_prompt"]).read_text() + "\n\n工具skill说明：\n" + Path(config["skill_path"]).read_text()
         records, statuses, measurements = [], [], []
         started = time.monotonic()
@@ -153,7 +156,16 @@ def check_tools(config, args):
         selected = inputs[:3]
         statuses = []
         for name, sample in zip(capabilities, selected):
-            observation = registry.call(name, sample["image"], {}, output / name)
+            arguments = {}
+            if name == "segment_objects" and capabilities[name].get("backend") == "sam3":
+                hbb = registry.call("hbb_detect", sample["image"], {}, output / name / "hbb")
+                save_json(output / name / "hbb" / "observation.json", hbb)
+                categories = sorted({d["category"] for d in hbb["detections"]}
+                                    & set(capabilities[name]["supported_categories"]))
+                if not categories:
+                    raise ValueError("SAM3 tool check has no supported HBB boxes on the selected image")
+                arguments = {"categories": categories}
+            observation = registry.call(name, sample["image"], arguments, output / name)
             save_json(output / name / "observation.json", observation)
             entry = {"tool": name, "backend": observation["backend"], "sample_id": sample["sample_id"],
                      "status": observation["status"], "detections": len(observation["detections"]),
@@ -173,8 +185,13 @@ def main():
     parser.add_argument("--run-id")
     parser.add_argument("--run-dir")
     parser.add_argument("--output-dir", default=str(ROOT / "output/tool_checks"))
+    parser.add_argument("--dataset-dir", help="Override the input directory for run/validate")
     args = parser.parse_args()
     config = load_config(args.config)
+    if args.dataset_dir:
+        if args.command not in {"run", "validate"}:
+            parser.error("--dataset-dir is only valid for run/validate")
+        config["dataset_dir"] = str(Path(args.dataset_dir).expanduser().resolve(strict=True))
     # Bind tools before importing torch or Ultralytics; planner uses its own process.
     os.environ.setdefault("CUDA_VISIBLE_DEVICES", config["physical_tool_gpu"])
     os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / ".cache/ultralytics"))

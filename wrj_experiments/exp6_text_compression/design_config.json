@@ -1,0 +1,35 @@
+{
+  "experiment_id": "exp6_text_compression",
+  "implementation_status": "planned",
+  "runnable": false,
+  "comparison": "exp5_relation_types",
+  "extends": "Exp5: adaptive landmark target category and relation types projection",
+  "dataset": "dataset/DIOR_center_relative_50/full_graphs.jsonl",
+  "results_root": "wrj_results/exp6_text_compression",
+  "routing": {
+    "max_nodes": 15,
+    "max_edges": 200,
+    "context_check": true,
+    "small_graph": "full_graph_direct",
+    "large_graph": "Exp5 projection then relation representation compression"
+  },
+  "stage1_input": ["query", "TEXT.E"],
+  "stage1_fields": ["status", "landmark_ids", "target_category", "relation_types"],
+  "compression": {
+    "scope": "stage2 V representation only",
+    "preserve_all_E": true,
+    "preserve_evidence_scope": true,
+    "layout": "landmark ID once, candidate-relative direction and measured distance records",
+    "merge_only_verified_inverse_or_symmetric_edges": true,
+    "preserve_values_precision_and_missing_edge_semantics": true,
+    "roundtrip_required": true,
+    "fallback": "original Exp5 relation edge representation",
+    "rank_or_select_answers": false
+  },
+  "no_landmark_policy": "defer",
+  "stage2_output": "target_ids JSON, null on insufficient evidence",
+  "evaluation": {
+    "gold_policy": "offline only after all inference is terminal",
+    "metrics": ["semantic_roundtrip_test", "target_set_exact_accuracy", "landmark_exact_accuracy", "fallback_rate", "total_input_tokens_both_stages", "prompt_token_reduction", "inference_time"]
+  }
+}

@@ -35,9 +35,11 @@ def observation(detections):
 
 
 def graph(detections=None):
+    # Retain the positive-threshold fixtures to exercise historical graph
+    # replay and the downstream uncertainty handling independently of exp3.
     if detections is None:
         detections = [detection(0, 179), detection(1, 1), detection(2, 45, "vehicle", 20, 20)]
-    return build_spatial_graph(obb_nodes([observation(detections)]))
+    return build_spatial_graph(obb_nodes([observation(detections)]), policy={"min_axis_aspect_ratio": 1.5})
 
 
 def response(value=True, angle=2, ids=None, relation="parallel", finish="stop"):
@@ -48,6 +50,32 @@ def response(value=True, angle=2, ids=None, relation="parallel", finish="stop"):
 
 
 class SpatialGeometryTests(unittest.TestCase):
+    def test_default_config_and_new_cli_use_the_same_graph_contract(self):
+        from rs_agent.cli import ROOT, load_config, run
+        default = load_config(ROOT / "configs/default.yaml")
+        spatial = load_config(ROOT / "configs/spatial_v2.yaml")
+        self.assertEqual(default["graph_mode"], spatial["graph_mode"])
+        self.assertEqual(default["graph_mode"], "spatial_v2")
+        self.assertEqual(default["spatial_policy"], spatial["spatial_policy"])
+        with self.assertRaisesRegex(ValueError, "require spatial_v2"):
+            run({"graph_mode": "legacy"}, None)
+
+    def test_zero_aspect_ratio_threshold_accepts_every_valid_obb_axis(self):
+        square = detection(0, 0, major=20, minor=20)
+        square["axis_orientation_ambiguous"] = True
+        near_square = detection(1, 8, major=28, minor=20)
+        elongated = detection(2, 30, "vehicle")
+        nodes = obb_nodes([observation([square, near_square, elongated])])
+        data = build_spatial_graph(nodes)
+        self.assertEqual(data["metadata"]["policy"]["min_axis_aspect_ratio"], 0)
+        self.assertEqual([n["attributes"]["axis_status"] for n in data["E"]], ["valid"] * 3)
+        self.assertTrue(data["E"][0]["attributes"]["tool_axis_ambiguous"])
+        self.assertEqual(len([e for e in data["V"] if e["relation"] == "axis_angle_difference"]), 3)
+        validate_spatial_graph(data)
+        # A positive threshold still supports the original conservative policy.
+        old = build_spatial_graph(nodes, policy={"min_axis_aspect_ratio": 1.5})
+        self.assertEqual([n["attributes"]["axis_status"] for n in old["E"]], ["ambiguous", "ambiguous", "valid"])
+
     def test_wraparound_and_undirected_axis(self):
         self.assertEqual(axis_difference(179, 1), 2)
         self.assertEqual(axis_difference(0, 90), 90)

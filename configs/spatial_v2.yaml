@@ -1,7 +1,22 @@
+# Unified spatial_v2 profile: DIOR 20 categories + river_corridor.
+# Requestable categories do not guarantee detection or complete mask coverage.
 dataset_dir: dataset/DIOR_650
 gold_root: /data/lz/DIOR/samples_650/gold_category/test
 images_root: /data/lz/DIOR/samples_650/images_category/test
 weights_dir: /data/lz/models/yolo26
+segmentation:
+  backend: sam3
+  requires_hbb: true
+  python: /data/wgq/anaconda3/envs/rs_agent/bin/python
+  checkpoint: /data/lz/models/sam3/sam3.pt
+  bpe_path: /data/lz/pythonProjects/sam3/assets/bpe_simple_vocab_16e6.txt.gz
+  vocabulary_file: configs/sam3_dior20_river.json
+  confidence_threshold: 0.5
+  mask_threshold: 0.5
+  resolution: 1008
+  seed: 0
+  startup_timeout_seconds: 180
+  inference_timeout_seconds: 180
 hbb:
   backend: lae_dino
   python: /data/wgq/anaconda3/envs/lae/bin/python
@@ -9,7 +24,7 @@ hbb:
   model_config: /data/lz/pythonProjects/LAE-DINO/mmdetection_lae/configs/lae_dino/lae_dino_swin-t_pretrain_LAE-1M.py
   checkpoint: /data/lz/pythonProjects/LAE-DINO/weights/lae_dino_swint_lae1m-28ca3a15.pth
   bert_dir: /data/lz/pythonProjects/LAE-DINO/weights/bert-base-uncased
-  vocabulary_file: configs/lae_dino_dior20.json
+  vocabulary_file: configs/lae_dino_dior20_river.json
   startup_timeout_seconds: 120
   inference_timeout_seconds: 120
 reference_graph: output/full.jsonl
@@ -28,14 +43,17 @@ planner:
   max_tokens: 512
   timeout_seconds: 120
 max_rounds: 8
-max_tool_calls: 1
+max_tool_calls: 3
+stop_on_error: true
 tool_timeout_seconds: 300
 sample_timeout_seconds: 600
 fusion_iou_threshold: 0.5
 
-# Planner chooses the tool; this graph profile consumes OBB measurements only.
+# Planner chooses HBB, OBB, HBB -> SAM3, or all three when needed.
+# No automatic tool selection; latest observations are associated by category and IoU.
 graph_mode: spatial_v2
+spatial_graph_revision: multi_measurement_center_v1
 spatial_policy:
-  min_axis_aspect_ratio: 1.5
+  min_axis_aspect_ratio: 0
   parallel_tolerance_deg: 10.0
   perpendicular_tolerance_deg: 10.0

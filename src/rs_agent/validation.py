@@ -118,7 +118,7 @@ def _observation_path(run_dir, reference):
     return resolved
 
 
-def _check_trace(trace, sample, run_dir, errors, warnings, counts, tool_usage):
+def _check_trace(trace, sample, run_dir, errors, warnings, counts, tool_usage, requires_hbb=False):
     sample_id = sample["sample_id"]
     prefix = f"{sample_id}: "
     evidence = set()
@@ -179,6 +179,7 @@ def _check_trace(trace, sample, run_dir, errors, warnings, counts, tool_usage):
     executed = []
     successful_calls = 0
     final_action = None
+    hbb_reference = None
     for number, round_record in enumerate(rounds, 1):
         label = prefix + f"round {number}: "
         if not isinstance(round_record, dict):
@@ -206,6 +207,8 @@ def _check_trace(trace, sample, run_dir, errors, warnings, counts, tool_usage):
         if response_action != action or not isinstance(action, dict):
             errors.append(label + "recorded action differs from the actual planner response")
             continue
+        if action.get("action") == "call_tool" and action.get("name") == "hbb_detect":
+            hbb_reference = None
         if round_record.get("error"):
             warnings.append(label + "rejected action/tool error was recorded: " + str(round_record["error"]))
             continue
@@ -223,7 +226,35 @@ def _check_trace(trace, sample, run_dir, errors, warnings, counts, tool_usage):
             if action.get("name") != observation.get("tool"):
                 errors.append(label + "action tool differs from its observation")
                 continue
+            if action["name"] == "segment_objects" and (requires_hbb or "resolved_arguments" in round_record):
+                try:
+                    from .sam3_backend import (SAM3_PLANNER_CONTRACT, latest_hbb_observation,
+                                               resolve_planner_sam3_arguments, resolve_sam3_arguments)
+                    prior = [observations[hbb_reference]] if hbb_reference is not None else []
+                    latest_hbb_observation(prior)
+                    if round_record.get("hbb_observation_file") != hbb_reference:
+                        raise ValueError("segmentation does not reference the preceding HBB observation")
+                    if observation.get("backend") == "sam3":
+                        contract = trace.get("sam3_planner_contract")
+                        if contract == SAM3_PLANNER_CONTRACT:
+                            ignored = ["box_prompts"] if "box_prompts" in action["arguments"] else []
+                            if round_record.get("ignored_planner_arguments", []) != ignored:
+                                raise ValueError("ignored Planner arguments do not match its actual action")
+                            expected = resolve_planner_sam3_arguments(action["arguments"], prior)
+                        elif contract is None:  # Historical traces used the strict explicit-box contract.
+                            if "ignored_planner_arguments" in round_record:
+                                raise ValueError("legacy trace cannot ignore Planner arguments")
+                            expected = resolve_sam3_arguments(action["arguments"], prior)
+                        else:
+                            raise ValueError("unknown SAM3 Planner contract")
+                        if (round_record.get("resolved_arguments") != expected
+                                or observation.get("parameters") != expected):
+                            raise ValueError("segmentation arguments differ from all source HBB boxes")
+                except (KeyError, TypeError, ValueError) as error:
+                    errors.append(label + f"invalid HBB-to-segmentation dependency: {error}")
             if observation.get("status") == "ok":
+                if action["name"] == "hbb_detect":
+                    hbb_reference = reference
                 successful_calls += 1
                 counts["tool_calls"] += 1
                 tool_usage[action["name"]] += 1
@@ -262,7 +293,8 @@ def validate_run(run_dir, dataset_dir, reference_path) -> dict[str, Any]:
             errors.append("run_config.json requires split=all or smoke")
         else:
             try:
-                available = load_inputs(dataset_dir, split=split)
+                available = load_inputs(dataset_dir, split=split,
+                                        allow_prepared_fields=config.get("graph_mode") == "spatial_v2")
                 inputs = {sample["sample_id"]: sample for sample in available}
                 requested = [sample["sample_id"] for sample in available]
                 limit = config.get("limit")
@@ -308,7 +340,8 @@ def validate_run(run_dir, dataset_dir, reference_path) -> dict[str, Any]:
             continue
         sample = inputs[sample_id]
         trace = _read_json(run_dir / "traces" / f"{sample_id}.json", errors)
-        evidence = _check_trace(trace, sample, run_dir, errors, warnings, counts, tool_usage)
+        evidence = _check_trace(trace, sample, run_dir, errors, warnings, counts, tool_usage,
+                                requires_hbb=config.get("segmentation", {}).get("requires_hbb", False))
         status = statuses.get(sample_id)
         if status is not None:
             if status.get("execution_status") == "completed":
@@ -361,17 +394,38 @@ def validate_run(run_dir, dataset_dir, reference_path) -> dict[str, Any]:
                     consumed.add(signature)
                     if detection["category"] != node.get("category"):
                         raise ValueError("node category differs from source detection")
-                primary = min(measurements, key=lambda measurement: _PRIORITY[measurement["tool"]])
+                primary = (max if spatial else min)(measurements, key=lambda measurement: _PRIORITY[measurement["tool"]])
                 if node.get("bbox") != primary["detection"]["bbox"]:
                     raise ValueError("node bbox differs from its priority source measurement")
             if spatial:
-                from .spatial_graph import obb_nodes, build_spatial_graph
+                from .spatial_graph import (GRAPH_REVISION, spatial_nodes, spatial_observations, build_spatial_graph,
+                                            rebuild_historical_spatial_graph)
                 observations = [_read_json(_observation_path(run_dir, ref), errors)
                                 for ref in trace.get("observations", [])]
-                expected_nodes = obb_nodes([o for o in observations if isinstance(o, dict)])
+                observations = [o for o in observations if isinstance(o, dict)]
+                historical = ("measurement_sources" not in graph["metadata"]
+                              and config.get("spatial_graph_revision") is None)
+                if historical:
+                    # Old spatial_v2 artifacts used only the last specialized
+                    # observation, with box-boundary directions. Do not rewrite them.
+                    selected = next((o for o in reversed(observations) if o.get("status") == "ok"
+                                     and o.get("tool") in {"obb_detect", "segment_objects"}), None)
+                    expected_nodes = spatial_nodes([selected] if selected is not None else [])
+                    expected_graph = rebuild_historical_spatial_graph(
+                        expected_nodes, policy=config.get("spatial_policy"),
+                        measurement_source=selected["tool"] if selected else "obb_detect",
+                        image_size=sample["image_size"])
+                else:
+                    if graph["metadata"].get("graph_revision") != GRAPH_REVISION:
+                        raise ValueError("Unexpected spatial graph revision")
+                    selected = spatial_observations(observations)
+                    threshold = config.get("fusion_iou_threshold", 0.5)
+                    expected_nodes = spatial_nodes(selected, threshold)
+                    expected_graph = build_spatial_graph(expected_nodes, policy=config.get("spatial_policy"),
+                                                         measurement_sources=[o["tool"] for o in selected],
+                                                         image_size=sample["image_size"], iou_threshold=threshold)
                 if nodes != expected_nodes:
-                    raise ValueError("spatial_v2 must retain every detection from the latest OBB observation without cross-tool fusion")
-                expected_graph = build_spatial_graph(nodes, policy=config.get("spatial_policy"))
+                    raise ValueError("spatial_v2 must retain every required source detection in deterministic associations")
                 if graph != expected_graph:
                     raise ValueError("spatial_v2 graph differs from full deterministic observation recomputation")
             else:

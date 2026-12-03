@@ -1,8 +1,9 @@
-"""LAE-DINO HBB and YOLO OBB/segmentation with a common observation contract."""
+"""LAE-DINO HBB, YOLO OBB and selectable SAM3/YOLO instance segmentation."""
 
 from __future__ import annotations
 
 import hashlib
+import copy
 import math
 import os
 import time
@@ -67,13 +68,21 @@ def _bbox(values: Any, width: int, height: int) -> list[float]:
 class ToolRegistry:
     """Keep HBB in its own LAE environment; load YOLO metadata on CPU."""
 
-    def __init__(self, weights_dir: str | Path, device: str = "0", hbb: dict | None = None) -> None:
+    def __init__(self, weights_dir: str | Path, device: str = "0", hbb: dict | None = None,
+                 segmentation: dict | None = None) -> None:
         self.weights_dir = Path(weights_dir).expanduser().resolve()
         self.device = str(device)
         self._models: dict[str, Any] = {}
         self._capabilities: dict[str, dict[str, Any]] = {}
         self._hbb = LaeDinoBackend(hbb, device=self.device)
-        for spec in TOOL_SPECS.values():
+        self._hbb_observation = self._hbb_image = self._hbb_image_sha256 = None
+        self._segmentation = None
+        if segmentation is not None:
+            from .sam3_backend import Sam3Backend
+            self._segmentation = Sam3Backend(segmentation, device=self.device)
+        for name, spec in TOOL_SPECS.items():
+            if name == "segment_objects" and self._segmentation is not None:
+                continue
             if spec["backend"] != "ultralytics":
                 continue
             path = self.weights_dir / str(spec["filename"])
@@ -132,12 +141,19 @@ class ToolRegistry:
         for name in TOOL_SPECS:
             if name == "hbb_detect":
                 self._capabilities[name] = self._hbb.capabilities()
+            elif name == "segment_objects" and self._segmentation is not None:
+                self._capabilities[name] = self._segmentation.capabilities()
             else:
                 self._load(name)
         return copy.deepcopy(self._capabilities)
 
     def close(self):
-        self._hbb.close()
+        self._hbb_observation = self._hbb_image = self._hbb_image_sha256 = None
+        try:
+            self._hbb.close()
+        finally:
+            if self._segmentation is not None:
+                self._segmentation.close()
 
     def __enter__(self):
         return self
@@ -150,7 +166,11 @@ class ToolRegistry:
         """Run one real prediction. Errors propagate to the agent's trace layer."""
         if name not in TOOL_SPECS:
             raise ValueError(f"Unknown tool {name!r}; allowed: {list(TOOL_SPECS)}")
-        params = _parameters(name, arguments)
+        if name == "hbb_detect":
+            # A new HBB attempt invalidates older guidance even if it fails.
+            self._hbb_observation = self._hbb_image = self._hbb_image_sha256 = None
+        sam3 = name == "segment_objects" and self._segmentation is not None
+        params = None if sam3 else _parameters(name, arguments)
         image = Path(image_path).expanduser().resolve()
         if not image.is_file():
             raise FileNotFoundError(f"Input image missing: {image}")
@@ -161,7 +181,27 @@ class ToolRegistry:
         if width <= 0 or height <= 0:
             raise ValueError(f"Invalid image dimensions: {width} x {height}")
         if name == "hbb_detect":
-            return self._hbb.call(image, width, height, params, artifact_dir)
+            digest = _sha256(image)
+            observation = self._hbb.call(image, width, height, params, artifact_dir)
+            if observation.get("status") == "ok":
+                if _sha256(image) != digest:
+                    raise RuntimeError("Source image changed during HBB inference; discard its guidance")
+                self._hbb_observation = copy.deepcopy(observation)
+                self._hbb_image, self._hbb_image_sha256 = image, digest
+            return observation
+        if sam3:
+            from .sam3_backend import resolve_sam3_arguments
+            if self._hbb_observation is None or self._hbb_image != image:
+                raise ValueError("segment_objects requires a preceding successful hbb_detect call on the same image")
+            if _sha256(image) != self._hbb_image_sha256:
+                raise ValueError("Source image changed after hbb_detect; run HBB again before segmentation")
+            params = self._segmentation.parameters(resolve_sam3_arguments(arguments, [self._hbb_observation]))
+            observation = self._segmentation.call(image, width, height, params, artifact_dir)
+            observation["hbb_guidance"] = {"source_tool": "hbb_detect", "image": str(image),
+                "image_sha256": self._hbb_image_sha256,
+                "model_sha256": self._hbb_observation.get("model_sha256"),
+                "source_ids": [box["source_id"] for box in params["box_prompts"]]}
+            return observation
         import numpy as np
         started = time.perf_counter()
         model = self._load(name)

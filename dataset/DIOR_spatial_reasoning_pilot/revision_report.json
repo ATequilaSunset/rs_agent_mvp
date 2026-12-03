@@ -28,7 +28,12 @@
   "user_question_text_preserved_except_explicitly_confirmed_corrections": true,
   "confirmed_question_corrections": {
     "SR02": "面积较大的储罐中心位于另一座储罐的哪个方向？",
-    "SR13": "找到距离篮球场最近的一辆车。"
+    "SR13": "找到距离篮球场最近的一辆车。",
+    "SR15": "找出图中最大的一艘船。",
+    "SR16": "找到与图中最右侧那艘船朝向一致的船",
+    "SR27": "找到最右侧那艘船上方、中心距离它最近的两辆车，按从近到远输出边界框。",
+    "SR28": "长轴与最右侧那艘船平行、且中心位于它下方的车辆有几辆？",
+    "SR26": "最左侧的风车右上方的风车有多少个"
   },
   "mask_count_before": 37,
   "mask_count_after": 25,
@@ -118,10 +123,13 @@
   ],
   "all_original_images_and_XMLs_unchanged": true,
   "semantic_interpretations": {
-    "SR16": "朝向一致按既有协议解释为无头尾的长轴平行；左上角船同时是最左和最上实例。",
+    "SR16": "朝向一致按既有协议解释为无头尾的长轴平行；参照船按中心 x 最大值定位。",
     "SR17": "以四个篮球场经验证的一致长轴为参考，不任意选取某一个。",
     "SR22": "其指最上方飞机；比较目标从原先最下方飞机改为最上方飞机。",
-    "SR30": "区域之外沿用完整物体在外的口径，即掩码与完整区域相离，不改为仅中心在外。"
+    "SR30": "区域之外沿用完整物体在外的口径，即掩码与完整区域相离，不改为仅中心在外。",
+    "SR27": "参照船按中心 x 最大值定位，车辆仍以参照中心的上方筛选并按中心距离从近到远排序。",
+    "SR28": "参照船按中心 x 最大值定位，车辆仍以参照中心的下方筛选并判断无向长轴平行。",
+    "SR26": "风车沿用 windmill 类别；以中心 x 最小的风车为参照，统计中心在其右上方的其他风车。"
   },
   "geometry_evidence_policies": {
     "SR07": "横跨 uses bank-to-bank bridge-centerline crossing, not partial overlap alone; masks still required.",
@@ -137,7 +145,7 @@
     "direction": 18,
     "overlap": 3,
     "orientation": 6,
-    "distance": 12,
+    "distance": 11,
     "containment": 1,
     "disjoint": 1
   },
@@ -472,8 +480,8 @@
         "requires_masks"
       ],
       "user_review_question": "找出图中最小的一艘船。",
-      "synchronized_question": "找出图中最小的一艘船。",
-      "question_text_change_explicitly_confirmed": false,
+      "synchronized_question": "找出图中最大的一艘船。",
+      "question_text_change_explicitly_confirmed": true,
       "old_branches": [
         "semantic",
         "position",
@@ -507,8 +515,8 @@
         "requires_masks"
       ],
       "user_review_question": "找到与图中左上角那艘船朝向一致的船",
-      "synchronized_question": "找到与图中左上角那艘船朝向一致的船",
-      "question_text_change_explicitly_confirmed": false,
+      "synchronized_question": "找到与图中最右侧那艘船朝向一致的船",
+      "question_text_change_explicitly_confirmed": true,
       "old_branches": [
         "semantic",
         "position",
@@ -749,11 +757,40 @@
     {
       "task_id": "SR26",
       "changed_fields": [
-        "question"
+        "question",
+        "branches",
+        "answer_kind"
       ],
       "user_review_question": "中心距离最左侧风力发电机最近的另一台风力发电机，中心位于最右侧风力发电机的哪个方向？",
-      "synchronized_question": "中心距离最左侧风力发电机最近的另一台风力发电机，中心位于最右侧风力发电机的哪个方向？",
-      "question_text_change_explicitly_confirmed": false,
+      "synchronized_question": "最左侧的风车右上方的风车有多少个",
+      "question_text_change_explicitly_confirmed": true,
+      "old_branches": [
+        "semantic",
+        "position",
+        "distance",
+        "direction"
+      ],
+      "new_branches": [
+        "semantic",
+        "position",
+        "direction"
+      ],
+      "old_answer_kind": "direction",
+      "new_answer_kind": "count",
+      "old_answer_status": "computed_draft_pending_review",
+      "new_answer_status": "computed_draft_pending_review",
+      "expression_changed": true,
+      "old_required_masks": [],
+      "new_required_masks": []
+    },
+    {
+      "task_id": "SR27",
+      "changed_fields": [
+        "question"
+      ],
+      "user_review_question": "找到最上方那艘船上方、中心距离它最近的两辆车，按从近到远输出边界框。",
+      "synchronized_question": "找到最右侧那艘船上方、中心距离它最近的两辆车，按从近到远输出边界框。",
+      "question_text_change_explicitly_confirmed": true,
       "old_branches": [
         "semantic",
         "position",
@@ -766,8 +803,36 @@
         "distance",
         "direction"
       ],
-      "old_answer_kind": "direction",
-      "new_answer_kind": "direction",
+      "old_answer_kind": "ordered_bboxes",
+      "new_answer_kind": "ordered_bboxes",
+      "old_answer_status": "computed_draft_pending_review",
+      "new_answer_status": "computed_draft_pending_review",
+      "expression_changed": true,
+      "old_required_masks": [],
+      "new_required_masks": []
+    },
+    {
+      "task_id": "SR28",
+      "changed_fields": [
+        "question"
+      ],
+      "user_review_question": "长轴与最上方那艘船平行、且中心位于它下方的车辆有几辆？",
+      "synchronized_question": "长轴与最右侧那艘船平行、且中心位于它下方的车辆有几辆？",
+      "question_text_change_explicitly_confirmed": true,
+      "old_branches": [
+        "semantic",
+        "position",
+        "direction",
+        "orientation"
+      ],
+      "new_branches": [
+        "semantic",
+        "position",
+        "direction",
+        "orientation"
+      ],
+      "old_answer_kind": "count",
+      "new_answer_kind": "count",
       "old_answer_status": "computed_draft_pending_review",
       "new_answer_status": "computed_draft_pending_review",
       "expression_changed": true,

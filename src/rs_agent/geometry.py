@@ -55,12 +55,14 @@ def _detection_key(detection):
     )
 
 
-def fuse_observations(observations: list[dict], iou_threshold=0.5) -> list[dict]:
+def fuse_observations(observations: list[dict], iou_threshold=0.5, *, prefer_latest_geometry=False) -> list[dict]:
     """Associate equal canonical categories across tools, one object per tool.
 
     Tools are processed in HBB, OBB, segmentation order. Each new tool's matches
     are assigned by descending IoU, with deterministic ties. A cluster's box is
-    always the highest-priority measurement; matches never average its geometry.
+    uses the first (legacy HBB-first) measurement by default. The spatial_v2
+    caller requests the latest, more specific geometry (mask > OBB > HBB).
+    Matches never average coordinates.
     ``measurements`` retains ``{tool, detection}`` with an unmodified deep copy of
     every source detection. Separate detections from one tool are never fused.
     """
@@ -106,6 +108,8 @@ def fuse_observations(observations: list[dict], iou_threshold=0.5) -> list[dict]
             cluster = clusters[cluster_index]
             cluster["measurements"].append({"tool": original_tool, "detection": detection})
             cluster["tools"].add(tool)
+            if prefer_latest_geometry:
+                cluster["bbox"] = list(detection["bbox"])
             matched_detections.add(detection_index)
             matched_clusters.add(cluster_index)
         for detection_index, (detection, original_tool) in enumerate(detections):
@@ -126,13 +130,15 @@ def fuse_observations(observations: list[dict], iou_threshold=0.5) -> list[dict]
     ]
 
 
-def build_edges(nodes: list[dict]) -> list[list]:
+def build_edges(nodes: list[dict], *, direction_mode="box") -> list[list]:
     """Compute all ordered-pair directional and distance facts; no semantics.
 
-    A directional fact requires the subject *center* to lie strictly outside the
-    reference *boundary*. Center-to-box distance is directed and may be zero.
+    Legacy direction compares the subject center to the reference boundary;
+    center mode compares both centers. Center-to-box distance is directed and may be zero.
     No inside, heading, or implicit inverse-direction facts are manufactured.
     """
+    if direction_mode not in {"box", "center"}:
+        raise ValueError("Unknown direction geometry")
     boxes = {}
     for node in nodes:
         node_id = node.get("id")
@@ -146,13 +152,14 @@ def build_edges(nodes: list[dict]) -> list[list]:
             if subject == reference:
                 continue
             box = boxes[reference]
+            rx, ry = _center(box)
+            left, top, right, bottom = (rx, ry, rx, ry) if direction_mode == "center" else box
             for relation, applies in (
-                ("left", cx < box[0]), ("right", cx > box[2]),
-                ("above", cy < box[1]), ("below", cy > box[3]),
+                ("left", cx < left), ("right", cx > right),
+                ("above", cy < top), ("below", cy > bottom),
             ):
                 if applies:
                     edges.append([subject, relation, reference])
-            rx, ry = _center(box)
             edges.append([subject, "dist_center_px", reference, round(math.hypot(cx - rx, cy - ry), 6)])
             dx = max(box[0] - cx, 0, cx - box[2])
             dy = max(box[1] - cy, 0, cy - box[3])

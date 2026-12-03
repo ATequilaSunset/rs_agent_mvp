@@ -268,7 +268,7 @@ def prepare_dataset(
     return manifest
 
 
-def load_inputs(dataset_dir: str | Path, split: str = "all") -> list[dict[str, Any]]:
+def load_inputs(dataset_dir: str | Path, split: str = "all", *, allow_prepared_fields=False) -> list[dict[str, Any]]:
     """Read only inputs and, for smoke, the ID list; never open GT or manifest."""
     if split not in ("all", "smoke"):
         raise ValueError(f"Unsupported split: {split!r}")
@@ -280,8 +280,12 @@ def load_inputs(dataset_dir: str | Path, split: str = "all") -> list[dict[str, A
             if not line.strip():
                 continue
             row = json.loads(line)
-            if not isinstance(row, dict) or set(row) != _INPUT_KEYS:
+            allowed = _INPUT_KEYS | ({"TEXT", "task_type"} if allow_prepared_fields else set())
+            if not isinstance(row, dict) or not _INPUT_KEYS <= set(row) or set(row) - allowed:
                 raise ValueError(f"Unexpected runtime input keys at line {line_number}")
+            # Prepared graph paths and task labels are routing/evaluation metadata,
+            # not inference evidence. Never read them or send them to the Planner.
+            row = {key: value for key, value in row.items() if key in _INPUT_KEYS}
             sample_id = row["sample_id"]
             if not isinstance(sample_id, str) or not sample_id or sample_id in seen_ids:
                 raise ValueError(f"Invalid or duplicate sample_id at line {line_number}")

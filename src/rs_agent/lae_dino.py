@@ -56,7 +56,8 @@ def normalize_predictions(raw, classes, width, height, conf, max_det):
 class JsonLineWorker:
     """Bounded JSONL transport with logs on stderr and explicit process cleanup."""
 
-    def __init__(self, command, cwd, env, log_path):
+    def __init__(self, command, cwd, env, log_path, label="LAE-DINO"):
+        self.label = label
         self.log_path = Path(log_path)
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
         self._log = self.log_path.open("ab")
@@ -85,22 +86,22 @@ class JsonLineWorker:
                 while b"\n" not in self._buffer:
                     remaining = deadline - time.monotonic()
                     if remaining <= 0 or not selector.select(remaining):
-                        raise TimeoutError(f"LAE-DINO worker {action} exceeded {timeout}s")
+                        raise TimeoutError(f"{self.label} worker {action} exceeded {timeout}s")
                     chunk = os.read(self._process.stdout.fileno(), 65536)
                     if not chunk:
-                        raise RuntimeError(f"LAE-DINO worker exited during {action}; see {self.log_path}")
+                        raise RuntimeError(f"{self.label} worker exited during {action}; see {self.log_path}")
                     self._buffer += chunk
                     if len(self._buffer) > 4 * 1024 * 1024:
-                        raise RuntimeError("LAE-DINO worker response exceeds the protocol limit")
+                        raise RuntimeError(f"{self.label} worker response exceeds the protocol limit")
             line, self._buffer = self._buffer.split(b"\n", 1)
             response = json.loads(line)
             if not isinstance(response, dict) or response.get("id") != request_id:
-                raise RuntimeError("LAE-DINO worker returned a mismatched response")
+                raise RuntimeError(f"{self.label} worker returned a mismatched response")
             if response.get("status") != "ok":
-                raise RuntimeError(f"LAE-DINO worker: {response.get('error', 'invalid response')}; see {self.log_path}")
+                raise RuntimeError(f"{self.label} worker: {response.get('error', 'invalid response')}; see {self.log_path}")
             result = response.get("result")
             if not isinstance(result, dict):
-                raise RuntimeError("LAE-DINO worker result must be an object")
+                raise RuntimeError(f"{self.label} worker result must be an object")
             return result
         except BaseException:
             # Includes the enclosing agent's SIGALRM: timed-out workers must not

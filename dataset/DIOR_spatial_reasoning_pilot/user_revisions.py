@@ -17,6 +17,7 @@ def apply_user_revisions(base_plans, root):
     by_id = {plan['task_id']: copy.deepcopy(plan) for plan in base_plans}
     track, basketball = unique('groundtrackfield'), unique('basketballcourt')
     top_plane = extreme('airplane', 'top')
+    right_ship = extreme('ship', 'right')
     river = unique(direction(cat('river_corridor'), unique('dam'), 'above'))
     overrides = {
         'SR03': (bboxes(direction(cat('expresswayservicearea'), unique('overpass'), 'right+above')), 'bboxes'),
@@ -27,12 +28,14 @@ def apply_user_revisions(base_plans, root):
         'SR12': (bboxes(largest(direction(cat('baseballfield'), track, 'left+above'))), 'bboxes'),
         'SR13': (bboxes(ranked(cat('vehicle'), track)), 'bboxes'),
         'SR14': (bboxes(parallel(cat('vehicle'), op('extreme_axis_reference', items=cat('tenniscourt'), comparison_category='vehicle'))), 'bboxes'),
-        'SR15': (bboxes(op('rank_area', items=cat('ship'), rank='smallest')), 'bboxes'),
-        'SR16': (bboxes(parallel(cat('ship'), op('corner_extreme', items=cat('ship')))), 'bboxes'),
+        'SR15': (bboxes(op('rank_area', items=cat('ship'), rank='largest')), 'bboxes'),
+        'SR16': (bboxes(parallel(cat('ship'), right_ship)), 'bboxes'),
         'SR17': (bboxes(parallel(cat('vehicle'), op('common_axis', items=cat('basketballcourt')))), 'bboxes'),
         'SR18': (count(direction(cat('basketballcourt'), extreme('vehicle', 'bottom'), 'right+above')), 'count'),
         'SR22': (op('relative_direction', subject=unique(ranked(cat('airplane'), top_plane)), reference=top_plane), 'direction'),
-        'SR26': (op('relative_direction', subject=unique(ranked(cat('windmill'), extreme('windmill', 'left'))), reference=extreme('windmill', 'right')), 'direction'),
+        'SR26': (count(direction(cat('windmill'), extreme('windmill', 'left'), 'right+above')), 'count'),
+        'SR27': (bboxes(ranked(direction(cat('vehicle'), right_ship, 'above'), right_ship, k=2, ordered=True)), 'ordered_bboxes'),
+        'SR28': (count(parallel(direction(cat('vehicle'), right_ship, 'below'), right_ship)), 'count'),
     }
     decisions = rules['decisions']
     result = []

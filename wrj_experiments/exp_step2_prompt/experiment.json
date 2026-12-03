@@ -1,0 +1,25 @@
+{
+  "experiment_id": "exp_step2_prompt",
+  "status": "implemented",
+  "description": "Isolated Step2 prompt-only replay on fixed actual historical predicted single-landmark bindings and projected E/V payloads.",
+  "controlled_change": "Replace only the original appended Step2 projection note with category-first, candidate-relative relation and final category/direction checks; original task system prefix and byte-identical user content preserved.",
+  "conditions": {
+    "prompt_v3": {
+      "source_run": "wrj_results/exp3_adaptive_threshold_v3/live_v3_integrated_20261202_001",
+      "category_filtered": false,
+      "role": "Test whether prompt change alone reduces category and relation errors on non-category-filtered star graphs."
+    },
+    "prompt_exp4": {
+      "source_run": "wrj_results/exp4_target_category/live_exp4_20261202_001",
+      "category_filtered": true,
+      "role": "Test the same isolated prompt change on category-scoped graphs and provide a fixed-prompt baseline for Exp5."
+    }
+  },
+  "new_requests_per_condition": 29,
+  "replay_step": "answer_only",
+  "reuse_historical_predictions": "Use saved actual model-predicted Step1 landmark IDs from source runs, never gold. Historical direct predictions and Step1 costs may be reported separately in explicitly composed end-to-end estimates, not as new requests.",
+  "generation_parameters": "Exactly those in saved historical Step2 requests, including thinking, max_tokens, model and seed.",
+  "evaluation": "Exact target ID set on all 29 complex samples is the primary measured score; compare corresponding historical source outputs, and clearly label optional composed 50-sample estimates as mixed fresh+historical outcomes.",
+  "gold_policy": "No gold reads during projection, prompt transformation, preflight or generation; read only after all fresh requests have terminal records.",
+  "scope": "Center-v1 legacy E/V; same 29 development questions reused. No graph/geometry changes, no category-based answer repair, no semantic validation or retries. Historical cross-run stochastic variation limits causal claims."
+}

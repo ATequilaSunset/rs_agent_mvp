@@ -1,0 +1,76 @@
+{
+  "experiment_id": "exp_step1_reference_scope_v3",
+  "version": "v3",
+  "status": "prepared_not_run",
+  "title": "独立地标定位：参照子任务输入隔离",
+  "description": "仅定位固定参照。输入隔离而不是完整空间推理；不生成最终目标、不改变原v1/v2。",
+  "default_condition": "primary",
+  "conditions": {
+    "primary": {
+      "mode": "reference_only",
+      "thinking": true,
+      "role": "正式v3，参照描述+E，保持v1协议与thinking"
+    },
+    "v1_replay": {
+      "mode": "v1_full_query",
+      "thinking": true,
+      "role": "可选同环境v1对照，完整query+E"
+    },
+    "nonthinking": {
+      "mode": "reference_only",
+      "thinking": false,
+      "role": "可选thinking单因素消融，同primary"
+    }
+  },
+  "default_sample_count": 50,
+  "selected_source": "dataset/DIOR_center_relative_50/full_graphs.jsonl",
+  "expected_stage1_calls_full_ready_condition": 50,
+  "stage2_enabled": false,
+  "automatic_retries": 0,
+  "semantic_repair": false,
+  "category_edge_filter": false,
+  "scope_extraction": "Existing strict center_v1 role parser selects only validated reference_expression and explicit reference tie-break. LLM determines actual ID; full original question and V are not sent in primary/nonthinking.",
+  "historical_comparisons": {
+    "v1": {
+      "path": "wrj_results/exp2_landmark/live_20261201_001",
+      "expected_landmark_correct": 48,
+      "sample_count": 50
+    },
+    "v2": {
+      "path": "wrj_results/exp2_landmark_v2/live_20261202_001",
+      "expected_landmark_correct": 28,
+      "sample_count": 50
+    }
+  },
+  "evaluation": {
+    "primary": "exact valid landmark ID over all selected samples, no exclusions for invalid/deferred",
+    "secondary": [
+      "status distribution",
+      "strict protocol validity",
+      "finish_reason length",
+      "API prompt/completion/total tokens",
+      "API latency",
+      "same-ID paired gains/losses"
+    ],
+    "gold_policy": "Gold read only after all selected live tasks have terminal records; no Gold or ground truth hash in preflight.",
+    "scope": "50题为开发验证集；不得宣称独立测试泛化；v3改变输入范围与专用提示，不能归因于单个提示词。"
+  },
+  "development_gate": {
+    "require_full50": true,
+    "min_correct_primary": 48,
+    "require_no_api_context_unsupported_or_parser_errors": true,
+    "require_no_invalid_or_length": true,
+    "compare_replay_if_executed": "primary >= v1_replay",
+    "next": "Only after technical gate passes, prepare full downstream route variants and independently evaluate on held-out data."
+  },
+  "freeze_policy": "SHA256 of all seven repo-relative model-request-affecting files; fail before any model request on mismatch. No Gold file hash during preparation.",
+  "frozen_files_sha256": {
+    "wrj_experiments/common_config.json": "2d2f861bedbd94644a25b4d9edb2c2e0202e7858c61cb9f0462f5cc9eff846d4",
+    "dataset/DIOR_center_relative_50/full_graphs.jsonl": "1d767d5765deacf3513ddf14a04251a68e11fde030edb820bbf76200d2ba7d0e",
+    "src/rs_agent/query_graph.py": "7666700ad0a93ac0067b2885e72c87c7b84a217f6b8dbeada10c9618c081347e",
+    "wrj_scripts/step1_reference_scope.py": "fe6ed73b0a8eabbbb124739b7cb057009f0dadef994bc329a38355e4ff569b9e",
+    "wrj_scripts/landmark_pipeline.py": "e7f2144fbc0c30506809b52273da5de6f74e7c8786d9c429e895857759693493",
+    "wrj_experiments/exp_step1_reference_scope/run.py": "7d4779a7ac03b6a7b0226a2feba9b7f263761ece6b23e862559924b50c3f0736",
+    "wrj_experiments/exp_step1_reference_scope_v3/run.py": "49a8d98d1873484d42b328fcae37a0a4a556b3979ebaffc4e2ff2c2778f5720c"
+  }
+}

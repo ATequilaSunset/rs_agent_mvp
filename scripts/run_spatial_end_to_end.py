@@ -1,4 +1,4 @@
-"""Run public question/image -> LLM planner -> real tools -> full OBB graph -> LLM.
+"""Run public question/image -> planner -> real tools -> full spatial graph -> LLM.
 
 Reads public inputs.jsonl and the chosen original image only. Annotation files,
 prepared graphs and reference answers are never inference inputs.
@@ -32,8 +32,10 @@ def public_sample(input_path, sample_id):
     if len(selected) != 1:
         raise ValueError("Expected exactly one public input with sample_id=" + sample_id)
     row = selected[0]
-    if not {"sample_id", "image", "question"} <= set(row) or set(row) - {"sample_id", "image", "question", "image_size"}:
-        raise ValueError("Public input must contain only sample_id/image/question and optional image_size")
+    # center50 inputs contain a prepared TEXT path and task_type. Ignore those
+    # fields completely, without opening the prepared graph or revealing task labels.
+    if not {"sample_id", "image", "question"} <= set(row) or set(row) - {"sample_id", "image", "question", "image_size", "TEXT", "task_type"}:
+        raise ValueError("Unexpected fields in public input")
     if not isinstance(row["question"], str) or not row["question"].strip():
         raise ValueError("Missing question text")
     if not isinstance(row["image"], str) or Path(row["image"]).is_absolute():
@@ -57,6 +59,8 @@ def main(argv=None):
     parser.add_argument("--downstream-max-tokens", type=int, default=4096)
     parser.add_argument("--downstream-max-model-len", type=int, default=16384)
     parser.add_argument("--no-thinking", action="store_true")
+    parser.add_argument("--upstream-only", action="store_true",
+                        help="Stop after real upstream inference and graph validation; do not call downstream")
     args = parser.parse_args(argv)
     output = args.output_dir.resolve()
     if output.exists() and (not output.is_dir() or any(output.iterdir())):
@@ -73,8 +77,8 @@ def main(argv=None):
         config = load_config(args.config)
         if config.get("graph_mode") != "spatial_v2":
             raise ValueError("This runner requires graph_mode: spatial_v2")
-        if config.get("max_tool_calls") != 1:
-            raise ValueError("Initial spatial profile uses one tool call, without automatic redetection")
+        if type(config.get("max_tool_calls")) is not int or config["max_tool_calls"] < 1:
+            raise ValueError("Spatial runner requires a positive tool budget (three for joint HBB+SAM3+OBB)")
         os.environ.setdefault("CUDA_VISIBLE_DEVICES", config["physical_tool_gpu"])
         os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / ".cache/ultralytics"))
         os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".cache/matplotlib"))
@@ -87,7 +91,7 @@ def main(argv=None):
         sample = load_inputs(runtime_dataset)[0]
         save_json(output / "inference_input.json", sample)
         source_names = ["src/rs_agent/" + n + ".py" for n in
-                        ("agent", "tools", "categories", "lae_dino", "lae_worker", "planner", "geometry",
+                        ("agent", "tools", "categories", "lae_dino", "lae_worker", "sam3_backend", "sam3_worker", "planner", "geometry",
                          "graph_io", "spatial_graph", "spatial_downstream", "downstream", "validation")]
         source_names += ["scripts/run_spatial_end_to_end.py", "prompts/planner_system.txt",
                          "prompts/downstream_spatial_system.txt", "prompts/downstream_spatial_workflow.txt", "skill.md"]
@@ -127,6 +131,13 @@ def main(argv=None):
             raise RuntimeError("Upstream failed; inspect saved status/validation/trace")
         payload = json.loads(graph["messages"][1]["content"])
         save_json(output / "downstream_input.json", {"sample_id": sample["sample_id"], **payload})
+        if args.upstream_only:
+            save_json(output / "report.json", {"sample_id": sample["sample_id"], "question": sample["question"],
+                      "operation": "upstream_only", "upstream": status, "upstream_validation_passed": True,
+                      "graph_schema": payload["TEXT"]["schema_version"], "gold_used_for_inference": False,
+                      "downstream_model_calls": 0, "accuracy_evaluated": False})
+            progress("upstream_completed", status=status["execution_status"], downstream_model_calls=0)
+            return 0
         stage = "downstream"
         progress(stage, upstream=status)
         cfg = DownstreamConfig(base_url=config["planner"]["base_url"], model=config["planner"]["model"],
@@ -143,6 +154,7 @@ def main(argv=None):
                   "answer_type": result.get("answer_type"), "target_ids": result["target_ids"],
                   "reference_ids": result.get("reference_ids"), "reference_objects": result.get("reference_objects"),
                   "relation": result.get("relation"), "value": result.get("value"),
+                  "unit": result.get("unit"), "calculation": result.get("calculation"),
                   "object_ids": result.get("object_ids"), "angle_difference_deg": result.get("angle_difference_deg"),
                   "angle_evidence": result.get("angle_evidence"), "evidence": result.get("evidence"),
                   "objects": result["objects"], "feedback": result["feedback"],

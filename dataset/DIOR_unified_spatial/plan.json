@@ -1,0 +1,44 @@
+{
+  "protocol": "exp8_unified_image_graph_v1",
+  "status": "prepared_no_inference",
+  "query_count": 27,
+  "image_count": 14,
+  "tool_order": [
+    "hbb_detect",
+    "obb_detect",
+    "segment_objects"
+  ],
+  "fixed_arguments": {
+    "hbb_detect": {
+      "conf": 0.2,
+      "max_det": 300
+    },
+    "obb_detect": {
+      "conf": 0.25,
+      "imgsz": 1024,
+      "max_det": 300
+    }
+  },
+  "segmentation_policy": "all categories observed by fixed HBB, all matching HBB boxes, no query access; empty HBB is unavailable guidance",
+  "config": "configs/spatial_v2.yaml",
+  "config_and_code_sha256": {
+    "configs/spatial_v2.yaml": "becd0a09452f322e6130622052233f0fb3b7ee08056da07b8e19d48de384b52d",
+    "src/rs_agent/spatial_graph.py": "b8bb1b47b481622cd06765cf7d7bb9347bb902921d637480fe7bce65c8e161ae",
+    "src/rs_agent/geometry.py": "1b64babe5f918837fc11871e06e8cfebfa4ce15925fee8e10cf1175211161cc8",
+    "src/rs_agent/categories.py": "94c30767e00a145b73d415707a423cb8c996b109622492a21ccc98b9cba31b85",
+    "src/rs_agent/tools.py": "b36dcd0552ed4962837fbcae4d53014c69f949bfa8b63bec44c5511f4ce3ab2c",
+    "src/rs_agent/lae_dino.py": "b9089751193e3d3de54d4ca275d0973d95db43b461d83e8417f06834cfd942d5",
+    "src/rs_agent/lae_worker.py": "2dd3040756555f2f0fd2a5498bfd3de2b0de8145d5393ebb3203b8c90fd53432",
+    "src/rs_agent/sam3_backend.py": "93d7e6a980f68690e4ef7c5c501552473212b1f95c9e3e0944cad3e7b43691a7",
+    "src/rs_agent/sam3_worker.py": "98fc929dd163bfc828843cc29993880f2ddcd419d7842a48d69774fe33202f63"
+  },
+  "public_input_sha256": {
+    "questions_modified.jsonl": "12365756e9017d59b2af38a8f51afb71c39ae2e48e45d939d73f7a0e60d041f1",
+    "inputs.jsonl": "dcfd9694376b4bbdf5067bb4da5dbbc1a54ce85ba2fecdee9c32f41837a53538"
+  },
+  "queries_sha256": "1ea11a616bde7f2925b13ebbf87dd9c2fd2971b2acc819a6dac5e849c54bbb6d",
+  "images_sha256": "bec6a1b2bd67a1f48403ca151018e48880ac85e3d0a8ab55b02baf85d6aa889e",
+  "gold_read": false,
+  "upstream_inference_performed": false,
+  "note": "Root files describe the requested dataset, NOT a frozen graph dataset. Only versions/<id>/manifest.json status=frozen qualifies."
+}

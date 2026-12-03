@@ -3,9 +3,9 @@
 ## 11/27：HBB 切换为 LAE-DINO
 
 `hbb_detect` 使用本地 LAE-DINO Swin-T LAE-1M 权重与独立 `lae` Python 环境。
-OBB 和 Segment 继续使用 YOLO；三种工具统一输出原图像素 observation，沿用既有融合、几何和图导出协议。
+OBB 使用 YOLO；当前 Segment 使用 SAM3，并强制先调用 HBB，将类别文本和真实检测框一起送入 SAM3。三种工具统一输出原图像素 observation。
 `configs/default.yaml` 的 `hbb` 配置绑定解释器、代码仓库、模型配置、checkpoint、BERT 和词表路径。
-`weights_dir` 仍为 OBB/Segment 的 YOLO 目录。
+`weights_dir` 为 OBB 及历史 YOLO Segment 的权重目录；当前 SAM3 路径由 `segmentation` 配置绑定。
 
 HBB 由执行器输入 `configs/lae_dino_dior20.json` 的固定、带版本 DIOR 20 类英文词表，
 使用 `custom_entities=True`，类别编号按该次词表顺序解释。仅接受 `conf`、`max_det`，
@@ -249,21 +249,76 @@ API key 为本地客户端占位值；服务只绑定本机回环地址。
 
 停止本项目服务：`python scripts/stop_planner.py`。脚本核对解释器、项目目录、模型路径、端口及独立进程组身份后发送SIGTERM，等待工作进程退出并记录 `output/planner/shutdown.json`。模型权重、虚拟环境与测试产物保留。
 
-## OBB 完整图与长轴关系问答（spatial_v2）
+## 可扩展完整空间图与问答（spatial_v2）
 
-`configs/spatial_v2.yaml` 启用新版链路：原始问题和原图 → LLM Planner 选择工具 → Python 执行器调用真实工具 → Python 规则计算完整 OBB 图 → 下游 LLM 判断关系。Planner 仍能看到全部工具能力，程序不使用关键词替它选择工具。初期配置仅允许一次工具调用，检测缺失时报告证据不足，不自动补检。
+**统一协议约束：** 新上游运行（含默认配置）与 WRJ 下游统一使用当前 `spatial_v2` 图及已有 `spatial_answers_v2` 输出，不再新增图协议或将关系边降级为列表。WRJ 直接读取实际 `graph.jsonl`，与原生下游共享图和答案校验；地标子图保留图版本、元数据、完整节点及原始关系字典。旧 WRJ 运行入口已归档，历史数据及结果不改动，主项目保留历史回放兼容函数。详见 [WRJ 运行说明](wrj_scripts/README.md)。
 
-新版图在 `TEXT.schema_version` 标记为 `spatial_v2`。实体 `E` 保留 `id/category/bbox/center`，可扩展的 `attributes` 记录 OBB 四角、无向长轴角、长短轴长度、长宽比和长轴可靠性，`provenance` 指向原始检测。关系 `V` 使用 `source/relation/target/value/unit` 等字段，可追加新的关系类型。现阶段包含原有方位、像素距离，以及可靠长轴之间的 `axis_angle_difference`。夹角取 `min(|a-b|,180-|a-b|)`，范围为 0° 至 90°；生产器不写入平行或垂直的判断标签。
+`configs/spatial_v2.yaml` 启用原始问题/原图 → LLM Planner → 真实感知工具 → Python 完整空间图 → 下游 LLM 的链路。Planner 自主选择工具，程序不按问题关键词代替它选择。最多三次工具调用：纯中心位置/方位/距离用 HBB；长轴题用 OBB；面积/掩码拓扑题先 HBB 再 SAM3；联合面积与长轴题调用 HBB、SAM3、OBB（SAM3 必须在 HBB 之后）。只有取得题意所需证据才 finish；不自动补检。
 
-图保留最新一次 OBB 检测的全部对象，不按 Planner 的类别范围裁剪，不与 HBB 或分割结果融合。原始问题和完整图直接进入下游，不经过旧版角色正则解析和 `TEXT*` 候选边投影。旧版方位、距离题继续使用默认配置和原有协议。
+新版图在 `TEXT.schema_version` 标记为 `spatial_v2`，并在 metadata.graph_revision 标记为 multi_measurement_center_v1。保留每个已调用工具最新成功观测的全部对象，不按 Planner 的 scope 裁剪。相同类别检测基于原图 xyxy bbox IoU（`fusion_iou_threshold`，默认 0.5）按降序一对一关联，依 HBB → OBB → Segment 的顺序处理；每个节点最多保留每种工具一个测量，未匹配检测保留独立节点，不伪造缺失属性。多工具关联是几何估计，未匹配不意味着确定是不同真实对象。节点 bbox 采用 Segment 掩码外包框 > OBB 外包框 > HBB 的顺序；center 为该 bbox 中点。`provenance.measurements` 记录每个原始 source ID、bbox、confidence 和工具名，`metadata.measurement_sources` 记录全部工具。原始观测不修改，验证器按同一阈值重算关联、全部节点与关系。
 
-下游采用 `spatial_answers_v2` 答案协议，支持对象筛选和长轴关系判断。LLM 返回 `answer_type/answer/evidence/reason`，可选 `reference_ids/relation`。`answer_type=objects` 时，`answer` 为目标 ID 列表；`answer_type=boolean` 时为布尔值。`null` 表示证据不足，空目标列表表示模型认为当前图中没有匹配对象。参照物由 LLM 按题意定位，没有参照物时 `reference_ids` 可省略或为空。程序不按问题关键词限制入口，也不要求同类检测恰好有两个；可从多个对象中定位一对对象，或从同类、跨类别候选中筛选多个目标。
+实体 E 保留 `id/category/bbox/center`，属性可同时拥有 OBB 四角、无向长轴角、长短轴长度、长宽比、可靠性与 SAM3 面积。仅 HBB 时长轴和面积均未知，不用框宽高推断旋转或面积。可靠长轴间 `axis_angle_difference = min(|a-b|,180-|a-b|)`，在 0° 至 90°；不预写平行、垂直结论。
+
+新版方位边 `left/right/above/below` 严格比较两个中心坐标，斜向由两个半平面关系组合；距离排序使用 `dist_center_px`，另保留 `dist_box_px`。这与 DIOR_center_relative_50 和 spatial_reasoning_pilot 的中心口径一致。旧版 legacy 构图/center_v1 下游不改；此前 spatial_v2 图记录的框边界方向口径仍可被下游按其 metadata 解析，并按原版规则审计旧实验；新图不能与旧图混用方向定义。原始问题和完整图直接进入下游，不经过角色正则解析和 TEXT* 候选边投影。
+
+面积从 Segment 每个独立 NPZ 二值掩码重数前景像素（bool 或 uint8 0/1，原图尺寸）；保留孔洞及不连通部分，不补全遮挡、也不拆实例。`area_px2`、`area_unit="pixel^2"`、`mask_path` 和文件哈希保存在节点，最大 bbox 边界 exclusive。面积不等的节点（含跨类别）生成 `area_greater_than` 和反向 `area_less_than`，相等不连面积比较边；不使用检测框面积替代缺失掩码。
+
+对每对实际实例掩码 A、B 计算 I=|A∩B|：
+
+| 关系/测量 | 定义 |
+| --- | --- |
+| `intersection_area_px2` | I，含 0，对称 |
+| `mask_iou` | I/(|A|+|B|-I)，对称 |
+| `mask_coverage_fraction` | I/|A|，有向 |
+| `mask_inside` / `mask_contains` | I=|A| / I=|B| |
+| `mask_intersects` / `mask_disjoint` | I>0 / I=0 |
+| `mask_partial_overlap` | I>0 且 I 严格小于两个掩码面积 |
+| `bridge_spans_corridor` | 有可靠 OBB 长轴及两个独立桥梁/河道掩码时，检查桥轴连续穿过河道、两端在岸外，拒绝不可可靠测量的边界情况；不是一般连通性判断 |
+
+拓扑只代表预测掩码的像素集合几何，不自动恢复完整语义区域、遮挡水面、触边近邻或实际道路网络连通性。新版统一使用 `configs/spatial_v2.yaml`，HBB/SAM3 词表包含 DIOR20 和额外的河道类别 `river_corridor`（river channel），不再需要单独的河道运行配置。词表可请求不代表正确检测；exp1 的 SR07/08/09 仍因缺少河道框未能完成分割，不能把检测框当完整河道。SR29/30 需要车辆和完整服务区的独立掩码。GT 仅用于评测，合并的 mask_gt.png 不可替代重叠实例的独立掩码。
+
+下游使用 `spatial_answers_v2`，LLM 返回 answer_type/answer/evidence/reason，可选 reference_ids/relation。objects 返回目标 ID 列表，boolean 支持长轴及已测量掩码拓扑，null 表示证据不足，[] 表示当前图内没有符合条件目标。参照物和候选由 LLM 自主确定。数值用 number：面积差（subtract）和交集（intersection）为整数 pixel^2，IoU（iou）和覆盖比例（coverage）为 fraction 0–1；calculation 提供 operation 与两个有序 operand_ids，evidence 引用实际属性/关系边（减法须分别引用两面积）。Python 仅验证声明的测量和答案，不修正模型答案；这不代表所有其他数值/语义题型已实现。
+
+`default.yaml` 和 `spatial_v2.yaml` 的分割后端均设为 SAM3，并声明 `requires_hbb: true`。主流程、Planner 和 SAM3 worker 统一使用 `/data/wgq/anaconda3/envs/rs_agent/bin/python`；SAM3 worker 采用独立进程，不另切换虚拟环境。使用 `/data/lz/models/sam3/sam3.pt` 原生权重，严格核对 detector 权重键。Planner 必须先显式调用同图 HBB，再调用 Segment 并传 `categories`，例如 SR01 传 `["storagetank"]`。执行器从最近一次成功 HBB 的完整观测中自动绑定该类别的全部框，保留原始精度、类别和源 ID，与版本化映射得到的 `storage tank` 文本一起输入 SAM3；上下方绑定留给下游。置信度和掩码阈值固定为 `0.5`，内部处理分辨率为 `1008`，种子为 `0`；Planner 无权逐题改变这些参数。阈值均采用严格大于比较，掩码概率恢复到原图尺寸后再二值化，不自动填孔或补全。每个实例保存二值 PNG、NPZ 和来源记录。GT 使用每个对象一张、原图尺寸的独立二值 PNG，只用于评测。没有 `segmentation` 配置的历史调用仍可使用 YOLO 后端。
+
+SAM3 不支持绕过 HBB 的纯文本调用。HBB 尚未成功、图像路径或内容不匹配、任一请求类别没有框时，执行器拒绝启动分割。Planner 仅允许指定 `categories`，不得传检测框；若仍输出冗余 `box_prompts`，执行器忽略并记录该字段，独立绑定全部真实 HBB 候选。执行侧的框必须与 HBB 原始坐标、类别和源 ID 精确一致，禁止漏框、top-k、改坐标或伪造来源。摘要只展示前八个框，参数绑定仍读取完整观测。轨迹分别保存 Planner 原始 `action`、执行器 `resolved_arguments` 和 `hbb_observation_file`，如有忽略字段另记 `ignored_planner_arguments`。验证器依据 `sam3_planner_contract` 核对 HBB 与 SAM3 调用及框来源，兼容历史严格校验协议。
+
+SR01 的 Planner 动作示例（每轮一个 JSON）：
+
+```json
+{"action":"call_tool","name":"hbb_detect","arguments":{"conf":0.2,"max_det":300}}
+{"action":"call_tool","name":"segment_objects","arguments":{"categories":["storagetank"]}}
+{"action":"finish","scope":{"categories":["storagetank"]}}
+```
+
+文本分割模式关闭实例交互分支。完整原生 checkpoint 中仅有 `backbone.vision_backbone.sam2_convs.*` 且不属于当前模型的参数会被排除；实际使用的全部参数继续以 `strict=True` 校验，缺失键、其他额外键和形状不匹配均失败。运行时 `checkpoint_audit` 保存排除名单、加载数量及匹配结果，便于追溯；原 SAM3 源码与权重文件保持原样。
+
+SAM3 的本地源码和推理导入依赖已接入 `rs_agent`：`scripts/install_sam3_deps.sh` 按 `requirements-sam3.txt` 安装七个锁定依赖，用 `rs_agent_sam3_source.pth` 注册 `/data/lz/pythonProjects/sam3`，新进程可直接 `import sam3`。这里注册的是源码路径，不安装带有 `numpy==1.26` 限制的 SAM3 发行版元数据；现有 NumPy `2.2.6`、PyTorch、vLLM 和 Transformers 版本均保留。SAM3 构建器/处理器导入、torch/NumPy 数据交换、pycocotools 编解码、decord 数据交换和原有 Qwen tokenizer 均已验证，`pip check` 通过；这不包含模型权重加载或真实分割验收。
+
+decord `0.6.0` 发布的 `py3-none` wheel 内部误标为 `cp36-cp36m`，另有一个过期的非代码元数据 RECORD 条目。安装脚本通过 `scripts/repair_decord_wheel.py` 在工作区修正 WHEEL/RECORD，逐字节确认 Python 代码与 `libdecord.so` 均原样保留，保存原始和修正后的哈希，再安装本地 wheel。环境安装与验证记录位于 `output/environment_setup/sam3_rs_agent_20261201_001/`。
+
+```bash
+bash scripts/install_sam3_deps.sh
+PYTHONDONTWRITEBYTECODE=1 /data/wgq/anaconda3/envs/rs_agent/bin/python \
+  scripts/check_sam3_environment.py --output output/sam3_environment_check.json
+```
+
+LAE 框与文本联合提示的工具检查使用 `scripts/check_lae_sam3_segmentation.py`；`scripts/check_sam3_segmentation.py` 也遵循先 HBB 再 SAM3 的必需流程。主程序和 SAM3 使用 `rs_agent`，LAE 沿用已配置的独立 `lae` worker。LAE 请求配置定义的固定词表（spatial_v2 使用 DIOR20 + 河道，legacy 默认 DIOR20），保存完整观测后只按类别选框；原图 xyxy 框及源 ID 原样传给 SAM3，适配器转换成归一化 cxcywh 正框，与类别文本一起完成每类别一次 grounding。所有输出实例均保留，未按输入框裁剪或事后筛除。这与当前 Planner 的分割调用约束一致；工具检查不调用 Planner 或下游，不读 GT，阈值保持全局固定。
+
+```bash
+PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python scripts/check_lae_sam3_segmentation.py \
+  --image dataset/DIOR_spatial_reasoning_pilot/samples/03308/original.jpg \
+  --category storagetank \
+  --output-dir results/spatial_pipeline/sr01_lae_sam3_boxtext_20261201_001
+```
+
+SR01 按“上游 → 下游 → 完整端到端”的顺序分阶段验收。先给下方命令增加 `--upstream-only`，只运行真实 Planner、HBB → SAM3 感知及构图验证，不发下游请求。检查掩码、面积、完整候选和图来源无误后，再用 `python -m rs_agent.downstream_cli run --input <upstream/graph.jsonl> --output-dir <新目录>` 单独测试下游；两阶段通过后，再运行不带 `--upstream-only` 的完整入口。spatial 配置启用 `stop_on_error: true`，首次动作或工具错误即停止，保留请求、观测和错误；不得用重试调参掩盖问题。
 
 `evidence` 引用节点属性（`kind=node, object_id, attribute, value`）或关系边（`kind=edge, source, relation, target, value/unit`）。程序核对 ID、实际属性和关系值，并按配置容差检查声明的平行/垂直结论。涉及比较的对象长轴不明确时记为 `excluded_ambiguous_axis`，缺少必要证据时为 `needs_evidence`；无关对象不会触发整题剔除。原始模型答案、选择和错误均保留，程序不会修正目标列表。旧版 SR10 五字段答案仍可显式解析，以便回放历史响应。
 
-证据检查通过只证明所引用图内事实和声明的长轴关系一致，不证明 LLM 对题意、参照物定位或目标集合完整性的理解正确。输出中的 `question_semantics_certified=false` 和 `selection_completeness=not_certified` 标明这一边界；这些方面仍需独立评测或人工复核。框架尚未实现所有空间题型的数值校验器。模型仍被要求输出严格 JSON；若整段回复仅为一个 JSON 代码围栏，解析器允许去掉这一格式包装，并记录 `transport_format/transport_wrapper_removed`。混合解释文字、多段回复、重复字段或无效值仍会拒绝，原始响应始终保留。
+证据检查通过只证明所引用图内事实和声明的长轴/掩码关系一致，不证明 LLM 对题意、参照物定位或目标集合完整性的理解正确。输出中的 `question_semantics_certified=false` 和 `selection_completeness=not_certified` 标明这一边界；这些方面仍需独立评测或人工复核。框架尚未实现所有空间题型的数值校验器。模型仍被要求输出严格 JSON；若整段回复仅为一个 JSON 代码围栏，解析器允许去掉这一格式包装，并记录 `transport_format/transport_wrapper_removed`。混合解释文字、多段回复、重复字段或无效值仍会拒绝，原始响应始终保留。
 
-配置中长宽比下限暂设为 `1.5`，平行及垂直容差均为 `10°`，均可在 `spatial_policy` 调整。节点和关系可扩展，不代表其他问答类型已实现。新版当前使用 `baseline` 或 `workflow` 提示词，不接入只支持 `center_v1` 的旧知识库。
+配置中长宽比下限设为 `0`：有效 OBB 均采用实测最长边方向，不因近方形或原始 tool ambiguity flag 排除；原始标志与长宽比仍保留以便追溯。若将下限恢复为大于 1 的数值，则恢复长宽比和工具标志的保守判定。缺失或非法 OBB 几何不产生长轴。平行及垂直容差仍为 `10°`，均可在 `spatial_policy` 调整。节点和关系可扩展，不代表其他问答类型已实现。新版当前使用 `baseline` 或 `workflow` 提示词，不接入只支持 `center_v1` 的旧知识库。
 
 启动本地服务后，用公共输入文件运行 SR10（输出目录须为新目录）：
 
@@ -273,5 +328,16 @@ PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python scripts/run_spatial_
   --sample-id dior-spatial-SR10 \
   --output-dir results/spatial_pipeline/sr10_spatial_v2_001
 ```
+
+同一入口可以直接运行 center50（输入表中的 TEXT 路径和 task_type 不进入推理、不打开预建 TEXT）：
+
+```bash
+PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python scripts/run_spatial_end_to_end.py \
+  --input-jsonl dataset/DIOR_center_relative_50/inputs.jsonl \
+  --sample-id dior-center-11896 \
+  --output-dir results/spatial_pipeline/center11896_spatial_v2_001
+```
+
+仅批量构图可使用 `python -m rs_agent.cli run --config configs/spatial_v2.yaml --dataset-dir dataset/DIOR_center_relative_50 --split all --run-id <新目录名>`（不执行下游问答）。SR07–09 同样使用统一的 spatial_v2 配置；缺少真实 HBB 河道框时 SAM3 依然拒绝分割，不回退。旧的 `default.yaml` 保留 legacy 链路和原始 DIOR20 词表。
 
 该命令仅读取公共 `inputs.jsonl` 中的题目和原图；不读取对象标注、准备好的图或参考答案。`upstream/` 保存 Planner 请求与响应、原始检测、测量来源、完整图及重算验证；`downstream/` 保存完整输入、实际请求与响应、思考文本、答案和检查反馈。`report.json` 同时返回目标、参照物和夹角证据，区分工程执行完成、证据不足和取得有效回答；它不宣称检测准确率已通过。单独测试新版图的下游时，可直接使用 `python -m rs_agent.downstream_cli run --input <graph.json> --output-dir <new-dir> --max-model-len <服务实际上下文长度>`。服务长度必须足够容纳完整图与输出预算；框架不自动删减图以适应上下文。端到端入口默认预算为 16,384 token；更大的图需启动并显式配置更长上下文服务。

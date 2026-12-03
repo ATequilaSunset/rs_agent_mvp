@@ -1,0 +1,27 @@
+{
+  "experiment_id": "exp5_relation_types",
+  "implementation_status": "implemented",
+  "comparison": "fixed_exp4_step2_prompt_adaptation",
+  "input_contract": "actual historical Exp4 category-filtered Step2 E/V request and fixed predicted landmark ID",
+  "conditions": {
+    "direction": {
+      "method": "orient_step2_messages",
+      "comparison": "prompt_exp4",
+      "safe_reduction": "retain only original candidate-subject landmark-reference edges after verifying exact symmetric/inverse original multiset"
+    },
+    "relation_types": {
+      "method": "select_step2_relation_types",
+      "comparison": "direction",
+      "safe_reduction": "retain both signs of every query-required axis; retain distance iff query ranks nearest/farthest; unknown types untouched"
+    }
+  },
+  "preserve_all_E": true,
+  "preserve_query": true,
+  "preserve_selected_edge_order_and_values": true,
+  "compute_or_rank_answer": false,
+  "pin_predicted_landmark_not_gold": true,
+  "fallback": "unchanged previous comparison condition",
+  "result_root": "wrj_results/exp5_relation_types",
+  "controller": "wrj_experiments/run_step2_ablation_batch.py",
+  "evaluation": "Gold offline after all live Step2 requests terminal"
+}

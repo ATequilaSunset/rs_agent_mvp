@@ -1,0 +1,31 @@
+{
+  "experiment_id": "exp4_target_category",
+  "implementation_status": "planned",
+  "runnable": false,
+  "comparison": "exp3_adaptive_threshold",
+  "extends": "Exp3: adaptive landmark projection",
+  "dataset": "dataset/DIOR_center_relative_50/full_graphs.jsonl",
+  "results_root": "wrj_results/exp4_target_category",
+  "routing": {
+    "max_nodes": 15,
+    "max_edges": 200,
+    "context_check": true,
+    "small_graph": "full_graph_direct",
+    "large_graph": "landmark_then_target_category"
+  },
+  "stage1_fields": ["status", "landmark_ids", "target_category"],
+  "stage1_input": ["query", "TEXT.E"],
+  "target_category_policy": "exact category from current E or null; ambiguous/unsupported category falls back to landmark-only projection",
+  "projection": {
+    "preserve_all_E": true,
+    "preserve_original_edges_directions_values_order": true,
+    "keep_edges": "one endpoint is selected landmark, other endpoint has validated target_category",
+    "rank_or_select_answers": false
+  },
+  "no_landmark_policy": "defer",
+  "stage2_output": "target_ids JSON, null on insufficient evidence",
+  "evaluation": {
+    "gold_policy": "offline only after all inference is terminal",
+    "metrics": ["target_set_exact_accuracy", "landmark_exact_accuracy", "target_category_parse_status", "fallback_rate", "edge_retention", "total_input_tokens_both_stages", "inference_time"]
+  }
+}

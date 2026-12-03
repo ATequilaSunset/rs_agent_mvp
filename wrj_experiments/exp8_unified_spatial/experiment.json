@@ -1,0 +1,30 @@
+{
+  "experiment_id": "exp8_unified_spatial",
+  "status": "implemented_pending_fixed_upstream_collection",
+  "description": "Freeze one HBB+OBB+SAM3 Spatial_v2 graph per distinct image from original Center50 and latest Pilot27; compare only three downstream workflows on identical graphs and queries.",
+  "dataset_root": "dataset/DIOR_unified_spatial/benchmark_77",
+  "source_public_questions": ["dataset/DIOR_center_relative_50/inputs.jsonl", "dataset/DIOR_spatial_reasoning_pilot/questions_modified.jsonl"],
+  "expected_images": 55,
+  "expected_questions": 77,
+  "expected_questions_by_source": {"center50": 50, "pilot27": 27},
+  "conditions": {
+    "A_full": "Full Spatial_v2 direct inference; context overflow explicit failure",
+    "B_landmark": "Size-adaptive direct or isolated E-only single/multi/dependent locator, union of original incident edges",
+    "C_optimized": "Same route and locator as B; role/category/relationship-type projection, safe orientation deduplication, exact reversible transport if prompt token count decreases"
+  },
+  "inference_options": {
+    "max_nodes": 15,
+    "max_edges": 200,
+    "landmark_max_tokens": 1024,
+    "multi_landmark_max_tokens": 1536,
+    "dependent_landmark_max_tokens": 2048
+  },
+  "answer_protocol": "native spatial_answers_v2 for objects, boolean, area number; common-envelope count/direction/distance extensions for missing Pilot types; validates facts against exposed graph",
+  "bbox_iou_threshold": 0.5,
+  "distance_absolute_tolerance_px": 1.0,
+  "evaluation": "Center50 and latest Pilot27 evaluated separately after all selected live groups terminal. Center50 predicted IDs mapped to category/bbox, complete unordered IoU matches against original annotation answer; Pilot uses latest eligible drafts, bbox set/ordered IoU or typed scalar accuracy, pending/mismatched drafts unscored. Mixed combined scored denominator clearly labelled; old GT-graph runs are not directly comparable to new fused predicted graph runs.",
+  "no_retries": true,
+  "unsupported_complex_policy": "defer_explicitly; no silent truncation or fabricated evidence",
+  "upstream_policy": "All 3 fixed tools per image before any query-specific downstream inference; immutable graph hashes; no automatic upstream collection by downstream runner",
+  "preview_policy": "Existing historical graph per image may be used for dry-run only; never treat this as a complete frozen dataset or real accuracy"
+}

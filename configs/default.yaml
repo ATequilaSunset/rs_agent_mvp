@@ -2,6 +2,19 @@ dataset_dir: dataset/DIOR_650
 gold_root: /data/lz/DIOR/samples_650/gold_category/test
 images_root: /data/lz/DIOR/samples_650/images_category/test
 weights_dir: /data/lz/models/yolo26
+segmentation:
+  backend: sam3
+  requires_hbb: true
+  python: /data/wgq/anaconda3/envs/rs_agent/bin/python
+  checkpoint: /data/lz/models/sam3/sam3.pt
+  bpe_path: /data/lz/pythonProjects/sam3/assets/bpe_simple_vocab_16e6.txt.gz
+  vocabulary_file: configs/sam3_dior20.json
+  confidence_threshold: 0.5
+  mask_threshold: 0.5
+  resolution: 1008
+  seed: 0
+  startup_timeout_seconds: 180
+  inference_timeout_seconds: 180
 hbb:
   backend: lae_dino
   python: /data/wgq/anaconda3/envs/lae/bin/python
@@ -32,3 +45,11 @@ max_tool_calls: 5
 tool_timeout_seconds: 300
 sample_timeout_seconds: 600
 fusion_iou_threshold: 0.5
+
+# New runs use the same graph contract as the spatial_v2 profile.
+graph_mode: spatial_v2
+spatial_graph_revision: multi_measurement_center_v1
+spatial_policy:
+  min_axis_aspect_ratio: 0
+  parallel_tolerance_deg: 10.0
+  perpendicular_tolerance_deg: 10.0

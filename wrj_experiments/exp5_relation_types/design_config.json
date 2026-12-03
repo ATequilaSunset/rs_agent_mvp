@@ -1,0 +1,35 @@
+{
+  "experiment_id": "exp5_relation_types",
+  "implementation_status": "planned",
+  "runnable": false,
+  "comparison": "exp4_target_category",
+  "extends": "Exp4: adaptive landmark and target category projection",
+  "dataset": "dataset/DIOR_center_relative_50/full_graphs.jsonl",
+  "results_root": "wrj_results/exp5_relation_types",
+  "routing": {
+    "max_nodes": 15,
+    "max_edges": 200,
+    "context_check": true,
+    "small_graph": "full_graph_direct",
+    "large_graph": "landmark_target_category_then_relation_types"
+  },
+  "stage1_fields": ["status", "landmark_ids", "target_category", "relation_types"],
+  "stage1_input": ["query", "TEXT.E"],
+  "relation_vocabulary_center_v1": ["left", "right", "above", "below", "dist_center_px"],
+  "projection": {
+    "preserve_all_E": true,
+    "preserve_original_edges_directions_values_order": true,
+    "source": "validated Exp4 projection",
+    "inverse_relation_families": [["left", "right"], ["above", "below"]],
+    "symmetric_relation_types": ["dist_center_px"],
+    "preserve_all_needed_evidence": true,
+    "fallback": "Exp4 projection if relation requirements cannot be safely validated",
+    "rank_or_select_answers": false
+  },
+  "no_landmark_policy": "defer",
+  "stage2_output": "target_ids JSON, null on insufficient evidence",
+  "evaluation": {
+    "gold_policy": "offline only after all inference is terminal",
+    "metrics": ["target_set_exact_accuracy", "landmark_exact_accuracy", "relation_parse_status", "fallback_rate", "edge_retention", "total_input_tokens_both_stages", "inference_time"]
+  }
+}

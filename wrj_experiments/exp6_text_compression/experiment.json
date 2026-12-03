@@ -1,0 +1,25 @@
+{
+  "experiment_id": "exp6_text_compression",
+  "status": "implemented",
+  "description": "Lossless compact representation of the exact selected Exp5-2 candidate-to-landmark relation edges, on fixed historical actual predicted landmarks.",
+  "conditions": {
+    "compression": {
+      "comparison": "relation_types",
+      "role": "Representation-only ablation: preserve full E, query, exact selected V evidence and answer semantics, change V encoding and encoding-specific instructions."
+    }
+  },
+  "source_run": "wrj_results/exp4_target_category/live_exp4_20261202_001",
+  "implementation": "wrj_scripts/step2_compression_ablation.py",
+  "controller": "wrj_experiments/run_step2_ablation_batch.py",
+  "codec": "TEXT.V={landmark_id,rows}; each row [candidate_id, direction-string-or-dist_center_px-value, ...] groups a consecutive run of candidate edges",
+  "decoder": "decode_landmark_relations(encoded, landmark_id=None)",
+  "controlled_change": "Preserve exact edge sequence, duplicates, original numeric representation and omissions; verify serialized roundtrip; adjust only exact format-specific clauses in system prompt. No new geometry, relation inference or target selection.",
+  "fallback": "Original Exp5-2 messages unchanged on unsupported data, noncanonical orientation, inconsistent prompt schema, or failed exact roundtrip; audit every reason.",
+  "new_requests": 29,
+  "replay_step": "answer_only",
+  "reuse_historical_predictions": "Use saved predicted Step1 landmark IDs from the historic Exp4 source, never gold. Historical direct results and Step1 costs can be used only for separately labeled composed estimates.",
+  "generation_parameters": "Preserve every generation parameter from the historical actual Step2 requests.",
+  "evaluation": "Exact target ID set over all 29 complex samples; input/completion/total tokens, actual API duration, category and direction errors, codec roundtrip and fallback status. Optional composed 50-sample estimates explicitly mix historical and fresh observations.",
+  "gold_policy": "Read only after all fresh inference requests have terminal records; no gold in codec, preflight or inference.",
+  "scope": "Legacy Center-v1 single-landmark E/V only. Does not alter Exp4, Exp7 or new Spatial_v2 protocols. No answer repair, ranking, retries, or ontology changes."
+}

@@ -13,6 +13,7 @@ _ALIASES = {
     "groundtrackfield": "groundtrackfield", "harbor": "harbor",
     "bridge": "bridge", "helicopter": "helicopter", "roundabout": "roundabout",
     "airport": "airport", "chimney": "chimney", "dam": "dam",
+    "riverchannel": "river_corridor", "rivercorridor": "river_corridor",
     "expresswayservicearea": "expressway-service-area",
     "expresswaytollstation": "expressway-toll-station",
     "golffield": "golffield", "golfcourse": "golffield",

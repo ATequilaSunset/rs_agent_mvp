@@ -23,6 +23,7 @@ QUESTION_TERMS = {
     "tenniscourt": ["网球场"], "trainstation": ["火车站", "铁路车站"],
     "vehicle": ["车辆", "汽车", "车"], "windmill": ["风车", "风力发电机"],
     "helicopter": ["直升机"],
+    "river_corridor": ["河道区域", "河道范围", "河道"],
 }
 
 
@@ -90,9 +91,13 @@ def latest_observations(observations):
 def export_observations(sample, observations, scope, config, system_template):
     """Choose a graph protocol, never choose a detection tool for the planner."""
     if config.get("graph_mode", "legacy") == "spatial_v2":
-        from .spatial_graph import obb_nodes, build_spatial_graph, make_spatial_record
-        nodes = obb_nodes(observations)
-        graph = build_spatial_graph(nodes, policy=config.get("spatial_policy"))
+        from .spatial_graph import spatial_nodes, spatial_observations, build_spatial_graph, make_spatial_record
+        selected = spatial_observations(observations)
+        threshold = config.get("fusion_iou_threshold", 0.5)
+        nodes = spatial_nodes(selected, threshold)
+        graph = build_spatial_graph(nodes, policy=config.get("spatial_policy"),
+                                    measurement_sources=[o["tool"] for o in selected],
+                                    image_size=sample["image_size"], iou_threshold=threshold)
         record = make_spatial_record(sample["sample_id"], sample["question"], graph, system_template)
         return record, nodes, graph["V"]
     nodes = fuse_observations(latest_observations(observations), iou_threshold=config.get("fusion_iou_threshold", 0.5))
@@ -109,13 +114,17 @@ def run_sample(sample, planner, registry, capabilities, config, run_dir, system_
         raise ValueError("Unknown graph_mode")
     if config.get("graph_mode") == "spatial_v2":
         system_prompt += ("\n当前为 spatial_v2 图配置：由你阅读问题并选择工具，执行器不代替你选工具。"
-                          "图生产器保留全部 OBB 对象，不按 scope 裁剪，不混合 HBB 或分割测量。"
-                          f"本轮最多调用 {config.get('max_tool_calls', 5)} 次工具；预算为一次时不补检，收到结果后 finish，缺失证据交给下游报告。")
+                          "纯位置、中心方位、距离或计数题可仅调用 HBB，图生产器保留各已调用工具最新成功观测的全部对象，不按 scope 裁剪。"
+                          "需要面积或掩码拓扑关系时先调用 HBB，再调用 Segment；执行器将同图最新 HBB 中所请求类别的全部框与类别文本一起送入 SAM3。"
+                          "同时需要长轴和面积/掩码时，调用 HBB、Segment 和 OBB；同类别实例按 IoU 一对一关联，保留各自测量和未匹配对象。"
+                          "Python 从原图分辨率实例掩码计算面积、面积比较、交集、IoU 和像素集合拓扑关系；没有掩码不能用框替代。"
+                          f"本轮最多调用 {config.get('max_tool_calls', 5)} 次工具；HBB 和 Segment 各计一次，取得所需测量后 finish，缺失证据交给下游报告。")
     expected_categories = question_categories(sample["question"])
     supported_all = set().union(*(set(c["supported_categories"]) for c in capabilities.values()))
     required_supported = set(expected_categories) & supported_all
     planner_capability_keys = ("supported_categories", "task", "backend", "vocabulary_mode", "vocabulary_version",
-                               "parameters", "allowed_arguments", "parameter_constraints", "resize_policy", "coverage_note")
+                               "parameters", "fixed_parameters", "allowed_arguments", "parameter_constraints", "resize_policy", "coverage_note",
+                               "requires_tools", "required_arguments", "box_prompt_binding")
     compact_capabilities = {name: {key: cap[key] for key in planner_capability_keys if key in cap}
                             for name, cap in capabilities.items()}
     initial = {**sample, "question_categories_from_text": expected_categories}
@@ -126,6 +135,7 @@ def run_sample(sample, planner, registry, capabilities, config, run_dir, system_
     trace = {"sample_id": sample_id, "input": sample, "rounds": [], "observations": [],
              "finished": False, "execution_status": "failed", "limitations": []}
     observations = []
+    hbb_observation = hbb_reference = None
     called = []
     repeats = Counter()
     scope = expected_categories
@@ -151,7 +161,22 @@ def run_sample(sample, planner, registry, capabilities, config, run_dir, system_
                     if action.get("action") == "finish":
                         if not observations:
                             raise ValueError("At least one successful real tool call is required before finish")
-                        covered = set().union(*(set(capabilities[name]["supported_categories"]) for name in called))
+                        covered = set()
+                        for observation in observations:
+                            if observation.get("backend") == "sam3":
+                                covered.update(observation["parameters"]["categories"])
+                            else:
+                                covered.update(capabilities[observation["tool"]]["supported_categories"])
+                        # Coverage here means a detection category can be observed, not that
+                        # it has every required measurement. HBB-only references can coexist
+                        # with segmented targets; downstream checks actual attributes.
+                        if config.get("graph_mode") == "spatial_v2":
+                            segmented = [o for o in observations if o.get("backend") == "sam3"]
+                            requested = set(segmented[-1]["parameters"]["categories"]) if segmented else set()
+                            expected_segmentable = required_supported & set(
+                                capabilities.get("segment_objects", {}).get("supported_categories", []))
+                            if segmented and expected_segmentable and not (requested & expected_segmentable):
+                                raise ValueError("Supported question categories not yet covered by the requested SAM3 categories")
                         missing = required_supported - covered
                         if missing:
                             raise ValueError(f"Supported question categories not yet covered by called tools: {sorted(missing)}")
@@ -177,13 +202,30 @@ def run_sample(sample, planner, registry, capabilities, config, run_dir, system_
                     arguments = action.get("arguments", {})
                     if not isinstance(arguments, dict):
                         raise ValueError("arguments must be a JSON object")
-                    signature = (action["name"], json.dumps(arguments, sort_keys=True))
+                    resolved_arguments = arguments
+                    if action["name"] == "hbb_detect":
+                        hbb_observation = hbb_reference = None
+                    if action["name"] == "segment_objects":
+                        from .sam3_backend import (SAM3_PLANNER_CONTRACT, latest_hbb_observation,
+                                                   resolve_planner_sam3_arguments)
+                        guidance = [hbb_observation] if hbb_observation is not None else []
+                        latest_hbb_observation(guidance)
+                        if (capabilities[action["name"]].get("backend") == "sam3"
+                                or config.get("segmentation", {}).get("backend") == "sam3"
+                                or "categories" in arguments):
+                            trace["sam3_planner_contract"] = SAM3_PLANNER_CONTRACT
+                            if "box_prompts" in arguments:
+                                round_record["ignored_planner_arguments"] = ["box_prompts"]
+                            resolved_arguments = resolve_planner_sam3_arguments(arguments, guidance)
+                        round_record["hbb_observation_file"] = hbb_reference
+                    round_record["resolved_arguments"] = resolved_arguments
+                    signature = (action["name"], json.dumps(resolved_arguments, sort_keys=True))
                     if repeats[signature] >= 2:
                         raise ValueError("Identical tool call already executed twice; use current observations")
                     repeats[signature] += 1
                     relative = Path("observations") / sample_id / f"round_{round_index + 1:02d}"
                     with time_limit(config.get("tool_timeout_seconds", 120)):
-                        observation = registry.call(action["name"], sample["image"], arguments, run_dir / relative)
+                        observation = registry.call(action["name"], sample["image"], resolved_arguments, run_dir / relative)
                     if observation.get("status") != "ok":
                         raise RuntimeError(f"Tool did not return successful observation: {observation}")
                     observation_file = relative / "observation.json"
@@ -192,9 +234,13 @@ def run_sample(sample, planner, registry, capabilities, config, run_dir, system_
                     trace["observations"].append(str(observation_file))
                     observations.append(observation)
                     called.append(action["name"])
+                    if action["name"] == "hbb_detect":
+                        hbb_observation, hbb_reference = observation, str(observation_file)
                     messages.append({"role": "user", "content": "真实OBSERVATION（完整观测另存文件）：\n" + json.dumps(observation_summary(observation), ensure_ascii=False)})
                 except (ValueError, RuntimeError, TimeoutError) as exc:
                     round_record["error"] = f"{type(exc).__name__}: {exc}"
+                    if config.get("stop_on_error", False):
+                        raise
                     messages.append({"role": "user", "content": "执行反馈：" + round_record["error"] + "。请修正下一动作，不编造观测。"})
                 save_json(run_dir / "traces" / f"{sample_id}.json", trace)
             if not trace["finished"]:
@@ -218,10 +264,12 @@ def run_sample(sample, planner, registry, capabilities, config, run_dir, system_
     if config.get("graph_mode") == "spatial_v2":
         trace["graph_mode"] = "spatial_v2"
         trace["limitations"].append("detection_coverage_unknown")
-        if any(name != "obb_detect" for name in called):
-            trace["limitations"].append("non_obb_observations_retained_in_trace_but_not_used_in_graph")
-        if "obb_detect" not in called:
-            trace["limitations"].append("obb_evidence_missing")
+        from .spatial_graph import spatial_observations
+        selected = spatial_observations(observations)
+        if len(selected) > 1:
+            trace["limitations"].append("cross_tool_association_is_iou_estimate")
+        if not selected:
+            trace["limitations"].append("spatial_measurement_missing")
     trace["selected_categories"] = scope
     trace["elapsed_seconds"] = round(time.monotonic() - started, 3)
     save_json(run_dir / "traces" / f"{sample_id}.json", trace)

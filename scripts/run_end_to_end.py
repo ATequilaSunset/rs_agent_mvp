@@ -17,7 +17,7 @@ from rs_agent.agent import run_sample
 from rs_agent.cli import ROOT, environment, load_config, tool_registry, write_report
 from rs_agent.data import load_inputs
 from rs_agent.downstream import DownstreamConfig, run_query
-from rs_agent.graph_io import load_system_template
+from rs_agent.spatial_graph import SYSTEM_TEMPLATE
 from rs_agent.planner import Planner
 from rs_agent.trace import save_json, save_jsonl, sha256
 from rs_agent.validation import validate_run
@@ -42,6 +42,9 @@ def main():
     stage = "input"
     try:
         config = load_config(args.config)
+        if config.get("graph_mode", "spatial_v2") != "spatial_v2":
+            raise ValueError("New end-to-end runs require spatial_v2")
+        config["graph_mode"] = "spatial_v2"
         os.environ.setdefault("CUDA_VISIBLE_DEVICES", config["physical_tool_gpu"])
         os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / ".cache/ultralytics"))
         os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".cache/matplotlib"))
@@ -90,7 +93,7 @@ def main():
             save_json(upstream / "tool_capabilities.json", capabilities)
             planner = Planner(config["planner"])
             save_json(output / "service_models.json", planner.client.models.list().model_dump(mode="json"))
-            template = load_system_template(config["reference_graph"])
+            template = SYSTEM_TEMPLATE
             prompt = Path(config["planner_prompt"]).read_text() + "\n\n工具skill说明：\n" + Path(config["skill_path"]).read_text()
             graph, status, measured = run_sample(sample, planner, registry, capabilities, config,
                                                    upstream, template, prompt)
