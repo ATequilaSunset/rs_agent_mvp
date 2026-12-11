@@ -1,0 +1,98 @@
+{
+  "sample_id": "dior-center-14431",
+  "route": "landmark",
+  "route_policy": "landmark",
+  "prompt_version": "v2",
+  "status": "invalid_landmark_response",
+  "landmark_id": null,
+  "TEXT_star": null,
+  "target_ids": null,
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到最上方那艘船左下方最远的三艘船。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"港口\",\"bbox\":[94.0,138.0,547.0,235.0],\"center\":[320.5,186.5]},{\"id\":\"o002\",\"category\":\"港口\",\"bbox\":[103.0,269.0,617.0,405.0],\"center\":[360.0,337.0]},{\"id\":\"o003\",\"category\":\"港口\",\"bbox\":[99.0,480.0,687.0,580.0],\"center\":[393.0,530.0]},{\"id\":\"o004\",\"category\":\"港口\",\"bbox\":[98.0,632.0,784.0,763.0],\"center\":[441.0,697.5]},{\"id\":\"o005\",\"category\":\"港口\",\"bbox\":[27.0,196.0,99.0,792.0],\"center\":[63.0,494.0]},{\"id\":\"o006\",\"category\":\"船\",\"bbox\":[142.0,143.0,212.0,166.0],\"center\":[177.0,154.5]},{\"id\":\"o007\",\"category\":\"船\",\"bbox\":[34.0,373.0,92.0,395.0],\"center\":[63.0,384.0]},{\"id\":\"o008\",\"category\":\"船\",\"bbox\":[29.0,502.0,87.0,524.0],\"center\":[58.0,513.0]},{\"id\":\"o009\",\"category\":\"船\",\"bbox\":[30.0,653.0,82.0,675.0],\"center\":[56.0,664.0]},{\"id\":\"o010\",\"category\":\"船\",\"bbox\":[26.0,707.0,85.0,728.0],\"center\":[55.5,717.5]},{\"id\":\"o011\",\"category\":\"船\",\"bbox\":[236.0,375.0,301.0,398.0],\"center\":[268.5,386.5]},{\"id\":\"o012\",\"category\":\"船\",\"bbox\":[361.0,287.0,386.0,359.0],\"center\":[373.5,323.0]},{\"id\":\"o013\",\"category\":\"船\",\"bbox\":[576.0,284.0,601.0,343.0],\"center\":[588.5,313.5]},{\"id\":\"o014\",\"category\":\"船\",\"bbox\":[252.0,494.0,310.0,517.0],\"center\":[281.0,505.5]},{\"id\":\"o015\",\"category\":\"船\",\"bbox\":[248.0,699.0,269.0,755.0],\"center\":[258.5,727.0]},{\"id\":\"o016\",\"category\":\"船\",\"bbox\":[353.0,630.0,374.0,686.0],\"center\":[363.5,658.0]},{\"id\":\"o017\",\"category\":\"船\",\"bbox\":[557.0,643.0,576.0,692.0],\"center\":[566.5,667.5]},{\"id\":\"o018\",\"category\":\"船\",\"bbox\":[559.0,702.0,578.0,751.0],\"center\":[568.5,726.5]},{\"id\":\"o019\",\"category\":\"船\",\"bbox\":[688.0,705.0,707.0,754.0],\"center\":[697.5,729.5]},{\"id\":\"o020\",\"category\":\"船\",\"bbox\":[763.0,697.0,782.0,746.0],\"center\":[772.5,721.5]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 1419,
+      "response": {
+        "id": "chatcmpl-0df41c0dd67a4653bfc588cd1ad6c804",
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": null,
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要分析用户的查询，找到最上方那艘船左下方最远的三艘船。首先，用户提到的“最上方那艘船”应该是指类别为“船”中最上方的那个，也就是cy最小的。根据提供的TEXT.E数据，我需要先确定所有“船”的类别对象，然后找到其中cy最小的那个。\n\n查看TEXT.E中的“船”类别对象，id从o006到o020。它们的center坐标分别是：\n- o006: [177.0, 154.5]\n- o007: [63.0, 384.0]\n- o008: [58.0, 513.0]\n- o009: [56.0, 664.0]\n- o010: [55.5, 717.5]\n- o011: [268.5, 386.5]\n- o012: [373.5, 323.0]\n- o013: [588.5, 313.5]\n- o014: [281.0, 505.5]\n- o015: [258.5, 727.0]\n- o016: [363.5, 658.0]\n- o017: [566.5, 667.5]\n- o018: [568.5, 726.5]\n- o019: [697.5, 729.5]\n- o020: [772.5, 721.5]\n\n其中cy最小的是o006，因为它的cy是154.5，是最小的。所以最上方的船是o006。接下来，用户要找的是这艘船左下方最远的三艘船。左下方意味着这些船的cx应该小于o006的cx（177.0），并且cy大于o006的cy（154.5）。需要计算这些候选船到o006的欧几里得距离，并找出最远的三个。\n\n候选船中cx小于177.0的有o007（63.0, 384.0）、o008（58.0, 513.0）、o009（56.0, 664.0）、o010（55.5, 717.5）。接下来计算这些船到o006的距离：\n\n- o007: 距离 = sqrt((177-63)^2 + (154.5-384)^2) = sqrt(114^2 + (-229.5)^2) ≈ sqrt(12996 + 52660.25) ≈ sqrt(65656.25) ≈ 256.24\n- o008: 距离 = sqrt((177-58)^2 + (154.5-513)^2) = sqrt(119^2 + (-358.5)^2) ≈ sqrt(14161 + 128522.25) ≈ sqrt(142683.25) ≈ 377.73\n- o009: 距离 = sqrt((177-56)^2 + (154.5-664)^2) = sqrt(121^2 + (-509.5)^2) ≈ sqrt(14641 + 259600.25) ≈ sqrt(274241.25) ≈ 523.68\n- o010: 距离 = sqrt((177-55.5)^2 + (154.5-717.5)^2) = sqrt(121.5^2 + (-563)^2) ≈ sqrt(14762.25 + 317089) ≈ sqrt(331851.25) ≈ 576.07\n\n按距离从大到小排序，最远的三个是o010（576.07）、"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796182725,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 1024,
+          "prompt_tokens": 1419,
+          "total_tokens": 2443,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "invalid_landmark_response",
+      "elapsed_seconds": 42.06,
+      "error": "non-stop completion: length"
+    }
+  ],
+  "metrics": {
+    "original_nodes": 20,
+    "original_edges": 1138,
+    "selected_edges": null,
+    "original_prompt_tokens": 23399,
+    "edge_reduction_fraction": null,
+    "total_prompt_tokens": 1419,
+    "total_completion_tokens": 1024,
+    "llm_calls": 1,
+    "route_reasons": [
+      "forced_landmark"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-02T03:38:45.037700+00:00",
+      "prompt_version": "v2",
+      "request_sha256": "2490c6694cc0c348535c8c091d78b66a3af7a3ed591e6e6553bc70ee4ba36a17",
+      "messages_sha256": "b5795582e9ca3c9973bdee55e6c89f2856004d9cea38b1e4712bcbca7008c56f",
+      "system_prompt_sha256": "cc6e109044339c12c41e0658de4cf66bac82fd9072aa23b73f1cae7ef3718f42",
+      "elapsed_seconds": 42.059,
+      "finished_at_utc": "2026-12-02T03:39:27.096947+00:00",
+      "usage": {
+        "completion_tokens": 1024,
+        "prompt_tokens": 1419,
+        "total_tokens": 2443,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "length"
+    }
+  ]
+}

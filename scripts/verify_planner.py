@@ -43,7 +43,7 @@ def main():
             "model": "qwen3-32b",
             "messages": [
                 {"role": "system", "content": "你是工具规划器。只返回一个JSON对象，不要解释，不要使用Markdown代码围栏。"},
-                {"role": "user", "content": '本次仅测试动作格式，不执行工具。请原样返回：{"action":"call_tool","name":"hbb_detect","arguments":{"conf":0.2,"max_det":300}}'},
+                {"role": "user", "content": '本次仅测试动作格式，不执行工具。请原样返回：{"action":"call_tool","name":"hbb_detect","arguments":{"categories":["vehicle"],"conf":0.2,"max_det":300}}'},
             ],
             "temperature": 0.7,
             "top_p": 0.8,
@@ -60,7 +60,7 @@ def main():
         if choice.get("finish_reason") != "stop":
             raise RuntimeError(f"Unexpected finish reason: {choice.get('finish_reason')}")
         action = json.loads(choice["message"]["content"])
-        expected = {"action": "call_tool", "name": "hbb_detect", "arguments": {"conf": 0.2, "max_det": 300}}
+        expected = {"action": "call_tool", "name": "hbb_detect", "arguments": {"categories": ["vehicle"], "conf": 0.2, "max_det": 300}}
         if action != expected:
             raise RuntimeError(f"Unexpected action: {action}")
         result["parsed_action"] = action

@@ -1,0 +1,24 @@
+{
+  "model": "qwen3-32b",
+  "messages": [
+    {
+      "role": "system",
+      "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+    },
+    {
+      "role": "user",
+      "content": "{\"query\":\"找到最左侧那座储罐上方最远的一座储罐。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"储罐\",\"bbox\":[135.0,192.0,278.0,338.0],\"center\":[206.5,265.0]},{\"id\":\"o002\",\"category\":\"储罐\",\"bbox\":[392.0,282.0,487.0,381.0],\"center\":[439.5,331.5]},{\"id\":\"o003\",\"category\":\"储罐\",\"bbox\":[80.0,385.0,184.0,491.0],\"center\":[132.0,438.0]},{\"id\":\"o004\",\"category\":\"储罐\",\"bbox\":[344.0,519.0,416.0,592.0],\"center\":[380.0,555.5]},{\"id\":\"o005\",\"category\":\"储罐\",\"bbox\":[442.0,567.0,511.0,636.0],\"center\":[476.5,601.5]},{\"id\":\"o006\",\"category\":\"储罐\",\"bbox\":[342.0,628.0,415.0,702.0],\"center\":[378.5,665.0]},{\"id\":\"o007\",\"category\":\"储罐\",\"bbox\":[442.0,670.0,514.0,741.0],\"center\":[478.0,705.5]},{\"id\":\"o008\",\"category\":\"车\",\"bbox\":[152.0,529.0,160.0,562.0],\"center\":[156.0,545.5]},{\"id\":\"o009\",\"category\":\"车\",\"bbox\":[65.0,532.0,77.0,564.0],\"center\":[71.0,548.0]},{\"id\":\"o010\",\"category\":\"车\",\"bbox\":[57.0,527.0,65.0,565.0],\"center\":[61.0,546.0]},{\"id\":\"o011\",\"category\":\"车\",\"bbox\":[44.0,529.0,56.0,564.0],\"center\":[50.0,546.5]},{\"id\":\"o012\",\"category\":\"车\",\"bbox\":[38.0,529.0,46.0,564.0],\"center\":[42.0,546.5]},{\"id\":\"o013\",\"category\":\"车\",\"bbox\":[19.0,527.0,29.0,548.0],\"center\":[24.0,537.5]},{\"id\":\"o014\",\"category\":\"车\",\"bbox\":[335.0,397.0,350.0,409.0],\"center\":[342.5,403.0]},{\"id\":\"o015\",\"category\":\"车\",\"bbox\":[242.0,739.0,248.0,753.0],\"center\":[245.0,746.0]},{\"id\":\"o016\",\"category\":\"车\",\"bbox\":[482.0,759.0,514.0,778.0],\"center\":[498.0,768.5]},{\"id\":\"o017\",\"category\":\"车\",\"bbox\":[230.0,666.0,241.0,682.0],\"center\":[235.5,674.0]},{\"id\":\"o018\",\"category\":\"车\",\"bbox\":[277.0,747.0,283.0,757.0],\"center\":[280.0,752.0]}]}}"
+    }
+  ],
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "seed": 42,
+  "max_tokens": 1024,
+  "extra_body": {
+    "top_k": 20,
+    "min_p": 0,
+    "chat_template_kwargs": {
+      "enable_thinking": true
+    }
+  }
+}

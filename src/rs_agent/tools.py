@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .categories import canonical_category
-from .lae_dino import DEFAULT_PARAMETERS as LAE_PARAMETERS, LaeDinoBackend
+from .lae_dino import DEFAULT_PARAMETERS as LAE_PARAMETERS, LaeDinoBackend, hbb_parameters
 
 
 TOOL_SPECS = {
@@ -30,9 +30,11 @@ def _sha256(path: Path) -> str:
 
 
 def _parameters(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    if name == "hbb_detect":
+        return hbb_parameters(arguments)
     if not isinstance(arguments, dict):
         raise TypeError("Tool arguments must be a JSON object")
-    allowed = {"conf", "max_det"} if name == "hbb_detect" else {"conf", "imgsz", "max_det"}
+    allowed = {"conf", "imgsz", "max_det"}
     unknown = set(arguments) - allowed
     if unknown:
         raise ValueError(f"Unsupported arguments for {name}: {sorted(unknown)}")
@@ -42,11 +44,9 @@ def _parameters(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
     if not math.isfinite(conf) or not 0 <= conf <= 1:
         raise ValueError("conf must be a finite number in [0, 1]")
     max_det = arguments.get("max_det", 300)
-    limit = 300 if name == "hbb_detect" else 1000
+    limit = 1000
     if type(max_det) is not int or not 1 <= max_det <= limit:
         raise ValueError(f"max_det must be an integer in [1, {limit}]")
-    if name == "hbb_detect":
-        return {"conf": float(conf), "max_det": max_det}
     imgsz = arguments.get("imgsz", TOOL_SPECS[name]["imgsz"])
     if type(imgsz) is not int or not 32 <= imgsz <= 2048 or imgsz % 32:
         raise ValueError("imgsz must be an integer multiple of 32 in [32, 2048]")

@@ -1,0 +1,261 @@
+{
+  "hbb_detect": {
+    "backend": "lae_dino",
+    "task": "detect",
+    "geometry": "hbb",
+    "model_path": "/data/lz/pythonProjects/LAE-DINO/weights/lae_dino_swint_lae1m-28ca3a15.pth",
+    "model_sha256": "f7eb68d62fc4e2f038ec247fb83ba8a4cf09f9a4703a284d82a1ad1260b7a96f",
+    "model_config": "/data/lz/pythonProjects/LAE-DINO/mmdetection_lae/configs/lae_dino/lae_dino_swin-t_pretrain_LAE-1M.py",
+    "config_sha256": "279c12cc37e917845d79a0b9bf380c4001bb956711fee0b228ca6f7c22183809",
+    "bert_dir": "/data/lz/pythonProjects/LAE-DINO/weights/bert-base-uncased",
+    "python": "/data/wgq/anaconda3/envs/lae/bin/python3.8",
+    "vocabulary_mode": "fixed",
+    "vocabulary_version": "dior20_plus_river_experimental_v1",
+    "vocabulary_file": "/data/lz/pythonProjects/RS_Agent_MVP/configs/lae_dino_dior20_river.json",
+    "vocabulary_sha256": "da88a85e8bf2ae555433cf44f3308a05f4cee2bac2e1dfc66ce93a0f072c7717",
+    "text_prompt": "airplane . airport . groundtrackfield . harbor . baseballfield . overpass . basketballcourt . ship . bridge . stadium . storagetank . tenniscourt . expressway service area . trainstation . expressway toll station . vehicle . golffield . windmill . chimney . dam . river channel .",
+    "custom_entities": true,
+    "raw_names": {
+      "0": "airplane",
+      "1": "airport",
+      "2": "groundtrackfield",
+      "3": "harbor",
+      "4": "baseballfield",
+      "5": "overpass",
+      "6": "basketballcourt",
+      "7": "ship",
+      "8": "bridge",
+      "9": "stadium",
+      "10": "storagetank",
+      "11": "tenniscourt",
+      "12": "expressway service area",
+      "13": "trainstation",
+      "14": "expressway toll station",
+      "15": "vehicle",
+      "16": "golffield",
+      "17": "windmill",
+      "18": "chimney",
+      "19": "dam",
+      "20": "river channel"
+    },
+    "category_mapping": {
+      "0": "airplane",
+      "1": "airport",
+      "2": "groundtrackfield",
+      "3": "harbor",
+      "4": "baseballfield",
+      "5": "overpass",
+      "6": "basketballcourt",
+      "7": "ship",
+      "8": "bridge",
+      "9": "stadium",
+      "10": "storagetank",
+      "11": "tenniscourt",
+      "12": "expressway-service-area",
+      "13": "trainstation",
+      "14": "expressway-toll-station",
+      "15": "vehicle",
+      "16": "golffield",
+      "17": "windmill",
+      "18": "chimney",
+      "19": "dam",
+      "20": "river_corridor"
+    },
+    "supported_categories": [
+      "airplane",
+      "airport",
+      "baseballfield",
+      "basketballcourt",
+      "bridge",
+      "chimney",
+      "dam",
+      "expressway-service-area",
+      "expressway-toll-station",
+      "golffield",
+      "groundtrackfield",
+      "harbor",
+      "overpass",
+      "river_corridor",
+      "ship",
+      "stadium",
+      "storagetank",
+      "tenniscourt",
+      "trainstation",
+      "vehicle",
+      "windmill"
+    ],
+    "unmapped_raw_categories": [],
+    "parameters": {
+      "conf": 0.2,
+      "max_det": 300
+    },
+    "allowed_arguments": [
+      "conf",
+      "max_det"
+    ],
+    "parameter_constraints": {
+      "conf": "finite number in [0,1]; retain score > conf",
+      "max_det": "integer in [1,300]"
+    },
+    "resize_policy": "model-config pipeline; no imgsz argument; return original-image xyxy",
+    "coverage_note": "Configured request vocabulary; detection accuracy and completeness are not certified"
+  },
+  "obb_detect": {
+    "backend": "ultralytics",
+    "task": "obb",
+    "model_path": "/data/lz/models/yolo26/yolo26x-obb.pt",
+    "model_sha256": "d7b1d805b0ec149890efde89119ef9d60481566ec83166052c04b5d89d9e3cb7",
+    "raw_names": {
+      "0": "plane",
+      "1": "ship",
+      "2": "storage tank",
+      "3": "baseball diamond",
+      "4": "tennis court",
+      "5": "basketball court",
+      "6": "ground track field",
+      "7": "harbor",
+      "8": "bridge",
+      "9": "large vehicle",
+      "10": "small vehicle",
+      "11": "helicopter",
+      "12": "roundabout",
+      "13": "soccer ball field",
+      "14": "swimming pool"
+    },
+    "supported_categories": [
+      "airplane",
+      "baseballfield",
+      "basketballcourt",
+      "bridge",
+      "groundtrackfield",
+      "harbor",
+      "helicopter",
+      "roundabout",
+      "ship",
+      "storagetank",
+      "tenniscourt",
+      "vehicle"
+    ],
+    "category_mapping": {
+      "0": "airplane",
+      "1": "ship",
+      "2": "storagetank",
+      "3": "baseballfield",
+      "4": "tenniscourt",
+      "5": "basketballcourt",
+      "6": "groundtrackfield",
+      "7": "harbor",
+      "8": "bridge",
+      "9": "vehicle",
+      "10": "vehicle",
+      "11": "helicopter",
+      "12": "roundabout",
+      "13": "unmapped:soccer ball field",
+      "14": "unmapped:swimming pool"
+    },
+    "unmapped_raw_categories": [
+      "soccer ball field",
+      "swimming pool"
+    ],
+    "parameters": {
+      "conf": 0.25,
+      "imgsz": 1024,
+      "max_det": 300
+    },
+    "allowed_arguments": [
+      "conf",
+      "imgsz",
+      "max_det"
+    ],
+    "parameter_constraints": {
+      "conf": "finite number in [0,1]",
+      "imgsz": "multiple of 32 in [32,2048]",
+      "max_det": "integer in [1,1000]"
+    }
+  },
+  "segment_objects": {
+    "backend": "sam3",
+    "task": "segment",
+    "model_path": "/data/lz/models/sam3/sam3.pt",
+    "model_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+    "python": "/data/wgq/anaconda3/envs/rs_agent/bin/python3.10",
+    "bpe_path": "/data/lz/pythonProjects/sam3/assets/bpe_simple_vocab_16e6.txt.gz",
+    "bpe_sha256": "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
+    "vocabulary_mode": "category_text_prompts",
+    "vocabulary_version": "sam3_dior20_plus_river_experimental_v1",
+    "vocabulary_file": "/data/lz/pythonProjects/RS_Agent_MVP/configs/sam3_dior20_river.json",
+    "vocabulary_sha256": "ffa51a54e75e603a9e8994ed99c9ef548f138add53a2757e368f39ee32e69fbe",
+    "category_prompts": {
+      "airplane": "airplane",
+      "airport": "airport",
+      "baseballfield": "baseball field",
+      "basketballcourt": "basketball court",
+      "bridge": "bridge",
+      "chimney": "chimney",
+      "dam": "dam",
+      "expressway-service-area": "expressway service area",
+      "expressway-toll-station": "expressway toll station",
+      "golffield": "golf course",
+      "groundtrackfield": "athletics track",
+      "harbor": "harbor",
+      "overpass": "overpass",
+      "ship": "ship",
+      "stadium": "stadium",
+      "storagetank": "storage tank",
+      "tenniscourt": "tennis court",
+      "trainstation": "train station",
+      "vehicle": "vehicle",
+      "windmill": "wind turbine",
+      "river_corridor": "river channel"
+    },
+    "supported_categories": [
+      "airplane",
+      "airport",
+      "baseballfield",
+      "basketballcourt",
+      "bridge",
+      "chimney",
+      "dam",
+      "expressway-service-area",
+      "expressway-toll-station",
+      "golffield",
+      "groundtrackfield",
+      "harbor",
+      "overpass",
+      "river_corridor",
+      "ship",
+      "stadium",
+      "storagetank",
+      "tenniscourt",
+      "trainstation",
+      "vehicle",
+      "windmill"
+    ],
+    "allowed_arguments": [
+      "categories"
+    ],
+    "parameters": {},
+    "requires_tools": [
+      "hbb_detect"
+    ],
+    "required_arguments": [
+      "categories"
+    ],
+    "execution_required_arguments": [
+      "categories",
+      "box_prompts"
+    ],
+    "box_prompt_binding": "executor alone binds all matching detections from the latest successful HBB call on the same unchanged image with full-precision coordinates; do not supply box_prompts",
+    "fixed_parameters": {
+      "confidence_threshold": 0.5,
+      "mask_threshold": 0.5,
+      "resolution": 1008,
+      "seed": 0
+    },
+    "parameter_constraints": {
+      "categories": "unique category names; all matching instances; no spatial/ranking prompts; no text-only fallback"
+    },
+    "resize_policy": "SAM3 internal square resize; probabilities restored to original dimensions before binarization",
+    "coverage_note": "Configured category prompts are requestable; correct and complete segmentation is not certified"
+  }
+}

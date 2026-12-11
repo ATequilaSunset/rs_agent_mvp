@@ -1,0 +1,265 @@
+{
+  "status": "completed",
+  "operation": "segmentation_tool_only",
+  "backend": "sam3",
+  "python": "/data/wgq/anaconda3/envs/rs_agent/bin/python",
+  "image": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_spatial_reasoning_pilot/samples/03308/original.jpg",
+  "image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "checkpoint": "/data/lz/models/sam3/sam3.pt",
+  "checkpoint_load": "strict",
+  "checkpoint_audit": {
+    "policy": "strict_active_detector_with_audited_unused_interactive_neck",
+    "allowed_unused_prefix": "backbone.vision_backbone.sam2_convs.",
+    "detector_key_count": 1156,
+    "loaded_key_count": 1134,
+    "ignored_key_count": 22,
+    "ignored_unused_keys": [
+      "backbone.vision_backbone.sam2_convs.0.conv_1x1.bias",
+      "backbone.vision_backbone.sam2_convs.0.conv_1x1.weight",
+      "backbone.vision_backbone.sam2_convs.0.conv_3x3.bias",
+      "backbone.vision_backbone.sam2_convs.0.conv_3x3.weight",
+      "backbone.vision_backbone.sam2_convs.0.dconv_2x2_0.bias",
+      "backbone.vision_backbone.sam2_convs.0.dconv_2x2_0.weight",
+      "backbone.vision_backbone.sam2_convs.0.dconv_2x2_1.bias",
+      "backbone.vision_backbone.sam2_convs.0.dconv_2x2_1.weight",
+      "backbone.vision_backbone.sam2_convs.1.conv_1x1.bias",
+      "backbone.vision_backbone.sam2_convs.1.conv_1x1.weight",
+      "backbone.vision_backbone.sam2_convs.1.conv_3x3.bias",
+      "backbone.vision_backbone.sam2_convs.1.conv_3x3.weight",
+      "backbone.vision_backbone.sam2_convs.1.dconv_2x2.bias",
+      "backbone.vision_backbone.sam2_convs.1.dconv_2x2.weight",
+      "backbone.vision_backbone.sam2_convs.2.conv_1x1.bias",
+      "backbone.vision_backbone.sam2_convs.2.conv_1x1.weight",
+      "backbone.vision_backbone.sam2_convs.2.conv_3x3.bias",
+      "backbone.vision_backbone.sam2_convs.2.conv_3x3.weight",
+      "backbone.vision_backbone.sam2_convs.3.conv_1x1.bias",
+      "backbone.vision_backbone.sam2_convs.3.conv_1x1.weight",
+      "backbone.vision_backbone.sam2_convs.3.conv_3x3.bias",
+      "backbone.vision_backbone.sam2_convs.3.conv_3x3.weight"
+    ],
+    "missing_keys": [],
+    "unexpected_keys": []
+  },
+  "prompts": [
+    {
+      "category": "storagetank",
+      "text": "storage tank"
+    }
+  ],
+  "fixed_parameters": {
+    "confidence_threshold": 0.5,
+    "mask_threshold": 0.5,
+    "resolution": 1008,
+    "seed": 0
+  },
+  "tool_calls": [
+    "segment_objects"
+  ],
+  "planner_model_calls": 0,
+  "downstream_model_calls": 0,
+  "model_loaded": true,
+  "real_segmentation_executed": true,
+  "instance_count": 5,
+  "graph_validated": true,
+  "area_edges": [
+    {
+      "source": "o001",
+      "relation": "area_greater_than",
+      "target": "o002"
+    },
+    {
+      "source": "o002",
+      "relation": "area_less_than",
+      "target": "o001"
+    },
+    {
+      "source": "o001",
+      "relation": "area_greater_than",
+      "target": "o003"
+    },
+    {
+      "source": "o003",
+      "relation": "area_less_than",
+      "target": "o001"
+    },
+    {
+      "source": "o001",
+      "relation": "area_greater_than",
+      "target": "o004"
+    },
+    {
+      "source": "o004",
+      "relation": "area_less_than",
+      "target": "o001"
+    },
+    {
+      "source": "o001",
+      "relation": "area_greater_than",
+      "target": "o005"
+    },
+    {
+      "source": "o005",
+      "relation": "area_less_than",
+      "target": "o001"
+    },
+    {
+      "source": "o002",
+      "relation": "area_greater_than",
+      "target": "o003"
+    },
+    {
+      "source": "o003",
+      "relation": "area_less_than",
+      "target": "o002"
+    },
+    {
+      "source": "o002",
+      "relation": "area_greater_than",
+      "target": "o004"
+    },
+    {
+      "source": "o004",
+      "relation": "area_less_than",
+      "target": "o002"
+    },
+    {
+      "source": "o002",
+      "relation": "area_greater_than",
+      "target": "o005"
+    },
+    {
+      "source": "o005",
+      "relation": "area_less_than",
+      "target": "o002"
+    },
+    {
+      "source": "o004",
+      "relation": "area_greater_than",
+      "target": "o003"
+    },
+    {
+      "source": "o003",
+      "relation": "area_less_than",
+      "target": "o004"
+    },
+    {
+      "source": "o005",
+      "relation": "area_greater_than",
+      "target": "o003"
+    },
+    {
+      "source": "o003",
+      "relation": "area_less_than",
+      "target": "o005"
+    },
+    {
+      "source": "o004",
+      "relation": "area_greater_than",
+      "target": "o005"
+    },
+    {
+      "source": "o005",
+      "relation": "area_less_than",
+      "target": "o004"
+    }
+  ],
+  "instances": [
+    {
+      "id": "o001",
+      "source_id": "segment_objects:0:3",
+      "bbox": [
+        314,
+        522,
+        354,
+        561
+      ],
+      "center": [
+        334.0,
+        541.5
+      ],
+      "area_px2": 732,
+      "confidence": 0.507967472076416,
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/masks/category_00_instance_0003.npz",
+      "png_mask": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/masks/category_00_instance_0003.png"
+    },
+    {
+      "id": "o002",
+      "source_id": "segment_objects:0:4",
+      "bbox": [
+        335,
+        511,
+        368,
+        550
+      ],
+      "center": [
+        351.5,
+        530.5
+      ],
+      "area_px2": 675,
+      "confidence": 0.5295489430427551,
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/masks/category_00_instance_0004.npz",
+      "png_mask": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/masks/category_00_instance_0004.png"
+    },
+    {
+      "id": "o003",
+      "source_id": "segment_objects:0:2",
+      "bbox": [
+        369,
+        435,
+        400,
+        473
+      ],
+      "center": [
+        384.5,
+        454.0
+      ],
+      "area_px2": 566,
+      "confidence": 0.5288537740707397,
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/masks/category_00_instance_0002.npz",
+      "png_mask": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/masks/category_00_instance_0002.png"
+    },
+    {
+      "id": "o004",
+      "source_id": "segment_objects:0:1",
+      "bbox": [
+        381,
+        426,
+        413,
+        463
+      ],
+      "center": [
+        397.0,
+        444.5
+      ],
+      "area_px2": 580,
+      "confidence": 0.5126920342445374,
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/masks/category_00_instance_0001.npz",
+      "png_mask": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/masks/category_00_instance_0001.png"
+    },
+    {
+      "id": "o005",
+      "source_id": "segment_objects:0:0",
+      "bbox": [
+        394,
+        416,
+        425,
+        455
+      ],
+      "center": [
+        409.5,
+        435.5
+      ],
+      "area_px2": 574,
+      "confidence": 0.5233011245727539,
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/masks/category_00_instance_0000.npz",
+      "png_mask": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/masks/category_00_instance_0000.png"
+    }
+  ],
+  "latency_seconds": 24.854263,
+  "visualization": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/vis.jpg",
+  "gold_used_for_inference": false,
+  "accuracy_evaluated": false
+}

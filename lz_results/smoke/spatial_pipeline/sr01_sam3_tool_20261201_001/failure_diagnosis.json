@@ -1,0 +1,78 @@
+{
+  "status": "stopped_before_segmentation",
+  "operation": "segmentation_tool_only",
+  "python": "/data/wgq/anaconda3/envs/rs_agent/bin/python",
+  "image": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_spatial_reasoning_pilot/samples/03308/original.jpg",
+  "checkpoint": "/data/lz/models/sam3/sam3.pt",
+  "fixed_thresholds": {
+    "confidence_threshold": 0.5,
+    "mask_threshold": 0.5
+  },
+  "checkpoint_read": true,
+  "weight_validation_passed": false,
+  "real_segmentation_executed": false,
+  "mask_count": 0,
+  "failure": "strict checkpoint validation rejects 22 keys for the disabled SAM2 interactive neck",
+  "unexpected_keys": [
+    "backbone.vision_backbone.sam2_convs.0.dconv_2x2_0.weight",
+    "backbone.vision_backbone.sam2_convs.0.dconv_2x2_0.bias",
+    "backbone.vision_backbone.sam2_convs.0.dconv_2x2_1.weight",
+    "backbone.vision_backbone.sam2_convs.0.dconv_2x2_1.bias",
+    "backbone.vision_backbone.sam2_convs.0.conv_1x1.weight",
+    "backbone.vision_backbone.sam2_convs.0.conv_1x1.bias",
+    "backbone.vision_backbone.sam2_convs.0.conv_3x3.weight",
+    "backbone.vision_backbone.sam2_convs.0.conv_3x3.bias",
+    "backbone.vision_backbone.sam2_convs.1.dconv_2x2.weight",
+    "backbone.vision_backbone.sam2_convs.1.dconv_2x2.bias",
+    "backbone.vision_backbone.sam2_convs.1.conv_1x1.weight",
+    "backbone.vision_backbone.sam2_convs.1.conv_1x1.bias",
+    "backbone.vision_backbone.sam2_convs.1.conv_3x3.weight",
+    "backbone.vision_backbone.sam2_convs.1.conv_3x3.bias",
+    "backbone.vision_backbone.sam2_convs.2.conv_1x1.weight",
+    "backbone.vision_backbone.sam2_convs.2.conv_1x1.bias",
+    "backbone.vision_backbone.sam2_convs.2.conv_3x3.weight",
+    "backbone.vision_backbone.sam2_convs.2.conv_3x3.bias",
+    "backbone.vision_backbone.sam2_convs.3.conv_1x1.weight",
+    "backbone.vision_backbone.sam2_convs.3.conv_1x1.bias",
+    "backbone.vision_backbone.sam2_convs.3.conv_3x3.weight",
+    "backbone.vision_backbone.sam2_convs.3.conv_3x3.bias"
+  ],
+  "missing_keys_reported": false,
+  "shape_mismatch_reported": false,
+  "source_evidence": [
+    {
+      "file": "src/rs_agent/sam3_worker.py",
+      "line": 22,
+      "finding": "enable_inst_interactivity=False"
+    },
+    {
+      "file": "src/rs_agent/sam3_worker.py",
+      "line": 31,
+      "finding": "load_state_dict(detector, strict=True)"
+    },
+    {
+      "file": "/data/lz/pythonProjects/sam3/sam3/model_builder.py",
+      "line": 106,
+      "finding": "add_sam2_neck=enable_inst_interactivity"
+    },
+    {
+      "file": "/data/lz/pythonProjects/sam3/sam3/model/necks.py",
+      "line": 95,
+      "finding": "sam2_convs is constructed only when add_sam2_neck is true"
+    }
+  ],
+  "recommended_change_for_discussion_only": {
+    "scope": "category-text segmentation with interactivity disabled",
+    "allowlisted_unused_prefix": "backbone.vision_backbone.sam2_convs.",
+    "load_policy": "audit and remove only these known unused keys, then strictly validate all active model keys and tensor shapes",
+    "audit": "save every intentionally excluded key in worker runtime/provenance",
+    "rerun": "same image and fixed parameters in a new output directory"
+  },
+  "loading_code_modified_after_failure": false,
+  "automatic_retries": 0,
+  "worker_stopped": true,
+  "gpu3_free_mib_after_failure": 40313,
+  "planner_model_calls": 0,
+  "downstream_model_calls": 0,
+  "gold_used_for_inference": false
+}

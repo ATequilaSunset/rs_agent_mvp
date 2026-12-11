@@ -1,0 +1,115 @@
+{
+  "run_id": "hbb_only_smoke4_20261208_001",
+  "source": {
+    "kind": "hbb_only_prediction_diagnostic",
+    "version_id": "hbb_only_smoke4_20261208_001",
+    "manifest_sha256": "625403324a359b510388be5567228e9c66deb69ef8f7dbc8afd2f9184ab4de13",
+    "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/hbb_only_smoke4_20261208_001",
+    "baseline_run_id": "smoke4_20261208_001",
+    "baseline_config_sha256": "b89a99562b3d1d4a3c323e24dd63db94ca46c6f42f6312c2133a5d3ce7199c80",
+    "baseline_code_hashes_verified": true,
+    "baseline_parameters_verified": true,
+    "diagnostic_runner_sha256": "87be38d8286daaca9e899a34f6e85337e1c3272c6ddd10e204d4267e854b7fbd",
+    "public_queries_identical_to_baseline": true,
+    "source_frozen_manifest_sha256": "f6cc55df5c4a85fae36b9af822f18b558e7e5c56b1ed1403569cba0ba50a4a7f",
+    "source_collection_manifest_sha256": "bdd97d6192241d2351bc8f67c6b5f40dfcc646b1471e0cd69eb65eae1a8508a6",
+    "source_hbb_observations_sha256": {
+      "observations/11896/hbb_detect.json": "58761ddfec164c6332769df5ade10a9dea9beed42862f203e9ffdcd69cf90edc",
+      "observations/12011/hbb_detect.json": "4162224b6100c20ee09b6564de82ae905856c1ce1777a8a4803e5ae1675bc356",
+      "observations/12091/hbb_detect.json": "43a8a09869b77cf9c3d9ec798e2f89e5b98fb3b6b75509340edd827fb0a13548",
+      "observations/12129/hbb_detect.json": "f2cec3e7b13e25bf9878910b1d7e15d6d9601707dc78e9d1e227fe557633dace"
+    },
+    "native_rebuild_matches_saved_graphs": true,
+    "geometry_is_hbb_detector_prediction_not_gt": true,
+    "planner_executed": false,
+    "detector_executed_in_this_diagnostic": false,
+    "question_specific_answers_used_in_input": false,
+    "terminal_vocabulary_additions": [
+      "landmark_ambiguous",
+      "landmark_insufficient_evidence",
+      "landmark_invalid_binding",
+      "landmark_invalid_graph",
+      "landmark_invalid_response",
+      "landmark_no_landmark",
+      "landmark_unsupported_rule",
+      "locator_preparation_failed"
+    ]
+  },
+  "conditions": [
+    "A_full",
+    "B_landmark",
+    "C_optimized"
+  ],
+  "shared_locator": true,
+  "options": {
+    "max_nodes": 15,
+    "max_edges": 200,
+    "landmark_max_tokens": 1024,
+    "multi_landmark_max_tokens": 1536,
+    "dependent_landmark_max_tokens": 2048,
+    "max_model_len": 40960,
+    "answer_max_tokens": 4096
+  },
+  "common": {
+    "tokenizer_path": "/data/lz/models/Qwen3-32B",
+    "model": "qwen3-32b",
+    "base_url": "http://127.0.0.1:18000/v1",
+    "max_model_len": 40960,
+    "answer_max_tokens": 4096,
+    "thinking": true,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "timeout": 1800
+  },
+  "experiment": {
+    "experiment_id": "exp9_spatial_roles",
+    "status": "implemented_pending_future_validation",
+    "previous_experiment": "exp8_unified_spatial",
+    "dataset_root": "dataset/DIOR_unified_spatial/benchmark_77",
+    "expected_images": 55,
+    "expected_questions": 77,
+    "conditions": {
+      "A_full": "Full graph, one answer request, common Exp9 answer protocol",
+      "B_landmark": "Size-adaptive direct, role-specific E-only locator and original incident union, or relation-free attribute route",
+      "C_optimized": "Same route/locator as B; role and target-group evidence projection, safe directional dedup, reversible token-saving transport"
+    },
+    "inference_options": {
+      "max_nodes": 15,
+      "max_edges": 200,
+      "landmark_max_tokens": 1024,
+      "multi_landmark_max_tokens": 1536,
+      "dependent_landmark_max_tokens": 2048
+    },
+    "locator_policy": "Scope each independent/dependent role to observed matching-category candidates and necessary primitive attributes; model selects IDs; verify binding/category/distinctness/declared extremum/dependency, never substitute the correct ID or retry",
+    "shared_locator_default": "Within a question, B and C share only byte-equivalent actual Step1 requests with identical model parameters and budget; record physical calls and standalone composed usage separately",
+    "attribute_only_policy": "Explicit relation-free category count or real mask-area ranking; no fake landmark, no global pair solution; candidate attributes missing remain unknown",
+    "multi_target_policy": "Strict independent, explicit unordered union of different target-category groups; role-specific constraints/projection; no arbitrary nesting or cross-target relation grammar",
+    "answer_validation": "Native spatial_answers_v2 for supported kinds; typed witnesses/role/measurement checks for count, direction, distance; not an exhaustive semantic solver, never rank/repair/return a program-chosen answer",
+    "bbox_iou_threshold": 0.5,
+    "distance_absolute_tolerance_px": 1.0,
+    "evaluation": "Retain separate Center50 + latest Pilot27 scores, eligible draft coverage, and fixed predicted Graphs from Exp8 dataset",
+    "no_retries": true,
+    "unsupported_policy": "Explicit unsupported/deferred/missing evidence; no fabricated directed heading or global pair processing",
+    "validation_status": "Code construction only; no upstream collection, formal preflight, live inference, or experiment scoring performed for Exp9"
+  },
+  "dry_run": false,
+  "code_hashes": {
+    "wrj_scripts/run_exp9_spatial.py": "4eb4618ce766a8185229f405ac3d5fddccb45f6c1a4322dc4e83ca404d69b42d",
+    "wrj_scripts/exp8_runtime.py": "1bcf14aedee896231762e96ff2da9e5071d688d0821605188d51d8c1e8b41d28",
+    "wrj_scripts/run_exp8_unified.py": "0b8fc0c62ab330b9f2a7253ccbf589d519e7a13482ed22159b21c2170972eae3",
+    "wrj_scripts/exp8_benchmark_scoring.py": "7e96573912734f7451a6398066451687b5fe3daa0a406188ad5008c96be81b08",
+    "wrj_scripts/spatial_adaptive_pipeline.py": "0b3950143005ffa9be0b09cbe76488cb254057034fd9a270270d385a9a2d9147",
+    "wrj_scripts/spatial_query_roles.py": "570cd5beae4300a744607a17dac3e0a427aa907b25705b7fd1fb5ce67eb222de",
+    "wrj_scripts/spatial_subgraph_projection.py": "eac87d5c99c73a35bb96e31b23cd946014c10406c4638d74dd6807768c44d749",
+    "wrj_scripts/spatial_query_roles_v9.py": "dd23d3999be0879b4b6ec3c01a1036bf351a61d014303e3615ca1ad645408373",
+    "wrj_scripts/spatial_locator_v9.py": "840abab197ca2608ba1f68083a644f8a3efd194af88888f19015976ecd9d2b86",
+    "wrj_scripts/spatial_projection_v9.py": "194168cfed049f0e6133636b60ac9b250c859f5a27f26bb89e204b344e5797ec",
+    "wrj_scripts/spatial_answer_v9.py": "b96b7406173e658c846b8081715fe041ca2997431d2359895dacbe30cf95405c",
+    "wrj_scripts/spatial_adaptive_pipeline_v9.py": "299784c35ed72f1266f9ad61be5144b7aa1da99ef7d9c7f33ce691e4d4af8170",
+    "src/rs_agent/spatial_graph.py": "b8bb1b47b481622cd06765cf7d7bb9347bb902921d637480fe7bce65c8e161ae",
+    "src/rs_agent/spatial_downstream.py": "9eb798aa5f46ec6d85c9e598490d6627f7cdf5b4f2dc3cdc27b5432c269d487b",
+    "wrj_experiments/exp9_spatial_roles/experiment.json": "e049a4591cf05f9ddfdb21416558c792ff031e032d0f63a849843a40b4509668",
+    "wrj_experiments/exp9_spatial_roles/model_config.json": "593b1cee031471689c0c37f480021386ed2faf94a457c54dc85acf16c6e7310e"
+  }
+}

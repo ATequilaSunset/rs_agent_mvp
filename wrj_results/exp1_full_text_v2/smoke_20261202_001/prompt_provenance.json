@@ -1,0 +1,27 @@
+{
+  "prompt_version": "v2",
+  "message_sha256_definition": "SHA-256 of UTF-8 canonical JSON (ensure_ascii=False, sort_keys=True, compact separators) of the complete ordered messages list",
+  "system_sha256_definition": "SHA-256 of literal UTF-8 system content, without adding a newline",
+  "system_prompt_snapshots_by_sha256": {
+    "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31": "你根据自然语言 query 和 TEXT 中的对象及关系回答问题。TEXT.E 是对象列表，含 id、category、原图像素 bbox=[xmin,ymin,xmax,ymax] 和 center=[cx,cy]；TEXT.V 每项为 [主体ID,关系,参照ID] 或 [主体ID,dist_center_px,参照ID,像素距离]。\n图像左上角为原点，x 向右、y 向下。中心为 cx=(xmin+xmax)/2、cy=(ymin+ymax)/2。左侧要求主体 cx<参照 cx，右侧要求 cx>参照 cx，上方要求 cy<参照 cy，下方要求 cy>参照 cy；左上/右上/左下/右下同时满足对应的两个中心不等式。单轴方位不限制另一轴，且不要求对象框整体越过参照框边界。\n“最上方/最下方/最左侧/最右侧”的参照物按该类对象的中心 y 最小/最大、中心 x 最小/最大确定。候选为问题指定类别的全部已标注对象，排除参照物自身。距离统一为两个中心点的欧氏距离，即 dist_center_px。\n先按方位筛选，再按问题要求选择最近或最远的 k 个；最近按距离升序输出，最远按距离降序输出。“所有”返回全部满足方位的对象，按 E 中的顺序输出。必要证据缺失或参照不能唯一确定时，输出 {\"target_ids\":null}。\n最终只输出严格 JSON：{\"target_ids\":[\"o001\",\"o002\"]}。ID 必须来自当前 TEXT，不附加解释。",
+    "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903": "你根据自然语言 query 和 TEXT 中的对象及关系回答问题。TEXT.E 是对象列表，含 id、category、原图像素 bbox=[xmin,ymin,xmax,ymax] 和 center=[cx,cy]；TEXT.V 每项为 [主体ID,关系,参照ID] 或 [主体ID,dist_center_px,参照ID,像素距离]。\n图像左上角为原点，x 向右、y 向下。中心为 cx=(xmin+xmax)/2、cy=(ymin+ymax)/2。左侧要求主体 cx<参照 cx，右侧要求 cx>参照 cx，上方要求 cy<参照 cy，下方要求 cy>参照 cy；左上/右上/左下/右下同时满足对应的两个中心不等式。单轴方位不限制另一轴，且不要求对象框整体越过参照框边界。\n“最上方/最下方/最左侧/最右侧”的参照物按该类对象的中心 y 最小/最大、中心 x 最小/最大确定。候选为问题指定类别的全部已标注对象，排除参照物自身。距离统一为两个中心点的欧氏距离，即 dist_center_px。\n先按方位筛选，再按问题要求选择最近或最远的 k 个；最近按距离升序输出，最远按距离降序输出。“所有”返回全部满足方位的对象，按 E 中的顺序输出。必要证据缺失或参照不能唯一确定时，输出 {\"target_ids\":null}。\n最终只输出严格 JSON：{\"target_ids\":[\"o001\",\"o002\"]}。ID 必须来自当前 TEXT，不附加解释。\n\n补充推理步骤（遵守原任务定义与输出协议）：\n1. 类别：区分参照物和待找目标，从完整 E 按 query 的类别列出候选，排除参照自身。参照若含最上/最下/最左/最右，在参照类别内分别取中心 cy 最小/最大、cx 最小/最大；不要按 ID 或列表顺序选取。\n2. 方位：以目标为主体、地标为参照，正确读取 V 的 [主体ID,关系,参照ID]，不要把反向边当成正向边。左/右比较主体中心 x 小于/大于参照中心 x，上/下比较主体中心 y 小于/大于参照中心 y；组合方向需同时满足，单轴方向不限制另一轴。没有 center 可用 bbox 中点。\n3. 距离：先筛选符合方位条件的候选，再按 query 需要的距离关系排序（最近升序、最远降序，选择指定的 k 个）；“所有”不做距离筛选，按 E 顺序保留全部符合条件者。\n4. 返回：仅输出原协议的严格 JSON；必要证据不足或参照无法唯一确定时返回原协议的 null。"
+  },
+  "sample_prompts": [
+    {
+      "sample_id": "dior-center-11896",
+      "original_source_messages_sha256": "0830d38952f954b9875556df35b0f59df52ddc887a4ccf70582abef3bbd728e2",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "4d20cda03078b0a29b0e3b6a35bb8a568d490afd6adf8d830dcd71814c9cb82b",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-12129",
+      "original_source_messages_sha256": "9a477fa4f9a660ec07b79260da1fec5c3802067b5be3d34f4bb4921cba52b1a0",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "ba2067ace377c3f7044c23ba47dbb47dc9bcbde07a66045f037034d654f4da17",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    }
+  ],
+  "actual_live_stage2_provenance": "samples/<id>/NN_answer/request.json and attempt.json, which record the exact sent messages and hashes",
+  "dry_run_stage2_provenance": "structural_bounds.json lists hypothetical stage2 message hashes and matching system snapshots for size analysis only"
+}

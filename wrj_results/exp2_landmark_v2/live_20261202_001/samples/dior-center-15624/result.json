@@ -1,0 +1,98 @@
+{
+  "sample_id": "dior-center-15624",
+  "route": "landmark",
+  "route_policy": "landmark",
+  "prompt_version": "v2",
+  "status": "invalid_landmark_response",
+  "landmark_id": null,
+  "TEXT_star": null,
+  "target_ids": null,
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到最左侧那个篮球场右下方最近的两个篮球场。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"篮球场\",\"bbox\":[602.0,177.0,728.0,339.0],\"center\":[665.0,258.0]},{\"id\":\"o002\",\"category\":\"篮球场\",\"bbox\":[637.0,29.0,763.0,191.0],\"center\":[700.0,110.0]},{\"id\":\"o003\",\"category\":\"篮球场\",\"bbox\":[541.0,3.0,667.0,165.0],\"center\":[604.0,84.0]},{\"id\":\"o004\",\"category\":\"篮球场\",\"bbox\":[505.0,151.0,631.0,313.0],\"center\":[568.0,232.0]},{\"id\":\"o005\",\"category\":\"篮球场\",\"bbox\":[407.0,126.0,533.0,288.0],\"center\":[470.0,207.0]},{\"id\":\"o006\",\"category\":\"篮球场\",\"bbox\":[309.0,101.0,435.0,263.0],\"center\":[372.0,182.0]},{\"id\":\"o007\",\"category\":\"篮球场\",\"bbox\":[211.0,78.0,337.0,240.0],\"center\":[274.0,159.0]},{\"id\":\"o008\",\"category\":\"篮球场\",\"bbox\":[115.0,51.0,241.0,213.0],\"center\":[178.0,132.0]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 814,
+      "response": {
+        "id": "chatcmpl-50f68248a0924c729aba774694319af5",
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": null,
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要分析用户的查询和提供的TEXT.E数据，找到正确的地标。用户的查询是“找到最左侧那个篮球场右下方最近的两个篮球场。”首先，我要确定参照物，也就是“最左侧那个篮球场”。\n\n在TEXT.E中，所有对象都是“篮球场”类别，所以参照物类别是“篮球场”。接下来，要找到最左侧的篮球场，也就是cx最小的那个。查看各个对象的center值，o008的cx是178.0，是最小的，所以它是最左侧的篮球场。\n\n接下来，用户要找的是这个最左侧篮球场右下方最近的两个篮球场。右下方意味着cx和cy都比参照物大。需要计算其他篮球场中心点相对于o008的位置，找出在右下方且距离最近的两个。\n\n首先，列出所有篮球场的center坐标：\n- o001: [665,258]\n- o002: [700,110]\n- o003: [604,84]\n- o004: [568,232]\n- o005: [470,207]\n- o006: [372,182]\n- o007: [274,159]\n- o008: [178,132]\n\no008的坐标是(178,132)。右下方需要cx>178且cy>132。检查其他对象：\n- o001: cx=665>178，cy=258>132 → 符合\n- o002: cy=110<132 → 不符合\n- o003: cy=84<132 → 不符合\n- o004: cx=568>178，cy=232>132 → 符合\n- o005: cx=470>178，cy=207>132 → 符合\n- o006: cx=372>178，cy=182>132 → 符合\n- o007: cx=274>178，cy=159>132 → 符合\n\n接下来计算这些符合条件的对象到o008的欧几里得距离：\n- o001: √((665-178)^2 + (258-132)^2) ≈ √(487² + 126²) ≈ √(237169 + 15876) ≈ √253045 ≈ 503.0\n- o004: √((568-178)^2 + (232-132)^2) ≈ √(390² + 100²) ≈ √(152100 + 10000) ≈ √162100 ≈ 402.6\n- o005: √((470-178)^2 + (207-132)^2) ≈ √(292² + 75²) ≈ √(85264 + 5625) ≈ √90889 ≈ 301.5\n- o006: √((372-178)^2 + (182-132)^2) ≈ √(194² + 50²) ≈ √(37636 + 2500) ≈ √40136 ≈ 200.3\n- o007: √((274-178)^2 + (159-132)^2) ≈ √(96² + 27²) ≈ √(9216 + 729) ≈ √9945 ≈ 99.7\n\n距离最近的两个是o007和o006。但用户要求的是“右下方最近的两个”，而o007的cx是274，比o008的178大，cy是159，比132大，所以符合。o006的cx是372，"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796182382,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 1024,
+          "prompt_tokens": 814,
+          "total_tokens": 1838,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "invalid_landmark_response",
+      "elapsed_seconds": 41.825,
+      "error": "non-stop completion: length"
+    }
+  ],
+  "metrics": {
+    "original_nodes": 8,
+    "original_edges": 168,
+    "selected_edges": null,
+    "original_prompt_tokens": 4290,
+    "edge_reduction_fraction": null,
+    "total_prompt_tokens": 814,
+    "total_completion_tokens": 1024,
+    "llm_calls": 1,
+    "route_reasons": [
+      "forced_landmark"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-02T03:33:02.661963+00:00",
+      "prompt_version": "v2",
+      "request_sha256": "a1afd50db9c7e7828d4a3edf5ccce80cca456de1c96de0ba17a8c9106447753e",
+      "messages_sha256": "58f648403c1c2a5e79a7a10723960aa8f13f873770813376176df0719e5d3be4",
+      "system_prompt_sha256": "cc6e109044339c12c41e0658de4cf66bac82fd9072aa23b73f1cae7ef3718f42",
+      "elapsed_seconds": 41.824,
+      "finished_at_utc": "2026-12-02T03:33:44.485931+00:00",
+      "usage": {
+        "completion_tokens": 1024,
+        "prompt_tokens": 814,
+        "total_tokens": 1838,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "length"
+    }
+  ]
+}

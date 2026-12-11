@@ -1,0 +1,24 @@
+{
+  "model": "qwen3-32b",
+  "messages": [
+    {
+      "role": "system",
+      "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+    },
+    {
+      "role": "user",
+      "content": "{\"query\":\"找到那座体育场左侧最近的三座桥梁。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"体育场\",\"bbox\":[260.0,527.0,380.0,667.0],\"center\":[320.0,597.0]},{\"id\":\"o002\",\"category\":\"田径场\",\"bbox\":[530.0,642.0,600.0,768.0],\"center\":[565.0,705.0]},{\"id\":\"o003\",\"category\":\"田径场\",\"bbox\":[392.0,182.0,458.0,221.0],\"center\":[425.0,201.5]},{\"id\":\"o004\",\"category\":\"桥梁\",\"bbox\":[200.0,385.0,253.0,412.0],\"center\":[226.5,398.5]},{\"id\":\"o005\",\"category\":\"桥梁\",\"bbox\":[147.0,196.0,172.0,219.0],\"center\":[159.5,207.5]},{\"id\":\"o006\",\"category\":\"桥梁\",\"bbox\":[159.0,102.0,188.0,115.0],\"center\":[173.5,108.5]},{\"id\":\"o007\",\"category\":\"桥梁\",\"bbox\":[408.0,389.0,439.0,412.0],\"center\":[423.5,400.5]},{\"id\":\"o008\",\"category\":\"桥梁\",\"bbox\":[661.0,495.0,680.0,532.0],\"center\":[670.5,513.5]},{\"id\":\"o009\",\"category\":\"桥梁\",\"bbox\":[459.0,494.0,478.0,527.0],\"center\":[468.5,510.5]},{\"id\":\"o010\",\"category\":\"桥梁\",\"bbox\":[220.0,694.0,250.0,713.0],\"center\":[235.0,703.5]},{\"id\":\"o011\",\"category\":\"棒球场\",\"bbox\":[274.0,715.0,306.0,747.0],\"center\":[290.0,731.0]},{\"id\":\"o012\",\"category\":\"棒球场\",\"bbox\":[341.0,694.0,378.0,728.0],\"center\":[359.5,711.0]},{\"id\":\"o013\",\"category\":\"桥梁\",\"bbox\":[737.0,660.0,760.0,679.0],\"center\":[748.5,669.5]}]}}"
+    }
+  ],
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "seed": 42,
+  "max_tokens": 1024,
+  "extra_body": {
+    "top_k": 20,
+    "min_p": 0,
+    "chat_template_kwargs": {
+      "enable_thinking": true
+    }
+  }
+}

@@ -14,6 +14,7 @@ from rs_agent.spatial_graph import (SYSTEM_TEMPLATE, build_spatial_graph, spatia
                                     spatial_observation, validate_spatial_graph)
 from rs_agent.trace import save_json, save_jsonl
 from rs_agent.validation import validate_run
+from hbb_fixtures import synthetic_hbb
 
 
 SIZE = {"width": 30, "height": 20}
@@ -187,7 +188,7 @@ class SpatialAreaTests(unittest.TestCase):
                 self.assertEqual(decode_response(raw, prepare_query_graph(QUERY, self.data))["status"], "invalid_response")
 
     def test_hbb_then_seg_exports_all_instances_and_passes_provenance_validation(self):
-        actions = iter([{"action": "call_tool", "name": "hbb_detect", "arguments": {}},
+        actions = iter([{"action": "call_tool", "name": "hbb_detect", "arguments": {"categories": ["storagetank", "vehicle"]}},
                         {"action": "call_tool", "name": "segment_objects",
                          "arguments": {"categories": ["storagetank", "vehicle"]}},
                         {"action": "finish", "scope": {"categories": ["storagetank"]}}])
@@ -205,11 +206,9 @@ class SpatialAreaTests(unittest.TestCase):
             def call(self, name, image, arguments, folder):
                 self.calls.append(name)
                 if name == "hbb_detect":
-                    return {"tool": name, "backend": "lae_dino", "status": "ok", "image_size": SIZE,
-                            "model_path": "synthetic-hbb", "model_sha256": "0" * 64,
-                            "detections": [{"source_id": f"hbb_detect:{i}", "category": category,
+                    return synthetic_hbb([{"source_id": f"hbb_detect:{i}", "category": category,
                                             "bbox": [0, 0, 30, 20], "confidence": .9}
-                                           for i, category in enumerate(["storagetank", "storagetank", "vehicle"])]}
+                                           for i, category in enumerate(["storagetank", "storagetank", "vehicle"])], arguments, folder, SIZE)
                 return {**observation(folder), "backend": "sam3", "parameters": arguments}
 
         root = Path(self.temp.name)

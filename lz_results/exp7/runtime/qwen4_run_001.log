@@ -1,0 +1,43 @@
+PROCESSOR_READY Qwen4VLProcessor
+MODEL_LOAD_START
+Loading weights:   0%|          | 0/1308 [00:00<?, ?it/s]Loading weights:   0%|          | 2/1308 [00:04<52:19,  2.40s/it]Loading weights:   1%|          | 14/1308 [00:12<18:20,  1.18it/s]Loading weights:   5%|▍         | 60/1308 [00:48<16:15,  1.28it/s]Loading weights:  80%|███████▉  | 1043/1308 [00:48<00:07, 33.60it/s]Loading weights: 100%|██████████| 1308/1308 [00:48<00:00, 27.09it/s]
+Traceback (most recent call last):
+  File "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp7/run_qwen4_vlm.py", line 188, in <module>
+    main()
+  File "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp7/run_qwen4_vlm.py", line 116, in main
+    model, loading_info = Qwen4MoeForConditionalGeneration.from_pretrained(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/modeling_utils.py", line 4495, in from_pretrained
+    model.set_use_kernels(use_kernels, kernel_config, kernels_mode, device_map)
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/modeling_utils.py", line 3921, in set_use_kernels
+    kernelize(self, device_map=device_map)
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 341, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/integrations/hub_kernels.py", line 536, in kernelize
+    used_device = get_device_type(getattr(model, "_kernels_device", None) or model.device)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/import_utils.py", line 359, in get_device_type
+    device_type = torch.device(device).type if isinstance(device, str) else device.type
+                                                                            ^^^^^^^^^^^
+AttributeError: 'int' object has no attribute 'type'
+Traceback (most recent call last):
+  File "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp7/run_qwen4_vlm.py", line 188, in <module>
+    main()
+  File "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp7/run_qwen4_vlm.py", line 116, in main
+    model, loading_info = Qwen4MoeForConditionalGeneration.from_pretrained(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/modeling_utils.py", line 4495, in from_pretrained
+    model.set_use_kernels(use_kernels, kernel_config, kernels_mode, device_map)
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/modeling_utils.py", line 3921, in set_use_kernels
+    kernelize(self, device_map=device_map)
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 341, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/integrations/hub_kernels.py", line 536, in kernelize
+    used_device = get_device_type(getattr(model, "_kernels_device", None) or model.device)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/import_utils.py", line 359, in get_device_type
+    device_type = torch.device(device).type if isinstance(device, str) else device.type
+                                                                            ^^^^^^^^^^^
+AttributeError: 'int' object has no attribute 'type'

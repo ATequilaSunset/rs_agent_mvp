@@ -74,21 +74,25 @@ Confidence/mask thresholds, resolution and seed are globally fixed. Do not pass
 ## Shared contract
 
 - Read the runtime's `capabilities()` report first. For YOLO it inspects the
-  actual checkpoint class tables on CPU. For LAE-DINO it reports the configured,
-  versioned request vocabulary and its label order. The report includes backend,
+  actual checkpoint class tables on CPU. For LAE-DINO it reports open-vocabulary
+  support, required categories, and a versioned catalog of known canonical aliases
+  (not a category allowlist). Each observation records its own request label order.
+  The report includes backend,
   task, raw names, canonical categories, model path/hash and per-tool arguments.
-  LAE-DINO's configured vocabulary does not certify detection accuracy or
-  completeness. Categories outside the configured tools remain unknown.
+  LAE-DINO's open vocabulary does not certify detection accuracy or completeness.
+  New HBB categories do not extend the independent OBB/SAM3 category lists.
 - All tools accept finite `conf` in `[0,1]` and integer `max_det`.
   This paragraph applies to HBB and YOLO tools only. The SAM3 Planner accepts
   only categories; the executor binds source-verified box_prompts after HBB,
   with globally fixed thresholds.
   HBB defaults to `conf=0.2`, `max_det=300`, with `max_det` in `[1,300]`.
-  HBB only accepts these two arguments. Its preprocessing is fixed by its model
-  configuration; do not send `imgsz`, `texts`, `categories`, or class-ID filters.
+  HBB additionally REQUIRES a nonempty `categories` list on every call. Its
+  preprocessing is fixed by its model configuration; do not send `imgsz`, `texts`,
+  or class-ID filters. Missing categories are rejected before model execution.
   OBB and legacy YOLO Segment default to `conf=0.25`, `max_det=300`, with `max_det` in
   `[1,1000]`; they also accept `imgsz`, a multiple of 32 in `[32,2048]`.
-  The runtime supplies image, device, weights, vocabulary and artifact directory.
+  The runtime supplies image, device, weights and artifact directory; the Planner
+  supplies the HBB request vocabulary through categories.
 - Every successful observation contains the tool name, `status: ok`, original
   image dimensions, model provenance, raw class names, supported categories,
   detections, warnings and elapsed seconds. A detection preserves its `source_id`,
@@ -99,7 +103,10 @@ Confidence/mask thresholds, resolution and seed are globally fixed. Do not pass
   `storage-tank` to `storagetank`, and `baseball-diamond` to `baseballfield`.
   Known court/track labels retain their corresponding DIOR category. DOTA's
   `helicopter` and `roundabout` remain explicit additional categories.
-  Other classes use `unmapped:<original class name>` and must not be discarded.
+  Novel HBB phrases use a lowercase underscore-separated category, e.g.
+  `parking lot` becomes `parking_lot`; raw class names are retained unchanged
+  after whitespace/case normalization. Unrecognized YOLO classes still use
+  `unmapped:<original class name>` and must not be discarded.
   In particular, `soccer-ball-field` is not a golf course, and `swimming-pool`
   has no trusted DIOR mapping.
 - Zero detections mean this invocation found no objects at its configured
@@ -127,33 +134,44 @@ Confidence/mask thresholds, resolution and seed are globally fixed. Do not pass
 
 **name:** `hbb_detect`
 
-**description:** Detect objects with the local LAE-DINO Swin-T LAE-1M checkpoint
+**description:** Open-vocabulary object detection with the local LAE-DINO Swin-T LAE-1M checkpoint
 and return horizontal boxes and confidence scores in original-image pixels.
 The runtime uses its own LAE Python environment and local BERT weights.
 
-**vocabulary:** The runtime supplies the configured fixed vocabulary using
-`custom_entities=True`. The legacy default uses the original `dior20_v1`
-20 classes, while the unified `spatial_v2` profile includes these 20 plus
-`river_corridor` (river channel). Check the actual capabilities for every run.
-The DIOR20 base includes
+**vocabulary:** The Planner must supply `categories` for EACH call. The runtime
+passes exactly these ordered English names to the model with `custom_entities=True`,
+without adding unrelated catalog categories or substituting a full vocabulary.
+New English category concepts such as `parking lot` and `swimming pool` are allowed.
+The configured versioned catalog supplies known canonical aliases; it is not an
+allowlist. The DIOR20 base includes
 airplane, airport, groundtrackfield, harbor, baseballfield, overpass,
 basketballcourt, ship, bridge, stadium, storagetank, tenniscourt,
 expressway service area, trainstation, expressway toll station, vehicle,
 golffield, windmill, chimney and dam. A returned raw label ID refers to the
-exact order in this invocation's vocabulary, not a YOLO class ID. The adapter
+exact order in this invocation's requested categories, not a catalog or YOLO class ID. The adapter
 maps labels to canonical categories, including `expressway-service-area` and
 `expressway-toll-station`. Do not pass the question's spatial or ranking
-conditions as a detection prompt. All configured categories are requested.
+conditions as a detection prompt. Request all target AND reference categories
+needed by the question, but no unrelated categories. Each new HBB call replaces
+the previous HBB observation, so repeated calls must include all still-needed
+HBB categories. The model remains loaded when categories change between calls.
 
-**arguments:** `conf` (default `0.2`) and `max_det` (default `300`, range
+**arguments:** Required `categories`: a nonempty list of 1-64 unique English
+category names/noun phrases, each 1-80 characters. Optional `conf` (default `0.2`)
+and `max_det` (default `300`, range
 `[1,300]`). The adapter explicitly retains raw scores strictly greater than
 `conf`, then caps detections in descending score order. MMDetection's visualization
 threshold alone does not filter returned raw predictions. Preprocessing follows
 the model-config resize pipeline, normally `FixScaleResize` with `(800,1333)`
 and preserved aspect ratio. All returned boxes refer to the original image.
+For a two-storage-tank distance question, call
+`{"action":"call_tool","name":"hbb_detect","arguments":{"categories":["storage tank"],"conf":0.2,"max_det":300}}`.
+For a vehicle-to-tank question, request `["vehicle","storage tank"]`.
+The worker rejects a vocabulary exceeding its text encoder's token budget;
+it never silently truncates requested concepts.
 
-**when to use:** Use for an initial object inventory when its configured vocabulary covers
-the relevant objects, and for centers, horizontal bounding-box coordinates and
+**when to use:** Use for question-conditioned object detection, including novel
+English category concepts, and for centers, horizontal bounding-box coordinates and
 dimensions, counting or relative-position geometry. Bounding-box dimensions
 are not object footprint sizes: never use HBB/OBB box area to rank objects as
 largest/smallest unless the question explicitly requests box area. HBB cannot
@@ -162,9 +180,11 @@ also the mandatory first step before SAM3 segmentation.
 
 **plan:**
 
-1. Check the configured vocabulary and capabilities, including target and
-   reference categories. The runtime binds all model and image paths.
-2. Call `hbb_detect` with confidence and detection cap only.
+1. Reason from the question about required target/reference concepts and measurements;
+   select HBB if horizontal detection supplies the needed evidence. Check the
+   independent class/measurement limits before also requesting OBB or SAM3.
+2. Fill the required `categories` with the needed English category concepts;
+   optionally set confidence and detection cap. The runtime binds model/image paths.
 3. Read every retained detection. Preserve raw label IDs/names, confidence and
    source IDs. The runtime saves raw predictions, exact text prompt, vocabulary
    version/hash, model/config hashes and worker environment for audit.

@@ -1,0 +1,397 @@
+{
+  "status": "inference_completed_offline_rescore_completed",
+  "created_at_utc": "2026-12-08T01:57:36.617955+00:00",
+  "run_id": "smoke4_20261208_001",
+  "question_count": 4,
+  "inference_records": 12,
+  "original_runner_status": "error",
+  "original_runner_error": "ValueError: Refuse scoring nonterminal sample dior-center-12011",
+  "new_model_calls_for_rescore": 0,
+  "scores": {
+    "A_full": {
+      "samples": 4,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "B_landmark": {
+      "samples": 4,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "C_optimized": {
+      "samples": 4,
+      "correct": 1,
+      "accuracy": 0.25
+    }
+  },
+  "physical_usage": {
+    "requests": 10,
+    "api_seconds": 298.033,
+    "finish_reasons": {
+      "stop": 10
+    },
+    "prompt_tokens": 95156,
+    "prompt_tokens_coverage": 10,
+    "completion_tokens": 6743,
+    "completion_tokens_coverage": 10,
+    "total_tokens": 101899,
+    "total_tokens_coverage": 10
+  },
+  "service_shutdown": {
+    "target_pid": 1131882,
+    "model_path": "/data/lz/models/Qwen3-32B",
+    "port": 18000,
+    "gpus": "4,5",
+    "started_at_utc": "2026-12-08T01:56:19.354316+00:00",
+    "gpu_before": {
+      "returncode": 0,
+      "output": "4, 38433 MiB, 1894 MiB\n5, 38433 MiB, 1894 MiB",
+      "error": ""
+    },
+    "group_members_before": [
+      {
+        "pid": 1131882,
+        "state": "S",
+        "name": "python"
+      },
+      {
+        "pid": 1133352,
+        "state": "S",
+        "name": "python"
+      },
+      {
+        "pid": 1133353,
+        "state": "S",
+        "name": "python"
+      },
+      {
+        "pid": 1133919,
+        "state": "R",
+        "name": "python"
+      },
+      {
+        "pid": 1133920,
+        "state": "R",
+        "name": "python"
+      }
+    ],
+    "identity_verified": true,
+    "signal": "SIGTERM",
+    "group_members_after": [],
+    "port_closed": true,
+    "gpu_after": {
+      "returncode": 0,
+      "output": "4, 17 MiB, 40310 MiB\n5, 17 MiB, 40310 MiB",
+      "error": ""
+    },
+    "status": "stopped",
+    "stopped_at_utc": "2026-12-08T01:56:27.269805+00:00"
+  },
+  "cases": {
+    "dior-center-11896": {
+      "query": "标出最上方那块棒球场左下方的所有网球场。",
+      "graph_nodes": 11,
+      "graph_edges": 794,
+      "conditions": {
+        "A_full": {
+          "status": "invalid_answer_response",
+          "error": "Native spatial answer verification failed: [{\"stage\":\"spatial_evidence\",\"code\":\"relation_missing\",\"message\":\"图中缺少模型引用的关系证据。\"}]",
+          "landmarks": {},
+          "verified_answer": null,
+          "gold_correct": false,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "answer",
+              "prompt_tokens": 31604,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 31604,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o004\", \"o006\", \"o009\", \"o010\"],\n  \"evidence\": [\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o003\",\n      \"relation\": \"left\",\n      \"target\": \"o004\",\n      \"value\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o003\",\n      \"relation\": \"below\",\n      \"target\": \"o004\",\n      \"value\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o003\",\n      \"relation\": \"left\",\n      \"target\": \"o006\",\n      \"value\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o003\",\n      \"relation\": \"below\",\n      \"target\": \"o006\",\n      \"value\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o003\",\n      \"relation\": \"left\",\n      \"target\": \"o009\",\n      \"value\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o003\",\n      \"relation\": \"below\",\n      \"target\": \"o009\",\n      \"value\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o003\",\n      \"relation\": \"left\",\n      \"target\": \"o010\",\n      \"value\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o003\",\n      \"relation\": \"below\",\n      \"target\": \"o010\",\n      \"value\": null\n    }\n  ],\n  \"reason\": \"根据最上方棒球场o003的左下方空间关系筛选出网球场地o004、o006、o009、o010，其x坐标小于o003且y坐标大于o003中心点。\"\n}",
+          "projection_transport": null
+        },
+        "B_landmark": {
+          "status": "invalid_answer_response",
+          "error": "Native spatial answer verification failed: [{\"stage\":\"spatial_evidence\",\"code\":\"relation_missing\",\"message\":\"图中缺少模型引用的关系证据。\"}]",
+          "landmarks": {
+            "L1": "o003"
+          },
+          "verified_answer": null,
+          "gold_correct": false,
+          "subgraph_edges": 152,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 551,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            },
+            {
+              "stage": "answer",
+              "prompt_tokens": 13355,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 13906,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o004\", \"o006\", \"o009\", \"o010\"],\n  \"evidence\": [\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"left\", \"target\": \"o004\"},\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"below\", \"target\": \"o004\"},\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"left\", \"target\": \"o006\"},\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"below\", \"target\": \"o006\"},\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"left\", \"target\": \"o009\"},\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"below\", \"target\": \"o009\"},\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"left\", \"target\": \"o010\"},\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"below\", \"target\": \"o010\"}\n  ],\n  \"reason\": \"根据最上方棒球场o003的左下方空间关系筛选，o004、o006、o009、o010均满足left+below的方位约束，且中心坐标符合x<610.5且y>194.0的几何条件。\"\n}",
+          "projection_transport": {
+            "status": "not_requested"
+          }
+        },
+        "C_optimized": {
+          "status": "completed",
+          "error": null,
+          "landmarks": {
+            "L1": "o003"
+          },
+          "verified_answer": [
+            "o004",
+            "o006",
+            "o009",
+            "o010"
+          ],
+          "gold_correct": true,
+          "subgraph_edges": 16,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 551,
+              "actual_api_call": false,
+              "finish_reason": "stop"
+            },
+            {
+              "stage": "answer",
+              "prompt_tokens": 9285,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 9836,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o004\", \"o006\", \"o009\", \"o010\"],\n  \"evidence\": [\n    {\"kind\": \"edge\", \"source\": \"o004\", \"relation\": \"left\", \"target\": \"o003\"},\n    {\"kind\": \"edge\", \"source\": \"o004\", \"relation\": \"below\", \"target\": \"o003\"},\n    {\"kind\": \"edge\", \"source\": \"o006\", \"relation\": \"left\", \"target\": \"o003\"},\n    {\"kind\": \"edge\", \"source\": \"o006\", \"relation\": \"below\", \"target\": \"o003\"},\n    {\"kind\": \"edge\", \"source\": \"o009\", \"relation\": \"left\", \"target\": \"o003\"},\n    {\"kind\": \"edge\", \"source\": \"o009\", \"relation\": \"below\", \"target\": \"o003\"},\n    {\"kind\": \"edge\", \"source\": \"o010\", \"relation\": \"left\", \"target\": \"o003\"},\n    {\"kind\": \"edge\", \"source\": \"o010\", \"relation\": \"below\", \"target\": \"o003\"}\n  ],\n  \"reason\": \"通过地标o003的左下方关系筛选网球场地：所有tenniscourt对象同时满足left和below关系的有o004,o006,o009,o010。根据metadata的direction_convention，严格使用中心点比较方向，且已验证这些对象确实位于o003中心点左下方区域。\",\n  \"reference_ids\": [\"o003\"]\n}",
+          "projection_transport": {
+            "status": "fallback_no_token_savings",
+            "roundtrip_exact": true,
+            "plain_prompt_tokens": 9285,
+            "packed_prompt_tokens": 9369
+          }
+        }
+      },
+      "diagnosis": "A/B/C selected identical four IDs; A/B relation source/target reversed, C passed evidence and annotation IoU matching."
+    },
+    "dior-center-12011": {
+      "query": "标出那块田径场上方的所有棒球场。",
+      "graph_nodes": 18,
+      "graph_edges": 1875,
+      "conditions": {
+        "A_full": {
+          "status": "context_overflow",
+          "error": "complete graph exceeds context",
+          "landmarks": {},
+          "verified_answer": null,
+          "gold_correct": false,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [],
+          "composed_input_tokens": 0,
+          "raw_final_content": null,
+          "projection_transport": null
+        },
+        "B_landmark": {
+          "status": "landmark_insufficient_evidence",
+          "error": "unmapped_observed_categories",
+          "landmarks": {},
+          "verified_answer": null,
+          "gold_correct": false,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 440,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 440,
+          "raw_final_content": null,
+          "projection_transport": null
+        },
+        "C_optimized": {
+          "status": "landmark_insufficient_evidence",
+          "error": "unmapped_observed_categories",
+          "landmarks": {},
+          "verified_answer": null,
+          "gold_correct": false,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 440,
+              "actual_api_call": false,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 440,
+          "raw_final_content": null,
+          "projection_transport": null
+        }
+      },
+      "diagnosis": "Model returned found o007; unique mapped groundtrackfield; unrelated three unmapped:soccer ball field nodes triggered global rejection."
+    },
+    "dior-center-12091": {
+      "query": "找到那个篮球场右侧最远的三块网球场。",
+      "graph_nodes": 15,
+      "graph_edges": 1624,
+      "conditions": {
+        "A_full": {
+          "status": "context_overflow",
+          "error": "complete graph exceeds context",
+          "landmarks": {},
+          "verified_answer": null,
+          "gold_correct": false,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [],
+          "composed_input_tokens": 0,
+          "raw_final_content": null,
+          "projection_transport": null
+        },
+        "B_landmark": {
+          "status": "landmark_ambiguous",
+          "error": "model_abstained",
+          "landmarks": {},
+          "verified_answer": null,
+          "gold_correct": false,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 509,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 509,
+          "raw_final_content": null,
+          "projection_transport": null
+        },
+        "C_optimized": {
+          "status": "landmark_ambiguous",
+          "error": "model_abstained",
+          "landmarks": {},
+          "verified_answer": null,
+          "gold_correct": false,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 509,
+              "actual_api_call": false,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 509,
+          "raw_final_content": null,
+          "projection_transport": null
+        }
+      },
+      "diagnosis": "Five predicted basketballcourt candidates, query does not disambiguate; model abstained in both B/C."
+    },
+    "dior-center-12129": {
+      "query": "找到最下方那艘船左侧最远的一艘船。",
+      "graph_nodes": 10,
+      "graph_edges": 494,
+      "conditions": {
+        "A_full": {
+          "status": "invalid_answer_response",
+          "error": "Native spatial answer verification failed: [{\"stage\":\"spatial_evidence\",\"code\":\"relation_missing\",\"message\":\"图中缺少模型引用的关系证据。\"}]",
+          "landmarks": {},
+          "verified_answer": null,
+          "gold_correct": false,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "answer",
+              "prompt_tokens": 21011,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 21011,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o002\"],\n  \"evidence\": [\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o008\",\n      \"attribute\": \"center\",\n      \"value\": [520.0, 512.0]\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o002\",\n      \"attribute\": \"center\",\n      \"value\": [9.017954587936401, 446.9771423339844]\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o008\",\n      \"relation\": \"left\",\n      \"target\": \"o002\",\n      \"value\": 515.102536,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o008\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o002\",\n      \"value\": 515.102536,\n      \"unit\": \"pixel\"\n    }\n  ],\n  \"reason\": \"最下方的船是o008（y=512.0），其左侧距离最远的船是o002，中心点x轴距离为510.98像素，且存在明确的left方向关系。\"\n}",
+          "projection_transport": null
+        },
+        "B_landmark": {
+          "status": "completed",
+          "error": null,
+          "landmarks": {
+            "L1": "o008"
+          },
+          "verified_answer": [
+            "o004"
+          ],
+          "gold_correct": false,
+          "subgraph_edges": 114,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 715,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            },
+            {
+              "stage": "answer",
+              "prompt_tokens": 10289,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 11004,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o004\"],\n  \"evidence\": [\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o004\",\n      \"relation\": \"left\",\n      \"target\": \"o008\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o004\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o008\",\n      \"value\": 518.000965,\n      \"unit\": \"pixel\"\n    }\n  ],\n  \"reason\": \"对象o004位于参考船o008左侧，且两者中心距离518.00像素是所有左侧船只中最大的。\"\n}",
+          "projection_transport": {
+            "status": "not_requested"
+          }
+        },
+        "C_optimized": {
+          "status": "invalid_answer_response",
+          "error": "Expecting value: line 3 column 1 (char 2)",
+          "landmarks": {
+            "L1": "o008"
+          },
+          "verified_answer": null,
+          "gold_correct": false,
+          "subgraph_edges": 14,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 715,
+              "actual_api_call": false,
+              "finish_reason": "stop"
+            },
+            {
+              "stage": "answer",
+              "prompt_tokens": 7397,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 8112,
+          "raw_final_content": "\n\n```json\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o004\"],\n  \"evidence\": [\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o004\",\n      \"relation\": \"left\",\n      \"target\": \"o008\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o004\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o008\",\n      \"value\": 518.000965,\n      \"unit\": \"pixel\"\n    }\n  ],\n  \"reason\": \"o004 是 o008 左侧距离最远的船，距离为 518.00 像素。\",\n  \"reference_ids\": [\"o008\"]\n}\n```",
+          "projection_transport": {
+            "status": "fallback_no_token_savings",
+            "roundtrip_exact": true,
+            "plain_prompt_tokens": 7397,
+            "packed_prompt_tokens": 7469
+          }
+        }
+      },
+      "diagnosis": "B/C located o008 and selected o004 by center distance; C evidence present but fenced JSON rejected. B matches predicted graph task but o004 bbox IoU=0 vs annotation; annotated matching o006 exists (IoU≈0.952), additional predicted ship nodes change ranking."
+    }
+  },
+  "notes": [
+    "All 10 actual model requests finished stop.",
+    "No original inference, graph, experiment source, or scoring threshold was modified.",
+    "The sample is a first-four Center50 smoke test, all complex single-landmark; results do not represent overall accuracy.",
+    "Before full run, address scorer terminal statuses, robust exact JSON surface parsing/structured output, scope unmapped-category rejection, and evidence direction. Do not override genuine uncertainty or repair answers."
+  ]
+}

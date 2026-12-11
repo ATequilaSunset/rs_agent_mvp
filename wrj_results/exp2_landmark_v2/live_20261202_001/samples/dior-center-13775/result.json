@@ -1,0 +1,103 @@
+{
+  "sample_id": "dior-center-13775",
+  "route": "landmark",
+  "route_policy": "landmark",
+  "prompt_version": "v2",
+  "status": "deferred_ambiguous_landmark",
+  "landmark_id": null,
+  "TEXT_star": null,
+  "target_ids": null,
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到最下方那架飞机右上方最近的一架飞机。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"飞机\",\"bbox\":[163.0,132.0,258.0,237.0],\"center\":[210.5,184.5]},{\"id\":\"o002\",\"category\":\"飞机\",\"bbox\":[472.0,465.0,587.0,580.0],\"center\":[529.5,522.5]},{\"id\":\"o003\",\"category\":\"飞机\",\"bbox\":[250.0,583.0,373.0,706.0],\"center\":[311.5,644.5]},{\"id\":\"o004\",\"category\":\"飞机\",\"bbox\":[529.0,209.0,665.0,352.0],\"center\":[597.0,280.5]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 603,
+      "response": {
+        "id": "chatcmpl-1b9615cc555b4e44bc2f5b7db6982736",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要分析用户的问题，找到最下方那架飞机右上方最近的一架飞机。首先，根据规则，我要先确定参照物，也就是“最下方那架飞机”。参照物的类别是“飞机”，所以我要在“飞机”类别中寻找符合条件的地标。\n\n查看TEXT.E中的飞机数据，每个飞机都有center坐标。最下方应该是指cy值最大的那个飞机。看看各个飞机的cy值：o001是184.5，o002是522.5，o003是644.5，o004是280.5。显然，o003的cy值最大，所以它是最下方的飞机，作为参照物。\n\n接下来，问题是要找这架飞机右上方最近的另一架飞机。右上方意味着cx和cy都比参照物大。参照物o003的center是[311.5,644.5]。现在检查其他飞机的位置：\n\no001的cx是210.5，比311.5小，所以不在右上方。\no002的cx是529.5，比311.5大，cy是522.5，比644.5小，所以虽然cx大，但cy小，不在右上方。\no004的cx是597.0，比311.5大，cy是280.5，比644.5小，同样cx大但cy小，不在右上方。\n\n没有其他飞机同时满足cx和cy都比o003大的情况。因此，无法找到符合条件的飞机。根据规则，如果没有固定参照物或无法唯一定位，应该返回ambiguous。但这里参照物已经确定，但目标无法找到，所以可能属于ambiguous的情况，因为没有满足条件的飞机。不过用户的问题可能期望存在，但根据数据，确实没有符合条件的。因此，可能返回no_landmark，但根据规则，当无法找到时应返回ambiguous。不过，用户的问题可能需要更仔细的检查。但根据数据，确实没有飞机在右上方，所以可能返回no_landmark。不过根据规则，当没有固定参照物时才返回no_landmark，而这里参照物存在，但目标不存在，所以可能返回ambiguous。需要确认规则中的条件。根据规则，如果无法唯一定位，返回ambiguous。这里无法找到符合条件的飞机，所以返回ambiguous。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796182624,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 558,
+          "prompt_tokens": 603,
+          "total_tokens": 1161,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 22.439,
+      "parsed": {
+        "status": "ambiguous",
+        "landmark_category": null,
+        "landmark_condition": null,
+        "landmark_id": null
+      }
+    }
+  ],
+  "metrics": {
+    "original_nodes": 4,
+    "original_edges": 36,
+    "selected_edges": null,
+    "original_prompt_tokens": 1545,
+    "edge_reduction_fraction": null,
+    "total_prompt_tokens": 603,
+    "total_completion_tokens": 558,
+    "llm_calls": 1,
+    "route_reasons": [
+      "forced_landmark"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-02T03:37:04.330558+00:00",
+      "prompt_version": "v2",
+      "request_sha256": "9492841196144f0042d63aacf22419503b8f1c2f32cf14b8f600d6eff76c5bde",
+      "messages_sha256": "c62a988014308d978e740bdd0d9fd927c05cf6b9daffc4bdcd2c39df637e2d54",
+      "system_prompt_sha256": "cc6e109044339c12c41e0658de4cf66bac82fd9072aa23b73f1cae7ef3718f42",
+      "elapsed_seconds": 22.438,
+      "finished_at_utc": "2026-12-02T03:37:26.768963+00:00",
+      "usage": {
+        "completion_tokens": 558,
+        "prompt_tokens": 603,
+        "total_tokens": 1161,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}

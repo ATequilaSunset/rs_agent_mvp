@@ -1,0 +1,328 @@
+{
+  "sample_id": "dior-center-18655",
+  "route": "landmark",
+  "route_policy": "landmark",
+  "status": "completed",
+  "landmark_id": "o004",
+  "TEXT_star": {
+    "E": [
+      {
+        "id": "o001",
+        "category": "车",
+        "bbox": [
+          44.0,
+          38.0,
+          143.0,
+          162.0
+        ],
+        "center": [
+          93.5,
+          100.0
+        ]
+      },
+      {
+        "id": "o002",
+        "category": "车",
+        "bbox": [
+          472.0,
+          598.0,
+          578.0,
+          726.0
+        ],
+        "center": [
+          525.0,
+          662.0
+        ]
+      },
+      {
+        "id": "o003",
+        "category": "车",
+        "bbox": [
+          640.0,
+          645.0,
+          746.0,
+          774.0
+        ],
+        "center": [
+          693.0,
+          709.5
+        ]
+      },
+      {
+        "id": "o004",
+        "category": "立交桥",
+        "bbox": [
+          166.0,
+          173.0,
+          597.0,
+          613.0
+        ],
+        "center": [
+          381.5,
+          393.0
+        ]
+      }
+    ],
+    "V": [
+      [
+        "o001",
+        "left",
+        "o004"
+      ],
+      [
+        "o001",
+        "above",
+        "o004"
+      ],
+      [
+        "o001",
+        "dist_center_px",
+        "o004",
+        410.8442527284518
+      ],
+      [
+        "o002",
+        "right",
+        "o004"
+      ],
+      [
+        "o002",
+        "below",
+        "o004"
+      ],
+      [
+        "o002",
+        "dist_center_px",
+        "o004",
+        304.88235435984154
+      ],
+      [
+        "o003",
+        "right",
+        "o004"
+      ],
+      [
+        "o003",
+        "below",
+        "o004"
+      ],
+      [
+        "o003",
+        "dist_center_px",
+        "o004",
+        444.0771329397631
+      ],
+      [
+        "o004",
+        "right",
+        "o001"
+      ],
+      [
+        "o004",
+        "below",
+        "o001"
+      ],
+      [
+        "o004",
+        "dist_center_px",
+        "o001",
+        410.8442527284518
+      ],
+      [
+        "o004",
+        "left",
+        "o002"
+      ],
+      [
+        "o004",
+        "above",
+        "o002"
+      ],
+      [
+        "o004",
+        "dist_center_px",
+        "o002",
+        304.88235435984154
+      ],
+      [
+        "o004",
+        "left",
+        "o003"
+      ],
+      [
+        "o004",
+        "above",
+        "o003"
+      ],
+      [
+        "o004",
+        "dist_center_px",
+        "o003",
+        444.0771329397631
+      ]
+    ]
+  },
+  "target_ids": [
+    "o003"
+  ],
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是遥感场景图的地标（参照物）定位助手。输入只有原始 query 和 TEXT.E；E 中每个对象包含真实 id、category、bbox=[xmin,ymin,xmax,ymax]，可能还有 center=[cx,cy]。当前任务只定位题目用来参照、进而筛选其他目标的那个固定对象，不回答原问题，不选择最终目标，不计算目标排序，也不假定存在任何 V 关系边。\n按题意区分地标与待找目标，即使两者类别相同也必须区分角色。图像左上角为原点，x 向右、y 向下；若没有 center，可以使用 bbox 中点。最上/下/左/右的参照物应在题目指定的参照类别内比较中心坐标，不能按 E 的顺序或 ID 判定；题目明确给出并列优先规则时遵守。没有极值描述时必须依据描述唯一定位。若无法仅凭 E 唯一定位、存在多个必要参照物、或需要 V 才能定位，就返回 ambiguous，不猜测。若题目没有固定地标（例如全图中相距最远的两个目标、任意两对象间的比较或全局排序），返回 no_landmark，而不是自行选取某个对象作为地标。\n只输出一个严格 JSON 对象，字段必须恰好为 status 和 landmark_ids：\n唯一明确的地标：{\"status\":\"found\",\"landmark_ids\":[\"实际对象ID\"]}\n没有固定地标：{\"status\":\"no_landmark\",\"landmark_ids\":[]}\n参照不唯一、无法确定或多个必要参照：{\"status\":\"ambiguous\",\"landmark_ids\":[]}\nID 必须来自当前 E，不可编造；不要输出 Markdown 或解释。"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到那座立交桥右下方最远的一辆车。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"车\",\"bbox\":[44.0,38.0,143.0,162.0],\"center\":[93.5,100.0]},{\"id\":\"o002\",\"category\":\"车\",\"bbox\":[472.0,598.0,578.0,726.0],\"center\":[525.0,662.0]},{\"id\":\"o003\",\"category\":\"车\",\"bbox\":[640.0,645.0,746.0,774.0],\"center\":[693.0,709.5]},{\"id\":\"o004\",\"category\":\"立交桥\",\"bbox\":[166.0,173.0,597.0,613.0],\"center\":[381.5,393.0]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 601,
+      "response": {
+        "id": "chatcmpl-e24e5fa1a94d4aeebc8023e3c8fb793c",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"status\":\"found\",\"landmark_ids\":[\"o004\"]}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要分析用户的问题，确定地标的位置。用户的问题是要找到立交桥右下方最远的一辆车。首先，地标应该是立交桥，也就是类别为“立交桥”的对象。在E中，o004是立交桥，所以地标应该是o004。接下来要看右下方的车，但问题中的地标只有一个，所以需要确认是否存在多个可能的参照物。这里立交桥只有一个，所以地标明确。然后，用户要找的是右下方最远的车，但任务只是定位地标，不需要处理后续的目标定位。因此，status应为found，landmark_ids包含o004。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796130706,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 158,
+          "prompt_tokens": 601,
+          "total_tokens": 759,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 6.55,
+      "parsed": {
+        "status": "found",
+        "landmark_ids": [
+          "o004"
+        ]
+      }
+    },
+    {
+      "stage": "answer",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你根据自然语言 query 和 TEXT 中的对象及关系回答问题。TEXT.E 是对象列表，含 id、category、原图像素 bbox=[xmin,ymin,xmax,ymax] 和 center=[cx,cy]；TEXT.V 每项为 [主体ID,关系,参照ID] 或 [主体ID,dist_center_px,参照ID,像素距离]。\n图像左上角为原点，x 向右、y 向下。中心为 cx=(xmin+xmax)/2、cy=(ymin+ymax)/2。左侧要求主体 cx<参照 cx，右侧要求 cx>参照 cx，上方要求 cy<参照 cy，下方要求 cy>参照 cy；左上/右上/左下/右下同时满足对应的两个中心不等式。单轴方位不限制另一轴，且不要求对象框整体越过参照框边界。\n“最上方/最下方/最左侧/最右侧”的参照物按该类对象的中心 y 最小/最大、中心 x 最小/最大确定。候选为问题指定类别的全部已标注对象，排除参照物自身。距离统一为两个中心点的欧氏距离，即 dist_center_px。\n先按方位筛选，再按问题要求选择最近或最远的 k 个；最近按距离升序输出，最远按距离降序输出。“所有”返回全部满足方位的对象，按 E 中的顺序输出。必要证据缺失或参照不能唯一确定时，输出 {\"target_ids\":null}。\n最终只输出严格 JSON：{\"target_ids\":[\"o001\",\"o002\"]}。ID 必须来自当前 TEXT，不附加解释。\n\n本次输入为地标关联子图 TEXT*。第一步仅依据 query 和 E 定位的地标 ID 为 \"o004\"。E 完整保留；V 只保留与该地标相接的原始关系（两个方向），非地标对象之间的边被省略，不能把省略的关系断言为不存在。核验地标是否符合原问题；如不符合或证据不足，返回原协议的 null。仍由你根据原 query 和保留的证据选择答案，遵守原输出 JSON 格式。"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到那座立交桥右下方最远的一辆车。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"车\",\"bbox\":[44.0,38.0,143.0,162.0],\"center\":[93.5,100.0]},{\"id\":\"o002\",\"category\":\"车\",\"bbox\":[472.0,598.0,578.0,726.0],\"center\":[525.0,662.0]},{\"id\":\"o003\",\"category\":\"车\",\"bbox\":[640.0,645.0,746.0,774.0],\"center\":[693.0,709.5]},{\"id\":\"o004\",\"category\":\"立交桥\",\"bbox\":[166.0,173.0,597.0,613.0],\"center\":[381.5,393.0]}],\"V\":[[\"o001\",\"left\",\"o004\"],[\"o001\",\"above\",\"o004\"],[\"o001\",\"dist_center_px\",\"o004\",410.8442527284518],[\"o002\",\"right\",\"o004\"],[\"o002\",\"below\",\"o004\"],[\"o002\",\"dist_center_px\",\"o004\",304.88235435984154],[\"o003\",\"right\",\"o004\"],[\"o003\",\"below\",\"o004\"],[\"o003\",\"dist_center_px\",\"o004\",444.0771329397631],[\"o004\",\"right\",\"o001\"],[\"o004\",\"below\",\"o001\"],[\"o004\",\"dist_center_px\",\"o001\",410.8442527284518],[\"o004\",\"left\",\"o002\"],[\"o004\",\"above\",\"o002\"],[\"o004\",\"dist_center_px\",\"o002\",304.88235435984154],[\"o004\",\"left\",\"o003\"],[\"o004\",\"above\",\"o003\"],[\"o004\",\"dist_center_px\",\"o003\",444.0771329397631]]}}"
+        }
+      ],
+      "max_tokens": 4096,
+      "prompt_tokens": 1051,
+      "response": {
+        "id": "chatcmpl-58b5992272674bee8db3cc35e6ac57ee",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"target_ids\":[\"o003\"]}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要解决用户的问题：“找到那座立交桥右下方最远的一辆车。”首先，根据提供的TEXT信息，地标是o004，即立交桥。接下来，我需要找出所有位于立交桥右下方的车辆，然后在这些车辆中找到距离最远的一辆。\n\n首先看E中的车辆对象，有o001、o002、o003。接下来检查V中的关系，找出哪些车辆在立交桥的右下方。右下方意味着车辆的中心点cx大于立交桥的cx，并且cy大于立交桥的cy。立交桥o004的中心是(381.5, 393.0)。\n\n查看每个车辆的关系：\n- o001：与o004的关系是left和above，即左边和上方，不符合右下方。\n- o002：与o004的关系是right和below，即右边和下方，符合右下方。距离是304.88像素。\n- o003：与o004的关系也是right和below，同样符合右下方。距离是444.08像素。\n\n所以符合条件的车辆是o002和o003。接下来比较它们的距离，找出最远的。o003的距离444.08比o002的304.88更远，所以答案应该是o003。因此，返回{\"target_ids\":[\"o003\"]}。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796130713,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 341,
+          "prompt_tokens": 1051,
+          "total_tokens": 1392,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 14.366,
+      "parsed": {
+        "target_ids": [
+          "o003"
+        ]
+      }
+    }
+  ],
+  "metrics": {
+    "original_nodes": 4,
+    "original_edges": 36,
+    "selected_edges": 18,
+    "original_prompt_tokens": 1282,
+    "edge_reduction_fraction": 0.5,
+    "total_prompt_tokens": 1652,
+    "total_completion_tokens": 499,
+    "llm_calls": 2,
+    "route_reasons": [
+      "forced_landmark"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-01T13:11:46.845268+00:00",
+      "elapsed_seconds": 6.549,
+      "finished_at_utc": "2026-12-01T13:11:53.394829+00:00",
+      "usage": {
+        "completion_tokens": 158,
+        "prompt_tokens": 601,
+        "total_tokens": 759,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "stage": "answer",
+      "status": "completed",
+      "started_at_utc": "2026-12-01T13:11:53.398257+00:00",
+      "elapsed_seconds": 14.365,
+      "finished_at_utc": "2026-12-01T13:12:07.763701+00:00",
+      "usage": {
+        "completion_tokens": 341,
+        "prompt_tokens": 1051,
+        "total_tokens": 1392,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}

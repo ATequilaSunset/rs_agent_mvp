@@ -38,7 +38,7 @@ def hbb_result():
     box = box_arguments()["box_prompts"][0]
     return {"tool": "hbb_detect", "backend": "lae_dino", "status": "ok",
             "image_size": {"width": 4, "height": 3}, "model_path": "synthetic-hbb",
-            "model_sha256": "0" * 64,
+            "model_sha256": "0" * 64, "parameters": {"categories": ["storagetank"], "conf": .2, "max_det": 300},
             "detections": [{k: copy.deepcopy(v) for k, v in box.items() if k != "source_tool"} | {"confidence": .8}]}
 
 
@@ -384,7 +384,7 @@ class Sam3ContractTests(unittest.TestCase):
             self.assertIn("preceding successful hbb_detect", status["error"])
 
     def test_finish_checks_actually_requested_sam3_categories(self):
-        actions = iter([{"action": "call_tool", "name": "hbb_detect", "arguments": {}},
+        actions = iter([{"action": "call_tool", "name": "hbb_detect", "arguments": {"categories": ["ship"]}},
                         {"action": "call_tool", "name": "segment_objects", "arguments": {"categories": ["ship"]}},
                         {"action": "finish", "scope": {"categories": ["storagetank"]}}])
 
@@ -415,7 +415,7 @@ class Sam3ContractTests(unittest.TestCase):
 
     def test_sam3_error_after_hbb_stops_without_retry(self):
         calls = []
-        actions = iter([{"action": "call_tool", "name": "hbb_detect", "arguments": {}},
+        actions = iter([{"action": "call_tool", "name": "hbb_detect", "arguments": {"categories": ["storagetank"]}},
                         {"action": "call_tool", "name": "segment_objects", "arguments": {"categories": ["storagetank"]}}])
 
         class Planner:
@@ -467,7 +467,7 @@ class RegistryGuidanceTests(unittest.TestCase):
         self.addCleanup(self.registry.close)
 
     def call_hbb(self):
-        return self.registry.call("hbb_detect", str(self.image), {}, self.root / "hbb")
+        return self.registry.call("hbb_detect", str(self.image), {"categories": ["storagetank"]}, self.root / "hbb")
 
     def call_sam3(self, image=None, arguments=None):
         return self.registry.call("segment_objects", str(image or self.image),

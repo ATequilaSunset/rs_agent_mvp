@@ -1,0 +1,234 @@
+{
+  "sample_id": "thinkgeo-Q0087",
+  "question": "What is the distance between the two detected storage tanks in the image, assuming a ground sampling distance (GSD) of 0.6 meters per pixel?",
+  "upstream_validation": {
+    "passed": true,
+    "errors": [],
+    "warnings": [],
+    "counts": {
+      "expected_samples": 1,
+      "graph_records": 1,
+      "completed_samples": 1,
+      "failed_samples": 0,
+      "empty_graphs": 0,
+      "nodes": 2,
+      "edges": 8,
+      "planner_responses": 2,
+      "tool_calls": 1
+    },
+    "tool_usage": {
+      "hbb_detect": 1
+    },
+    "run_dir": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp6/upstream",
+    "dataset_dir": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp6/runtime_inputs",
+    "reference_path": "/data/lz/pythonProjects/RS_Agent_MVP/output/full.jsonl"
+  },
+  "comparison": {
+    "exp5": {
+      "categories": {
+        "storagetank": 2,
+        "vehicle": 18
+      },
+      "nodes": 20,
+      "edges": 1520,
+      "downstream_input_tokens": 49390,
+      "downstream_status": "context_error",
+      "downstream_model_calls": 0
+    },
+    "exp6": {
+      "categories": {
+        "storagetank": 2
+      },
+      "nodes": 2,
+      "edges": 8,
+      "downstream_input_tokens": 2831,
+      "downstream_status": "invalid_response",
+      "downstream_model_calls": 1
+    }
+  },
+  "planner_actions": [
+    {
+      "round": 1,
+      "action": {
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {
+          "categories": [
+            "storage tank"
+          ],
+          "conf": 0.2,
+          "max_det": 300
+        }
+      },
+      "resolved_arguments": {
+        "categories": [
+          "storage tank"
+        ],
+        "conf": 0.2,
+        "max_det": 300
+      },
+      "tool_observation_file": "observations/thinkgeo-Q0087/round_01/observation.json",
+      "error": null
+    },
+    {
+      "round": 2,
+      "action": {
+        "action": "finish",
+        "scope": {
+          "categories": [
+            "storagetank"
+          ]
+        }
+      },
+      "resolved_arguments": null,
+      "tool_observation_file": null,
+      "error": null
+    }
+  ],
+  "accepted_answer": null,
+  "raw_model_answer": {
+    "answer_type": "number",
+    "answer": 109.18,
+    "unit": "meter",
+    "calculation": {
+      "operation": "dist_center_px",
+      "operand_ids": [
+        "o001",
+        "o002"
+      ]
+    },
+    "evidence": [
+      {
+        "kind": "node",
+        "object_id": "o001",
+        "attribute": "center",
+        "value": [
+          202.6489486694336,
+          401.23052978515625
+        ]
+      },
+      {
+        "kind": "node",
+        "object_id": "o002",
+        "attribute": "center",
+        "value": [
+          202.75557708740234,
+          219.2671890258789
+        ]
+      },
+      {
+        "kind": "edge",
+        "source": "o001",
+        "relation": "dist_center_px",
+        "target": "o002",
+        "value": 181.963372,
+        "unit": "pixel"
+      }
+    ],
+    "reason": "The Euclidean distance between the centers of o001 and o002 is 181.96 pixels. Converted to ground distance using GSD 0.6 m/pixel: 181.96 * 0.6 = 109.18 meters."
+  },
+  "raw_final_text": "\n\n{\n  \"answer_type\": \"number\",\n  \"answer\": 109.18,\n  \"unit\": \"meter\",\n  \"calculation\": {\n    \"operation\": \"dist_center_px\",\n    \"operand_ids\": [\"o001\", \"o002\"]\n  },\n  \"evidence\": [\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o001\",\n      \"attribute\": \"center\",\n      \"value\": [202.6489486694336, 401.23052978515625]\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o002\",\n      \"attribute\": \"center\",\n      \"value\": [202.75557708740234, 219.2671890258789]\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o001\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o002\",\n      \"value\": 181.963372,\n      \"unit\": \"pixel\"\n    }\n  ],\n  \"reason\": \"The Euclidean distance between the centers of o001 and o002 is 181.96 pixels. Converted to ground distance using GSD 0.6 m/pixel: 181.96 * 0.6 = 109.18 meters.\"\n}",
+  "feedback": [
+    {
+      "stage": "evidence_scope",
+      "code": "upstream_coverage_unknown",
+      "message": "只能核查当前 TEXT 内的一致性；上游是否漏检、错检仍未知。"
+    },
+    {
+      "stage": "spatial_evidence",
+      "code": "invalid_final_JSON",
+      "message": "模型输出未通过答案协议校验。",
+      "details": {
+        "error": "Numerical mask answers require pixel^2/fraction and relation null"
+      }
+    }
+  ],
+  "generation": {
+    "execution_mode": "live",
+    "model_called": true,
+    "response_received": true,
+    "usage": {
+      "completion_tokens": 1780,
+      "prompt_tokens": 2831,
+      "total_tokens": 4611,
+      "completion_tokens_details": null,
+      "prompt_tokens_details": null
+    },
+    "finish_reason": "stop",
+    "elapsed_seconds": 80.029023,
+    "input_tokens": 2831,
+    "usage_source": "live_response",
+    "max_tokens": 4096,
+    "max_model_len": 40960,
+    "started_at_utc": "2026-12-09T07:30:34.988790+00:00",
+    "status": "invalid_response"
+  },
+  "posthoc_review": "模型计算出 109.18 米，数值与当前图的中心距离×GSD一致，且落在 benchmark 参考容差范围内。程序最终状态仍为 invalid_response：原生数值答案不支持 unit=\"meter\" 或 calculation.operation=\"dist_center_px\"。本轮未修改下游，也未修复或重试模型输出。",
+  "posthoc_numeric_check": {
+    "posthoc_only": true,
+    "model_answer_m": 109.18,
+    "observed_distance_px": 181.963372,
+    "gsd_m_per_px": 0.6,
+    "graph_distance_times_gsd_m": 109.1780232,
+    "arithmetic_consistent_to_0_01m": true,
+    "benchmark_tolerance_m": [
+      97.2,
+      118.8
+    ],
+    "within_benchmark_tolerance": true,
+    "native_answer_status": "invalid_response",
+    "native_answer_modified": false
+  },
+  "benchmark_reference": {
+    "read_after_inference_completed": true,
+    "not_used_for_inference": true,
+    "gt_answer": [
+      "The distance between the two storage tanks is approximately 108.0 meters."
+    ],
+    "evaluation": [
+      {
+        "question": "Is the distance between the two detected storage tanks between 97.2 meters and 118.8 meters?",
+        "answer": "Yes"
+      }
+    ]
+  },
+  "integrity": {
+    "source_unchanged_during_run": true,
+    "frozen_graph_unchanged": true,
+    "gpu_after": "3, GPU-dfb2c1a9-c0f4-e5b5-3a9d-13d06add781c, NVIDIA A100-SXM4-40GB, 40960 MiB, 14 MiB, 40313 MiB, 0 %\n6, GPU-98c3a5b5-40f6-6f30-cbca-cb7bdadb192a, NVIDIA A100-SXM4-40GB, 40960 MiB, 14 MiB, 40313 MiB, 0 %",
+    "finished_at_utc": "2026-12-09T07:32:03.141338+00:00"
+  },
+  "experiment": {
+    "sample_id": "thinkgeo-Q0087",
+    "created_at_utc": "2026-12-09T07:22:07.076889+00:00",
+    "change_from_exp5": "Upstream HBB categories are required and selected by the real Planner; request-local open vocabulary.",
+    "new_changes_during_exp6": false,
+    "downstream_changed": false,
+    "downstream_source_sha256": {
+      "src/rs_agent/downstream.py": "19154b1584288246e5658dd4ff28630a9d2622fd9a495614495b7d24a602824a",
+      "src/rs_agent/geometry.py": "1b64babe5f918837fc11871e06e8cfebfa4ce15925fee8e10cf1175211161cc8",
+      "src/rs_agent/query_graph.py": "7666700ad0a93ac0067b2885e72c87c7b84a217f6b8dbeada10c9618c081347e",
+      "src/rs_agent/spatial_downstream.py": "9eb798aa5f46ec6d85c9e598490d6627f7cdf5b4f2dc3cdc27b5432c269d487b",
+      "src/rs_agent/spatial_graph.py": "b8bb1b47b481622cd06765cf7d7bb9347bb902921d637480fe7bce65c8e161ae",
+      "prompts/downstream_spatial_system.txt": "24460bc21c0ff0f42eb5a8461c3ce536f37c9aa1ffc115697d37c9ebf4801f07",
+      "prompts/downstream_spatial_workflow.txt": "f5df6cf5983bfab16618ae0cf0651342ef08d38070edd5bbb8dbc732944857ae",
+      "prompts/downstream_system.txt": "397973c9a69575e7752bf365e9d2a0830a79ed3775524f355a94c76342087d13",
+      "prompts/downstream_workflow.txt": "0733dea452665b97edd8747dac2ef7b5853ab538aa5f427c409b4c2046b9ba5e"
+    },
+    "graph_schema": "spatial_v2",
+    "answer_schema": "spatial_answers_v2",
+    "gpus": [
+      3,
+      6
+    ],
+    "physical_tool_gpu": 6,
+    "base_url": "http://127.0.0.1:18036/v1",
+    "downstream": {
+      "mode": "workflow",
+      "thinking": true,
+      "max_tokens": 4096,
+      "max_model_len": 40960
+    },
+    "retry_policy": "One real upstream run and one downstream attempt; no answer repair or task retry."
+  }
+}

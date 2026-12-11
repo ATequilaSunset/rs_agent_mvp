@@ -1,0 +1,820 @@
+{
+  "run_id": "obb_sam3_smoke6_20261208_001",
+  "scope": "offline visualization of saved result and native observation; no model calls or corrected predictions",
+  "rows": [
+    {
+      "sample_id": "dior-spatial-SR01",
+      "task_id": "SR01",
+      "image_id": "03308",
+      "query": "图中位于下方的那个储罐的面积比上方那个储罐的面积大多少平方像素？",
+      "tools": [
+        "hbb_detect",
+        "segment_objects"
+      ],
+      "geometry": "原始 SAM3 掩码（填充真实前景像素）",
+      "conditions": {
+        "A_full": {
+          "route": "direct",
+          "status": "invalid_answer_response",
+          "error": "Expecting value: line 3 column 1 (char 2)",
+          "answer_kind": "area_difference_px2",
+          "accepted_answer": null,
+          "raw_answer": 11906,
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n```json\n{\n  \"answer_type\": \"number\",\n  \"answer\": 11906,\n  \"unit\": \"pixel^2\",\n  \"calculation\": {\n    \"operation\": \"subtract\",\n    \"operand_ids\": [\"o002\", \"o001\"]\n  },\n  \"evidence\": [\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o001\",\n      \"attribute\": \"attributes.area_px2\",\n      \"value\": 5038\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o002\",\n      \"attribute\": \"attributes.area_px2\",\n      \"value\": 16944\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"below\",\n      \"target\": \"o001\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"area_greater_than\",\n      \"target\": \"o001\"\n    }\n  ],\n  \"reason\": \"下方储罐(o002)面积16944px²比上方储罐(o001)面积5038px²大11906平方像素。通过'below'关系确定位置，'area_greater_than'关系及具体area_px2数值验证差异。\"\n}\n```",
+          "landmarks": {},
+          "raw_landmarks": null,
+          "locator_candidate_ids": [],
+          "target_candidate_ids": [],
+          "accepted_participants": [],
+          "accepted_declared_refs": [],
+          "raw_participants": [
+            "o001",
+            "o002"
+          ],
+          "raw_declared_refs": [],
+          "undrawable_claimed_ids": [],
+          "score_status": "unscored_no_reviewed_draft",
+          "draft_match": null,
+          "draft_answer": null,
+          "kept_edges": null,
+          "verified_evidence_count": 0
+        },
+        "B_landmark": {
+          "route": "direct",
+          "status": "completed",
+          "error": null,
+          "answer_kind": "area_difference_px2",
+          "accepted_answer": 11906,
+          "raw_answer": 11906,
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"number\",\n  \"answer\": 11906,\n  \"unit\": \"pixel^2\",\n  \"calculation\": {\n    \"operation\": \"subtract\",\n    \"operand_ids\": [\"o002\", \"o001\"]\n  },\n  \"evidence\": [\n    {\"kind\": \"node\", \"object_id\": \"o001\", \"attribute\": \"attributes.area_px2\", \"value\": 5038},\n    {\"kind\": \"node\", \"object_id\": \"o002\", \"attribute\": \"attributes.area_px2\", \"value\": 16944},\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"area_greater_than\", \"target\": \"o001\"},\n    {\"kind\": \"edge\", \"source\": \"o001\", \"relation\": \"area_less_than\", \"target\": \"o002\"}\n  ],\n  \"reason\": \"通过中心点坐标确认o001在上方(o002在下方)，利用明确标注的分割面积差值计算，下方储罐(o002)面积16944px²比上方(o001)5038px²大11906px²\"\n}",
+          "landmarks": {},
+          "raw_landmarks": null,
+          "locator_candidate_ids": [],
+          "target_candidate_ids": [],
+          "accepted_participants": [
+            "o001",
+            "o002"
+          ],
+          "accepted_declared_refs": [],
+          "raw_participants": [
+            "o001",
+            "o002"
+          ],
+          "raw_declared_refs": [],
+          "undrawable_claimed_ids": [],
+          "score_status": "unscored_no_reviewed_draft",
+          "draft_match": null,
+          "draft_answer": null,
+          "kept_edges": null,
+          "verified_evidence_count": 4
+        },
+        "C_optimized": {
+          "route": "direct",
+          "status": "completed",
+          "error": null,
+          "answer_kind": "area_difference_px2",
+          "accepted_answer": 11906,
+          "raw_answer": 11906,
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"number\",\n  \"answer\": 11906,\n  \"unit\": \"pixel^2\",\n  \"calculation\": {\n    \"operation\": \"subtract\",\n    \"operand_ids\": [\"o002\", \"o001\"]\n  },\n  \"evidence\": [\n    {\"kind\": \"node\", \"object_id\": \"o001\", \"attribute\": \"attributes.area_px2\", \"value\": 5038},\n    {\"kind\": \"node\", \"object_id\": \"o002\", \"attribute\": \"attributes.area_px2\", \"value\": 16944},\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"area_greater_than\", \"target\": \"o001\"},\n    {\"kind\": \"edge\", \"source\": \"o001\", \"relation\": \"area_less_than\", \"target\": \"o002\"}\n  ],\n  \"reason\": \"通过中心点坐标确认o001在上方(o002在下方)，利用明确标注的分割面积差值计算，下方储罐(o002)面积16944px²比上方(o001)5038px²大11906px²\"\n}",
+          "landmarks": {},
+          "raw_landmarks": null,
+          "locator_candidate_ids": [],
+          "target_candidate_ids": [],
+          "accepted_participants": [
+            "o001",
+            "o002"
+          ],
+          "accepted_declared_refs": [],
+          "raw_participants": [
+            "o001",
+            "o002"
+          ],
+          "raw_declared_refs": [],
+          "undrawable_claimed_ids": [],
+          "score_status": "unscored_no_reviewed_draft",
+          "draft_match": null,
+          "draft_answer": null,
+          "kept_edges": null,
+          "verified_evidence_count": 4
+        }
+      },
+      "image": "SR01_03308_comparison.png"
+    },
+    {
+      "sample_id": "dior-spatial-SR14",
+      "task_id": "SR14",
+      "image_id": "12091",
+      "query": "找出与图中最右侧网球场长轴方向一致的车辆？",
+      "tools": [
+        "obb_detect"
+      ],
+      "geometry": "OBB 原始多边形与无向长轴",
+      "conditions": {
+        "A_full": {
+          "route": "direct",
+          "status": "completed",
+          "error": null,
+          "answer_kind": "bboxes",
+          "accepted_answer": [
+            "o009",
+            "o010"
+          ],
+          "raw_answer": [
+            "o009",
+            "o010"
+          ],
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o009\", \"o010\"],\n  \"evidence\": [\n    {\"kind\": \"node\", \"object_id\": \"o007\", \"attribute\": \"attributes.axis_orientation_deg\", \"value\": 90.28327408990212},\n    {\"kind\": \"node\", \"object_id\": \"o009\", \"attribute\": \"attributes.axis_orientation_deg\", \"value\": 92.16177788904156},\n    {\"kind\": \"node\", \"object_id\": \"o010\", \"attribute\": \"attributes.axis_orientation_deg\", \"value\": 91.2629688442067},\n    {\"kind\": \"edge\", \"source\": \"o007\", \"relation\": \"axis_angle_difference\", \"target\": \"o009\", \"value\": 1.8785037991394375, \"unit\": \"degree\"},\n    {\"kind\": \"edge\", \"source\": \"o007\", \"relation\": \"axis_angle_difference\", \"target\": \"o010\", \"value\": 0.9796947543045746, \"unit\": \"degree\"}\n  ],\n  \"reason\": \"最右侧网球场o007的长轴方向为90.28°，车辆o009和o010的长轴方向与之差值分别为1.88°和0.98°，均在10°平行阈值内。\"\n}",
+          "landmarks": {},
+          "raw_landmarks": null,
+          "locator_candidate_ids": [],
+          "target_candidate_ids": [],
+          "accepted_participants": [
+            "o009",
+            "o010"
+          ],
+          "accepted_declared_refs": [],
+          "raw_participants": [
+            "o009",
+            "o010"
+          ],
+          "raw_declared_refs": [],
+          "undrawable_claimed_ids": [],
+          "score_status": "draft_scored_pending_human_review",
+          "draft_match": true,
+          "draft_answer": {
+            "bboxes": [
+              [
+                96.0,
+                421.0,
+                112.0,
+                461.0
+              ],
+              [
+                405.0,
+                662.0,
+                418.0,
+                692.0
+              ]
+            ]
+          },
+          "kept_edges": null,
+          "verified_evidence_count": 5
+        },
+        "B_landmark": {
+          "route": "single_landmark",
+          "status": "invalid_answer_response",
+          "error": "Expecting value: line 3 column 1 (char 2)",
+          "answer_kind": "bboxes",
+          "accepted_answer": null,
+          "raw_answer": [
+            "o009",
+            "o010"
+          ],
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n```json\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o009\", \"o010\"],\n  \"evidence\": [\n    {\"kind\": \"edge\", \"source\": \"o007\", \"relation\": \"axis_angle_difference\", \"target\": \"o009\", \"value\": 1.8785037991394375, \"unit\": \"degree\"},\n    {\"kind\": \"edge\", \"source\": \"o007\", \"relation\": \"axis_angle_difference\", \"target\": \"o010\", \"value\": 0.9796947543045746, \"unit\": \"degree\"},\n    {\"kind\": \"node\", \"object_id\": \"o009\", \"attribute\": \"attributes.axis_status\", \"value\": \"valid\"},\n    {\"kind\": \"node\", \"object_id\": \"o010\", \"attribute\": \"attributes.axis_status\", \"value\": \"valid\"}\n  ],\n  \"reason\": \"根据绑定地标o007（最右侧网球场）的长轴方向（90.28°），车辆o009和o010的长轴夹角分别为1.88°和0.98°，均在10°平行公差内。\"\n}\n```",
+          "landmarks": {
+            "L1": "o007"
+          },
+          "raw_landmarks": {
+            "L1": "o007"
+          },
+          "locator_candidate_ids": [
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "target_candidate_ids": [
+            "o008",
+            "o009",
+            "o010"
+          ],
+          "accepted_participants": [],
+          "accepted_declared_refs": [],
+          "raw_participants": [
+            "o009",
+            "o010"
+          ],
+          "raw_declared_refs": [],
+          "undrawable_claimed_ids": [],
+          "score_status": "draft_scored_pending_human_review",
+          "draft_match": false,
+          "draft_answer": {
+            "bboxes": [
+              [
+                96.0,
+                421.0,
+                112.0,
+                461.0
+              ],
+              [
+                405.0,
+                662.0,
+                418.0,
+                692.0
+              ]
+            ]
+          },
+          "kept_edges": 81,
+          "verified_evidence_count": 0
+        },
+        "C_optimized": {
+          "route": "single_landmark",
+          "status": "completed",
+          "error": null,
+          "answer_kind": "bboxes",
+          "accepted_answer": [
+            "o009",
+            "o010"
+          ],
+          "raw_answer": [
+            "o009",
+            "o010"
+          ],
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o009\", \"o010\"],\n  \"evidence\": [\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o007\",\n      \"relation\": \"axis_angle_difference\",\n      \"target\": \"o009\",\n      \"value\": 1.8785037991394375,\n      \"unit\": \"degree\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o007\",\n      \"relation\": \"axis_angle_difference\",\n      \"target\": \"o010\",\n      \"value\": 0.9796947543045746,\n      \"unit\": \"degree\"\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o007\",\n      \"attribute\": \"attributes.axis_orientation_deg\",\n      \"value\": 90.28327408990212\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o009\",\n      \"attribute\": \"attributes.axis_orientation_deg\",\n      \"value\": 92.16177788904156\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o010\",\n      \"attribute\": \"attributes.axis_orientation_deg\",\n      \"value\": 91.2629688442067\n    }\n  ],\n  \"reason\": \"根据最右侧网球场o007的长轴方向（90.28°）和预设的平行公差阈值（≤10°），车辆o009（夹角1.88°）和o010（夹角0.98°）满足平行条件。o008的夹角30.32°超出阈值。\",\n  \"reference_ids\": [\"o007\"],\n  \"relation\": \"parallel\"\n}",
+          "landmarks": {
+            "L1": "o007"
+          },
+          "raw_landmarks": {
+            "L1": "o007"
+          },
+          "locator_candidate_ids": [
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "target_candidate_ids": [
+            "o008",
+            "o009",
+            "o010"
+          ],
+          "accepted_participants": [
+            "o009",
+            "o010"
+          ],
+          "accepted_declared_refs": [
+            "o007"
+          ],
+          "raw_participants": [
+            "o009",
+            "o010"
+          ],
+          "raw_declared_refs": [
+            "o007"
+          ],
+          "undrawable_claimed_ids": [],
+          "score_status": "draft_scored_pending_human_review",
+          "draft_match": true,
+          "draft_answer": {
+            "bboxes": [
+              [
+                96.0,
+                421.0,
+                112.0,
+                461.0
+              ],
+              [
+                405.0,
+                662.0,
+                418.0,
+                692.0
+              ]
+            ]
+          },
+          "kept_edges": 3,
+          "verified_evidence_count": 5
+        }
+      },
+      "image": "SR14_12091_comparison.png"
+    },
+    {
+      "sample_id": "dior-spatial-SR20",
+      "task_id": "SR20",
+      "image_id": "12996",
+      "query": "在最右侧储罐左下方的储罐中，面积较大的一座到最右侧储罐中心的距离是多少像素？",
+      "tools": [
+        "hbb_detect",
+        "segment_objects"
+      ],
+      "geometry": "原始 SAM3 掩码（填充真实前景像素）",
+      "conditions": {
+        "A_full": {
+          "route": "direct",
+          "status": "invalid_answer_response",
+          "error": "Invalid typed spatial answer envelope",
+          "answer_kind": "distance_px",
+          "accepted_answer": null,
+          "raw_answer": 593.853938,
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"distance_px\",\n  \"answer\": 593.853938,\n  \"evidence\": [\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o002\",\n      \"attribute\": \"attributes.area_px2\",\n      \"value\": 38564\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o004\",\n      \"attribute\": \"attributes.area_px2\",\n      \"value\": 29342\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o005\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o002\",\n      \"value\": 593.853938,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o005\",\n      \"relation\": \"right\",\n      \"target\": \"o002\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o005\",\n      \"relation\": \"above\",\n      \"target\": \"o002\"\n    }\n  ],\n  \"reason\": \"最右侧储罐o005左下方的储罐为o002和o004。面积较大的o002（38564px²）到o005中心的dist_center_px为593.85像素。\",\n  \"subject_id\": \"o002\",\n  \"reference_id\": \"o005\"\n}",
+          "landmarks": {},
+          "raw_landmarks": null,
+          "locator_candidate_ids": [],
+          "target_candidate_ids": [],
+          "accepted_participants": [],
+          "accepted_declared_refs": [],
+          "raw_participants": [
+            "o002"
+          ],
+          "raw_declared_refs": [
+            "o005"
+          ],
+          "undrawable_claimed_ids": [],
+          "score_status": "unscored_no_reviewed_draft",
+          "draft_match": null,
+          "draft_answer": null,
+          "kept_edges": null,
+          "verified_evidence_count": 0
+        },
+        "B_landmark": {
+          "route": "direct",
+          "status": "invalid_answer_response",
+          "error": "Expecting value: line 3 column 1 (char 2)",
+          "answer_kind": "distance_px",
+          "accepted_answer": null,
+          "raw_answer": 593.853938,
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n```json\n{\n  \"answer_type\": \"distance_px\",\n  \"answer\": 593.853938,\n  \"evidence\": [\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o002\",\n      \"attribute\": \"attributes.area_px2\",\n      \"value\": 38564\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o004\",\n      \"attribute\": \"attributes.area_px2\",\n      \"value\": 29342\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o005\",\n      \"value\": 593.853938,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"area_greater_than\",\n      \"target\": \"o004\",\n      \"value\": null\n    }\n  ],\n  \"reason\": \"最右侧储罐为o005（中心x=708.0），其左下方储罐为o002（中心x=183.5,y=606.5）和o004（x=599.5,y=664.5）。面积比较显示o002(38564px²)大于o004(29342px²)。根据dist_center_px关系，o002到o005的距离为593.85像素。\",\n  \"subject_id\": \"o002\",\n  \"reference_id\": \"o005\"\n}\n```",
+          "landmarks": {},
+          "raw_landmarks": null,
+          "locator_candidate_ids": [],
+          "target_candidate_ids": [],
+          "accepted_participants": [],
+          "accepted_declared_refs": [],
+          "raw_participants": [
+            "o002"
+          ],
+          "raw_declared_refs": [
+            "o005"
+          ],
+          "undrawable_claimed_ids": [],
+          "score_status": "unscored_no_reviewed_draft",
+          "draft_match": null,
+          "draft_answer": null,
+          "kept_edges": null,
+          "verified_evidence_count": 0
+        },
+        "C_optimized": {
+          "route": "direct",
+          "status": "invalid_answer_response",
+          "error": "Expecting value: line 3 column 1 (char 2)",
+          "answer_kind": "distance_px",
+          "accepted_answer": null,
+          "raw_answer": 593.853938,
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n```json\n{\n  \"answer_type\": \"distance_px\",\n  \"answer\": 593.853938,\n  \"evidence\": [\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o002\",\n      \"attribute\": \"attributes.area_px2\",\n      \"value\": 38564\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o004\",\n      \"attribute\": \"attributes.area_px2\",\n      \"value\": 29342\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o005\",\n      \"value\": 593.853938,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"area_greater_than\",\n      \"target\": \"o004\",\n      \"value\": null\n    }\n  ],\n  \"reason\": \"最右侧储罐为o005（中心x=708.0），其左下方储罐为o002（中心x=183.5,y=606.5）和o004（x=599.5,y=664.5）。面积比较显示o002(38564px²)大于o004(29342px²)。根据dist_center_px关系，o002到o005的距离为593.85像素。\",\n  \"subject_id\": \"o002\",\n  \"reference_id\": \"o005\"\n}\n```",
+          "landmarks": {},
+          "raw_landmarks": null,
+          "locator_candidate_ids": [],
+          "target_candidate_ids": [],
+          "accepted_participants": [],
+          "accepted_declared_refs": [],
+          "raw_participants": [
+            "o002"
+          ],
+          "raw_declared_refs": [
+            "o005"
+          ],
+          "undrawable_claimed_ids": [],
+          "score_status": "unscored_no_reviewed_draft",
+          "draft_match": null,
+          "draft_answer": null,
+          "kept_edges": null,
+          "verified_evidence_count": 0
+        }
+      },
+      "image": "SR20_12996_comparison.png"
+    },
+    {
+      "sample_id": "dior-spatial-SR24",
+      "task_id": "SR24",
+      "image_id": "13930",
+      "query": "篮球场上方的网球场中，与篮球场左下方最近那块网球场长轴平行的有几块？",
+      "tools": [
+        "obb_detect"
+      ],
+      "geometry": "OBB 原始多边形与无向长轴",
+      "conditions": {
+        "A_full": {
+          "route": "direct",
+          "status": "completed",
+          "error": null,
+          "answer_kind": "count",
+          "accepted_answer": 3,
+          "raw_answer": 3,
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"count\",\n  \"answer\": 3,\n  \"evidence\": [\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o005\",\n      \"relation\": \"axis_angle_difference\",\n      \"target\": \"o002\",\n      \"value\": 0.02504174244789681,\n      \"unit\": \"degree\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o005\",\n      \"relation\": \"axis_angle_difference\",\n      \"target\": \"o004\",\n      \"value\": 0.12422552380257912,\n      \"unit\": \"degree\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o005\",\n      \"relation\": \"axis_angle_difference\",\n      \"target\": \"o006\",\n      \"value\": 0.07664988176951226,\n      \"unit\": \"degree\"\n    }\n  ],\n  \"reason\": \"篮球场左下方最近的网球场是o005（距离388.04像素）。与o005长轴平行（角度差<10度）且位于篮球场上侧的网球场包括o002（左上方）、o004（左上方）、o006（右上方）。\",\n  \"reference_ids\": [\"o001\", \"o005\"],\n  \"witness_ids\": [\"o002\", \"o004\", \"o006\"]\n}",
+          "landmarks": {},
+          "raw_landmarks": null,
+          "locator_candidate_ids": [],
+          "target_candidate_ids": [],
+          "accepted_participants": [
+            "o002",
+            "o004",
+            "o006"
+          ],
+          "accepted_declared_refs": [
+            "o001",
+            "o005"
+          ],
+          "raw_participants": [
+            "o002",
+            "o004",
+            "o006"
+          ],
+          "raw_declared_refs": [
+            "o001",
+            "o005"
+          ],
+          "undrawable_claimed_ids": [],
+          "score_status": "draft_scored_pending_human_review",
+          "draft_match": true,
+          "draft_answer": {
+            "count": 3
+          },
+          "kept_edges": null,
+          "verified_evidence_count": 3
+        },
+        "B_landmark": {
+          "route": "dependent_landmark",
+          "status": "completed",
+          "error": null,
+          "answer_kind": "count",
+          "accepted_answer": 3,
+          "raw_answer": 3,
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"count\",\n  \"answer\": 3,\n  \"witness_ids\": [\"o002\", \"o004\", \"o006\"],\n  \"evidence\": [\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"axis_angle_difference\",\n      \"target\": \"o007\",\n      \"value\": 0.10882487370234628,\n      \"unit\": \"degree\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o004\",\n      \"relation\": \"axis_angle_difference\",\n      \"target\": \"o007\",\n      \"value\": 0.2080086550570286,\n      \"unit\": \"degree\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o006\",\n      \"relation\": \"axis_angle_difference\",\n      \"target\": \"o007\",\n      \"value\": 0.00713324948493721,\n      \"unit\": \"degree\"\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o002\",\n      \"attribute\": \"center\",\n      \"value\": [150.00963973999023, 243.20310974121094]\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o004\",\n      \"attribute\": \"center\",\n      \"value\": [264.06124114990234, 241.72428131103516]\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o006\",\n      \"attribute\": \"center\",\n      \"value\": [378.44451904296875, 239.84861755371094]\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o001\",\n      \"attribute\": \"center\",\n      \"value\": [641.9644165039062, 419.04998779296875]\n    }\n  ],\n  \"reason\": \"L1篮球场(o001)中心(641.96,419.05)上方的网球场为o002(y=243.20)、o004(y=241.72)、o006(y=239.85)。它们与L2网球场(o007)的长轴夹角分别为0.1088°、0.2080°、0.0071°，均小于10°平行阈值。\"\n}",
+          "landmarks": {
+            "L1": "o001",
+            "L2": "o007"
+          },
+          "raw_landmarks": {
+            "L1": "o001",
+            "L2": "o007"
+          },
+          "locator_candidate_ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "target_candidate_ids": [
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "accepted_participants": [
+            "o002",
+            "o004",
+            "o006"
+          ],
+          "accepted_declared_refs": [],
+          "raw_participants": [
+            "o002",
+            "o004",
+            "o006"
+          ],
+          "raw_declared_refs": [],
+          "undrawable_claimed_ids": [],
+          "score_status": "draft_scored_pending_human_review",
+          "draft_match": true,
+          "draft_answer": {
+            "count": 3
+          },
+          "kept_edges": 135,
+          "verified_evidence_count": 7
+        },
+        "C_optimized": {
+          "route": "dependent_landmark",
+          "status": "invalid_answer_response",
+          "error": "模型为图中关系添加了没有记录的值。",
+          "answer_kind": "count",
+          "accepted_answer": null,
+          "raw_answer": 3,
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"count\",\n  \"answer\": 3,\n  \"witness_ids\": [\"o002\", \"o004\", \"o006\"],\n  \"evidence\": [\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"above\",\n      \"target\": \"o001\",\n      \"value\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"axis_angle_difference\",\n      \"target\": \"o007\",\n      \"value\": 0.10882487370234628,\n      \"unit\": \"degree\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o004\",\n      \"relation\": \"above\",\n      \"target\": \"o001\",\n      \"value\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o004\",\n      \"relation\": \"axis_angle_difference\",\n      \"target\": \"o007\",\n      \"value\": 0.2080086550570286,\n      \"unit\": \"degree\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o006\",\n      \"relation\": \"above\",\n      \"target\": \"o001\",\n      \"value\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o006\",\n      \"relation\": \"axis_angle_difference\",\n      \"target\": \"o007\",\n      \"value\": 0.00713324948493721,\n      \"unit\": \"degree\"\n    }\n  ],\n  \"reason\": \"篮球场(o001)上方的网球场o002/o004/o006与左下方最近的网球场o007长轴夹角均小于10度阈值，符合平行判定\"\n}",
+          "landmarks": {
+            "L1": "o001",
+            "L2": "o007"
+          },
+          "raw_landmarks": {
+            "L1": "o001",
+            "L2": "o007"
+          },
+          "locator_candidate_ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "target_candidate_ids": [
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "accepted_participants": [],
+          "accepted_declared_refs": [],
+          "raw_participants": [
+            "o002",
+            "o004",
+            "o006"
+          ],
+          "raw_declared_refs": [],
+          "undrawable_claimed_ids": [],
+          "score_status": "draft_scored_pending_human_review",
+          "draft_match": false,
+          "draft_answer": {
+            "count": 3
+          },
+          "kept_edges": 13,
+          "verified_evidence_count": 0
+        }
+      },
+      "image": "SR24_13930_comparison.png"
+    },
+    {
+      "sample_id": "dior-spatial-SR29",
+      "task_id": "SR29",
+      "image_id": "18404",
+      "query": "完整位于上方服务区内的车辆中，中心距离下方服务区最近的一辆车是哪辆？",
+      "tools": [
+        "hbb_detect",
+        "segment_objects"
+      ],
+      "geometry": "原始 SAM3 掩码（填充真实前景像素）",
+      "conditions": {
+        "A_full": {
+          "route": "direct",
+          "status": "invalid_answer_response",
+          "error": "Expecting value: line 3 column 1 (char 2)",
+          "answer_kind": "bboxes",
+          "accepted_answer": null,
+          "raw_answer": [
+            "o007"
+          ],
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n```json\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o007\"],\n  \"evidence\": [\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o001\",\n      \"relation\": \"mask_contains\",\n      \"target\": \"o007\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o007\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o002\",\n      \"value\": 312.191047,\n      \"unit\": \"pixel\"\n    }\n  ],\n  \"reason\": \"车辆 o007 完全位于上方服务区 o001 内（mask_contains 关系），且其中心到下方服务区 o002 的距离为 312.19 像素，是符合条件车辆中距离最近的。\"\n}\n```",
+          "landmarks": {},
+          "raw_landmarks": null,
+          "locator_candidate_ids": [],
+          "target_candidate_ids": [],
+          "accepted_participants": [],
+          "accepted_declared_refs": [],
+          "raw_participants": [
+            "o007"
+          ],
+          "raw_declared_refs": [],
+          "undrawable_claimed_ids": [],
+          "score_status": "unscored_no_reviewed_draft",
+          "draft_match": null,
+          "draft_answer": null,
+          "kept_edges": null,
+          "verified_evidence_count": 0
+        },
+        "B_landmark": {
+          "route": "multi_landmark",
+          "status": "invalid_answer_response",
+          "error": "Expecting value: line 3 column 1 (char 2)",
+          "answer_kind": "bboxes",
+          "accepted_answer": null,
+          "raw_answer": [
+            "o007"
+          ],
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n```json\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o007\"],\n  \"evidence\": [\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o007\",\n      \"attribute\": \"attributes.mask_coverage_fraction\",\n      \"value\": 1.0\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o001\",\n      \"relation\": \"mask_contains\",\n      \"target\": \"o007\",\n      \"value\": null,\n      \"unit\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o007\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o002\",\n      \"value\": 312.191047,\n      \"unit\": \"pixel\"\n    }\n  ],\n  \"reason\": \"车辆 o007 完全位于上方服务区 o001 内（mask_coverage_fraction=1.0 且 mask_contains 关系成立），且其中心到下方服务区 o002 的距离为 312.19 像素，是所有符合条件车辆中距离最近的。\"\n}\n```",
+          "landmarks": {
+            "L1": "o001",
+            "L2": "o002"
+          },
+          "raw_landmarks": {
+            "L1": "o001",
+            "L2": "o002"
+          },
+          "locator_candidate_ids": [
+            "o001",
+            "o002"
+          ],
+          "target_candidate_ids": [
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "accepted_participants": [],
+          "accepted_declared_refs": [],
+          "raw_participants": [
+            "o007"
+          ],
+          "raw_declared_refs": [],
+          "undrawable_claimed_ids": [],
+          "score_status": "unscored_no_reviewed_draft",
+          "draft_match": null,
+          "draft_answer": null,
+          "kept_edges": 170,
+          "verified_evidence_count": 0
+        },
+        "C_optimized": {
+          "route": "multi_landmark",
+          "status": "invalid_answer_response",
+          "error": "Native spatial answer verification failed: [{\"stage\":\"spatial_evidence\",\"code\":\"invalid_final_JSON\",\"message\":\"模型输出未通过答案协议校验。\",\"details\":{\"error\":\"reference_ids must contain unique IDs from the current graph\"}}]",
+          "answer_kind": "bboxes",
+          "accepted_answer": null,
+          "raw_answer": [
+            "o007"
+          ],
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o007\"],\n  \"evidence\": [\n    {\"kind\": \"node\", \"object_id\": \"o007\", \"attribute\": \"attributes.area_px2\", \"value\": 218},\n    {\"kind\": \"node\", \"object_id\": \"o007\", \"attribute\": \"center\", \"value\": [547.5, 273.0]},\n    {\"kind\": \"edge\", \"source\": \"o007\", \"relation\": \"mask_inside\", \"target\": \"o001\"},\n    {\"kind\": \"edge\", \"source\": \"o007\", \"relation\": \"dist_center_px\", \"target\": \"o002\", \"value\": 312.191047, \"unit\": \"pixel\"}\n  ],\n  \"reason\": \"车辆 o007 完全位于上方服务区 o001 内（mask_inside 关系），且其与下方服务区 o002 的中心距离为 312.19 像素，是满足条件的唯一车辆。\",\n  \"reference_ids\": [\"L1\", \"L2\"]\n}",
+          "landmarks": {
+            "L1": "o001",
+            "L2": "o002"
+          },
+          "raw_landmarks": {
+            "L1": "o001",
+            "L2": "o002"
+          },
+          "locator_candidate_ids": [
+            "o001",
+            "o002"
+          ],
+          "target_candidate_ids": [
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "accepted_participants": [],
+          "accepted_declared_refs": [],
+          "raw_participants": [
+            "o007"
+          ],
+          "raw_declared_refs": [
+            "L1",
+            "L2"
+          ],
+          "undrawable_claimed_ids": [
+            "L1",
+            "L2"
+          ],
+          "score_status": "unscored_no_reviewed_draft",
+          "draft_match": null,
+          "draft_answer": null,
+          "kept_edges": 16,
+          "verified_evidence_count": 0
+        }
+      },
+      "image": "SR29_18404_comparison.png"
+    },
+    {
+      "sample_id": "dior-spatial-SR30",
+      "task_id": "SR30",
+      "image_id": "18404",
+      "query": "位于下方服务区之外的车辆中，面积较大的一辆车是哪辆？给出边界框。",
+      "tools": [
+        "hbb_detect",
+        "segment_objects"
+      ],
+      "geometry": "原始 SAM3 掩码（填充真实前景像素）",
+      "conditions": {
+        "A_full": {
+          "route": "direct",
+          "status": "invalid_answer_response",
+          "error": "Native spatial answer verification failed: [{\"stage\":\"spatial_evidence\",\"code\":\"relation_value_conflict\",\"message\":\"模型引用的关系数值或单位与当前图不一致。\"}]",
+          "answer_kind": "bboxes",
+          "accepted_answer": null,
+          "raw_answer": [
+            "o007"
+          ],
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o007\"],\n  \"evidence\": [\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o007\",\n      \"attribute\": \"attributes.area_px2\",\n      \"value\": 218\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"mask_coverage_fraction\",\n      \"target\": \"o007\",\n      \"value\": 0.0\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o007\",\n      \"relation\": \"mask_coverage_fraction\",\n      \"target\": \"o002\",\n      \"value\": 0.0\n    }\n  ],\n  \"reason\": \"车辆o007的面积为218像素²，且与下方服务区o002无掩膜覆盖关系（mask_coverage_fraction=0），满足'位于下方服务区之外且面积较大'的条件。\",\n  \"reference_ids\": [\"o002\"]\n}",
+          "landmarks": {},
+          "raw_landmarks": null,
+          "locator_candidate_ids": [],
+          "target_candidate_ids": [],
+          "accepted_participants": [],
+          "accepted_declared_refs": [],
+          "raw_participants": [
+            "o007"
+          ],
+          "raw_declared_refs": [
+            "o002"
+          ],
+          "undrawable_claimed_ids": [],
+          "score_status": "unscored_no_reviewed_draft",
+          "draft_match": null,
+          "draft_answer": null,
+          "kept_edges": null,
+          "verified_evidence_count": 0
+        },
+        "B_landmark": {
+          "route": "single_landmark",
+          "status": "invalid_answer_response",
+          "error": "Expecting value: line 3 column 1 (char 2)",
+          "answer_kind": "bboxes",
+          "accepted_answer": null,
+          "raw_answer": [
+            "o007"
+          ],
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n```json\n{\n  \"answer_type\": \"bboxes\",\n  \"answer\": [\"o007\"],\n  \"evidence\": [\n    {\"kind\": \"node\", \"object_id\": \"o007\", \"attribute\": \"attributes.area_px2\", \"value\": 218},\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"mask_disjoint\", \"target\": \"o007\"}\n  ],\n  \"reason\": \"车辆o007与下方服务区o002无交集且面积最大\",\n  \"reference_ids\": [\"o002\"],\n  \"relation\": \"mask_disjoint\"\n}\n```",
+          "landmarks": {
+            "L1": "o002"
+          },
+          "raw_landmarks": {
+            "L1": "o002"
+          },
+          "locator_candidate_ids": [
+            "o001",
+            "o002"
+          ],
+          "target_candidate_ids": [
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "accepted_participants": [],
+          "accepted_declared_refs": [],
+          "raw_participants": [
+            "o007"
+          ],
+          "raw_declared_refs": [
+            "o002"
+          ],
+          "undrawable_claimed_ids": [],
+          "score_status": "unscored_no_reviewed_draft",
+          "draft_match": null,
+          "draft_answer": null,
+          "kept_edges": 92,
+          "verified_evidence_count": 0
+        },
+        "C_optimized": {
+          "route": "single_landmark",
+          "status": "invalid_answer_response",
+          "error": "Selected witness lacks actual mask measurements and citation",
+          "answer_kind": "bboxes",
+          "accepted_answer": null,
+          "raw_answer": [
+            "o007"
+          ],
+          "raw_json_parsed": true,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o007\"],\n  \"evidence\": [\n    {\"kind\": \"node\", \"object_id\": \"o007\", \"attribute\": \"attributes.area_px2\", \"value\": 218},\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"mask_disjoint\", \"target\": \"o007\"}\n  ],\n  \"reason\": \"候选车辆o003(148px²)、o005(120px²)、o006(68px²)、o007(218px²)均与下方服务区o002无交集，其中o007面积最大。\"\n}",
+          "landmarks": {
+            "L1": "o002"
+          },
+          "raw_landmarks": {
+            "L1": "o002"
+          },
+          "locator_candidate_ids": [
+            "o001",
+            "o002"
+          ],
+          "target_candidate_ids": [
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "accepted_participants": [],
+          "accepted_declared_refs": [],
+          "raw_participants": [
+            "o007"
+          ],
+          "raw_declared_refs": [],
+          "undrawable_claimed_ids": [],
+          "score_status": "unscored_no_reviewed_draft",
+          "draft_match": null,
+          "draft_answer": null,
+          "kept_edges": 14,
+          "verified_evidence_count": 0
+        }
+      },
+      "image": "SR30_18404_comparison.png"
+    }
+  ]
+}

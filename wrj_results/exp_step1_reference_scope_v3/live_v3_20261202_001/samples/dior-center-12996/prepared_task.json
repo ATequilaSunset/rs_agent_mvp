@@ -1,0 +1,16 @@
+{
+  "sample_id": "dior-center-12996",
+  "mode": "reference_only",
+  "status": "ready",
+  "reference_expression": "找到最右侧那座储罐",
+  "messages": [
+    {
+      "role": "system",
+      "content": "你是实体定位助手。landmark_query 只是一条独立的参照物定位子任务；请在 TEXT.E 中找到它对应的对象，而不是猜测任何后续任务。\n先按描述的类别定位。图像左上角为原点，x 向右、y 向下，使用 center=[cx,cy]（缺失时使用 bbox 中点）：最上方取最小 cy，最下方取最大 cy，最左侧取最小 cx，最右侧取最大 cx；若描述给出并列优先规则则遵守。无极值描述时，类别内必须能唯一定位。\n一旦定位唯一参照物，立即结束并输出 found；只有参照物本身无法唯一确定时才返回 ambiguous。不要进行任何其他对象的筛选、数量判断、距离计算或排序。\n仅返回严格 JSON，且恰好两个字段：\n{\"status\":\"found\",\"landmark_ids\":[\"实际ID\"]}\n{\"status\":\"ambiguous\",\"landmark_ids\":[]}\n{\"status\":\"no_landmark\",\"landmark_ids\":[]}\nID 必须来自当前 E，不输出 Markdown 或解释。"
+    },
+    {
+      "role": "user",
+      "content": "{\"landmark_query\":\"找到最右侧那座储罐\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"储罐\",\"bbox\":[4.0,157.0,195.0,323.0],\"center\":[99.5,240.0]},{\"id\":\"o002\",\"category\":\"储罐\",\"bbox\":[224.0,158.0,415.0,324.0],\"center\":[319.5,241.0]},{\"id\":\"o003\",\"category\":\"储罐\",\"bbox\":[626.0,250.0,793.0,399.0],\"center\":[709.5,324.5]},{\"id\":\"o004\",\"category\":\"储罐\",\"bbox\":[502.0,573.0,697.0,756.0],\"center\":[599.5,664.5]},{\"id\":\"o005\",\"category\":\"储罐\",\"bbox\":[63.0,508.0,301.0,706.0],\"center\":[182.0,607.0]}]}}"
+    }
+  ]
+}

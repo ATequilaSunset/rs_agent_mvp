@@ -1,0 +1,32 @@
+{
+  "created_at_utc": "2026-12-09T06:05:08.868254+00:00",
+  "dataset": "/data/lz/Bench/ThinkGeo/RGB_non_disaster",
+  "gpus": [
+    3,
+    6
+  ],
+  "planner_gpus": [
+    3,
+    6
+  ],
+  "physical_tool_gpu": 6,
+  "port": 18036,
+  "graph_schema": "spatial_v2",
+  "answer_schema": "spatial_answers_v2",
+  "baseline": "Current main rs_agent.agent -> spatial_graph -> downstream.run_query",
+  "algorithm_changes": false,
+  "prompt_changes": false,
+  "threshold_changes": false,
+  "phase_order": [
+    "upstream planner and tools",
+    "freeze graphs and stop tools",
+    "downstream thinking"
+  ],
+  "downstream": {
+    "mode": "workflow",
+    "thinking": true,
+    "max_tokens": 4096,
+    "max_model_len": 40960
+  },
+  "retry_policy": "No task reruns or answer repair; service startup is recorded separately."
+}

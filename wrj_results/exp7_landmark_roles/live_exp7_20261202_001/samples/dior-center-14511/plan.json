@@ -1,0 +1,63 @@
+{
+  "sample_id": "dior-center-14511",
+  "route": "single_landmark",
+  "status": "ready",
+  "nodes": 16,
+  "edges": 718,
+  "full_prompt_tokens": 14897,
+  "first_prompt_tokens": 1084,
+  "roles": [
+    {
+      "role_id": "L1",
+      "reference_expression": "找到最上方那架飞机",
+      "reference_category": "airplane",
+      "reference_mode": "top",
+      "reference_tie_break": null
+    }
+  ],
+  "constraints": [
+    {
+      "role_id": "L1",
+      "direction": "below"
+    }
+  ],
+  "target_category": "vehicle",
+  "messages": [
+    {
+      "role": "system",
+      "content": "你是实体定位助手。landmark_query 只是一条独立的参照物定位子任务；请在 TEXT.E 中找到它对应的对象，而不是猜测任何后续任务。\n先按描述的类别定位。图像左上角为原点，x 向右、y 向下，使用 center=[cx,cy]（缺失时使用 bbox 中点）：最上方取最小 cy，最下方取最大 cy，最左侧取最小 cx，最右侧取最大 cx；若描述给出并列优先规则则遵守。无极值描述时，类别内必须能唯一定位。\n一旦定位唯一参照物，立即结束并输出 found；只有参照物本身无法唯一确定时才返回 ambiguous。不要进行任何其他对象的筛选、数量判断、距离计算或排序。\n仅返回严格 JSON，且恰好两个字段：\n{\"status\":\"found\",\"landmark_ids\":[\"实际ID\"]}\n{\"status\":\"ambiguous\",\"landmark_ids\":[]}\n{\"status\":\"no_landmark\",\"landmark_ids\":[]}\nID 必须来自当前 E，不输出 Markdown 或解释。"
+    },
+    {
+      "role": "user",
+      "content": "{\"landmark_query\":\"找到最上方那架飞机\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"飞机\",\"bbox\":[309.0,442.0,369.0,533.0],\"center\":[339.0,487.5]},{\"id\":\"o002\",\"category\":\"飞机\",\"bbox\":[182.0,547.0,264.0,621.0],\"center\":[223.0,584.0]},{\"id\":\"o003\",\"category\":\"飞机\",\"bbox\":[313.0,555.0,427.0,657.0],\"center\":[370.0,606.0]},{\"id\":\"o004\",\"category\":\"飞机\",\"bbox\":[555.0,318.0,641.0,413.0],\"center\":[598.0,365.5]},{\"id\":\"o005\",\"category\":\"飞机\",\"bbox\":[551.0,437.0,644.0,539.0],\"center\":[597.5,488.0]},{\"id\":\"o006\",\"category\":\"车\",\"bbox\":[46.0,591.0,65.0,620.0],\"center\":[55.5,605.5]},{\"id\":\"o007\",\"category\":\"车\",\"bbox\":[129.0,628.0,151.0,658.0],\"center\":[140.0,643.0]},{\"id\":\"o008\",\"category\":\"车\",\"bbox\":[305.0,693.0,329.0,730.0],\"center\":[317.0,711.5]},{\"id\":\"o009\",\"category\":\"车\",\"bbox\":[349.0,709.0,374.0,749.0],\"center\":[361.5,729.0]},{\"id\":\"o010\",\"category\":\"车\",\"bbox\":[194.0,508.0,252.0,534.0],\"center\":[223.0,521.0]},{\"id\":\"o011\",\"category\":\"车\",\"bbox\":[607.0,570.0,640.0,584.0],\"center\":[623.5,577.0]},{\"id\":\"o012\",\"category\":\"车\",\"bbox\":[599.0,598.0,633.0,612.0],\"center\":[616.0,605.0]},{\"id\":\"o013\",\"category\":\"车\",\"bbox\":[638.0,132.0,706.0,149.0],\"center\":[672.0,140.5]},{\"id\":\"o014\",\"category\":\"车\",\"bbox\":[639.0,165.0,694.0,182.0],\"center\":[666.5,173.5]},{\"id\":\"o015\",\"category\":\"车\",\"bbox\":[761.0,187.0,777.0,220.0],\"center\":[769.0,203.5]},{\"id\":\"o016\",\"category\":\"车\",\"bbox\":[728.0,257.0,743.0,291.0],\"center\":[735.5,274.0]}]}}"
+    }
+  ],
+  "size_route": "landmark",
+  "query_parse": {
+    "status": "ready",
+    "roles": [
+      {
+        "role_id": "L1",
+        "reference_expression": "找到最上方那架飞机",
+        "reference_category": "airplane",
+        "reference_mode": "top",
+        "reference_tie_break": null
+      }
+    ],
+    "target_category": "vehicle",
+    "constraints": [
+      {
+        "role_id": "L1",
+        "direction": "below"
+      }
+    ],
+    "conjunction": null,
+    "rank": "nearest",
+    "top_k": 2,
+    "all": false,
+    "landmark_count": 1
+  },
+  "first_request_messages_sha256": "00dae04b6ef691400a36085b1e59c6dc9cfed38ca085ead5cf1f790689108ad9",
+  "first_request_system_prompt_sha256": "218ea5b088d23a8cd769bfbf0c92c122c0e0b6d45a3e7981f9d4d8406796b296",
+  "first_request_context_fits": true
+}

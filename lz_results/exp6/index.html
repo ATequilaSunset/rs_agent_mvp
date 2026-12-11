@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exp6 · Q0087 重跑</title>
+<style>body{font-family:system-ui,sans-serif;background:#eef3f8;color:#152b43;margin:0;line-height:1.65}main{max-width:1250px;margin:30px auto;padding:0 20px}header{background:#102b46;color:#fff;padding:28px;border-radius:14px}section{background:#fff;padding:24px;border-radius:14px;margin:22px 0}h1{margin:0}h2{font-size:21px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:12px;border-bottom:1px solid #d5dfeb;text-align:left}img{width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f6fa;padding:16px;border-radius:8px;font-size:13px;max-height:600px;overflow:auto}a{color:#1764aa}.links{font-size:13px;overflow-wrap:anywhere}.columns{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.columns{grid-template-columns:1fr}table{display:block;overflow:auto}}</style>
+<main><header><div>RS Agent MVP · exp6 · GPU 3 / 6</div><h1>Q0087：HBB 开放词汇改动后重跑</h1><p>What is the distance between the two detected storage tanks in the image, assuming a ground sampling distance (GSD) of 0.6 meters per pixel?</p></header>
+<section><h2>与 exp5 对比</h2><p>同一原图、同一原始题干；真实 Planner 自行选择工具及类别。仅上游接口与提示采用本轮新版本，下游代码、提示、采样参数和 40,960 上下文保持不变。</p>
+<table><thead><tr><th>实验</th><th>观测类别</th><th>节点</th><th>关系</th><th>下游输入 tokens</th><th>下游状态</th><th>下游调用</th></tr></thead><tbody><tr><td>exp5</td><td>{&#x27;storagetank&#x27;: 2, &#x27;vehicle&#x27;: 18}</td><td>20</td><td>1520</td><td>49,390</td><td>context_error</td><td>0</td></tr><tr><td>exp6</td><td>{&#x27;storagetank&#x27;: 2}</td><td>2</td><td>8</td><td>2,831</td><td>invalid_response</td><td>1</td></tr></tbody></table><p>模型计算出 109.18 米，数值与当前图的中心距离×GSD一致，且落在 benchmark 参考容差范围内。程序最终状态仍为 invalid_response：原生数值答案不支持 unit=&quot;meter&quot; 或 calculation.operation=&quot;dist_center_px&quot;。本轮未修改下游，也未修复或重试模型输出。</p><a href="comparison.png">下载对比图</a><img src="comparison.png" alt="原图、exp5检测和exp6检测的对比"></section>
+<section><h2>Planner 实际动作</h2><pre>[
+  {
+    &quot;round&quot;: 1,
+    &quot;action&quot;: {
+      &quot;action&quot;: &quot;call_tool&quot;,
+      &quot;name&quot;: &quot;hbb_detect&quot;,
+      &quot;arguments&quot;: {
+        &quot;categories&quot;: [
+          &quot;storage tank&quot;
+        ],
+        &quot;conf&quot;: 0.2,
+        &quot;max_det&quot;: 300
+      }
+    },
+    &quot;resolved_arguments&quot;: {
+      &quot;categories&quot;: [
+        &quot;storage tank&quot;
+      ],
+      &quot;conf&quot;: 0.2,
+      &quot;max_det&quot;: 300
+    },
+    &quot;tool_observation_file&quot;: &quot;observations/thinkgeo-Q0087/round_01/observation.json&quot;,
+    &quot;error&quot;: null
+  },
+  {
+    &quot;round&quot;: 2,
+    &quot;action&quot;: {
+      &quot;action&quot;: &quot;finish&quot;,
+      &quot;scope&quot;: {
+        &quot;categories&quot;: [
+          &quot;storagetank&quot;
+        ]
+      }
+    },
+    &quot;resolved_arguments&quot;: null,
+    &quot;tool_observation_file&quot;: null,
+    &quot;error&quot;: null
+  }
+]</pre></section>
+<section><div class="columns"><div><h2>下游最终原文</h2><pre>
+
+{
+  &quot;answer_type&quot;: &quot;number&quot;,
+  &quot;answer&quot;: 109.18,
+  &quot;unit&quot;: &quot;meter&quot;,
+  &quot;calculation&quot;: {
+    &quot;operation&quot;: &quot;dist_center_px&quot;,
+    &quot;operand_ids&quot;: [&quot;o001&quot;, &quot;o002&quot;]
+  },
+  &quot;evidence&quot;: [
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o001&quot;,
+      &quot;attribute&quot;: &quot;center&quot;,
+      &quot;value&quot;: [202.6489486694336, 401.23052978515625]
+    },
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o002&quot;,
+      &quot;attribute&quot;: &quot;center&quot;,
+      &quot;value&quot;: [202.75557708740234, 219.2671890258789]
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o001&quot;,
+      &quot;relation&quot;: &quot;dist_center_px&quot;,
+      &quot;target&quot;: &quot;o002&quot;,
+      &quot;value&quot;: 181.963372,
+      &quot;unit&quot;: &quot;pixel&quot;
+    }
+  ],
+  &quot;reason&quot;: &quot;The Euclidean distance between the centers of o001 and o002 is 181.96 pixels. Converted to ground distance using GSD 0.6 m/pixel: 181.96 * 0.6 = 109.18 meters.&quot;
+}</pre></div><div><h2>程序反馈</h2><pre>[
+  {
+    &quot;stage&quot;: &quot;evidence_scope&quot;,
+    &quot;code&quot;: &quot;upstream_coverage_unknown&quot;,
+    &quot;message&quot;: &quot;只能核查当前 TEXT 内的一致性；上游是否漏检、错检仍未知。&quot;
+  },
+  {
+    &quot;stage&quot;: &quot;spatial_evidence&quot;,
+    &quot;code&quot;: &quot;invalid_final_JSON&quot;,
+    &quot;message&quot;: &quot;模型输出未通过答案协议校验。&quot;,
+    &quot;details&quot;: {
+      &quot;error&quot;: &quot;Numerical mask answers require pixel^2/fraction and relation null&quot;
+    }
+  }
+]</pre><h2>Benchmark 参考：仅事后对照</h2><pre>{
+  &quot;read_after_inference_completed&quot;: true,
+  &quot;not_used_for_inference&quot;: true,
+  &quot;gt_answer&quot;: [
+    &quot;The distance between the two storage tanks is approximately 108.0 meters.&quot;
+  ],
+  &quot;evaluation&quot;: [
+    {
+      &quot;question&quot;: &quot;Is the distance between the two detected storage tanks between 97.2 meters and 118.8 meters?&quot;,
+      &quot;answer&quot;: &quot;Yes&quot;
+    }
+  ]
+}</pre></div></div></section>
+<section><h2>运行证据</h2><p>源代码在运行中保持不变：True；冻结图保持不变：True。原始预测、worker 参数和日志位于 upstream/observations/。</p><p class="links"><a href="report.json">report.json</a> · <a href="experiment.json">experiment.json</a> · <a href="input_provenance.json">input_provenance.json</a> · <a href="integrity.json">integrity.json</a> · <a href="downstream/answer.json">downstream/answer.json</a> · <a href="downstream/request.json">downstream/request.json</a> · <a href="downstream/response.json">downstream/response.json</a> · <a href="downstream/llm_final_answer.txt">downstream/llm_final_answer.txt</a> · <a href="downstream/llm_thinking.txt">downstream/llm_thinking.txt</a> · <a href="downstream/feedback.json">downstream/feedback.json</a> · <a href="downstream/generation.json">downstream/generation.json</a> · <a href="upstream/graph.jsonl">upstream/graph.jsonl</a> · <a href="upstream/validation.json">upstream/validation.json</a> · <a href="upstream/traces/thinkgeo-Q0087.json">upstream/traces/thinkgeo-Q0087.json</a></p></section></main></html>

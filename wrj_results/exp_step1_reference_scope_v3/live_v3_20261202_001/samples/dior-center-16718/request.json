@@ -1,0 +1,24 @@
+{
+  "model": "qwen3-32b",
+  "messages": [
+    {
+      "role": "system",
+      "content": "你是实体定位助手。landmark_query 只是一条独立的参照物定位子任务；请在 TEXT.E 中找到它对应的对象，而不是猜测任何后续任务。\n先按描述的类别定位。图像左上角为原点，x 向右、y 向下，使用 center=[cx,cy]（缺失时使用 bbox 中点）：最上方取最小 cy，最下方取最大 cy，最左侧取最小 cx，最右侧取最大 cx；若描述给出并列优先规则则遵守。无极值描述时，类别内必须能唯一定位。\n一旦定位唯一参照物，立即结束并输出 found；只有参照物本身无法唯一确定时才返回 ambiguous。不要进行任何其他对象的筛选、数量判断、距离计算或排序。\n仅返回严格 JSON，且恰好两个字段：\n{\"status\":\"found\",\"landmark_ids\":[\"实际ID\"]}\n{\"status\":\"ambiguous\",\"landmark_ids\":[]}\n{\"status\":\"no_landmark\",\"landmark_ids\":[]}\nID 必须来自当前 E，不输出 Markdown 或解释。"
+    },
+    {
+      "role": "user",
+      "content": "{\"landmark_query\":\"找到最下方那台风力发电机\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"风力发电机\",\"bbox\":[35.0,61.0,70.0,111.0],\"center\":[52.5,86.0]},{\"id\":\"o002\",\"category\":\"风力发电机\",\"bbox\":[57.0,277.0,99.0,326.0],\"center\":[78.0,301.5]},{\"id\":\"o003\",\"category\":\"风力发电机\",\"bbox\":[311.0,544.0,355.0,603.0],\"center\":[333.0,573.5]},{\"id\":\"o004\",\"category\":\"风力发电机\",\"bbox\":[379.0,120.0,421.0,175.0],\"center\":[400.0,147.5]},{\"id\":\"o005\",\"category\":\"风力发电机\",\"bbox\":[715.0,309.0,744.0,364.0],\"center\":[729.5,336.5]},{\"id\":\"o006\",\"category\":\"风力发电机\",\"bbox\":[608.0,702.0,647.0,741.0],\"center\":[627.5,721.5]}]}}"
+    }
+  ],
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "seed": 42,
+  "max_tokens": 1024,
+  "extra_body": {
+    "top_k": 20,
+    "min_p": 0,
+    "chat_template_kwargs": {
+      "enable_thinking": true
+    }
+  }
+}

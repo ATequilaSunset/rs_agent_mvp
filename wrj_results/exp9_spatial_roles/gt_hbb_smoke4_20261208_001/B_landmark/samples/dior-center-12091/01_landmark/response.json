@@ -1,0 +1,34 @@
+{
+  "id": "chatcmpl-3f4c3c1206dc402db398e9e70174ef14",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null,
+      "message": {
+        "content": "\n\n{\"status\":\"found\",\"landmarks\":{\"L1\":\"o001\"}}",
+        "refusal": null,
+        "role": "assistant",
+        "annotations": null,
+        "audio": null,
+        "function_call": null,
+        "tool_calls": [],
+        "reasoning_content": "\n好的，我现在需要处理用户提供的地标实体定位查询。首先，看看用户给的数据结构。他们有一个landmark_queries数组，里面有一个角色L1，描述是“找到那个篮球场”，类别是basketballcourt，没有依赖，定位规则是unique，且类别计数为1。需要的属性是id和category。候选对象在role_candidates里，L1对应一个候选o001，类别正确，没有缺失属性。unmapped_category_count是0，说明所有类别都正确映射了。\n\n首先，确认角色L1的定位规则是unique，且必须恰好有一个该类别的候选。这里候选里正好有一个o001，符合category_count:1的要求。没有缺失属性，所以这个候选满足所有条件。不需要考虑其他依赖角色，因为depends_on是空的。所以直接确定L1对应o001。没有歧义，因为唯一且符合条件，所以应该返回found状态，landmarks里L1映射到o001。检查是否有其他可能的问题，比如是否有多个候选或者属性缺失，但这里都没有。所以最终结果应该是确定的。\n"
+      },
+      "stop_reason": null
+    }
+  ],
+  "created": 1796697217,
+  "model": "qwen3-32b",
+  "object": "chat.completion",
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+    "completion_tokens": 257,
+    "prompt_tokens": 437,
+    "total_tokens": 694,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": null
+  },
+  "prompt_logprobs": null
+}

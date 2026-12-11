@@ -1,0 +1,34 @@
+{
+  "id": "chatcmpl-59bcf7cfd8d64d8da75e8731ec020ed0",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null,
+      "message": {
+        "content": "\n\n{\"status\":\"found\",\"landmarks\":{\"L1\":\"o005\"}}",
+        "refusal": null,
+        "role": "assistant",
+        "annotations": null,
+        "audio": null,
+        "function_call": null,
+        "tool_calls": [],
+        "reasoning_content": "\n好的，我现在需要处理用户提供的地标实体定位查询。首先，用户的目标是找到田径场，对应的role_id是L1，类别是groundtrackfield。根据提供的定位规则，这个角色需要是唯一的，且类别数量必须正好是1个。用户还指定了需要的属性是id和category。\n\n接下来看role_candidates部分，L1的候选对象只有一个，就是o005，类别正确，且没有缺失属性。这意味着候选已经满足唯一性要求，不需要进一步筛选或排除。因为没有其他候选，所以不需要考虑tie_break或其他规则。此外，没有依赖其他角色，所以直接定位即可。\n\n检查是否有其他需要注意的地方，比如distinct_pairs或unmapped_category_count，但这里都是空的或0，说明没有问题。因此，可以确定L1对应的候选对象就是o005，符合所有条件，没有歧义。所以应该返回found状态，并将L1绑定到o005。\n"
+      },
+      "stop_reason": null
+    }
+  ],
+  "created": 1796714836,
+  "model": "qwen3-32b",
+  "object": "chat.completion",
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+    "completion_tokens": 221,
+    "prompt_tokens": 439,
+    "total_tokens": 660,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": null
+  },
+  "prompt_logprobs": null
+}

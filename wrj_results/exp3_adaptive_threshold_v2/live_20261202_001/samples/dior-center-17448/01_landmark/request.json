@@ -1,0 +1,24 @@
+{
+  "model": "qwen3-32b",
+  "messages": [
+    {
+      "role": "system",
+      "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+    },
+    {
+      "role": "user",
+      "content": "{\"query\":\"标出最上方那个篮球场右侧的所有篮球场。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"篮球场\",\"bbox\":[170.0,294.0,327.0,429.0],\"center\":[248.5,361.5]},{\"id\":\"o002\",\"category\":\"篮球场\",\"bbox\":[44.0,412.0,176.0,579.0],\"center\":[110.0,495.5]},{\"id\":\"o003\",\"category\":\"篮球场\",\"bbox\":[123.0,451.0,259.0,616.0],\"center\":[191.0,533.5]},{\"id\":\"o004\",\"category\":\"篮球场\",\"bbox\":[187.0,395.0,285.0,485.0],\"center\":[236.0,440.0]},{\"id\":\"o005\",\"category\":\"篮球场\",\"bbox\":[107.0,355.0,205.0,445.0],\"center\":[156.0,400.0]},{\"id\":\"o006\",\"category\":\"篮球场\",\"bbox\":[397.0,252.0,532.0,419.0],\"center\":[464.5,335.5]},{\"id\":\"o007\",\"category\":\"篮球场\",\"bbox\":[481.0,291.0,616.0,458.0],\"center\":[548.5,374.5]},{\"id\":\"o008\",\"category\":\"篮球场\",\"bbox\":[564.0,330.0,699.0,497.0],\"center\":[631.5,413.5]},{\"id\":\"o009\",\"category\":\"篮球场\",\"bbox\":[646.0,370.0,781.0,537.0],\"center\":[713.5,453.5]}]}}"
+    }
+  ],
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "seed": 42,
+  "max_tokens": 1024,
+  "extra_body": {
+    "top_k": 20,
+    "min_p": 0,
+    "chat_template_kwargs": {
+      "enable_thinking": true
+    }
+  }
+}

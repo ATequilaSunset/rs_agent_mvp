@@ -1,0 +1,328 @@
+{
+  "sample_id": "dior-center-20223",
+  "route": "landmark",
+  "route_policy": "landmark",
+  "status": "completed",
+  "landmark_id": "o004",
+  "TEXT_star": {
+    "E": [
+      {
+        "id": "o001",
+        "category": "储罐",
+        "bbox": [
+          183.0,
+          66.0,
+          396.0,
+          270.0
+        ],
+        "center": [
+          289.5,
+          168.0
+        ]
+      },
+      {
+        "id": "o002",
+        "category": "储罐",
+        "bbox": [
+          56.0,
+          506.0,
+          269.0,
+          710.0
+        ],
+        "center": [
+          162.5,
+          608.0
+        ]
+      },
+      {
+        "id": "o003",
+        "category": "储罐",
+        "bbox": [
+          473.0,
+          564.0,
+          593.0,
+          675.0
+        ],
+        "center": [
+          533.0,
+          619.5
+        ]
+      },
+      {
+        "id": "o004",
+        "category": "储罐",
+        "bbox": [
+          634.0,
+          223.0,
+          762.0,
+          342.0
+        ],
+        "center": [
+          698.0,
+          282.5
+        ]
+      }
+    ],
+    "V": [
+      [
+        "o001",
+        "left",
+        "o004"
+      ],
+      [
+        "o001",
+        "above",
+        "o004"
+      ],
+      [
+        "o001",
+        "dist_center_px",
+        "o004",
+        424.243444262843
+      ],
+      [
+        "o002",
+        "left",
+        "o004"
+      ],
+      [
+        "o002",
+        "below",
+        "o004"
+      ],
+      [
+        "o002",
+        "dist_center_px",
+        "o004",
+        626.6661790778245
+      ],
+      [
+        "o003",
+        "left",
+        "o004"
+      ],
+      [
+        "o003",
+        "below",
+        "o004"
+      ],
+      [
+        "o003",
+        "dist_center_px",
+        "o004",
+        375.22526567383494
+      ],
+      [
+        "o004",
+        "right",
+        "o001"
+      ],
+      [
+        "o004",
+        "below",
+        "o001"
+      ],
+      [
+        "o004",
+        "dist_center_px",
+        "o001",
+        424.243444262843
+      ],
+      [
+        "o004",
+        "right",
+        "o002"
+      ],
+      [
+        "o004",
+        "above",
+        "o002"
+      ],
+      [
+        "o004",
+        "dist_center_px",
+        "o002",
+        626.6661790778245
+      ],
+      [
+        "o004",
+        "right",
+        "o003"
+      ],
+      [
+        "o004",
+        "above",
+        "o003"
+      ],
+      [
+        "o004",
+        "dist_center_px",
+        "o003",
+        375.22526567383494
+      ]
+    ]
+  },
+  "target_ids": [
+    "o002"
+  ],
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是遥感场景图的地标（参照物）定位助手。输入只有原始 query 和 TEXT.E；E 中每个对象包含真实 id、category、bbox=[xmin,ymin,xmax,ymax]，可能还有 center=[cx,cy]。当前任务只定位题目用来参照、进而筛选其他目标的那个固定对象，不回答原问题，不选择最终目标，不计算目标排序，也不假定存在任何 V 关系边。\n按题意区分地标与待找目标，即使两者类别相同也必须区分角色。图像左上角为原点，x 向右、y 向下；若没有 center，可以使用 bbox 中点。最上/下/左/右的参照物应在题目指定的参照类别内比较中心坐标，不能按 E 的顺序或 ID 判定；题目明确给出并列优先规则时遵守。没有极值描述时必须依据描述唯一定位。若无法仅凭 E 唯一定位、存在多个必要参照物、或需要 V 才能定位，就返回 ambiguous，不猜测。若题目没有固定地标（例如全图中相距最远的两个目标、任意两对象间的比较或全局排序），返回 no_landmark，而不是自行选取某个对象作为地标。\n只输出一个严格 JSON 对象，字段必须恰好为 status 和 landmark_ids：\n唯一明确的地标：{\"status\":\"found\",\"landmark_ids\":[\"实际对象ID\"]}\n没有固定地标：{\"status\":\"no_landmark\",\"landmark_ids\":[]}\n参照不唯一、无法确定或多个必要参照：{\"status\":\"ambiguous\",\"landmark_ids\":[]}\nID 必须来自当前 E，不可编造；不要输出 Markdown 或解释。"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到最右侧那座储罐左下方最远的一座储罐。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"储罐\",\"bbox\":[183.0,66.0,396.0,270.0],\"center\":[289.5,168.0]},{\"id\":\"o002\",\"category\":\"储罐\",\"bbox\":[56.0,506.0,269.0,710.0],\"center\":[162.5,608.0]},{\"id\":\"o003\",\"category\":\"储罐\",\"bbox\":[473.0,564.0,593.0,675.0],\"center\":[533.0,619.5]},{\"id\":\"o004\",\"category\":\"储罐\",\"bbox\":[634.0,223.0,762.0,342.0],\"center\":[698.0,282.5]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 607,
+      "response": {
+        "id": "chatcmpl-d87d5c47c00c4816928d6c598057c8a0",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"status\":\"found\",\"landmark_ids\":[\"o004\"]}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要分析用户的问题，确定地标对象。用户的问题是要找到最右侧储罐左下方最远的储罐。首先，地标应该是最右侧的储罐，而目标储罐位于它的左下方。\n\n首先，查看所有储罐的中心坐标，找出最右侧的那个。四个储罐的中心x坐标分别是289.5、162.5、533.0、698.0。显然，o004的x坐标最大，所以最右侧的储罐是o004。这应该作为地标。\n\n接下来，问题要求找左下方最远的储罐。这里需要确认是否需要地标作为参照，但根据任务说明，当前只需要定位地标，不需要处理后续的目标定位或关系边。因此，地标已经明确是o004，没有歧义。其他储罐的位置关系不需要考虑，因为任务只关注确定地标。所以最终结果应该是status为found，landmark_ids包含o004。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796130921,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 229,
+          "prompt_tokens": 607,
+          "total_tokens": 836,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 9.493,
+      "parsed": {
+        "status": "found",
+        "landmark_ids": [
+          "o004"
+        ]
+      }
+    },
+    {
+      "stage": "answer",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你根据自然语言 query 和 TEXT 中的对象及关系回答问题。TEXT.E 是对象列表，含 id、category、原图像素 bbox=[xmin,ymin,xmax,ymax] 和 center=[cx,cy]；TEXT.V 每项为 [主体ID,关系,参照ID] 或 [主体ID,dist_center_px,参照ID,像素距离]。\n图像左上角为原点，x 向右、y 向下。中心为 cx=(xmin+xmax)/2、cy=(ymin+ymax)/2。左侧要求主体 cx<参照 cx，右侧要求 cx>参照 cx，上方要求 cy<参照 cy，下方要求 cy>参照 cy；左上/右上/左下/右下同时满足对应的两个中心不等式。单轴方位不限制另一轴，且不要求对象框整体越过参照框边界。\n“最上方/最下方/最左侧/最右侧”的参照物按该类对象的中心 y 最小/最大、中心 x 最小/最大确定。候选为问题指定类别的全部已标注对象，排除参照物自身。距离统一为两个中心点的欧氏距离，即 dist_center_px。\n先按方位筛选，再按问题要求选择最近或最远的 k 个；最近按距离升序输出，最远按距离降序输出。“所有”返回全部满足方位的对象，按 E 中的顺序输出。必要证据缺失或参照不能唯一确定时，输出 {\"target_ids\":null}。\n最终只输出严格 JSON：{\"target_ids\":[\"o001\",\"o002\"]}。ID 必须来自当前 TEXT，不附加解释。\n\n本次输入为地标关联子图 TEXT*。第一步仅依据 query 和 E 定位的地标 ID 为 \"o004\"。E 完整保留；V 只保留与该地标相接的原始关系（两个方向），非地标对象之间的边被省略，不能把省略的关系断言为不存在。核验地标是否符合原问题；如不符合或证据不足，返回原协议的 null。仍由你根据原 query 和保留的证据选择答案，遵守原输出 JSON 格式。"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到最右侧那座储罐左下方最远的一座储罐。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"储罐\",\"bbox\":[183.0,66.0,396.0,270.0],\"center\":[289.5,168.0]},{\"id\":\"o002\",\"category\":\"储罐\",\"bbox\":[56.0,506.0,269.0,710.0],\"center\":[162.5,608.0]},{\"id\":\"o003\",\"category\":\"储罐\",\"bbox\":[473.0,564.0,593.0,675.0],\"center\":[533.0,619.5]},{\"id\":\"o004\",\"category\":\"储罐\",\"bbox\":[634.0,223.0,762.0,342.0],\"center\":[698.0,282.5]}],\"V\":[[\"o001\",\"left\",\"o004\"],[\"o001\",\"above\",\"o004\"],[\"o001\",\"dist_center_px\",\"o004\",424.243444262843],[\"o002\",\"left\",\"o004\"],[\"o002\",\"below\",\"o004\"],[\"o002\",\"dist_center_px\",\"o004\",626.6661790778245],[\"o003\",\"left\",\"o004\"],[\"o003\",\"below\",\"o004\"],[\"o003\",\"dist_center_px\",\"o004\",375.22526567383494],[\"o004\",\"right\",\"o001\"],[\"o004\",\"below\",\"o001\"],[\"o004\",\"dist_center_px\",\"o001\",424.243444262843],[\"o004\",\"right\",\"o002\"],[\"o004\",\"above\",\"o002\"],[\"o004\",\"dist_center_px\",\"o002\",626.6661790778245],[\"o004\",\"right\",\"o003\"],[\"o004\",\"above\",\"o003\"],[\"o004\",\"dist_center_px\",\"o003\",375.22526567383494]]}}"
+        }
+      ],
+      "max_tokens": 4096,
+      "prompt_tokens": 1055,
+      "response": {
+        "id": "chatcmpl-fb1122a6a3be44a19e4a1820f3f82a94",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"target_ids\":[\"o002\"]}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要解决用户的问题：“找到最右侧那座储罐左下方最远的一座储罐。” 首先，我需要仔细分析提供的TEXT数据，包括E和V部分。\n\n首先，E部分列出了四个储罐对象，每个都有ID、类别、边界框和中心坐标。V部分包含了这些储罐之间的关系，包括方位关系和距离。用户提到的地标关联子图中，第一步定位的地标ID是o004。根据问题，我需要以o004为参照，找到它左下方最远的储罐。\n\n首先确定“最右侧那座储罐”是否正确对应o004。查看E中的各个储罐的中心坐标x值：o001的x是289.5，o002是162.5，o003是533.0，o004是698.0。显然，o004的x坐标最大，所以它是最右侧的储罐，这符合问题中的描述，所以地标o004正确。\n\n接下来，需要找到o004左下方的储罐。根据方位关系，左侧要求主体的cx小于参照物的cx，下方要求cy大于参照物的cy。o004的中心是(698.0, 282.5)。查看V中与o004相连的关系，发现o001、o002、o003都与o004有left和above或below的关系。具体来看：\n\n- o001在o004的left和above（即左上方），所以不符合左下方。\n- o002在o004的left和below（左下方），符合要求。\n- o003在o004的left和below吗？根据V中的关系，o003与o004的关系是left和below吗？查看V部分，o003与o004的关系是[\"o003\",\"left\",\"o004\"],[\"o003\",\"below\",\"o004\"]，是的，所以o003在o004的左下方。\n- o002和o003都符合条件，需要比较它们与o004的距离，找出最远的那个。\n\n查看V中的距离数据：\n- o002与o004的距离是626.666...\n- o003与o004的距离是375.225...\n\n所以o002的距离更远，因此答案应该是o002。但需要确认是否还有其他储罐符合条件。根据E中的储罐只有这四个，而o001不符合左下方，所以最终答案应为o002。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796130931,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 619,
+          "prompt_tokens": 1055,
+          "total_tokens": 1674,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 26.134,
+      "parsed": {
+        "target_ids": [
+          "o002"
+        ]
+      }
+    }
+  ],
+  "metrics": {
+    "original_nodes": 4,
+    "original_edges": 36,
+    "selected_edges": 18,
+    "original_prompt_tokens": 1282,
+    "edge_reduction_fraction": 0.5,
+    "total_prompt_tokens": 1662,
+    "total_completion_tokens": 848,
+    "llm_calls": 2,
+    "route_reasons": [
+      "forced_landmark"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-01T13:15:21.737539+00:00",
+      "elapsed_seconds": 9.493,
+      "finished_at_utc": "2026-12-01T13:15:31.230418+00:00",
+      "usage": {
+        "completion_tokens": 229,
+        "prompt_tokens": 607,
+        "total_tokens": 836,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "stage": "answer",
+      "status": "completed",
+      "started_at_utc": "2026-12-01T13:15:31.233893+00:00",
+      "elapsed_seconds": 26.134,
+      "finished_at_utc": "2026-12-01T13:15:57.367845+00:00",
+      "usage": {
+        "completion_tokens": 619,
+        "prompt_tokens": 1055,
+        "total_tokens": 1674,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}

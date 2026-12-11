@@ -21,6 +21,7 @@ from rs_agent.spatial_graph import (
 from rs_agent.trace import save_json, save_jsonl
 from rs_agent.validation import validate_run
 from scripts.run_spatial_end_to_end import public_sample
+from hbb_fixtures import synthetic_hbb
 
 SIZE = {"width": 50, "height": 40}
 
@@ -132,7 +133,7 @@ class HBBAndFusionTests(unittest.TestCase):
 
     def test_planner_can_finish_after_only_hbb(self):
         with tempfile.TemporaryDirectory() as tmp:
-            actions = iter([{"action": "call_tool", "name": "hbb_detect", "arguments": {}},
+            actions = iter([{"action": "call_tool", "name": "hbb_detect", "arguments": {"categories": ["ship", "vehicle"]}},
                             {"action": "finish", "scope": {"categories": ["ship"]}}])
             calls = []
 
@@ -145,9 +146,9 @@ class HBBAndFusionTests(unittest.TestCase):
             class Registry:
                 def call(self, name, image, arguments, folder):
                     calls.append(name)
-                    return obs(name, [detection("h1", "ship", [1, 1, 10, 10]),
+                    return synthetic_hbb([detection("h1", "ship", [1, 1, 10, 10]),
                                       detection("h2", "ship", [7, 7, 15, 15]),
-                                      detection("h3", "vehicle", [20, 20, 25, 25])])
+                                      detection("h3", "vehicle", [20, 20, 25, 25])], arguments, folder, SIZE)
 
             sample = {"sample_id": "hbb-only", "question": "找到左侧船的右下方的船。",
                       "image": "unused.jpg", "image_size": SIZE}
@@ -207,7 +208,7 @@ class HBBAndFusionTests(unittest.TestCase):
                    "question": "车辆左侧面积最大的船与另一艘船的长轴是否垂直？"}
             save_jsonl(public / "inputs.jsonl", [row])
             sample = {**row, "image": str(public / "original.jpg")}
-            actions = iter([{"action": "call_tool", "name": "hbb_detect", "arguments": {}},
+            actions = iter([{"action": "call_tool", "name": "hbb_detect", "arguments": {"categories": ["ship", "vehicle"]}},
                             {"action": "call_tool", "name": "segment_objects", "arguments": {
                                 "categories": ["ship"], "box_prompts": [
                                     {"category": "ship", "bbox": [2, 2, 14, 7],
@@ -224,9 +225,9 @@ class HBBAndFusionTests(unittest.TestCase):
             class Registry:
                 def call(self, name, image, arguments, folder):
                     if name == "hbb_detect":
-                        return obs(name, [detection("h1", "ship", [2.00123, 2, 14, 7]),
+                        return synthetic_hbb([detection("h1", "ship", [2.00123, 2, 14, 7]),
                                           detection("h2", "ship", [22, 10, 26, 27]),
-                                          detection("h3", "vehicle", [35, 5, 40, 10])])
+                                          detection("h3", "vehicle", [35, 5, 40, 10])], arguments, folder, SIZE)
                     if name == "obb_detect":
                         return obs(name, [obb("o1", "ship", [3, 2, 14, 7]), obb("o2", "ship", [22, 10, 26, 27])])
                     return obs(name, [segment(folder, "s1", "ship", rect([3, 3, 14, 7])),

@@ -1,0 +1,59 @@
+{
+  "at": "2026-12-01T12:13:20.647709+08:00",
+  "status": "area_graph_and_numeric_protocol_implemented_sam3_integration_pending",
+  "agreed_rules": {
+    "planner_prompt": "category concepts only; retain all matching instances",
+    "perception_tool_call_budget": 1,
+    "measurement": "original-resolution visible foreground count; preserve holes and disconnected parts; no occlusion completion",
+    "area_attribute": "attributes.area_px2",
+    "area_unit": "pixel^2",
+    "comparisons": "all measured objects, including different categories",
+    "area_relations": [
+      "area_greater_than",
+      "area_less_than"
+    ],
+    "equal_areas": "no comparison edge",
+    "differences_and_ratios_on_edges": false,
+    "calculation": "LLM chooses operands and computes; Python verifies without replacing answers",
+    "future_gt_format": "independent original-resolution binary PNG per object; evaluation only"
+  },
+  "mask_update": {
+    "path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_spatial_reasoning_pilot/samples/03308/mask_gt.png",
+    "size": [
+      800,
+      800
+    ],
+    "mode": "RGB",
+    "sha256": "e183acda6a226baea7059c07d6ca434891beb2a8ba7faa48a8af5f1998ecb768",
+    "operation": "nearest-neighbor resize only; original RGB encoding retained"
+  },
+  "validation": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python -m unittest discover -s tests -v",
+    "tests_run": 136,
+    "passed": true,
+    "new_synthetic_area_tests": 13,
+    "claim": "Unit and regression coverage; not SAM3 or LLM accuracy validation"
+  },
+  "live_SR01": {
+    "planner_calls": 0,
+    "sam3_calls": 0,
+    "downstream_calls": 0,
+    "gold_used_as_perception": false,
+    "blocker": "SAM3 adapter/checkpoint interface not yet matched: local safetensors config uses Sam3VideoModel; existing rs_agent/Transformers lacks SAM3; native sam3_rex loader expects sam3.pt, which is not present as a completed checkpoint.",
+    "model_directory": "/data/lz/models/sam3",
+    "suggested_next_step": "Use a separate worker with a loader that matches the supplied checkpoint; verify instance masks before live SR01 inference."
+  },
+  "source_sha256": {
+    "src/rs_agent/spatial_graph.py": "e58634374d46434906b6e975f424e79dd92a4f3b6d6345b1a4db68d72133e377",
+    "src/rs_agent/agent.py": "cc80ae2383ded9b72931dfe3d5831d86fe739fa49c750029ee6e17db5d222825",
+    "src/rs_agent/validation.py": "cb335b9199311fc688b41ad3121ca564ce7a4fcd638d7ad2138d117e9ab1bd71",
+    "src/rs_agent/spatial_downstream.py": "d0370dea58bcc5b71a6c71eaaabef6de247b376925c482c1db2d57bdd3468d9d",
+    "scripts/run_spatial_end_to_end.py": "31a35463607f5ca1926b8c3b3b469e5c3a7528fd82a6a6e8a7148a3972e7d1a1",
+    "prompts/downstream_spatial_system.txt": "90a60e6393443748d2ef04084a04ed68fcfd142ac72bc7016c58e72f28aceeba",
+    "prompts/downstream_spatial_workflow.txt": "6af7715150f86d7918fac275881edd9244d04c54781285cd42bb90d6f283a447",
+    "configs/spatial_v2.yaml": "420f6da681e68148d926babb1491ae9dbdfac8458886560eb9e94c1aae1f935f",
+    "skill.md": "671fe02c9d451f570824b01c62c97c42bf1dbf71404c8976edb5cea6a58a5ca7",
+    "README.md": "609bb3e1061c9655eea95be1f8db99c15a6cb8c36e04967850cdf346d2ec1e99",
+    "tests/test_spatial_area.py": "b1482a46a678d79fecceeab8f02c0939ee7c5de627bfdf25e8a94e129ec96909"
+  }
+}

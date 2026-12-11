@@ -1,0 +1,24 @@
+{
+  "model": "qwen3-32b",
+  "messages": [
+    {
+      "role": "system",
+      "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+    },
+    {
+      "role": "user",
+      "content": "{\"query\":\"找到那个篮球场右上方最近的三块网球场。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"篮球场\",\"bbox\":[109.0,290.0,225.0,477.0],\"center\":[167.0,383.5]},{\"id\":\"o002\",\"category\":\"车\",\"bbox\":[230.0,158.0,258.0,169.0],\"center\":[244.0,163.5]},{\"id\":\"o003\",\"category\":\"网球场\",\"bbox\":[332.0,59.0,410.0,208.0],\"center\":[371.0,133.5]},{\"id\":\"o004\",\"category\":\"网球场\",\"bbox\":[441.0,68.0,519.0,217.0],\"center\":[480.0,142.5]},{\"id\":\"o005\",\"category\":\"网球场\",\"bbox\":[581.0,65.0,659.0,214.0],\"center\":[620.0,139.5]},{\"id\":\"o006\",\"category\":\"网球场\",\"bbox\":[689.0,74.0,767.0,223.0],\"center\":[728.0,148.5]},{\"id\":\"o007\",\"category\":\"网球场\",\"bbox\":[395.0,575.0,478.0,732.0],\"center\":[436.5,653.5]},{\"id\":\"o008\",\"category\":\"网球场\",\"bbox\":[510.0,585.0,593.0,742.0],\"center\":[551.5,663.5]},{\"id\":\"o009\",\"category\":\"网球场\",\"bbox\":[653.0,563.0,736.0,720.0],\"center\":[694.5,641.5]},{\"id\":\"o010\",\"category\":\"车\",\"bbox\":[246.0,54.0,272.0,67.0],\"center\":[259.0,60.5]}]}}"
+    }
+  ],
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "seed": 42,
+  "max_tokens": 1024,
+  "extra_body": {
+    "top_k": 20,
+    "min_p": 0,
+    "chat_template_kwargs": {
+      "enable_thinking": true
+    }
+  }
+}

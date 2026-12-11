@@ -1,0 +1,98 @@
+{
+  "sample_id": "dior-center-18715",
+  "route": "landmark",
+  "route_policy": "landmark",
+  "prompt_version": "v2",
+  "status": "invalid_landmark_response",
+  "landmark_id": null,
+  "TEXT_star": null,
+  "target_ids": null,
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到那座立交桥右侧最近的三台风力发电机。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"风力发电机\",\"bbox\":[107.0,370.0,130.0,396.0],\"center\":[118.5,383.0]},{\"id\":\"o002\",\"category\":\"风力发电机\",\"bbox\":[578.0,358.0,608.0,378.0],\"center\":[593.0,368.0]},{\"id\":\"o003\",\"category\":\"风力发电机\",\"bbox\":[672.0,207.0,691.0,235.0],\"center\":[681.5,221.0]},{\"id\":\"o004\",\"category\":\"风力发电机\",\"bbox\":[729.0,81.0,751.0,107.0],\"center\":[740.0,94.0]},{\"id\":\"o005\",\"category\":\"风力发电机\",\"bbox\":[209.0,80.0,225.0,115.0],\"center\":[217.0,97.5]},{\"id\":\"o006\",\"category\":\"风力发电机\",\"bbox\":[599.0,519.0,637.0,551.0],\"center\":[618.0,535.0]},{\"id\":\"o007\",\"category\":\"立交桥\",\"bbox\":[475.0,524.0,493.0,579.0],\"center\":[484.0,551.5]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 770,
+      "response": {
+        "id": "chatcmpl-6118e6d68bf145e2931df46fd0b198ab",
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": null,
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要分析用户的问题，找到正确的参照物和地标。用户的问题是“找到那座立交桥右侧最近的三台风力发电机。”首先，参照物是立交桥，类别是“立交桥”，在TEXT.E中查找。在给定的数据里，id为o007的是立交桥，center是[484.0, 551.5]。\n\n接下来，用户要找的是立交桥右侧最近的三台风力发电机。首先，确定参照物的右侧方向，即x坐标大于立交桥的center x（484.0）的风力发电机。然后，在风力发电机类别中，筛选出所有x坐标大于484.0的实例。\n\n查看所有风力发电机的数据：\n- o001: center [118.5, 383.0] → x=118.5 < 484.0 → 不在右侧\n- o002: [593.0, 368.0] → x=593.0 > 484.0 → 右侧\n- o003: [681.5, 221.0] → x=681.5 > 484.0 → 右侧\n- o004: [740.0, 94.0] → x=740.0 > 484.0 → 右侧\n- o005: [217.0, 97.5] → x=217.0 < 484.0 → 不在右侧\n- o006: [618.0, 535.0] → x=618.0 > 484.0 → 右侧\n\n右侧符合条件的风力发电机有o002、o003、o004、o006。用户需要最近的三个，所以要计算这些点到立交桥中心点的欧氏距离，然后取最小的三个。\n\n计算各点到立交桥中心的距离：\n- o002: sqrt((593-484)^2 + (368-551.5)^2) = sqrt(109² + (-183.5)²) ≈ sqrt(11881 + 33672.25) ≈ sqrt(45553.25) ≈ 213.4\n- o003: sqrt((681.5-484)^2 + (221-551.5)^2) = sqrt(197.5² + (-330.5)²) ≈ sqrt(39006.25 + 109230.25) ≈ sqrt(148236.5) ≈ 385.0\n- o004: sqrt((740-484)^2 + (94-551.5)^2) = sqrt(256² + (-457.5)²) ≈ sqrt(65536 + 209256.25) ≈ sqrt(274792.25) ≈ 524.2\n- o006: sqrt((618-484)^2 + (535-551.5)^2) = sqrt(134² + (-16.5)²) ≈ sqrt(17956 + 272.25) ≈ sqrt(18228.25) ≈ 135.0\n\n按照距离排序，最近的三个是o006（135）、o002（213.4）、o003（385）。所以用户需要的是这三个。但根据问题，用户要求的是“最近的三台”，所以这三个符合条件。但问题中的“右侧最近的三台”是否指按距离排序的前三个？是的。\n\n现在需要确定是否有唯一的地标。但用户的问题是要找三台风力发电机，而根据规则，只能定位一个地标。但用户的问题可能要求三个，但系统只能返回一个。这可能需要进一步分析。然而，根据用户的问题，可能用户希望以立交桥为参照，找到右侧最近的三个风力发电机中的每一个作为地标，但系统只能返回一个地标。因此，这里可能需要返回ambiguous，因为需要选择三个不同的地标，而系统只能返回一个。或者，"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796183670,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 1024,
+          "prompt_tokens": 770,
+          "total_tokens": 1794,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "invalid_landmark_response",
+      "elapsed_seconds": 41.585,
+      "error": "non-stop completion: length"
+    }
+  ],
+  "metrics": {
+    "original_nodes": 7,
+    "original_edges": 126,
+    "selected_edges": null,
+    "original_prompt_tokens": 3432,
+    "edge_reduction_fraction": null,
+    "total_prompt_tokens": 770,
+    "total_completion_tokens": 1024,
+    "llm_calls": 1,
+    "route_reasons": [
+      "forced_landmark"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-02T03:54:30.697806+00:00",
+      "prompt_version": "v2",
+      "request_sha256": "86826d62406fe2791f9bbca92feddc4be7af9658d8f0cec327a965b613413ece",
+      "messages_sha256": "129508cc8f6dc9807c1bf8a5f231afc521e26a5b30f7459a35c776089fa932db",
+      "system_prompt_sha256": "cc6e109044339c12c41e0658de4cf66bac82fd9072aa23b73f1cae7ef3718f42",
+      "elapsed_seconds": 41.584,
+      "finished_at_utc": "2026-12-02T03:55:12.281731+00:00",
+      "usage": {
+        "completion_tokens": 1024,
+        "prompt_tokens": 770,
+        "total_tokens": 1794,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "length"
+    }
+  ]
+}

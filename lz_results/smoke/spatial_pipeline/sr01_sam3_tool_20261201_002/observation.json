@@ -1,0 +1,221 @@
+{
+  "tool": "segment_objects",
+  "backend": "sam3",
+  "status": "ok",
+  "image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "model_path": "/data/lz/models/sam3/sam3.pt",
+  "model_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+  "supported_categories": [
+    "airplane",
+    "airport",
+    "baseballfield",
+    "basketballcourt",
+    "bridge",
+    "chimney",
+    "dam",
+    "expressway-service-area",
+    "expressway-toll-station",
+    "golffield",
+    "groundtrackfield",
+    "harbor",
+    "overpass",
+    "ship",
+    "stadium",
+    "storagetank",
+    "tenniscourt",
+    "trainstation",
+    "vehicle",
+    "windmill"
+  ],
+  "vocabulary_mode": "category_text_prompts",
+  "vocabulary_version": "sam3_dior20_v1",
+  "vocabulary_sha256": "e6f84c3518f2af9fca51ab28d7d071d6d0426c0a8dfc4b290022c2a677a0b917",
+  "fixed_parameters": {
+    "confidence_threshold": 0.5,
+    "mask_threshold": 0.5,
+    "resolution": 1008,
+    "seed": 0
+  },
+  "bpe_sha256": "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
+  "parameters": {
+    "categories": [
+      "storagetank"
+    ]
+  },
+  "prompts": [
+    {
+      "category": "storagetank",
+      "text": "storage tank"
+    }
+  ],
+  "detections": [
+    {
+      "source_id": "segment_objects:0:0",
+      "raw_class_id": 0,
+      "raw_class_name": "storage tank",
+      "category": "storagetank",
+      "confidence": 0.5233011245727539,
+      "bbox": [
+        394,
+        416,
+        425,
+        455
+      ],
+      "model_bbox": [
+        393.7548522949219,
+        416.56951904296875,
+        425.58544921875,
+        454.880615234375
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/masks/category_00_instance_0000.npz",
+      "mask_area_px": 574
+    },
+    {
+      "source_id": "segment_objects:0:1",
+      "raw_class_id": 0,
+      "raw_class_name": "storage tank",
+      "category": "storagetank",
+      "confidence": 0.5126920342445374,
+      "bbox": [
+        381,
+        426,
+        413,
+        463
+      ],
+      "model_bbox": [
+        381.269775390625,
+        426.2920837402344,
+        412.70623779296875,
+        463.2473449707031
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/masks/category_00_instance_0001.npz",
+      "mask_area_px": 580
+    },
+    {
+      "source_id": "segment_objects:0:2",
+      "raw_class_id": 0,
+      "raw_class_name": "storage tank",
+      "category": "storagetank",
+      "confidence": 0.5288537740707397,
+      "bbox": [
+        369,
+        435,
+        400,
+        473
+      ],
+      "model_bbox": [
+        369.1542663574219,
+        435.45574951171875,
+        400.12255859375,
+        472.33404541015625
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/masks/category_00_instance_0002.npz",
+      "mask_area_px": 566
+    },
+    {
+      "source_id": "segment_objects:0:3",
+      "raw_class_id": 0,
+      "raw_class_name": "storage tank",
+      "category": "storagetank",
+      "confidence": 0.507967472076416,
+      "bbox": [
+        314,
+        522,
+        354,
+        561
+      ],
+      "model_bbox": [
+        315.0328063964844,
+        522.327392578125,
+        354.6697998046875,
+        561.43310546875
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/masks/category_00_instance_0003.npz",
+      "mask_area_px": 732
+    },
+    {
+      "source_id": "segment_objects:0:4",
+      "raw_class_id": 0,
+      "raw_class_name": "storage tank",
+      "category": "storagetank",
+      "confidence": 0.5295489430427551,
+      "bbox": [
+        335,
+        511,
+        368,
+        550
+      ],
+      "model_bbox": [
+        335.3968505859375,
+        511.3303527832031,
+        368.4535827636719,
+        550.48974609375
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/masks/category_00_instance_0004.npz",
+      "mask_area_px": 675
+    }
+  ],
+  "worker_runtime": {
+    "python": "/data/wgq/anaconda3/envs/rs_agent/bin/python3.10",
+    "python_version": "3.10.22",
+    "sam3_source": "/data/lz/pythonProjects/sam3/sam3/__init__.py",
+    "sam3_version": "0.1.0",
+    "packages": {
+      "torch": "2.6.0+cu124",
+      "torchvision": "0.21.0+cu124",
+      "numpy": "2.2.6",
+      "Pillow": "12.3.0"
+    },
+    "device": "cuda:0",
+    "cuda_visible_devices": "3",
+    "checkpoint_load": "strict",
+    "checkpoint_audit": {
+      "policy": "strict_active_detector_with_audited_unused_interactive_neck",
+      "allowed_unused_prefix": "backbone.vision_backbone.sam2_convs.",
+      "detector_key_count": 1156,
+      "loaded_key_count": 1134,
+      "ignored_key_count": 22,
+      "ignored_unused_keys": [
+        "backbone.vision_backbone.sam2_convs.0.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.0.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.0.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.0.conv_3x3.weight",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_0.bias",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_0.weight",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_1.bias",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_1.weight",
+        "backbone.vision_backbone.sam2_convs.1.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.1.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.1.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.1.conv_3x3.weight",
+        "backbone.vision_backbone.sam2_convs.1.dconv_2x2.bias",
+        "backbone.vision_backbone.sam2_convs.1.dconv_2x2.weight",
+        "backbone.vision_backbone.sam2_convs.2.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.2.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.2.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.2.conv_3x3.weight",
+        "backbone.vision_backbone.sam2_convs.3.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.3.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.3.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.3.conv_3x3.weight"
+      ],
+      "missing_keys": [],
+      "unexpected_keys": []
+    },
+    "precision": "float32",
+    "seed": 0,
+    "confidence_threshold": 0.5,
+    "mask_threshold": 0.5,
+    "resolution": 1008,
+    "annotation_loading": false
+  },
+  "worker_log": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/worker_stderr.log",
+  "raw_predictions_file": "/data/lz/pythonProjects/RS_Agent_MVP/results/spatial_pipeline/sr01_sam3_tool_20261201_002/tool/raw_predictions.json",
+  "warnings": [
+    "Category-prompt coverage does not certify instance correctness or completeness."
+  ],
+  "latency_seconds": 24.854263
+}

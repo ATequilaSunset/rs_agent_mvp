@@ -1,0 +1,126 @@
+{
+  "sample_id": "dior-center-12011",
+  "image_id": "12011",
+  "source_dataset": "center50",
+  "condition": "B_landmark",
+  "route": "single_landmark",
+  "status": "landmark_insufficient_evidence",
+  "answer_kind": "bboxes",
+  "answer": null,
+  "evidence": [],
+  "landmarks": {},
+  "locator_input_audit": {
+    "status": "ready",
+    "source_node_count": 18,
+    "unmapped_category_count": 3,
+    "roles": {
+      "L1": {
+        "candidate_count": 1,
+        "required_attributes": [
+          "id",
+          "category"
+        ],
+        "missing_counts": {}
+      }
+    },
+    "target_query_exposed": false,
+    "edges_exposed": false,
+    "selection_mode": "category_only_no_rank_or_direction_filter"
+  },
+  "locator_validation": {
+    "status": "insufficient_evidence",
+    "observed_graph_only": true,
+    "binding_corrected": false,
+    "validated_roles": [],
+    "raw_landmarks": {
+      "L1": "o007"
+    },
+    "unmapped_category_count": 3,
+    "reason": "unmapped_observed_categories",
+    "role_id": null
+  },
+  "answer_validation": null,
+  "TEXT_star": null,
+  "projection_audit": null,
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是地标实体定位助手，只处理下面每个 role_id 的参照定位描述、定位规则及该类别的观测候选。候选仅按类别筛选，未替你判断极值或方位。role_candidates 是从原图 E 提取的最小观测视图，不是完整图；候选顺序不代表空间或距离顺序。没有最终目标、原问题或 V，不回答任何后续任务。\n先核对角色类别及定位规则；图像 x 向右、y 向下，center.0 是中心 x，center.1 是中心 y。min/max 表示最小/最大，category_count 若提供则要求该类别候选数恰好相等；tie_break 仅在主极值并列时使用。真实 attributes.area_px2 是掩膜前景像素面积，缺失不可用框面积猜测。id_order 仅用于对明确要求两座同类物体的对称关系角色命名。若规则依赖另一角色，先定位依赖角色，再按指定的中心相对方向及欧氏距离定位当前角色，other_of 指同类中的另一座。distinct_pairs 的角色必须不同。\n候选属性缺失会明确列于 missing_attributes，未映射类别数也有单独标记；无法从观测确证唯一绑定、类别集合不确定、并列无有效判据或缺少依赖证据时不要补造属性或猜测 ID。所有已要求角色均唯一确定时立刻输出严格 JSON：{\"status\":\"found\",\"landmarks\":{\"角色ID\":\"候选对象ID\"}}；任一角色不明确输出 {\"status\":\"ambiguous\",\"landmarks\":{}}。不得输出最终目标、推理过程或 Markdown。"
+        },
+        {
+          "role": "user",
+          "content": "{\"landmark_queries\":[{\"role_id\":\"L1\",\"description\":\"标出那块田径场\",\"category\":\"groundtrackfield\",\"depends_on\":[],\"locator_rule\":{\"kind\":\"unique\",\"category_count\":1},\"required_attributes\":[\"id\",\"category\"]}],\"distinct_pairs\":[],\"role_candidates\":{\"L1\":[{\"id\":\"o007\",\"category\":\"groundtrackfield\",\"missing_attributes\":[]}]},\"unmapped_category_count\":3}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 440,
+      "response": {
+        "id": "chatcmpl-1e39766691bb426abaae996e26bf2af3",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"status\":\"found\",\"landmarks\":{\"L1\":\"o007\"}}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我现在需要处理用户提供的地标实体定位查询。首先，用户的目标是标出那块田径场，对应的角色ID是L1，类别是groundtrackfield。根据提供的规则，这个角色需要是唯一的，且类别数量必须为1。用户还提供了候选对象，其中L1的候选只有一个，即o007，类别正确，并且没有缺失属性。\n\n首先，我需要确认定位规则中的要求。规则指定kind为unique，且category_count为1，这意味着在候选中必须恰好有一个groundtrackfield对象。查看role_candidates，L1确实只有一个候选o007，符合数量要求。此外，该候选的属性完整，没有缺失，因此可以确定这是唯一正确的对象。\n\n接下来，检查是否有依赖关系。因为depends_on为空，说明L1不依赖于其他角色，可以直接定位。没有其他角色需要先处理，所以直接确认o007为正确选择。同时，distinct_pairs为空，不需要处理配对问题。unmapped_category_count为3，但这里不影响L1的定位，因为其他类别的数量不影响当前角色的确定。\n\n最后，确保所有要求的属性都存在，id和category都已提供，没有缺失。因此，可以确定L1对应的是o007，没有歧义。所以输出状态应为found，并将L1绑定到o007。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796694839,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 308,
+          "prompt_tokens": 440,
+          "total_tokens": 748,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "insufficient_evidence",
+      "elapsed_seconds": 12.571839846670628,
+      "parsed": {
+        "status": "insufficient_evidence",
+        "landmarks": {}
+      }
+    }
+  ],
+  "error": "unmapped_observed_categories",
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "actual_api_call": true,
+      "request_origin": "actual",
+      "status": "completed",
+      "started_at_utc": "2026-12-08T01:53:59.836317+00:00",
+      "prompt_tokens_local": 440,
+      "request_sha256": "a35e5128c4037e5274237f3e655e18b4e7bbb348523428d95f9763f51d1e823c",
+      "messages_sha256": "5002a7b7e3d8a31bcc36d85c5594072bbdd4a33b365fa16c317b346fc115f53d",
+      "response_sha256": "251886e4a9810c59f617ce770dd4f97ed60ea593cc7a5c22ac8aac26efcf2726",
+      "usage": {
+        "completion_tokens": 308,
+        "prompt_tokens": 440,
+        "total_tokens": 748,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop",
+      "elapsed_seconds": 12.569,
+      "finished_at_utc": "2026-12-08T01:54:12.407061+00:00"
+    }
+  ]
+}

@@ -1,0 +1,328 @@
+{
+  "sample_id": "dior-center-21589",
+  "route": "landmark",
+  "route_policy": "landmark",
+  "status": "completed",
+  "landmark_id": "o001",
+  "TEXT_star": {
+    "E": [
+      {
+        "id": "o001",
+        "category": "飞机",
+        "bbox": [
+          125.0,
+          64.0,
+          277.0,
+          249.0
+        ],
+        "center": [
+          201.0,
+          156.5
+        ]
+      },
+      {
+        "id": "o002",
+        "category": "飞机",
+        "bbox": [
+          12.0,
+          336.0,
+          198.0,
+          490.0
+        ],
+        "center": [
+          105.0,
+          413.0
+        ]
+      },
+      {
+        "id": "o003",
+        "category": "飞机",
+        "bbox": [
+          306.0,
+          337.0,
+          491.0,
+          491.0
+        ],
+        "center": [
+          398.5,
+          414.0
+        ]
+      },
+      {
+        "id": "o004",
+        "category": "飞机",
+        "bbox": [
+          608.0,
+          352.0,
+          789.0,
+          505.0
+        ],
+        "center": [
+          698.5,
+          428.5
+        ]
+      }
+    ],
+    "V": [
+      [
+        "o001",
+        "right",
+        "o002"
+      ],
+      [
+        "o001",
+        "above",
+        "o002"
+      ],
+      [
+        "o001",
+        "dist_center_px",
+        "o002",
+        273.87634070872207
+      ],
+      [
+        "o001",
+        "left",
+        "o003"
+      ],
+      [
+        "o001",
+        "above",
+        "o003"
+      ],
+      [
+        "o001",
+        "dist_center_px",
+        "o003",
+        324.5188746436792
+      ],
+      [
+        "o001",
+        "left",
+        "o004"
+      ],
+      [
+        "o001",
+        "above",
+        "o004"
+      ],
+      [
+        "o001",
+        "dist_center_px",
+        "o004",
+        567.0011022916975
+      ],
+      [
+        "o002",
+        "left",
+        "o001"
+      ],
+      [
+        "o002",
+        "below",
+        "o001"
+      ],
+      [
+        "o002",
+        "dist_center_px",
+        "o001",
+        273.87634070872207
+      ],
+      [
+        "o003",
+        "right",
+        "o001"
+      ],
+      [
+        "o003",
+        "below",
+        "o001"
+      ],
+      [
+        "o003",
+        "dist_center_px",
+        "o001",
+        324.5188746436792
+      ],
+      [
+        "o004",
+        "right",
+        "o001"
+      ],
+      [
+        "o004",
+        "below",
+        "o001"
+      ],
+      [
+        "o004",
+        "dist_center_px",
+        "o001",
+        567.0011022916975
+      ]
+    ]
+  },
+  "target_ids": [
+    "o003"
+  ],
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是遥感场景图的地标（参照物）定位助手。输入只有原始 query 和 TEXT.E；E 中每个对象包含真实 id、category、bbox=[xmin,ymin,xmax,ymax]，可能还有 center=[cx,cy]。当前任务只定位题目用来参照、进而筛选其他目标的那个固定对象，不回答原问题，不选择最终目标，不计算目标排序，也不假定存在任何 V 关系边。\n按题意区分地标与待找目标，即使两者类别相同也必须区分角色。图像左上角为原点，x 向右、y 向下；若没有 center，可以使用 bbox 中点。最上/下/左/右的参照物应在题目指定的参照类别内比较中心坐标，不能按 E 的顺序或 ID 判定；题目明确给出并列优先规则时遵守。没有极值描述时必须依据描述唯一定位。若无法仅凭 E 唯一定位、存在多个必要参照物、或需要 V 才能定位，就返回 ambiguous，不猜测。若题目没有固定地标（例如全图中相距最远的两个目标、任意两对象间的比较或全局排序），返回 no_landmark，而不是自行选取某个对象作为地标。\n只输出一个严格 JSON 对象，字段必须恰好为 status 和 landmark_ids：\n唯一明确的地标：{\"status\":\"found\",\"landmark_ids\":[\"实际对象ID\"]}\n没有固定地标：{\"status\":\"no_landmark\",\"landmark_ids\":[]}\n参照不唯一、无法确定或多个必要参照：{\"status\":\"ambiguous\",\"landmark_ids\":[]}\nID 必须来自当前 E，不可编造；不要输出 Markdown 或解释。"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到最上方那架飞机右下方最近的一架飞机。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"飞机\",\"bbox\":[125.0,64.0,277.0,249.0],\"center\":[201.0,156.5]},{\"id\":\"o002\",\"category\":\"飞机\",\"bbox\":[12.0,336.0,198.0,490.0],\"center\":[105.0,413.0]},{\"id\":\"o003\",\"category\":\"飞机\",\"bbox\":[306.0,337.0,491.0,491.0],\"center\":[398.5,414.0]},{\"id\":\"o004\",\"category\":\"飞机\",\"bbox\":[608.0,352.0,789.0,505.0],\"center\":[698.5,428.5]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 600,
+      "response": {
+        "id": "chatcmpl-bfc6e4c8440549e1af4f9499a15bd012",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"status\":\"found\",\"landmark_ids\":[\"o001\"]}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要分析用户的问题，确定地标对象。用户的问题是“找到最上方那架飞机右下方最近的一架飞机。”首先，地标应该是“最上方那架飞机”，而目标则是右下方最近的另一架飞机。\n\n首先看TEXT.E中的对象，所有都是飞机，但需要区分地标和目标。根据问题，地标是“最上方”的飞机。这里的“最上方”应该指的是中心点的y坐标最小的飞机，因为图像坐标系中y轴向下，所以最上方的y值最小。\n\n查看各个对象的center属性：\n- o001的中心是(201.0, 156.5)\n- o002是(105.0, 413.0)\n- o003是(398.5, 414.0)\n- o004是(698.5, 428.5)\n\n显然，o001的y坐标156.5是最小的，所以它是最上方的飞机，作为地标。其他飞机需要找到位于它右下方且最近的。右下方意味着x坐标大于地标x，y坐标大于地标y。检查其他飞机：\n- o002的x是105，比201小，所以左方，不符合。\n- o003的x是398.5，比201大，y是414，比156.5大，符合条件。\n- o004的x更大，y也更大，但距离可能更远。\n\n但问题只需要确定地标，也就是最上方的飞机，所以地标是o001，正确。因此，返回status为found，landmark_ids为[\"o001\"]。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796131272,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 399,
+          "prompt_tokens": 600,
+          "total_tokens": 999,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 16.842,
+      "parsed": {
+        "status": "found",
+        "landmark_ids": [
+          "o001"
+        ]
+      }
+    },
+    {
+      "stage": "answer",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你根据自然语言 query 和 TEXT 中的对象及关系回答问题。TEXT.E 是对象列表，含 id、category、原图像素 bbox=[xmin,ymin,xmax,ymax] 和 center=[cx,cy]；TEXT.V 每项为 [主体ID,关系,参照ID] 或 [主体ID,dist_center_px,参照ID,像素距离]。\n图像左上角为原点，x 向右、y 向下。中心为 cx=(xmin+xmax)/2、cy=(ymin+ymax)/2。左侧要求主体 cx<参照 cx，右侧要求 cx>参照 cx，上方要求 cy<参照 cy，下方要求 cy>参照 cy；左上/右上/左下/右下同时满足对应的两个中心不等式。单轴方位不限制另一轴，且不要求对象框整体越过参照框边界。\n“最上方/最下方/最左侧/最右侧”的参照物按该类对象的中心 y 最小/最大、中心 x 最小/最大确定。候选为问题指定类别的全部已标注对象，排除参照物自身。距离统一为两个中心点的欧氏距离，即 dist_center_px。\n先按方位筛选，再按问题要求选择最近或最远的 k 个；最近按距离升序输出，最远按距离降序输出。“所有”返回全部满足方位的对象，按 E 中的顺序输出。必要证据缺失或参照不能唯一确定时，输出 {\"target_ids\":null}。\n最终只输出严格 JSON：{\"target_ids\":[\"o001\",\"o002\"]}。ID 必须来自当前 TEXT，不附加解释。\n\n本次输入为地标关联子图 TEXT*。第一步仅依据 query 和 E 定位的地标 ID 为 \"o001\"。E 完整保留；V 只保留与该地标相接的原始关系（两个方向），非地标对象之间的边被省略，不能把省略的关系断言为不存在。核验地标是否符合原问题；如不符合或证据不足，返回原协议的 null。仍由你根据原 query 和保留的证据选择答案，遵守原输出 JSON 格式。"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到最上方那架飞机右下方最近的一架飞机。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"飞机\",\"bbox\":[125.0,64.0,277.0,249.0],\"center\":[201.0,156.5]},{\"id\":\"o002\",\"category\":\"飞机\",\"bbox\":[12.0,336.0,198.0,490.0],\"center\":[105.0,413.0]},{\"id\":\"o003\",\"category\":\"飞机\",\"bbox\":[306.0,337.0,491.0,491.0],\"center\":[398.5,414.0]},{\"id\":\"o004\",\"category\":\"飞机\",\"bbox\":[608.0,352.0,789.0,505.0],\"center\":[698.5,428.5]}],\"V\":[[\"o001\",\"right\",\"o002\"],[\"o001\",\"above\",\"o002\"],[\"o001\",\"dist_center_px\",\"o002\",273.87634070872207],[\"o001\",\"left\",\"o003\"],[\"o001\",\"above\",\"o003\"],[\"o001\",\"dist_center_px\",\"o003\",324.5188746436792],[\"o001\",\"left\",\"o004\"],[\"o001\",\"above\",\"o004\"],[\"o001\",\"dist_center_px\",\"o004\",567.0011022916975],[\"o002\",\"left\",\"o001\"],[\"o002\",\"below\",\"o001\"],[\"o002\",\"dist_center_px\",\"o001\",273.87634070872207],[\"o003\",\"right\",\"o001\"],[\"o003\",\"below\",\"o001\"],[\"o003\",\"dist_center_px\",\"o001\",324.5188746436792],[\"o004\",\"right\",\"o001\"],[\"o004\",\"below\",\"o001\"],[\"o004\",\"dist_center_px\",\"o001\",567.0011022916975]]}}"
+        }
+      ],
+      "max_tokens": 4096,
+      "prompt_tokens": 1050,
+      "response": {
+        "id": "chatcmpl-1c1d748e2b0146d7aefe8610c64a01a4",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"target_ids\":[\"o003\"]}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要解决用户的问题：“找到最上方那架飞机右下方最近的一架飞机。”首先，我需要理解用户的问题，并按照给定的规则和数据来找出正确的答案。\n\n首先，用户提到的“最上方那架飞机”应该是指所有飞机中位于最上方的那一个。根据规则，最上方的参照物是根据对象的中心y坐标最小来确定的。所以，我需要查看所有飞机的center[1]（y坐标）来确定哪个是最上方的。\n\n查看TEXT.E中的四个飞机对象：\n- o001的center是[201.0, 156.5]，y=156.5\n- o002的center是[105.0, 413.0]，y=413.0\n- o003的center是[398.5, 414.0]，y=414.0\n- o004的center是[698.5, 428.5]，y=428.5\n\n这里，最上方的飞机应该是y坐标最小的，也就是o001，因为它的y坐标156.5是最小的。这符合用户提到的“最上方那架飞机”是o001。\n\n接下来，用户要求找到这架飞机（o001）右下方最近的一架飞机。根据方位规则，右下方需要满足两个条件：cx > 参照物的cx（右侧）和cy > 参照物的cy（下方）。因此，我需要找出所有位于o001右下方的飞机，然后计算它们与o001的中心距离，选择最近的一个。\n\n首先，确定哪些飞机在o001的右下方。o001的中心是(201.0, 156.5)。查看其他飞机的中心坐标：\n\n- o002的center是(105.0, 413.0)：x=105 < 201，所以不在右侧；y=413 > 156.5，但x不满足右侧，所以整体不在右下方。\n- o003的center是(398.5, 414.0)：x=398.5 > 201，y=414 > 156.5，满足右下方。\n- o004的center是(698.5, 428.5)：x=698.5 > 201，y=428.5 > 156.5，满足右下方。\n\n所以，符合条件的飞机是o003和o004。接下来需要计算它们与o001的中心距离，找出最近的。\n\n查看TEXT.V中的距离数据：\n- o001与o003的距离是324.5188746436792像素\n- o001与o004的距离是567.0011022916975像素\n\n比较这两个距离，o003的距离更近，因此o003是右下方最近的飞机。\n\n最后，需要确认在保留的关系中是否存在o001与o003的右下方关系。根据TEXT.V中的关系：\n- [\"o001\",\"right\",\"o003\"] 表示o001在o003的左侧，即o003在o001的右侧\n- [\"o001\",\"below\",\"o003\"] 表示o001在o003的上方，即o003在o001的下方\n所以，o003确实在o001的右下方，符合方位要求。因此，答案应该是o003。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796131289,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 872,
+          "prompt_tokens": 1050,
+          "total_tokens": 1922,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 37.254,
+      "parsed": {
+        "target_ids": [
+          "o003"
+        ]
+      }
+    }
+  ],
+  "metrics": {
+    "original_nodes": 4,
+    "original_edges": 36,
+    "selected_edges": 18,
+    "original_prompt_tokens": 1281,
+    "edge_reduction_fraction": 0.5,
+    "total_prompt_tokens": 1650,
+    "total_completion_tokens": 1271,
+    "llm_calls": 2,
+    "route_reasons": [
+      "forced_landmark"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-01T13:21:12.245205+00:00",
+      "elapsed_seconds": 16.841,
+      "finished_at_utc": "2026-12-01T13:21:29.086702+00:00",
+      "usage": {
+        "completion_tokens": 399,
+        "prompt_tokens": 600,
+        "total_tokens": 999,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "stage": "answer",
+      "status": "completed",
+      "started_at_utc": "2026-12-01T13:21:29.090245+00:00",
+      "elapsed_seconds": 37.253,
+      "finished_at_utc": "2026-12-01T13:22:06.343282+00:00",
+      "usage": {
+        "completion_tokens": 872,
+        "prompt_tokens": 1050,
+        "total_tokens": 1922,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}

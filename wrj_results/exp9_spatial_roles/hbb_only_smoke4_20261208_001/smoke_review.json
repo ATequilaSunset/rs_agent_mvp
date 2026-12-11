@@ -1,0 +1,565 @@
+{
+  "cases": {
+    "dior-center-11896": {
+      "query": "标出最上方那块棒球场左下方的所有网球场。",
+      "graph_nodes": 10,
+      "graph_edges": 360,
+      "gold_object_ids": [
+        "o002",
+        "o003",
+        "o007",
+        "o008"
+      ],
+      "conditions": {
+        "A_full": {
+          "route": "direct",
+          "status": "invalid_answer_response",
+          "error": "Native spatial answer verification failed: [{\"stage\":\"spatial_evidence\",\"code\":\"relation_missing\",\"message\":\"图中缺少模型引用的关系证据。\"}]",
+          "landmarks": {},
+          "locator_validation": null,
+          "verified_answer": null,
+          "gold_correct": false,
+          "raw_model_ids": [
+            "o003",
+            "o005",
+            "o007",
+            "o009"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "answer",
+              "prompt_tokens": 13745,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 13745,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o003\", \"o005\", \"o007\", \"o009\"],\n  \"evidence\": [\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"left\",\n      \"target\": \"o003\",\n      \"unit\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"below\",\n      \"target\": \"o003\",\n      \"unit\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"left\",\n      \"target\": \"o005\",\n      \"unit\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"below\",\n      \"target\": \"o005\",\n      \"unit\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"left\",\n      \"target\": \"o007\",\n      \"unit\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"below\",\n      \"target\": \"o007\",\n      \"unit\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"left\",\n      \"target\": \"o009\",\n      \"unit\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"below\",\n      \"target\": \"o009\",\n      \"unit\": null\n    }\n  ],\n  \"reason\": \"最上方棒球场o002的左下方存在网球场地o003、o005、o007、o009，通过空间关系left和below确认。\"\n}",
+          "projection_transport": null
+        },
+        "B_landmark": {
+          "route": "single_landmark",
+          "status": "invalid_answer_response",
+          "error": "Expecting value: line 3 column 1 (char 2)",
+          "landmarks": {
+            "L1": "o002"
+          },
+          "locator_validation": {
+            "status": "found",
+            "observed_graph_only": true,
+            "binding_corrected": false,
+            "validated_roles": [
+              "L1"
+            ],
+            "raw_landmarks": {
+              "L1": "o002"
+            },
+            "unmapped_category_count": 0,
+            "reason": "all_observed_role_rules_verified"
+          },
+          "verified_answer": null,
+          "gold_correct": false,
+          "raw_model_ids": [
+            "o003",
+            "o005",
+            "o007",
+            "o009"
+          ],
+          "raw_answer_format": "single_json_fence",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": 72,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 545,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            },
+            {
+              "stage": "answer",
+              "prompt_tokens": 5987,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 6532,
+          "raw_final_content": "\n\n```json\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o003\", \"o005\", \"o007\", \"o009\"],\n  \"evidence\": [\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"left\", \"target\": \"o003\"},\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"below\", \"target\": \"o003\"},\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"left\", \"target\": \"o005\"},\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"below\", \"target\": \"o005\"},\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"left\", \"target\": \"o007\"},\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"below\", \"target\": \"o007\"},\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"left\", \"target\": \"o009\"},\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"below\", \"target\": \"o009\"}\n  ],\n  \"reason\": \"根据场景图，o002（最上方棒球场）与o003/o005/o007/o009存在left+below双重空间关系，符合左下方的语义约束。其他网球场地或不满足left，或不满足below，或两者均不满足。\"\n}\n```",
+          "projection_transport": {
+            "status": "not_requested"
+          }
+        },
+        "C_optimized": {
+          "route": "single_landmark",
+          "status": "completed",
+          "error": null,
+          "landmarks": {
+            "L1": "o002"
+          },
+          "locator_validation": {
+            "status": "found",
+            "observed_graph_only": true,
+            "binding_corrected": false,
+            "validated_roles": [
+              "L1"
+            ],
+            "raw_landmarks": {
+              "L1": "o002"
+            },
+            "unmapped_category_count": 0,
+            "reason": "all_observed_role_rules_verified"
+          },
+          "verified_answer": [
+            "o003",
+            "o005",
+            "o007",
+            "o009"
+          ],
+          "gold_correct": true,
+          "raw_model_ids": [
+            "o003",
+            "o005",
+            "o007",
+            "o009"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": 16,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 545,
+              "actual_api_call": false,
+              "finish_reason": "stop"
+            },
+            {
+              "stage": "answer",
+              "prompt_tokens": 4299,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 4844,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o003\", \"o005\", \"o007\", \"o009\"],\n  \"evidence\": [\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"left\", \"target\": \"o002\"},\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"below\", \"target\": \"o002\"},\n    {\"kind\": \"edge\", \"source\": \"o005\", \"relation\": \"left\", \"target\": \"o002\"},\n    {\"kind\": \"edge\", \"source\": \"o005\", \"relation\": \"below\", \"target\": \"o002\"},\n    {\"kind\": \"edge\", \"source\": \"o007\", \"relation\": \"left\", \"target\": \"o002\"},\n    {\"kind\": \"edge\", \"source\": \"o007\", \"relation\": \"below\", \"target\": \"o002\"},\n    {\"kind\": \"edge\", \"source\": \"o009\", \"relation\": \"left\", \"target\": \"o002\"},\n    {\"kind\": \"edge\", \"source\": \"o009\", \"relation\": \"below\", \"target\": \"o002\"}\n  ],\n  \"reason\": \"根据空间图关系，网球场地o003/o005/o007/o009同时满足相对于地标棒球场o002的左方和下方约束\",\n  \"reference_ids\": [\"o002\"]\n}",
+          "projection_transport": {
+            "status": "fallback_no_token_savings",
+            "roundtrip_exact": true,
+            "plain_prompt_tokens": 4299,
+            "packed_prompt_tokens": 4383
+          }
+        }
+      }
+    },
+    "dior-center-12011": {
+      "query": "标出那块田径场上方的所有棒球场。",
+      "graph_nodes": 13,
+      "graph_edges": 624,
+      "gold_object_ids": [
+        "o001",
+        "o002",
+        "o003"
+      ],
+      "conditions": {
+        "A_full": {
+          "route": "direct",
+          "status": "invalid_answer_response",
+          "error": "Native null lacks explicit evidence-abstention status",
+          "landmarks": {},
+          "locator_validation": null,
+          "verified_answer": null,
+          "gold_correct": false,
+          "raw_model_ids": null,
+          "raw_answer_format": "null_or_invalid_id_list",
+          "raw_id_list_matches_gold": false,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "answer",
+              "prompt_tokens": 21819,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 21819,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": null,\n  \"evidence\": [\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o005\",\n      \"attribute\": \"category\",\n      \"value\": \"groundtrackfield\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o005\",\n      \"relation\": \"below\",\n      \"target\": \"o001\",\n      \"value\": null,\n      \"unit\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o005\",\n      \"relation\": \"below\",\n      \"target\": \"o002\",\n      \"value\": null,\n      \"unit\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o005\",\n      \"relation\": \"below\",\n      \"target\": \"o003\",\n      \"value\": null,\n      \"unit\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o005\",\n      \"relation\": \"below\",\n      \"target\": \"o004\",\n      \"value\": null,\n      \"unit\": null\n    }\n  ],\n  \"reason\": \"所有棒球场（baseballfield）均位于田径场（groundtrackfield/o005）的下方，没有发现位于其上方的实例。\"\n}",
+          "projection_transport": null
+        },
+        "B_landmark": {
+          "route": "single_landmark",
+          "status": "invalid_answer_response",
+          "error": "Native spatial answer verification failed: [{\"stage\":\"spatial_evidence\",\"code\":\"invented_relation_value\",\"message\":\"模型为图中关系添加了没有记录的值。\"}]",
+          "landmarks": {
+            "L1": "o005"
+          },
+          "locator_validation": {
+            "status": "found",
+            "observed_graph_only": true,
+            "binding_corrected": false,
+            "validated_roles": [
+              "L1"
+            ],
+            "raw_landmarks": {
+              "L1": "o005"
+            },
+            "unmapped_category_count": 0,
+            "reason": "all_observed_role_rules_verified"
+          },
+          "verified_answer": null,
+          "gold_correct": false,
+          "raw_model_ids": [
+            "o002",
+            "o003",
+            "o004"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": 96,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 440,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            },
+            {
+              "stage": "answer",
+              "prompt_tokens": 7496,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 7936,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o002\", \"o003\", \"o004\"],\n  \"evidence\": [\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"above\",\n      \"target\": \"o005\",\n      \"value\": 428.41696,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o003\",\n      \"relation\": \"above\",\n      \"target\": \"o005\",\n      \"value\": 494.03245,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o004\",\n      \"relation\": \"above\",\n      \"target\": \"o005\",\n      \"value\": 361.91446,\n      \"unit\": \"pixel\"\n    }\n  ],\n  \"reason\": \"根据场景图中o005(田径场)与三个baseballfield的直接空间关系，o002/o003/o004的center_center距离均大于0且标记为above方向，符合'上方'的定义。所有候选对象都通过landmarks绑定验证，未发现包含/遮挡关系冲突。\"\n}",
+          "projection_transport": {
+            "status": "not_requested"
+          }
+        },
+        "C_optimized": {
+          "route": "single_landmark",
+          "status": "invalid_answer_response",
+          "error": "Native spatial answer verification failed: [{\"stage\":\"spatial_evidence\",\"code\":\"invalid_final_JSON\",\"message\":\"模型输出未通过答案协议校验。\",\"details\":{\"error\":\"reference_ids must contain unique IDs from the current graph\"}}]",
+          "landmarks": {
+            "L1": "o005"
+          },
+          "locator_validation": {
+            "status": "found",
+            "observed_graph_only": true,
+            "binding_corrected": false,
+            "validated_roles": [
+              "L1"
+            ],
+            "raw_landmarks": {
+              "L1": "o005"
+            },
+            "unmapped_category_count": 0,
+            "reason": "all_observed_role_rules_verified"
+          },
+          "verified_answer": null,
+          "gold_correct": false,
+          "raw_model_ids": [
+            "o002",
+            "o003",
+            "o004"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": 4,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 440,
+              "actual_api_call": false,
+              "finish_reason": "stop"
+            },
+            {
+              "stage": "answer",
+              "prompt_tokens": 4954,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 5394,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o002\", \"o003\", \"o004\"],\n  \"evidence\": [\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"above\", \"target\": \"o005\"},\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"above\", \"target\": \"o005\"},\n    {\"kind\": \"edge\", \"source\": \"o004\", \"relation\": \"above\", \"target\": \"o005\"},\n    {\"kind\": \"node\", \"object_id\": \"o005\", \"attribute\": \"center\", \"value\": [585.3234252929688, 483.2688446044922]},\n    {\"kind\": \"node\", \"object_id\": \"o002\", \"attribute\": \"center\", \"value\": [192.66860961914062, 311.9116516113281]},\n    {\"kind\": \"node\", \"object_id\": \"o003\", \"attribute\": \"center\", \"value\": [207.97565460205078, 164.40097045898438]},\n    {\"kind\": \"node\", \"object_id\": \"o004\", \"attribute\": \"center\", \"value\": [392.65899658203125, 176.89897918701172]}\n  ],\n  \"reason\": \"根据场景图关系和中心点坐标验证，o002/o003/o004的中心y坐标均小于田径场o005的中心y坐标483.27，符合上方方位约束\",\n  \"reference_ids\": [\"L1\"]\n}",
+          "projection_transport": {
+            "status": "fallback_no_token_savings",
+            "roundtrip_exact": true,
+            "plain_prompt_tokens": 4954,
+            "packed_prompt_tokens": 5074
+          }
+        }
+      }
+    },
+    "dior-center-12091": {
+      "query": "找到那个篮球场右侧最远的三块网球场。",
+      "graph_nodes": 10,
+      "graph_edges": 360,
+      "gold_object_ids": [
+        "o005",
+        "o006",
+        "o007"
+      ],
+      "conditions": {
+        "A_full": {
+          "route": "direct",
+          "status": "completed",
+          "error": null,
+          "landmarks": {},
+          "locator_validation": null,
+          "verified_answer": [
+            "o006",
+            "o004",
+            "o007"
+          ],
+          "gold_correct": true,
+          "raw_model_ids": [
+            "o006",
+            "o004",
+            "o007"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "answer",
+              "prompt_tokens": 13715,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 13715,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o006\", \"o004\", \"o007\"],\n  \"evidence\": [\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o001\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o006\",\n      \"value\": 423.786429,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o001\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o004\",\n      \"value\": 344.432121,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o001\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o007\",\n      \"value\": 324.920184,\n      \"unit\": \"pixel\"\n    }\n  ],\n  \"reason\": \"根据篮球场(o001)与右侧网球场的中心点距离排序，o006(423.79px)、o004(344.43px)、o007(324.92px)为最远的三块网球场。\"\n}",
+          "projection_transport": null
+        },
+        "B_landmark": {
+          "route": "single_landmark",
+          "status": "invalid_answer_response",
+          "error": "Native spatial answer verification failed: [{\"stage\":\"spatial_evidence\",\"code\":\"relation_missing\",\"message\":\"图中缺少模型引用的关系证据。\"}]",
+          "landmarks": {
+            "L1": "o001"
+          },
+          "locator_validation": {
+            "status": "found",
+            "observed_graph_only": true,
+            "binding_corrected": false,
+            "validated_roles": [
+              "L1"
+            ],
+            "raw_landmarks": {
+              "L1": "o001"
+            },
+            "unmapped_category_count": 0,
+            "reason": "all_observed_role_rules_verified"
+          },
+          "verified_answer": null,
+          "gold_correct": false,
+          "raw_model_ids": [
+            "o006",
+            "o004",
+            "o007"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": 72,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 437,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            },
+            {
+              "stage": "answer",
+              "prompt_tokens": 5950,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 6387,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o006\", \"o004\", \"o007\"],\n  \"evidence\": [\n    {\"kind\": \"edge\", \"source\": \"o001\", \"relation\": \"right\", \"target\": \"o006\", \"value\": 423.786429, \"unit\": \"pixel\"},\n    {\"kind\": \"edge\", \"source\": \"o001\", \"relation\": \"right\", \"target\": \"o004\", \"value\": 344.432121, \"unit\": \"pixel\"},\n    {\"kind\": \"edge\", \"source\": \"o001\", \"relation\": \"right\", \"target\": \"o007\", \"value\": 324.920184, \"unit\": \"pixel\"},\n    {\"kind\": \"node\", \"object_id\": \"o006\", \"attribute\": \"category\", \"value\": \"tenniscourt\"},\n    {\"kind\": \"node\", \"object_id\": \"o004\", \"attribute\": \"category\", \"value\": \"tenniscourt\"},\n    {\"kind\": \"node\", \"object_id\": \"o007\", \"attribute\": \"category\", \"value\": \"tenniscourt\"}\n  ],\n  \"reason\": \"根据篮球场(o001)的右侧网球场地的空间关系，按中心距离由远及近排序选取前三\",\n  \"reference_ids\": [\"o001\"]\n}",
+          "projection_transport": {
+            "status": "not_requested"
+          }
+        },
+        "C_optimized": {
+          "route": "single_landmark",
+          "status": "invalid_answer_response",
+          "error": "Expecting value: line 3 column 1 (char 2)",
+          "landmarks": {
+            "L1": "o001"
+          },
+          "locator_validation": {
+            "status": "found",
+            "observed_graph_only": true,
+            "binding_corrected": false,
+            "validated_roles": [
+              "L1"
+            ],
+            "raw_landmarks": {
+              "L1": "o001"
+            },
+            "unmapped_category_count": 0,
+            "reason": "all_observed_role_rules_verified"
+          },
+          "verified_answer": null,
+          "gold_correct": false,
+          "raw_model_ids": [
+            "o006",
+            "o004",
+            "o007"
+          ],
+          "raw_answer_format": "single_json_fence",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": 12,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 437,
+              "actual_api_call": false,
+              "finish_reason": "stop"
+            },
+            {
+              "stage": "answer",
+              "prompt_tokens": 4305,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 4742,
+          "raw_final_content": "\n\n```json\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o006\", \"o004\", \"o007\"],\n  \"evidence\": [\n    {\"kind\": \"edge\", \"source\": \"o006\", \"relation\": \"dist_center_px\", \"target\": \"o001\", \"value\": 423.786429, \"unit\": \"pixel\"},\n    {\"kind\": \"edge\", \"source\": \"o004\", \"relation\": \"dist_center_px\", \"target\": \"o001\", \"value\": 344.432121, \"unit\": \"pixel\"},\n    {\"kind\": \"edge\", \"source\": \"o007\", \"relation\": \"dist_center_px\", \"target\": \"o001\", \"value\": 324.920184, \"unit\": \"pixel\"},\n    {\"kind\": \"edge\", \"source\": \"o006\", \"relation\": \"right\", \"target\": \"o001\"},\n    {\"kind\": \"edge\", \"source\": \"o004\", \"relation\": \"right\", \"target\": \"o001\"},\n    {\"kind\": \"edge\", \"source\": \"o007\", \"relation\": \"right\", \"target\": \"o001\"}\n  ],\n  \"reason\": \"筛选出位于篮球场(o001)右侧且距离中心点最远的三个网球场，按dist_center_px排序取前3\",\n  \"reference_ids\": [\"o001\"]\n}\n```",
+          "projection_transport": {
+            "status": "fallback_no_token_savings",
+            "roundtrip_exact": true,
+            "plain_prompt_tokens": 4305,
+            "packed_prompt_tokens": 4387
+          }
+        }
+      }
+    },
+    "dior-center-12129": {
+      "query": "找到最下方那艘船左侧最远的一艘船。",
+      "graph_nodes": 5,
+      "graph_edges": 80,
+      "gold_object_ids": [
+        "o001"
+      ],
+      "conditions": {
+        "A_full": {
+          "route": "direct",
+          "status": "invalid_answer_response",
+          "error": "Native spatial answer verification failed: [{\"stage\":\"spatial_evidence\",\"code\":\"relation_missing\",\"message\":\"图中缺少模型引用的关系证据。\"}]",
+          "landmarks": {},
+          "locator_validation": null,
+          "verified_answer": null,
+          "gold_correct": false,
+          "raw_model_ids": [
+            "o001"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": false,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "answer",
+              "prompt_tokens": 4551,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 4551,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o001\"],\n  \"evidence\": [\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o004\",\n      \"relation\": \"left\",\n      \"target\": \"o001\",\n      \"value\": 518.973303,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o004\",\n      \"attribute\": \"center\",\n      \"value\": [520.7919616699219, 511.67930603027344]\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o001\",\n      \"attribute\": \"center\",\n      \"value\": [22.878253936767578, 365.3398742675781]\n    }\n  ],\n  \"reason\": \"根据场景图，最下方的船是o004（y=511.68）。在o004的左侧船只中，o001的中心距离o004的中心达518.97像素，是所有左侧船只中距离最远的。\",\n  \"reference_ids\": [\"o004\"]\n}",
+          "projection_transport": null
+        },
+        "B_landmark": {
+          "route": "direct",
+          "status": "invalid_answer_response",
+          "error": "Native spatial answer verification failed: [{\"stage\":\"spatial_evidence\",\"code\":\"relation_missing\",\"message\":\"图中缺少模型引用的关系证据。\"}]",
+          "landmarks": {},
+          "locator_validation": null,
+          "verified_answer": null,
+          "gold_correct": false,
+          "raw_model_ids": [
+            "o001"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": false,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "answer",
+              "prompt_tokens": 4551,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 4551,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o001\"],\n  \"evidence\": [\n    {\"kind\": \"edge\", \"source\": \"o004\", \"relation\": \"left\", \"target\": \"o001\"},\n    {\"kind\": \"edge\", \"source\": \"o004\", \"relation\": \"dist_center_px\", \"target\": \"o001\", \"value\": 518.973303, \"unit\": \"pixel\"}\n  ],\n  \"reason\": \"o004是y坐标最大的船（511.68），确定为最下方。其左侧距离最远的船是o001（518.97像素），满足left关系且距离最大。\",\n  \"reference_ids\": [\"o004\"]\n}",
+          "projection_transport": null
+        },
+        "C_optimized": {
+          "route": "direct",
+          "status": "invalid_answer_response",
+          "error": "Native spatial answer verification failed: [{\"stage\":\"spatial_evidence\",\"code\":\"relation_missing\",\"message\":\"图中缺少模型引用的关系证据。\"}]",
+          "landmarks": {},
+          "locator_validation": null,
+          "verified_answer": null,
+          "gold_correct": false,
+          "raw_model_ids": [
+            "o001"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": false,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "answer",
+              "prompt_tokens": 4551,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 4551,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o001\"],\n  \"evidence\": [\n    {\"kind\": \"edge\", \"source\": \"o004\", \"relation\": \"left\", \"target\": \"o001\"},\n    {\"kind\": \"edge\", \"source\": \"o004\", \"relation\": \"dist_center_px\", \"target\": \"o001\", \"value\": 518.973303, \"unit\": \"pixel\"}\n  ],\n  \"reason\": \"o004是y坐标最大的船（511.68），确定为最下方。其左侧距离最远的船是o001（518.97像素），满足left关系且距离最大。\",\n  \"reference_ids\": [\"o004\"]\n}",
+          "projection_transport": null
+        }
+      }
+    }
+  },
+  "status": "live_completed",
+  "run_id": "hbb_only_smoke4_20261208_001",
+  "scores": {
+    "A_full": {
+      "strict_correct": 1,
+      "raw_answer_correct": 2,
+      "evidence_accepted_cases": 1,
+      "samples": 4
+    },
+    "B_landmark": {
+      "strict_correct": 0,
+      "raw_answer_correct": 3,
+      "evidence_accepted_cases": 0,
+      "samples": 4
+    },
+    "C_optimized": {
+      "strict_correct": 1,
+      "raw_answer_correct": 3,
+      "evidence_accepted_cases": 1,
+      "samples": 4
+    }
+  },
+  "physical_usage": {
+    "requests": 15,
+    "api_seconds": 511.127,
+    "finish_reasons": {
+      "stop": 15
+    },
+    "prompt_tokens": 97345,
+    "prompt_tokens_coverage": 15,
+    "completion_tokens": 11341,
+    "completion_tokens_coverage": 15,
+    "total_tokens": 108686,
+    "total_tokens_coverage": 15
+  }
+}

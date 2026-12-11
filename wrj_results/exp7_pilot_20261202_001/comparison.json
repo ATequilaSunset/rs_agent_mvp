@@ -1,0 +1,2085 @@
+{
+  "status": "final",
+  "run_id": "live_exp7_20261202_001",
+  "scope": "原版Exp7全量重跑；合成夹具与pilot独立报告，不混合准确率。",
+  "new_actual_completion_attempt_count": 96,
+  "runs": {
+    "center50": {
+      "result_directory": "/data/lz/pythonProjects/RS_Agent_MVP/wrj_results/exp7_landmark_roles/live_exp7_20261202_001",
+      "summary": {
+        "status": "live_completed",
+        "dry_run": false,
+        "model_inference_performed": true,
+        "actual_completion_attempt_count": 79,
+        "service_preflight": {
+          "attempted": true,
+          "available": true,
+          "model_max_len_reported_by_service": 40960
+        },
+        "token_check": {
+          "available": true,
+          "counting": "local Qwen chat template"
+        },
+        "effective_max_model_len": 40960,
+        "samples": 50,
+        "planned_routes": {
+          "single_landmark": 29,
+          "direct": 21
+        },
+        "plan_status_counts": {
+          "ready": 50
+        },
+        "ready_first_requests": 50,
+        "planned_success_path_requests": 79,
+        "full_prompt_tokens_total": 344820,
+        "ready_first_prompt_tokens_total": 73094,
+        "first_prompt_context_overflows": 0,
+        "terminal_samples": 50,
+        "actual_routes": {
+          "single_landmark": 29,
+          "direct": 21
+        },
+        "statuses": {
+          "completed": 50
+        },
+        "actual_usage": {
+          "requests": 79,
+          "request_status_counts": {
+            "completed": 79
+          },
+          "finish_reason_counts": {
+            "stop": 79
+          },
+          "api_elapsed_seconds": 1967.494,
+          "prompt_tokens": 129484,
+          "prompt_tokens_covered_requests": 79,
+          "completion_tokens": 45479,
+          "completion_tokens_covered_requests": 79,
+          "total_tokens": 174963,
+          "total_tokens_covered_requests": 79
+        },
+        "stage_api_usage": {
+          "landmark": {
+            "requests": 29,
+            "request_status_counts": {
+              "completed": 29
+            },
+            "finish_reason_counts": {
+              "stop": 29
+            },
+            "api_elapsed_seconds": 364.527,
+            "prompt_tokens": 26687,
+            "prompt_tokens_covered_requests": 29,
+            "completion_tokens": 8421,
+            "completion_tokens_covered_requests": 29,
+            "total_tokens": 35108,
+            "total_tokens_covered_requests": 29
+          },
+          "answer": {
+            "requests": 50,
+            "request_status_counts": {
+              "completed": 50
+            },
+            "finish_reason_counts": {
+              "stop": 50
+            },
+            "api_elapsed_seconds": 1602.967,
+            "prompt_tokens": 102797,
+            "prompt_tokens_covered_requests": 50,
+            "completion_tokens": 37058,
+            "completion_tokens_covered_requests": 50,
+            "total_tokens": 139855,
+            "total_tokens_covered_requests": 50
+          }
+        },
+        "route_api_usage": {
+          "direct": {
+            "requests": 21,
+            "request_status_counts": {
+              "completed": 21
+            },
+            "finish_reason_counts": {
+              "stop": 21
+            },
+            "api_elapsed_seconds": 726.255,
+            "prompt_tokens": 46407,
+            "prompt_tokens_covered_requests": 21,
+            "completion_tokens": 16790,
+            "completion_tokens_covered_requests": 21,
+            "total_tokens": 63197,
+            "total_tokens_covered_requests": 21
+          },
+          "single_landmark": {
+            "requests": 58,
+            "request_status_counts": {
+              "completed": 58
+            },
+            "finish_reason_counts": {
+              "stop": 58
+            },
+            "api_elapsed_seconds": 1241.239,
+            "prompt_tokens": 83077,
+            "prompt_tokens_covered_requests": 58,
+            "completion_tokens": 28689,
+            "completion_tokens_covered_requests": 58,
+            "total_tokens": 111766,
+            "total_tokens_covered_requests": 58
+          }
+        },
+        "projected_samples": 29,
+        "projected_original_edges": 14040,
+        "projected_selected_edges": 1240,
+        "projected_edge_reduction_fraction": 0.9116809116809117,
+        "offline_evaluation": {
+          "gold_source": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/tasks.jsonl",
+          "gold_source_sha256": "ffa279fc2d25008d89de665c5e64cc954f73e37728d957e65e621a90af359783",
+          "matched_gold_samples": 50,
+          "missing_gold_samples": [],
+          "target_set_exact_over_all_gold_samples": {
+            "eligible_samples": 50,
+            "correct": 47,
+            "accuracy": 0.94
+          },
+          "landmark_role_exact_on_attempted_stage1_only": {
+            "eligible_samples": 29,
+            "correct": 29,
+            "accuracy": 1.0
+          },
+          "expected_route_exact": {
+            "eligible_samples": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "target_set_exact_by_route": {
+            "direct": {
+              "eligible_samples": 21,
+              "correct": 21,
+              "accuracy": 1.0
+            },
+            "single_landmark": {
+              "eligible_samples": 29,
+              "correct": 26,
+              "accuracy": 0.896551724137931
+            }
+          },
+          "landmark_role_exact_by_route": {
+            "direct": {
+              "eligible_samples": 0,
+              "correct": 0,
+              "accuracy": null
+            },
+            "single_landmark": {
+              "eligible_samples": 29,
+              "correct": 29,
+              "accuracy": 1.0
+            }
+          },
+          "gold_read_after_all_live_results": true,
+          "target_score_definition": "Exact unordered target ID set; terminal failures/null incorrect when gold targets exist; unlabelled negative fixtures excluded.",
+          "landmark_score_definition": "Exact role->ID mapping among actual Step1 attempts only; legacy reference_id maps to L1."
+        }
+      },
+      "evaluation": [
+        {
+          "sample_id": "dior-center-11896",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o010"
+          },
+          "gold_landmark_ids": {
+            "L1": "o010"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o002",
+            "o003",
+            "o007",
+            "o008"
+          ],
+          "gold_target_ids": [
+            "o002",
+            "o003",
+            "o007",
+            "o008"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-12011",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o004"
+          },
+          "gold_landmark_ids": {
+            "L1": "o004"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o001",
+            "o002",
+            "o003"
+          ],
+          "gold_target_ids": [
+            "o001",
+            "o002",
+            "o003"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-12091",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o001"
+          },
+          "gold_landmark_ids": {
+            "L1": "o001"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "gold_target_ids": [
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-12129",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o004"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o001"
+          ],
+          "gold_target_ids": [
+            "o001"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-12301",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o001"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o003",
+            "o004"
+          ],
+          "gold_target_ids": [
+            "o003",
+            "o004"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-19963",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o001"
+          },
+          "gold_landmark_ids": {
+            "L1": "o001"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o010",
+            "o009",
+            "o008"
+          ],
+          "gold_target_ids": [
+            "o010",
+            "o009",
+            "o008"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-15624",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o008"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o007",
+            "o006"
+          ],
+          "gold_target_ids": [
+            "o007",
+            "o006"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-12758",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o002"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o005",
+            "o004"
+          ],
+          "gold_target_ids": [
+            "o005",
+            "o004"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-12938",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o005"
+          },
+          "gold_landmark_ids": {
+            "L1": "o005"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o017",
+            "o018"
+          ],
+          "gold_target_ids": [
+            "o017",
+            "o018"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-12995",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o003"
+          },
+          "gold_landmark_ids": {
+            "L1": "o003"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o004",
+            "o002"
+          ],
+          "gold_target_ids": [
+            "o004",
+            "o002"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-12996",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o003"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o001"
+          ],
+          "gold_target_ids": [
+            "o001"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-13775",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o003"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o002"
+          ],
+          "gold_target_ids": [
+            "o002"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-13930",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o007"
+          },
+          "gold_landmark_ids": {
+            "L1": "o007"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o004",
+            "o005"
+          ],
+          "gold_target_ids": [
+            "o004",
+            "o005"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-14171",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o003"
+          },
+          "gold_landmark_ids": {
+            "L1": "o003"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o002"
+          ],
+          "gold_target_ids": [
+            "o002"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-14431",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o006"
+          },
+          "gold_landmark_ids": {
+            "L1": "o006"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o020",
+            "o019",
+            "o018"
+          ],
+          "gold_target_ids": [
+            "o010",
+            "o009",
+            "o008"
+          ],
+          "target_exact": false
+        },
+        {
+          "sample_id": "dior-center-14511",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o004"
+          },
+          "gold_landmark_ids": {
+            "L1": "o004"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o010",
+            "o009"
+          ],
+          "gold_target_ids": [
+            "o011",
+            "o012"
+          ],
+          "target_exact": false
+        },
+        {
+          "sample_id": "dior-center-14515",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o001"
+          },
+          "gold_landmark_ids": {
+            "L1": "o001"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o003",
+            "o004",
+            "o005"
+          ],
+          "gold_target_ids": [
+            "o003",
+            "o004",
+            "o005"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-14525",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o009"
+          },
+          "gold_landmark_ids": {
+            "L1": "o009"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o005",
+            "o004",
+            "o001"
+          ],
+          "gold_target_ids": [
+            "o005",
+            "o004",
+            "o001"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-14762",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o001"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o002",
+            "o003",
+            "o004"
+          ],
+          "gold_target_ids": [
+            "o002",
+            "o003",
+            "o004"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-15347",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o004"
+          },
+          "gold_landmark_ids": {
+            "L1": "o004"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o014"
+          ],
+          "gold_target_ids": [
+            "o014"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-15481",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o007"
+          },
+          "gold_landmark_ids": {
+            "L1": "o007"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o006",
+            "o005"
+          ],
+          "gold_target_ids": [
+            "o006",
+            "o005"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-16236",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o015"
+          },
+          "gold_landmark_ids": {
+            "L1": "o015"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o006",
+            "o007",
+            "o008"
+          ],
+          "gold_target_ids": [
+            "o006",
+            "o007",
+            "o008"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-16718",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o006"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o003",
+            "o004",
+            "o002"
+          ],
+          "gold_target_ids": [
+            "o003",
+            "o004",
+            "o002"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-16842",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o001"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o006",
+            "o005",
+            "o004"
+          ],
+          "gold_target_ids": [
+            "o006",
+            "o005",
+            "o004"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-12169",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o005"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o002",
+            "o003",
+            "o004"
+          ],
+          "gold_target_ids": [
+            "o002",
+            "o003",
+            "o004"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-17162",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o001"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o004",
+            "o003"
+          ],
+          "gold_target_ids": [
+            "o004",
+            "o003"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-17390",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o002"
+          },
+          "gold_landmark_ids": {
+            "L1": "o002"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o006",
+            "o005"
+          ],
+          "gold_target_ids": [
+            "o006",
+            "o005"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-17448",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o006"
+          },
+          "gold_landmark_ids": {
+            "L1": "o006"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o007",
+            "o008",
+            "o009"
+          ],
+          "gold_target_ids": [
+            "o007",
+            "o008",
+            "o009"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-17617",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o001"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o002",
+            "o004",
+            "o005"
+          ],
+          "gold_target_ids": [
+            "o002",
+            "o004",
+            "o005"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-12223",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o007"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o001",
+            "o002"
+          ],
+          "gold_target_ids": [
+            "o001",
+            "o002"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-18351",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o008"
+          },
+          "gold_landmark_ids": {
+            "L1": "o008"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o006",
+            "o005"
+          ],
+          "gold_target_ids": [
+            "o006",
+            "o005"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-18655",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o004"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o003"
+          ],
+          "gold_target_ids": [
+            "o003"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-18673",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o001"
+          },
+          "gold_landmark_ids": {
+            "L1": "o001"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o003",
+            "o004"
+          ],
+          "gold_target_ids": [
+            "o003",
+            "o004"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-18715",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o007"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o006",
+            "o002",
+            "o003"
+          ],
+          "gold_target_ids": [
+            "o006",
+            "o002",
+            "o003"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-19387",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o003"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o004",
+            "o005"
+          ],
+          "gold_target_ids": [
+            "o004",
+            "o005"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-19783",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o003"
+          },
+          "gold_landmark_ids": {
+            "L1": "o003"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o001"
+          ],
+          "gold_target_ids": [
+            "o001"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-23241",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o001"
+          },
+          "gold_landmark_ids": {
+            "L1": "o001"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o010",
+            "o004",
+            "o005"
+          ],
+          "gold_target_ids": [
+            "o010",
+            "o004",
+            "o005"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-20223",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o004"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o002"
+          ],
+          "gold_target_ids": [
+            "o002"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-19748",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o008"
+          },
+          "gold_landmark_ids": {
+            "L1": "o008"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o004",
+            "o006"
+          ],
+          "gold_target_ids": [
+            "o006",
+            "o004"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-20496",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o001"
+          },
+          "gold_landmark_ids": {
+            "L1": "o001"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o013",
+            "o012"
+          ],
+          "gold_target_ids": [
+            "o013",
+            "o012"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-15897",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o005"
+          },
+          "gold_landmark_ids": {
+            "L1": "o005"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o001",
+            "o002"
+          ],
+          "gold_target_ids": [
+            "o001",
+            "o002"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-20899",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o002"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o004"
+          ],
+          "gold_target_ids": [
+            "o004"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-21589",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o001"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o003"
+          ],
+          "gold_target_ids": [
+            "o003"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-22071",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o002"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o003",
+            "o004"
+          ],
+          "gold_target_ids": [
+            "o003",
+            "o004"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-22225",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o011"
+          },
+          "gold_landmark_ids": {
+            "L1": "o011"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o005",
+            "o004",
+            "o003"
+          ],
+          "gold_target_ids": [
+            "o005",
+            "o004",
+            "o003"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-22570",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o003"
+          },
+          "gold_landmark_ids": {
+            "L1": "o003"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o002"
+          ],
+          "gold_target_ids": [
+            "o002"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-22795",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o007"
+          },
+          "gold_landmark_ids": {
+            "L1": "o007"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o009"
+          ],
+          "gold_target_ids": [
+            "o009"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-22841",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o001"
+          },
+          "gold_landmark_ids": {
+            "L1": "o001"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o002"
+          ],
+          "gold_target_ids": [
+            "o003"
+          ],
+          "target_exact": false
+        },
+        {
+          "sample_id": "dior-center-22915",
+          "route": "direct",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o001"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o004"
+          ],
+          "gold_target_ids": [
+            "o004"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "dior-center-23259",
+          "route": "single_landmark",
+          "expected_route": null,
+          "route_exact": null,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o001"
+          },
+          "gold_landmark_ids": {
+            "L1": "o001"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o002",
+            "o006",
+            "o007"
+          ],
+          "gold_target_ids": [
+            "o002",
+            "o006",
+            "o007"
+          ],
+          "target_exact": true
+        }
+      ]
+    },
+    "fixtures": {
+      "result_directory": "/data/lz/pythonProjects/RS_Agent_MVP/wrj_results/exp7_landmark_roles/live_exp7_20261202_001_fixtures",
+      "summary": {
+        "status": "live_completed",
+        "dry_run": false,
+        "model_inference_performed": true,
+        "actual_completion_attempt_count": 13,
+        "service_preflight": {
+          "attempted": true,
+          "available": true,
+          "model_max_len_reported_by_service": 40960
+        },
+        "token_check": {
+          "available": true,
+          "counting": "local Qwen chat template"
+        },
+        "effective_max_model_len": 40960,
+        "samples": 9,
+        "planned_routes": {
+          "direct": 1,
+          "single_landmark": 1,
+          "multi_landmark": 5,
+          "unsupported": 2
+        },
+        "plan_status_counts": {
+          "ready": 7,
+          "unsupported_query": 2
+        },
+        "ready_first_requests": 7,
+        "planned_success_path_requests": 13,
+        "full_prompt_tokens_total": 122967,
+        "ready_first_prompt_tokens_total": 10775,
+        "first_prompt_context_overflows": 0,
+        "terminal_samples": 9,
+        "actual_routes": {
+          "direct": 1,
+          "single_landmark": 1,
+          "multi_landmark": 5,
+          "unsupported": 2
+        },
+        "statuses": {
+          "completed": 7,
+          "unsupported_query": 2
+        },
+        "actual_usage": {
+          "requests": 13,
+          "request_status_counts": {
+            "completed": 13
+          },
+          "finish_reason_counts": {
+            "stop": 13
+          },
+          "api_elapsed_seconds": 360.102,
+          "prompt_tokens": 27948,
+          "prompt_tokens_covered_requests": 13,
+          "completion_tokens": 8333,
+          "completion_tokens_covered_requests": 13,
+          "total_tokens": 36281,
+          "total_tokens_covered_requests": 13
+        },
+        "stage_api_usage": {
+          "landmark": {
+            "requests": 6,
+            "request_status_counts": {
+              "completed": 6
+            },
+            "finish_reason_counts": {
+              "stop": 6
+            },
+            "api_elapsed_seconds": 81.326,
+            "prompt_tokens": 6764,
+            "prompt_tokens_covered_requests": 6,
+            "completion_tokens": 1882,
+            "completion_tokens_covered_requests": 6,
+            "total_tokens": 8646,
+            "total_tokens_covered_requests": 6
+          },
+          "answer": {
+            "requests": 7,
+            "request_status_counts": {
+              "completed": 7
+            },
+            "finish_reason_counts": {
+              "stop": 7
+            },
+            "api_elapsed_seconds": 278.776,
+            "prompt_tokens": 21184,
+            "prompt_tokens_covered_requests": 7,
+            "completion_tokens": 6451,
+            "completion_tokens_covered_requests": 7,
+            "total_tokens": 27635,
+            "total_tokens_covered_requests": 7
+          }
+        },
+        "route_api_usage": {
+          "direct": {
+            "requests": 1,
+            "request_status_counts": {
+              "completed": 1
+            },
+            "finish_reason_counts": {
+              "stop": 1
+            },
+            "api_elapsed_seconds": 22.469,
+            "prompt_tokens": 4011,
+            "prompt_tokens_covered_requests": 1,
+            "completion_tokens": 499,
+            "completion_tokens_covered_requests": 1,
+            "total_tokens": 4510,
+            "total_tokens_covered_requests": 1
+          },
+          "multi_landmark": {
+            "requests": 10,
+            "request_status_counts": {
+              "completed": 10
+            },
+            "finish_reason_counts": {
+              "stop": 10
+            },
+            "api_elapsed_seconds": 291.936,
+            "prompt_tokens": 20772,
+            "prompt_tokens_covered_requests": 10,
+            "completion_tokens": 6779,
+            "completion_tokens_covered_requests": 10,
+            "total_tokens": 27551,
+            "total_tokens_covered_requests": 10
+          },
+          "single_landmark": {
+            "requests": 2,
+            "request_status_counts": {
+              "completed": 2
+            },
+            "finish_reason_counts": {
+              "stop": 2
+            },
+            "api_elapsed_seconds": 45.697,
+            "prompt_tokens": 3165,
+            "prompt_tokens_covered_requests": 2,
+            "completion_tokens": 1055,
+            "completion_tokens_covered_requests": 2,
+            "total_tokens": 4220,
+            "total_tokens_covered_requests": 2
+          },
+          "unsupported": {
+            "requests": 0,
+            "request_status_counts": {},
+            "finish_reason_counts": {},
+            "api_elapsed_seconds": 0,
+            "prompt_tokens": null,
+            "prompt_tokens_covered_requests": 0,
+            "completion_tokens": null,
+            "completion_tokens_covered_requests": 0,
+            "total_tokens": null,
+            "total_tokens_covered_requests": 0
+          }
+        },
+        "projected_samples": 6,
+        "projected_original_edges": 4308,
+        "projected_selected_edges": 474,
+        "projected_edge_reduction_fraction": 0.8899721448467967,
+        "offline_evaluation": {
+          "gold_source": "/data/lz/pythonProjects/RS_Agent_MVP/wrj_experiments/exp7_landmark_roles/fixtures/gold.jsonl",
+          "gold_source_sha256": "8b6ecae27971a5d2aaf4e737bcefc597b34305b94c8fc5029bee5f85a7023a8b",
+          "matched_gold_samples": 9,
+          "missing_gold_samples": [],
+          "target_set_exact_over_all_gold_samples": {
+            "eligible_samples": 7,
+            "correct": 5,
+            "accuracy": 0.7142857142857143
+          },
+          "landmark_role_exact_on_attempted_stage1_only": {
+            "eligible_samples": 6,
+            "correct": 5,
+            "accuracy": 0.8333333333333334
+          },
+          "expected_route_exact": {
+            "eligible_samples": 9,
+            "correct": 9,
+            "accuracy": 1.0
+          },
+          "target_set_exact_by_route": {
+            "direct": {
+              "eligible_samples": 1,
+              "correct": 1,
+              "accuracy": 1.0
+            },
+            "multi_landmark": {
+              "eligible_samples": 5,
+              "correct": 3,
+              "accuracy": 0.6
+            },
+            "single_landmark": {
+              "eligible_samples": 1,
+              "correct": 1,
+              "accuracy": 1.0
+            },
+            "unsupported": {
+              "eligible_samples": 0,
+              "correct": 0,
+              "accuracy": null
+            }
+          },
+          "landmark_role_exact_by_route": {
+            "direct": {
+              "eligible_samples": 0,
+              "correct": 0,
+              "accuracy": null
+            },
+            "multi_landmark": {
+              "eligible_samples": 5,
+              "correct": 4,
+              "accuracy": 0.8
+            },
+            "single_landmark": {
+              "eligible_samples": 1,
+              "correct": 1,
+              "accuracy": 1.0
+            },
+            "unsupported": {
+              "eligible_samples": 0,
+              "correct": 0,
+              "accuracy": null
+            }
+          },
+          "gold_read_after_all_live_results": true,
+          "target_score_definition": "Exact unordered target ID set; terminal failures/null incorrect when gold targets exist; unlabelled negative fixtures excluded.",
+          "landmark_score_definition": "Exact role->ID mapping among actual Step1 attempts only; legacy reference_id maps to L1."
+        }
+      },
+      "evaluation": [
+        {
+          "sample_id": "fixture-direct-two-roles",
+          "route": "direct",
+          "expected_route": "direct",
+          "route_exact": true,
+          "status": "completed",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": {
+            "L1": "o001",
+            "L2": "o002"
+          },
+          "landmark_exact": null,
+          "predicted_target_ids": [
+            "o003",
+            "o004"
+          ],
+          "gold_target_ids": [
+            "o003",
+            "o004"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "fixture-complex-single-role",
+          "route": "single_landmark",
+          "expected_route": "single_landmark",
+          "route_exact": true,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o001"
+          },
+          "gold_landmark_ids": {
+            "L1": "o001"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o006",
+            "o007",
+            "o008",
+            "o010",
+            "o011",
+            "o012"
+          ],
+          "gold_target_ids": [
+            "o006",
+            "o007",
+            "o008",
+            "o010",
+            "o011",
+            "o012"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "fixture-multi-cross-category",
+          "route": "multi_landmark",
+          "expected_route": "multi_landmark",
+          "route_exact": true,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o001",
+            "L2": "o005"
+          },
+          "gold_landmark_ids": {
+            "L1": "o001",
+            "L2": "o005"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o008"
+          ],
+          "gold_target_ids": [
+            "o006",
+            "o007",
+            "o010",
+            "o012"
+          ],
+          "target_exact": false
+        },
+        {
+          "sample_id": "fixture-multi-same-category",
+          "route": "multi_landmark",
+          "expected_route": "multi_landmark",
+          "route_exact": true,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o001",
+            "L2": "o016"
+          },
+          "gold_landmark_ids": {
+            "L1": "o001",
+            "L2": "o002"
+          },
+          "landmark_exact": false,
+          "predicted_target_ids": [
+            "o006",
+            "o007",
+            "o008",
+            "o010",
+            "o011",
+            "o012"
+          ],
+          "gold_target_ids": [
+            "o006",
+            "o007",
+            "o008",
+            "o010",
+            "o012"
+          ],
+          "target_exact": false
+        },
+        {
+          "sample_id": "fixture-multi-target-matches-reference",
+          "route": "multi_landmark",
+          "expected_route": "multi_landmark",
+          "route_exact": true,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o001",
+            "L2": "o002"
+          },
+          "gold_landmark_ids": {
+            "L1": "o001",
+            "L2": "o002"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o003"
+          ],
+          "gold_target_ids": [
+            "o003"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "fixture-multi-three-roles",
+          "route": "multi_landmark",
+          "expected_route": "multi_landmark",
+          "route_exact": true,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o001",
+            "L2": "o002",
+            "L3": "o005"
+          },
+          "gold_landmark_ids": {
+            "L1": "o001",
+            "L2": "o002",
+            "L3": "o005"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o006",
+            "o008",
+            "o010",
+            "o012"
+          ],
+          "gold_target_ids": [
+            "o006",
+            "o008",
+            "o010",
+            "o012"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "fixture-multi-unique-diagonal",
+          "route": "multi_landmark",
+          "expected_route": "multi_landmark",
+          "route_exact": true,
+          "status": "completed",
+          "landmark_attempted": true,
+          "predicted_landmark_ids": {
+            "L1": "o013",
+            "L2": "o016"
+          },
+          "gold_landmark_ids": {
+            "L1": "o013",
+            "L2": "o016"
+          },
+          "landmark_exact": true,
+          "predicted_target_ids": [
+            "o008",
+            "o010",
+            "o012"
+          ],
+          "gold_target_ids": [
+            "o008",
+            "o010",
+            "o012"
+          ],
+          "target_exact": true
+        },
+        {
+          "sample_id": "fixture-unsupported-dependent",
+          "route": "unsupported",
+          "expected_route": "unsupported",
+          "route_exact": true,
+          "status": "unsupported_query",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": null,
+          "landmark_exact": null,
+          "predicted_target_ids": null,
+          "gold_target_ids": null,
+          "target_exact": null
+        },
+        {
+          "sample_id": "fixture-unsupported-no-landmark",
+          "route": "unsupported",
+          "expected_route": "unsupported",
+          "route_exact": true,
+          "status": "unsupported_query",
+          "landmark_attempted": false,
+          "predicted_landmark_ids": {},
+          "gold_landmark_ids": null,
+          "landmark_exact": null,
+          "predicted_target_ids": null,
+          "gold_target_ids": null,
+          "target_exact": null
+        }
+      ]
+    },
+    "pilot": {
+      "result_directory": "/data/lz/pythonProjects/RS_Agent_MVP/wrj_results/exp7_landmark_roles/live_exp7_20261202_001_pilot",
+      "summary": {
+        "status": "live_completed",
+        "dry_run": false,
+        "actual_completion_attempt_count": 4,
+        "samples": 3,
+        "model_inference_performed": true,
+        "gold_read": true,
+        "planned_routes": {
+          "multi_landmark": 2,
+          "direct": 1
+        },
+        "planned_success_path_requests": 5,
+        "first_context_overflows": 0,
+        "hypothetical_step2_context_overflows": 0,
+        "terminal_samples": 3,
+        "statuses": {
+          "protocol_or_context_error": 1,
+          "completed": 2
+        },
+        "finish_reason_counts": {
+          "length": 1,
+          "stop": 3
+        },
+        "api_seconds": 117.98,
+        "prompt_tokens": 6273,
+        "completion_tokens": 2747,
+        "total_tokens": 9020,
+        "offline_evaluation": {
+          "draft_source": "source_XML / computed_draft_pending_review",
+          "gold_sha256": "5ea182c15c44b2fa68ef28f7edbb81e44ac9706c443979be74b5829d0371adbf",
+          "draft_read_after_all_terminal": true,
+          "conditions": [
+            {
+              "id": "SR24_adaptive",
+              "task_id": "SR24",
+              "route": "multi_landmark",
+              "forced_multi": false,
+              "dependent_locator": true,
+              "predicted_answer": null,
+              "draft_answer": {
+                "count": 3
+              },
+              "draft_answer_exact": false,
+              "draft_human_review_status": "pending",
+              "predicted_landmarks": {},
+              "offline_geometry_landmarks": {
+                "L1": "o007",
+                "L2": "o006"
+              },
+              "landmark_role_exact": false
+            },
+            {
+              "id": "SR26_adaptive",
+              "task_id": "SR26",
+              "route": "direct",
+              "forced_multi": false,
+              "dependent_locator": false,
+              "predicted_answer": {
+                "direction": "左下方"
+              },
+              "draft_answer": {
+                "direction": "左上方"
+              },
+              "draft_answer_exact": false,
+              "draft_human_review_status": "pending",
+              "predicted_landmarks": {},
+              "offline_geometry_landmarks": null,
+              "landmark_role_exact": null
+            },
+            {
+              "id": "SR26_forced_multi",
+              "task_id": "SR26",
+              "route": "multi_landmark",
+              "forced_multi": true,
+              "dependent_locator": false,
+              "predicted_answer": {
+                "direction": "左上方"
+              },
+              "draft_answer": {
+                "direction": "左上方"
+              },
+              "draft_answer_exact": true,
+              "draft_human_review_status": "pending",
+              "predicted_landmarks": {
+                "L1": "o001",
+                "L2": "o006"
+              },
+              "offline_geometry_landmarks": {
+                "L1": "o001",
+                "L2": "o006"
+              },
+              "landmark_role_exact": true
+            }
+          ],
+          "unique_original_questions": 2,
+          "condition_count": 3,
+          "note": "SR26 adaptive and forced are two conditions on the same question, not independent samples. No benchmark-generalization claim."
+        }
+      },
+      "evaluation": [
+        {
+          "id": "SR24_adaptive",
+          "task_id": "SR24",
+          "route": "multi_landmark",
+          "forced_multi": false,
+          "dependent_locator": true,
+          "predicted_answer": null,
+          "draft_answer": {
+            "count": 3
+          },
+          "draft_answer_exact": false,
+          "draft_human_review_status": "pending",
+          "predicted_landmarks": {},
+          "offline_geometry_landmarks": {
+            "L1": "o007",
+            "L2": "o006"
+          },
+          "landmark_role_exact": false
+        },
+        {
+          "id": "SR26_adaptive",
+          "task_id": "SR26",
+          "route": "direct",
+          "forced_multi": false,
+          "dependent_locator": false,
+          "predicted_answer": {
+            "direction": "左下方"
+          },
+          "draft_answer": {
+            "direction": "左上方"
+          },
+          "draft_answer_exact": false,
+          "draft_human_review_status": "pending",
+          "predicted_landmarks": {},
+          "offline_geometry_landmarks": null,
+          "landmark_role_exact": null
+        },
+        {
+          "id": "SR26_forced_multi",
+          "task_id": "SR26",
+          "route": "multi_landmark",
+          "forced_multi": true,
+          "dependent_locator": false,
+          "predicted_answer": {
+            "direction": "左上方"
+          },
+          "draft_answer": {
+            "direction": "左上方"
+          },
+          "draft_answer_exact": true,
+          "draft_human_review_status": "pending",
+          "predicted_landmarks": {
+            "L1": "o001",
+            "L2": "o006"
+          },
+          "offline_geometry_landmarks": {
+            "L1": "o001",
+            "L2": "o006"
+          },
+          "landmark_role_exact": true
+        }
+      ]
+    }
+  },
+  "historical": {
+    "source_path": "/data/lz/pythonProjects/RS_Agent_MVP/wrj_results/step2_ablation_20261202_001/comparison.json",
+    "exp4": {
+      "name": "historical_exp4",
+      "complex_step2_correct": 27,
+      "complex_samples": 29,
+      "composed_50_correct": 48,
+      "composed_total_samples": 50,
+      "step2_wrong_category_cases": 0,
+      "step2_wrong_direction_cases": 2,
+      "step2_actual_usage": {
+        "calls": 29,
+        "seconds": 1208.039,
+        "finish_reasons": {
+          "stop": 29
+        },
+        "prompt_tokens": 59668,
+        "prompt_tokens_coverage": 29,
+        "completion_tokens": 28759,
+        "completion_tokens_coverage": 29,
+        "total_tokens": 88427,
+        "total_tokens_coverage": 29
+      },
+      "reuse_origin": "exp4",
+      "composed_historical_plus_step2_usage": {
+        "calls": 79,
+        "seconds": 2270.778,
+        "finish_reasons": {
+          "stop": 79
+        },
+        "prompt_tokens": 132762,
+        "prompt_tokens_coverage": 79,
+        "completion_tokens": 53852,
+        "completion_tokens_coverage": 79,
+        "total_tokens": 186614,
+        "total_tokens_coverage": 79
+      },
+      "step2_status_counts": {
+        "completed": 29
+      }
+    },
+    "exp6_composed": {
+      "name": "compression",
+      "complex_step2_correct": 29,
+      "complex_samples": 29,
+      "composed_50_correct": 50,
+      "composed_total_samples": 50,
+      "step2_wrong_category_cases": 0,
+      "step2_wrong_direction_cases": 0,
+      "step2_actual_usage": {
+        "calls": 29,
+        "seconds": 565.0,
+        "finish_reasons": {
+          "stop": 29
+        },
+        "prompt_tokens": 45355,
+        "prompt_tokens_coverage": 29,
+        "completion_tokens": 13731,
+        "completion_tokens_coverage": 29,
+        "total_tokens": 59086,
+        "total_tokens_coverage": 29
+      },
+      "reuse_origin": "exp4",
+      "composed_historical_plus_step2_usage": {
+        "calls": 79,
+        "seconds": 1627.739,
+        "finish_reasons": {
+          "stop": 79
+        },
+        "prompt_tokens": 118449,
+        "prompt_tokens_coverage": 79,
+        "completion_tokens": 38824,
+        "completion_tokens_coverage": 79,
+        "total_tokens": 157273,
+        "total_tokens_coverage": 79
+      },
+      "step2_status_counts": {
+        "completed": 29
+      }
+    },
+    "scope_note": "Exp4为50题真实历史运行；Exp6为固定29题Step2新推理加历史Step1/21题直答的组合，非独立50题重跑。"
+  },
+  "center50_paired": {
+    "exp4": {
+      "both_correct": 46,
+      "new_correct_old_wrong": [
+        "dior-center-23241"
+      ],
+      "new_wrong_old_correct": [
+        "dior-center-14511",
+        "dior-center-22841"
+      ],
+      "both_wrong": [
+        "dior-center-14431"
+      ]
+    },
+    "exp6_composed": {
+      "both_correct": 47,
+      "new_correct_old_wrong": [],
+      "new_wrong_old_correct": [
+        "dior-center-14431",
+        "dior-center-14511",
+        "dior-center-22841"
+      ],
+      "both_wrong": []
+    }
+  }
+}

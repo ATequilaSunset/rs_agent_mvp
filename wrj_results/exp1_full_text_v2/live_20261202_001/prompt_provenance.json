@@ -1,0 +1,363 @@
+{
+  "prompt_version": "v2",
+  "message_sha256_definition": "SHA-256 of UTF-8 canonical JSON (ensure_ascii=False, sort_keys=True, compact separators) of the complete ordered messages list",
+  "system_sha256_definition": "SHA-256 of literal UTF-8 system content, without adding a newline",
+  "system_prompt_snapshots_by_sha256": {
+    "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31": "你根据自然语言 query 和 TEXT 中的对象及关系回答问题。TEXT.E 是对象列表，含 id、category、原图像素 bbox=[xmin,ymin,xmax,ymax] 和 center=[cx,cy]；TEXT.V 每项为 [主体ID,关系,参照ID] 或 [主体ID,dist_center_px,参照ID,像素距离]。\n图像左上角为原点，x 向右、y 向下。中心为 cx=(xmin+xmax)/2、cy=(ymin+ymax)/2。左侧要求主体 cx<参照 cx，右侧要求 cx>参照 cx，上方要求 cy<参照 cy，下方要求 cy>参照 cy；左上/右上/左下/右下同时满足对应的两个中心不等式。单轴方位不限制另一轴，且不要求对象框整体越过参照框边界。\n“最上方/最下方/最左侧/最右侧”的参照物按该类对象的中心 y 最小/最大、中心 x 最小/最大确定。候选为问题指定类别的全部已标注对象，排除参照物自身。距离统一为两个中心点的欧氏距离，即 dist_center_px。\n先按方位筛选，再按问题要求选择最近或最远的 k 个；最近按距离升序输出，最远按距离降序输出。“所有”返回全部满足方位的对象，按 E 中的顺序输出。必要证据缺失或参照不能唯一确定时，输出 {\"target_ids\":null}。\n最终只输出严格 JSON：{\"target_ids\":[\"o001\",\"o002\"]}。ID 必须来自当前 TEXT，不附加解释。",
+    "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903": "你根据自然语言 query 和 TEXT 中的对象及关系回答问题。TEXT.E 是对象列表，含 id、category、原图像素 bbox=[xmin,ymin,xmax,ymax] 和 center=[cx,cy]；TEXT.V 每项为 [主体ID,关系,参照ID] 或 [主体ID,dist_center_px,参照ID,像素距离]。\n图像左上角为原点，x 向右、y 向下。中心为 cx=(xmin+xmax)/2、cy=(ymin+ymax)/2。左侧要求主体 cx<参照 cx，右侧要求 cx>参照 cx，上方要求 cy<参照 cy，下方要求 cy>参照 cy；左上/右上/左下/右下同时满足对应的两个中心不等式。单轴方位不限制另一轴，且不要求对象框整体越过参照框边界。\n“最上方/最下方/最左侧/最右侧”的参照物按该类对象的中心 y 最小/最大、中心 x 最小/最大确定。候选为问题指定类别的全部已标注对象，排除参照物自身。距离统一为两个中心点的欧氏距离，即 dist_center_px。\n先按方位筛选，再按问题要求选择最近或最远的 k 个；最近按距离升序输出，最远按距离降序输出。“所有”返回全部满足方位的对象，按 E 中的顺序输出。必要证据缺失或参照不能唯一确定时，输出 {\"target_ids\":null}。\n最终只输出严格 JSON：{\"target_ids\":[\"o001\",\"o002\"]}。ID 必须来自当前 TEXT，不附加解释。\n\n补充推理步骤（遵守原任务定义与输出协议）：\n1. 类别：区分参照物和待找目标，从完整 E 按 query 的类别列出候选，排除参照自身。参照若含最上/最下/最左/最右，在参照类别内分别取中心 cy 最小/最大、cx 最小/最大；不要按 ID 或列表顺序选取。\n2. 方位：以目标为主体、地标为参照，正确读取 V 的 [主体ID,关系,参照ID]，不要把反向边当成正向边。左/右比较主体中心 x 小于/大于参照中心 x，上/下比较主体中心 y 小于/大于参照中心 y；组合方向需同时满足，单轴方向不限制另一轴。没有 center 可用 bbox 中点。\n3. 距离：先筛选符合方位条件的候选，再按 query 需要的距离关系排序（最近升序、最远降序，选择指定的 k 个）；“所有”不做距离筛选，按 E 顺序保留全部符合条件者。\n4. 返回：仅输出原协议的严格 JSON；必要证据不足或参照无法唯一确定时返回原协议的 null。"
+  },
+  "sample_prompts": [
+    {
+      "sample_id": "dior-center-11896",
+      "original_source_messages_sha256": "0830d38952f954b9875556df35b0f59df52ddc887a4ccf70582abef3bbd728e2",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "4d20cda03078b0a29b0e3b6a35bb8a568d490afd6adf8d830dcd71814c9cb82b",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-12011",
+      "original_source_messages_sha256": "120ad1e5d77e7bd3649524e7df868c323ad3620e386f6577f44c8fd14c9f7b56",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "573104c81e67eb9ab85f5d8dd2f3927a776ff71c7c37b43430d64fbc517ef465",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-12091",
+      "original_source_messages_sha256": "58b6921ccfa73d7c9fe420461c01e213ab8673fd989dfee2e40dc42c0a9a8c67",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "67bf958f4ac4f90f6f8c0977c1b088dbb01286e3be87bf20fa648e4b3cd0f041",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-12129",
+      "original_source_messages_sha256": "9a477fa4f9a660ec07b79260da1fec5c3802067b5be3d34f4bb4921cba52b1a0",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "ba2067ace377c3f7044c23ba47dbb47dc9bcbde07a66045f037034d654f4da17",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-12301",
+      "original_source_messages_sha256": "9129ee227a77a44eefbd75204cee8a5c0417d2f64fdfde0c54b654709765becc",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "e5693d5282807c3cee62a2b1dd3d68b2116e1514118697f60962425e23b1217c",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-19963",
+      "original_source_messages_sha256": "ce30d3c493d7477c322973ecfc0381f5f4b1394f6b0db2a2bd53739370ecb630",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "fd2f2355b572f4ee0a59b496b7125a936527ad46c13ae47e7a48ef2e25381173",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-15624",
+      "original_source_messages_sha256": "e72d34c0a08d25763bc9717ef7be08384e101fae0299f60e2771f73258767ef2",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "601a06e3a8551c6a910e5274d84f56dc4acf56be0dba1cbc29e7a478dbbb95de",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-12758",
+      "original_source_messages_sha256": "2fa196bb104a167a52c04db1beb132ae882c87f5d18f4d8585f167864cfdafba",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "43d66cbcebe768d145854f2d8104bc2b17615e3c8af93a6668efef4b44f71bd9",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-12938",
+      "original_source_messages_sha256": "dd3bf5ea267c9f5028d75778d99bb3849a88d1439b42f61ea13cce380b2fcc92",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "cfd50a92ed0164fbd313c07110cf17d1728a502c655e5afc5fb750d0f1a43dfd",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-12995",
+      "original_source_messages_sha256": "bec991d6fe712a803436141ff839a392e18fb287440f457b67f73a999c9ea1b8",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "1df68d1f201ee278d930848e13f92387345e6536739214f81cfb12594bcc3123",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-12996",
+      "original_source_messages_sha256": "d8d5a67f4d2f7cf9691c24c305a465e8b8b55b88adbb9f5f6ff6dcd5b58e9a9e",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "06bb20b9e3854fcc8a1b4947b1aa7d7484dc99997fa672fe98ab9704eba227d6",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-13775",
+      "original_source_messages_sha256": "09fc1b543890b0b0bdb6e74e326bd500854eba8c24231ed8d578689f3c1baaa0",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "0ab1353482992fafd7cc9158d891c37e5cbb6494e728f8d1ffddb37c48f244ca",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-13930",
+      "original_source_messages_sha256": "4eb8355890d61e916098c0e59ca9e47b622fb7fea36e91d5a4cb6df4e7391a8d",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "9db366f84b02f69f6060a440dfc644e1d00b525068fab81398591aee9df50e8a",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-14171",
+      "original_source_messages_sha256": "09b8ba91eaf6d10055d731b3b7ce03d708282969dae8dd04831d182479a34890",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "cda3222e6e9b008999081ec5757a9e63b1c1bc086bb68e7637475bc7711a9851",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-14431",
+      "original_source_messages_sha256": "bf3836d4ca308d3e960e2180e1b52c1552ae792f2760bb213dbcbd3ec0847e21",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "e12afc9732cfec53cee51432aa3f36ac89332608bc56ec3909522acfc71511e9",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-14511",
+      "original_source_messages_sha256": "cf023deb037ff6f9496ca36b41ce2153db0b840fc12ed89d23c07be463d518ad",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "99adb03e408ad583e132d584a9db1efba6956cebacc3d2f53fdca6a3e23d76bb",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-14515",
+      "original_source_messages_sha256": "a1d6adbb9f774c70cf1535cc7e6b0c21dff7fb630c37069d3c061fd0d4019319",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "770d2c8a395b549d1b76a017e66f43738b9b69ae6912569e4ae7c5ccec24fba1",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-14525",
+      "original_source_messages_sha256": "f773f613d5ac548f5baa1fe4022d74012ed860b38a6099e45597f0b67a9c3ceb",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "4a2a03a6a1519a437ce0c27f79be213de55c542d13fbdc348d7ff7d104371666",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-14762",
+      "original_source_messages_sha256": "faac657e55d9c1672d4d9d94599055cf2952cac5ceecdaa30b9994fbfa3ac787",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "2c8d5035d9f5a406b03415ccdfdde2594670acbbc863caf972ef472d4ebf4790",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-15347",
+      "original_source_messages_sha256": "baa6f62b40959f0fe0fc418805d61de2f95d3f11d343fa70dab40a91e0b9cb57",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "7a756a270ba62775ef9b0186f63a3597f2778169a2eddfec3545e9893687a9c4",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-15481",
+      "original_source_messages_sha256": "dc6f90a043ca333ae8a64a3195f3d275cba21846b722216230022106849242c3",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "7a47456c7dda567aec4526b68c5dc1d6c247120e4a500f81c1d758e168836603",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-16236",
+      "original_source_messages_sha256": "b7cc4f05cf2fe94f4b7c62a46242d1fccc70f1cad7e1d218609c028752a662b4",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "05198cbd8ab534da9e3b02ccb58c73d594d9fc9f4d05383770e1be5a479be2b6",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-16718",
+      "original_source_messages_sha256": "1522369ae77df23b2e3bc9fa9de8a5540a047ca5a44d96457dde04852b726b17",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "b46e1505e5c22f0231fee608497217fbcd45e633024cd785c2dc7f19bc03e180",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-16842",
+      "original_source_messages_sha256": "3a188469d8cf43e4c2691e9612ef8f3032583b112bd81ff010ad18bf6ba282b1",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "7a840fa477f5aa78e3183d0b47efe54ef57a890b97fe4a047b5d39e7d59b2507",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-12169",
+      "original_source_messages_sha256": "14a31758da6b24d5d3da9438d479012d21ea64befd6cc31b5d8a8f4bbff03a60",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "5856d7c54563a8d8669d485ce03993d08b85657759e5c169f68e40e60c085ab9",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-17162",
+      "original_source_messages_sha256": "09705dfe9323ad6d2cba59594d1de7402f1f006940632a680dff93315c0e393c",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "f9e67313b14a0471ec8efa6f7eaa7c5a061d0df6c9f05b40f1cb066dabfc74a9",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-17390",
+      "original_source_messages_sha256": "0531a11bfb493926264ddf9390af9c5b382850911ff58614bf605211d465e065",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "2d75e3647370683d907eb88a47d6f0941aecd7ea706ed01ccecd5a15dfd93e77",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-17448",
+      "original_source_messages_sha256": "d4d7785e45368674924ad6cde3b7581c8208f01625f3699fcb191dde92b6431a",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "5739bc9b172bcff05f96acaf458caca679d86d0c7309ac8a3cebba031c34708f",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-17617",
+      "original_source_messages_sha256": "507cfe1e4d54d2b167e51b29d79757b2a50422dbbfc52520572513d1e6c51db2",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "35e4d983c7bfda6e4050a4de626d6c3d8979eae18a22b7fa73ac7f0ad39ed531",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-12223",
+      "original_source_messages_sha256": "2bebdbd186b4841a0a310dede4a2556151a4178258c2a4642953fc212804d37e",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "feb2b7d0031a40c8c8b65454371c82982e6633a7f08cb6e5162e62340971f1cc",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-18351",
+      "original_source_messages_sha256": "7fbf61aae5a6a2b95267e5747d706d1635fa53371e7296f9ee14c64721cdf0ae",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "b69f9a842cf7a553750e48f102a4f3b8701f91beed41aba6d2a4d0323985903c",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-18655",
+      "original_source_messages_sha256": "19731a9bb6138264c299a129a74085f86584a53e23b1ecf07657d26c580f5c07",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "609863314bd386f2af003010f3591d9f4551e2748f0ec0047eb31e9c549830c4",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-18673",
+      "original_source_messages_sha256": "bcacaff47e818abd73e117ac4a83a3e417293a8ca703c6e1c46a79e0a51e35be",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "5f3b5d7eb03bc834aa550ca6a23158c3e5a86233c3ac419a8864f46839a10d4c",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-18715",
+      "original_source_messages_sha256": "bb4c62aa24009dd636ef37cf15438a13d9fffe5d642befc223c3b03502f6a244",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "cfe64fb53b1e8d868107db076a252b23172d1e03e29adc15d7953d5e130340f7",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-19387",
+      "original_source_messages_sha256": "fcfe7e8a3ff808935d2ff81026855bc9a87a1b84c73be5357145edf251533f0a",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "d8b855df497dbfd1302f63a7d247bcc3534fcbb3fe50e7e536fd64746b72f04d",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-19783",
+      "original_source_messages_sha256": "b31ace3451a163b35630b526d709228878c1ca624115c250236e2abddd7dc2df",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "760c4a773839a3bd86529d28137b4c1bca942e1cc52e250c3bc61ac80321cff4",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-23241",
+      "original_source_messages_sha256": "3c3a4796937d92535b256186a3f043f6cbb5f23aab8915c6df4d632e7ffd0dfb",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "3f65ff7dbc25b07cc450f9c128086d2e3dee2387368e671243b9058a98a17516",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-20223",
+      "original_source_messages_sha256": "464af13ab2a1bbcb5dc380f4ee3ca6c60671bae6d6ac084779a156c5e41ba20c",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "892283c14a5abc6fb03861a21c179baaaca170b7b14f4ec3e6b0bb6d2233beaa",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-19748",
+      "original_source_messages_sha256": "0a03300198e6a68dec4c2cc3241d4b5f8a403ac18e3b20159674cc76d04b6395",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "7a1e47d27a20440838edf74ad8edb9138a4e3b3e4fa824d858eb8f53ea595866",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-20496",
+      "original_source_messages_sha256": "10f9fa67fea22e58deaece78d2ebae4d0736d38217de51f16341e9dcfb0c1776",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "642bf4da609703e8789eb1a8b106b5745c0d8902026dc97198b09a4d57666312",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-15897",
+      "original_source_messages_sha256": "71896e581dce4b9d4dc3aef2e29db45b8f5d8b70d0fae347223b655de5902b98",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "995b5559934dcacaf4a4070b55f45b78965a6b0fa6016e667a9d6aeccaaa513e",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-20899",
+      "original_source_messages_sha256": "de948525b2ab692082d857495770eb4209609d978559bb5c65700298ee7dd7af",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "d81dfdaa691ecebb027fdb32e736eadb1b26e0dd3533085efafcee65efc054b9",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-21589",
+      "original_source_messages_sha256": "5c40a5156ee37ed494ead18637c46d89ab8651960776b915b4d02ed81316c643",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "a72ee1ecee72d28ed2dace090adfac5c62ead952813d70d9384ca425a0191606",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-22071",
+      "original_source_messages_sha256": "df7a7b69a08a843a0d1cdb9406672a10006bab87f37ad2b603fa9229f806dce3",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "f4b4b40e9470f4b31a3888a3b867c69b7436d7fb399378c71aabaabed1aef01b",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-22225",
+      "original_source_messages_sha256": "5a357bbe90a02cbaf723e901d1e8e2a2e75739cde9a8f1fff25456d4ac463634",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "a20c8a08a3ef0c7dfb5a946262e142180bb27f3c9a161b25ad35c8bd471caa2e",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-22570",
+      "original_source_messages_sha256": "91be1f98bb5765143ea436b3fc4830aea008441e0a0c6aed738af91f12bd5805",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "239e9145634167c829539cb33d1d0b0caedf6f4dbc31c956579cc78fe1540c21",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-22795",
+      "original_source_messages_sha256": "0def18cd1e33f3934e85ad903641148c5258a2ade5e93bb6db36152dd56d19e0",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "0849c1eff743c01c82fba20df34cd6b27439474defd0e140c2dff68670765f8b",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-22841",
+      "original_source_messages_sha256": "dc2145da4cd7403b30ed534bc159c79e41f47d754bd46896dc05d04a9e78267b",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "3ec8144b69f333f658fb526a36f2c95b91616763b73943484fd9d4dad650018f",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-22915",
+      "original_source_messages_sha256": "058a1be156e952aefcb7550bbafd9cd0443443d2a43d94a8fd98165ec10dd3b1",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "ef3cbf2c82e6c740ec7936f8f4a52a792f0924582b69966b7c67acfb1d3c1e72",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    },
+    {
+      "sample_id": "dior-center-23259",
+      "original_source_messages_sha256": "7c2fd55b783b58b0593a05be95095380d49bfe3971e76d3bccb7cd18a4b92587",
+      "original_source_system_sha256": "55cb59c0737fbcafb35e50ad2b433fce25b0018125efa1b8a6b17736904b7a31",
+      "prepared_full_answer_messages_sha256": "0ddb0b1543ab91a958bc0fe2491833507327269d58505e1a881143e166446038",
+      "prepared_full_answer_system_sha256": "84314f9a750026f9d8602542614d461ba0b8b9a58699521ba0a5aa00de42d903"
+    }
+  ],
+  "actual_live_stage2_provenance": "samples/<id>/NN_answer/request.json and attempt.json, which record the exact sent messages and hashes",
+  "dry_run_stage2_provenance": "structural_bounds.json lists hypothetical stage2 message hashes and matching system snapshots for size analysis only"
+}

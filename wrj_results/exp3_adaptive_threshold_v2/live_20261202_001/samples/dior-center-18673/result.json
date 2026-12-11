@@ -1,0 +1,103 @@
+{
+  "sample_id": "dior-center-18673",
+  "route": "landmark",
+  "route_policy": "adaptive",
+  "prompt_version": "v2",
+  "status": "deferred_ambiguous_landmark",
+  "landmark_id": null,
+  "TEXT_star": null,
+  "target_ids": null,
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"标出那块田径场下方的所有棒球场。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"田径场\",\"bbox\":[190.0,60.0,425.0,591.0],\"center\":[307.5,325.5]},{\"id\":\"o002\",\"category\":\"棒球场\",\"bbox\":[632.0,168.0,785.0,331.0],\"center\":[708.5,249.5]},{\"id\":\"o003\",\"category\":\"棒球场\",\"bbox\":[470.0,580.0,583.0,683.0],\"center\":[526.5,631.5]},{\"id\":\"o004\",\"category\":\"棒球场\",\"bbox\":[205.0,677.0,305.0,784.0],\"center\":[255.0,730.5]},{\"id\":\"o005\",\"category\":\"网球场\",\"bbox\":[34.0,359.0,105.0,393.0],\"center\":[69.5,376.0]},{\"id\":\"o006\",\"category\":\"网球场\",\"bbox\":[31.0,577.0,102.0,611.0],\"center\":[66.5,594.0]},{\"id\":\"o007\",\"category\":\"网球场\",\"bbox\":[32.0,533.0,103.0,567.0],\"center\":[67.5,550.0]},{\"id\":\"o008\",\"category\":\"网球场\",\"bbox\":[32.0,489.0,103.0,523.0],\"center\":[67.5,506.0]},{\"id\":\"o009\",\"category\":\"网球场\",\"bbox\":[32.0,447.0,103.0,481.0],\"center\":[67.5,464.0]},{\"id\":\"o010\",\"category\":\"网球场\",\"bbox\":[33.0,403.0,104.0,437.0],\"center\":[68.5,420.0]},{\"id\":\"o011\",\"category\":\"篮球场\",\"bbox\":[32.0,640.0,68.0,703.0],\"center\":[50.0,671.5]},{\"id\":\"o012\",\"category\":\"篮球场\",\"bbox\":[104.0,642.0,140.0,705.0],\"center\":[122.0,673.5]},{\"id\":\"o013\",\"category\":\"篮球场\",\"bbox\":[67.0,641.0,103.0,704.0],\"center\":[85.0,672.5]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 1066,
+      "response": {
+        "id": "chatcmpl-36825139d14041158a6b0780354d5223",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要处理用户的查询：“标出那块田径场下方的所有棒球场。”首先，用户希望找到田径场下方的棒球场。根据规则，我需要先确定参照物，也就是田径场，然后在棒球场类别中定位符合条件的地标。\n\n首先查看TEXT.E中的数据，找到所有田径场。这里有一个田径场，id是o001，中心点坐标是(307.5, 325.5)。接下来，需要确定哪些棒球场位于这个田径场的下方。棒球场的类别是“棒球场”，所以接下来要检查所有属于这个类别的对象。\n\n棒球场有三个：o002、o003、o004。它们的中心点坐标分别是(708.5, 249.5)、(526.5, 631.5)、(255.0, 730.5)。田径场的y坐标是325.5，所以下方的棒球场需要y坐标大于325.5。检查各个棒球场的y坐标：o002的y是249.5，比325.5小，不在下方；o003的y是631.5，比325.5大，符合条件；o004的y是730.5，同样符合条件。因此，有两个棒球场位于田径场下方。\n\n但根据规则，用户要求的是“所有”棒球场，所以这里需要返回这两个。不过，问题中的地标定位只能定位一个地标，而这里有两个符合条件的，所以状态应该是ambiguous，因为无法唯一确定一个地标。但用户的问题是要标出所有，但根据规则，地标只能定位一个，所以这里可能存在矛盾。不过根据用户的指示，可能需要返回所有符合条件的，但系统只能处理一个。因此，可能需要返回ambiguous，因为存在多个符合条件的棒球场，无法唯一确定。不过根据问题描述，用户可能希望找到所有，但系统限制只能返回一个，所以这里可能需要进一步分析。\n\n但根据规则，如果没有固定参照物或者无法唯一确定，返回ambiguous。这里田径场是唯一的参照物，但下方有两个棒球场，所以无法唯一确定，因此状态应为ambiguous。不过，用户的问题是要标出所有，但系统只能处理一个，所以可能需要返回ambiguous。因此，最终结果应该是ambiguous，因为存在多个符合条件的棒球场，无法唯一确定。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796185831,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 563,
+          "prompt_tokens": 1066,
+          "total_tokens": 1629,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 23.51,
+      "parsed": {
+        "status": "ambiguous",
+        "landmark_category": null,
+        "landmark_condition": null,
+        "landmark_id": null
+      }
+    }
+  ],
+  "metrics": {
+    "original_nodes": 13,
+    "original_edges": 462,
+    "selected_edges": null,
+    "original_prompt_tokens": 10118,
+    "edge_reduction_fraction": null,
+    "total_prompt_tokens": 1066,
+    "total_completion_tokens": 563,
+    "llm_calls": 1,
+    "route_reasons": [
+      "edge_threshold"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-02T04:30:31.704780+00:00",
+      "prompt_version": "v2",
+      "request_sha256": "c24cd652c7005231e8c1e2f6e5f738cc9aa0425a020126cc55c7042155859358",
+      "messages_sha256": "80f674fe2984b855a0da5119b350d4c6c4d99c824f873d488f68bf3f8eeade70",
+      "system_prompt_sha256": "cc6e109044339c12c41e0658de4cf66bac82fd9072aa23b73f1cae7ef3718f42",
+      "elapsed_seconds": 23.509,
+      "finished_at_utc": "2026-12-02T04:30:55.214385+00:00",
+      "usage": {
+        "completion_tokens": 563,
+        "prompt_tokens": 1066,
+        "total_tokens": 1629,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}

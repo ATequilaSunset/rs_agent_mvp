@@ -1,0 +1,34 @@
+{
+  "id": "chatcmpl-a18dee6eb204499f849a303e8dd7b1d5",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null,
+      "message": {
+        "content": "\n\n{\"status\":\"found\",\"landmark_ids\":[\"o001\"]}",
+        "refusal": null,
+        "role": "assistant",
+        "annotations": null,
+        "audio": null,
+        "function_call": null,
+        "tool_calls": [],
+        "reasoning_content": "\n好的，我需要处理用户的问题：“找到最上方那架飞机”。首先，用户要求的是定位最上方的飞机，也就是在垂直方向上位置最高的那个。根据提供的TEXT.E数据，所有飞机的center坐标中的cy值需要比较。\n\n查看各个对象的cy值：\n- o001的cy是156.5\n- o002的cy是413.0\n- o003的cy是414.0\n- o004的cy是428.5\n\n最上方应该是指cy最小的，因为坐标系中y轴是向下的。所以最小的cy是o001的156.5。但用户说“最上方那架飞机”，可能需要确认是否正确。不过根据通常的坐标系，y值越小越靠上。所以o001是最上方的飞机。没有其他飞机的cy比它更小，所以可以确定唯一。不需要进一步检查其他条件，直接返回found。\n"
+      },
+      "stop_reason": null
+    }
+  ],
+  "created": 1796193663,
+  "model": "qwen3-32b",
+  "object": "chat.completion",
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+    "completion_tokens": 234,
+    "prompt_tokens": 461,
+    "total_tokens": 695,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": null
+  },
+  "prompt_logprobs": null
+}

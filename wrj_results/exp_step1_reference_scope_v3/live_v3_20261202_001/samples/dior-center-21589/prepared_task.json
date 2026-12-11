@@ -1,0 +1,16 @@
+{
+  "sample_id": "dior-center-21589",
+  "mode": "reference_only",
+  "status": "ready",
+  "reference_expression": "找到最上方那架飞机",
+  "messages": [
+    {
+      "role": "system",
+      "content": "你是实体定位助手。landmark_query 只是一条独立的参照物定位子任务；请在 TEXT.E 中找到它对应的对象，而不是猜测任何后续任务。\n先按描述的类别定位。图像左上角为原点，x 向右、y 向下，使用 center=[cx,cy]（缺失时使用 bbox 中点）：最上方取最小 cy，最下方取最大 cy，最左侧取最小 cx，最右侧取最大 cx；若描述给出并列优先规则则遵守。无极值描述时，类别内必须能唯一定位。\n一旦定位唯一参照物，立即结束并输出 found；只有参照物本身无法唯一确定时才返回 ambiguous。不要进行任何其他对象的筛选、数量判断、距离计算或排序。\n仅返回严格 JSON，且恰好两个字段：\n{\"status\":\"found\",\"landmark_ids\":[\"实际ID\"]}\n{\"status\":\"ambiguous\",\"landmark_ids\":[]}\n{\"status\":\"no_landmark\",\"landmark_ids\":[]}\nID 必须来自当前 E，不输出 Markdown 或解释。"
+    },
+    {
+      "role": "user",
+      "content": "{\"landmark_query\":\"找到最上方那架飞机\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"飞机\",\"bbox\":[125.0,64.0,277.0,249.0],\"center\":[201.0,156.5]},{\"id\":\"o002\",\"category\":\"飞机\",\"bbox\":[12.0,336.0,198.0,490.0],\"center\":[105.0,413.0]},{\"id\":\"o003\",\"category\":\"飞机\",\"bbox\":[306.0,337.0,491.0,491.0],\"center\":[398.5,414.0]},{\"id\":\"o004\",\"category\":\"飞机\",\"bbox\":[608.0,352.0,789.0,505.0],\"center\":[698.5,428.5]}]}}"
+    }
+  ]
+}

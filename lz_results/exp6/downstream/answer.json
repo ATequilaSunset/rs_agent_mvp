@@ -1,0 +1,92 @@
+{
+  "status": "invalid_response",
+  "answer_schema_version": "spatial_answers_v2",
+  "answer_type": null,
+  "target_ids": null,
+  "raw_target_ids": null,
+  "reference_ids": [],
+  "reference_objects": [],
+  "relation": null,
+  "value": null,
+  "object_ids": null,
+  "angle_difference_deg": null,
+  "angle_evidence": [],
+  "evidence": [],
+  "objects": [],
+  "reason": null,
+  "raw_answer": {
+    "answer_type": "number",
+    "answer": 109.18,
+    "unit": "meter",
+    "calculation": {
+      "operation": "dist_center_px",
+      "operand_ids": [
+        "o001",
+        "o002"
+      ]
+    },
+    "evidence": [
+      {
+        "kind": "node",
+        "object_id": "o001",
+        "attribute": "center",
+        "value": [
+          202.6489486694336,
+          401.23052978515625
+        ]
+      },
+      {
+        "kind": "node",
+        "object_id": "o002",
+        "attribute": "center",
+        "value": [
+          202.75557708740234,
+          219.2671890258789
+        ]
+      },
+      {
+        "kind": "edge",
+        "source": "o001",
+        "relation": "dist_center_px",
+        "target": "o002",
+        "value": 181.963372,
+        "unit": "pixel"
+      }
+    ],
+    "reason": "The Euclidean distance between the centers of o001 and o002 is 181.96 pixels. Converted to ground distance using GSD 0.6 m/pixel: 181.96 * 0.6 = 109.18 meters."
+  },
+  "finish_reason": "stop",
+  "unit": null,
+  "calculation": null,
+  "strict_json_valid": false,
+  "evidence_consistency": null,
+  "checks": {},
+  "validation_scope": "graph_facts_declared_axis_mask_topology_and_mask_arithmetic",
+  "question_semantics_certified": false,
+  "selection_completeness": "not_certified",
+  "observation_coverage_certified": false,
+  "upstream_coverage": "unknown",
+  "transport_format": "json",
+  "transport_wrapper_removed": false,
+  "sample_id": "thinkgeo-Q0087",
+  "query": "What is the distance between the two detected storage tanks in the image, assuming a ground sampling distance (GSD) of 0.6 meters per pixel?",
+  "execution_mode": "live",
+  "replay_only": false,
+  "model_called": true,
+  "model_call_count": 1,
+  "feedback": [
+    {
+      "stage": "evidence_scope",
+      "code": "upstream_coverage_unknown",
+      "message": "只能核查当前 TEXT 内的一致性；上游是否漏检、错检仍未知。"
+    },
+    {
+      "stage": "spatial_evidence",
+      "code": "invalid_final_JSON",
+      "message": "模型输出未通过答案协议校验。",
+      "details": {
+        "error": "Numerical mask answers require pixel^2/fraction and relation null"
+      }
+    }
+  ]
+}

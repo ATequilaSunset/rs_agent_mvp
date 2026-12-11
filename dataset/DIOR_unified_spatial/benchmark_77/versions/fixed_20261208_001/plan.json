@@ -1,0 +1,67 @@
+{
+  "protocol": "exp8_unified_image_graph_v1",
+  "benchmark": "center50_plus_revised_pilot27",
+  "status": "prepared_no_inference",
+  "query_count": 77,
+  "image_count": 55,
+  "source_query_counts": {
+    "center50": 50,
+    "pilot27": 27
+  },
+  "source_image_counts": {
+    "center50": 50,
+    "pilot27": 14
+  },
+  "shared_image_count": 9,
+  "shared_image_ids": [
+    "12011",
+    "12091",
+    "12129",
+    "12301",
+    "12996",
+    "13775",
+    "13930",
+    "14762",
+    "17162"
+  ],
+  "tool_order": [
+    "hbb_detect",
+    "obb_detect",
+    "segment_objects"
+  ],
+  "fixed_arguments": {
+    "hbb_detect": {
+      "conf": 0.2,
+      "max_det": 300
+    },
+    "obb_detect": {
+      "conf": 0.25,
+      "imgsz": 1024,
+      "max_det": 300
+    }
+  },
+  "segmentation_policy": "all categories observed by fixed HBB, all matching HBB boxes, no query access; empty HBB is unavailable guidance",
+  "config": "configs/spatial_v2.yaml",
+  "config_and_code_sha256": {
+    "configs/spatial_v2.yaml": "becd0a09452f322e6130622052233f0fb3b7ee08056da07b8e19d48de384b52d",
+    "src/rs_agent/spatial_graph.py": "b8bb1b47b481622cd06765cf7d7bb9347bb902921d637480fe7bce65c8e161ae",
+    "src/rs_agent/geometry.py": "1b64babe5f918837fc11871e06e8cfebfa4ce15925fee8e10cf1175211161cc8",
+    "src/rs_agent/categories.py": "94c30767e00a145b73d415707a423cb8c996b109622492a21ccc98b9cba31b85",
+    "src/rs_agent/tools.py": "b36dcd0552ed4962837fbcae4d53014c69f949bfa8b63bec44c5511f4ce3ab2c",
+    "src/rs_agent/lae_dino.py": "b9089751193e3d3de54d4ca275d0973d95db43b461d83e8417f06834cfd942d5",
+    "src/rs_agent/lae_worker.py": "2dd3040756555f2f0fd2a5498bfd3de2b0de8145d5393ebb3203b8c90fd53432",
+    "src/rs_agent/sam3_backend.py": "93d7e6a980f68690e4ef7c5c501552473212b1f95c9e3e0944cad3e7b43691a7",
+    "src/rs_agent/sam3_worker.py": "98fc929dd163bfc828843cc29993880f2ddcd419d7842a48d69774fe33202f63"
+  },
+  "benchmark_preparer_sha256": "c82e74bc29f9c7c2c970b4c467472ca41a2686b309535da851dc1d1a86e5bfe7",
+  "public_input_sha256": {
+    "dataset/DIOR_center_relative_50/inputs.jsonl": "b51797ccf7d3f4a1509152e42bdef567b29e0ddc45b3577ad6353556962f80a7",
+    "dataset/DIOR_spatial_reasoning_pilot/questions_modified.jsonl": "12365756e9017d59b2af38a8f51afb71c39ae2e48e45d939d73f7a0e60d041f1",
+    "dataset/DIOR_spatial_reasoning_pilot/inputs.jsonl": "dcfd9694376b4bbdf5067bb4da5dbbc1a54ce85ba2fecdee9c32f41837a53538"
+  },
+  "queries_sha256": "cd1586fbf457e962de1fccb9af295bbfd4ed5c7109033c20208e11ef9e47ed4c",
+  "images_sha256": "fe4a160f3920a10e1a1804fed429a6c0899d901bf0e4f9504e14bfc1ecdc750a",
+  "gold_read": false,
+  "upstream_inference_performed": false,
+  "note": "77 public questions share 55 unique byte-verified images. No GT E/V or answers loaded. Formal Graph only under versions/<id>/manifest.json status=frozen."
+}

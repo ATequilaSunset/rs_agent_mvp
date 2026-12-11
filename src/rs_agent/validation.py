@@ -226,6 +226,35 @@ def _check_trace(trace, sample, run_dir, errors, warnings, counts, tool_usage, r
             if action.get("name") != observation.get("tool"):
                 errors.append(label + "action tool differs from its observation")
                 continue
+            if action["name"] == "hbb_detect":
+                try:
+                    from .lae_dino import HBB_PLANNER_CONTRACT, hbb_parameters, hbb_vocabulary, normalize_predictions
+                    contract = trace.get("hbb_planner_contract")
+                    dynamic = observation.get("vocabulary_mode") == "open_vocabulary"
+                    if contract is not None or dynamic:
+                        if contract != HBB_PLANNER_CONTRACT or observation.get("hbb_planner_contract") != contract:
+                            raise ValueError("unknown or missing HBB Planner contract")
+                        expected = hbb_parameters(action["arguments"])
+                        if round_record.get("resolved_arguments") != expected or observation.get("parameters") != expected:
+                            raise ValueError("HBB arguments differ from the Planner request")
+                        vocabulary = hbb_vocabulary(expected["categories"])
+                        if not dynamic or any(observation.get(k) != v for k, v in vocabulary.items()):
+                            raise ValueError("HBB observation vocabulary differs from requested categories/order")
+                        if observation.get("supported_categories") != sorted(set(vocabulary["category_mapping"].values())):
+                            raise ValueError("HBB observed categories differ from this request's mapping")
+                        raw = _read_json(_observation_path(run_dir, reference).parent / "raw_predictions.json", errors)
+                        classes = list(vocabulary["raw_names"].values())
+                        if (not isinstance(raw, dict) or raw.get("classes") != classes
+                                or raw.get("image_size") != sample["image_size"]):
+                            raise ValueError("HBB raw predictions have a different vocabulary/image size")
+                        normalized = normalize_predictions(raw["predictions"], classes,
+                            sample["image_size"]["width"], sample["image_size"]["height"],
+                            expected["conf"], expected["max_det"], vocabulary["category_mapping"])
+                        if normalized != observation.get("detections"):
+                            raise ValueError("HBB detections differ from raw predictions/request label mapping")
+                    # No contract marker: retain historical fixed-vocabulary replay.
+                except (KeyError, TypeError, ValueError, RuntimeError) as error:
+                    errors.append(label + f"invalid HBB request vocabulary: {error}")
             if action["name"] == "segment_objects" and (requires_hbb or "resolved_arguments" in round_record):
                 try:
                     from .sam3_backend import (SAM3_PLANNER_CONTRACT, latest_hbb_observation,

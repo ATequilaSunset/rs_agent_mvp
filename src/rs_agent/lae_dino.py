@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import atexit
 import copy
+import hashlib
 import json
 import math
 import os
+import re
 from pathlib import Path
 import selectors
 import signal
@@ -17,9 +19,54 @@ from .trace import save_json, sha256
 
 
 DEFAULT_PARAMETERS = {"conf": 0.2, "max_det": 300}
+HBB_PLANNER_CONTRACT = "required_open_vocabulary_categories_v1"
 
 
-def normalize_predictions(raw, classes, width, height, conf, max_det):
+def hbb_parameters(arguments):
+    """Validate explicit Planner categories; never supply a default vocabulary."""
+    if not isinstance(arguments, dict):
+        raise TypeError("Tool arguments must be a JSON object")
+    unknown = set(arguments) - {"categories", "conf", "max_det"}
+    if unknown:
+        raise ValueError(f"Unsupported arguments for hbb_detect: {sorted(unknown)}")
+    categories = arguments.get("categories")
+    if not isinstance(categories, list) or not 1 <= len(categories) <= 64:
+        raise ValueError("hbb_detect requires categories: a nonempty list of up to 64 English category names")
+    normalized = []
+    for category in categories:
+        if (not isinstance(category, str) or not 1 <= len(category) <= 80
+                or re.fullmatch(r"[A-Za-z][A-Za-z0-9 _'-]*", category.strip()) is None
+                or any(ord(c) < 32 for c in category)):
+            raise ValueError("HBB categories must be English noun phrases of 1-80 characters; no prompt delimiters or coordinates")
+        normalized.append(" ".join(category.lower().split()))
+    if len(set(normalized)) != len(normalized):
+        raise ValueError("HBB categories must be unique")
+    conf = arguments.get("conf", DEFAULT_PARAMETERS["conf"])
+    if (isinstance(conf, bool) or not isinstance(conf, (int, float))
+            or not math.isfinite(conf) or not 0 <= conf <= 1):
+        raise ValueError("conf must be a finite number in [0, 1]")
+    max_det = arguments.get("max_det", DEFAULT_PARAMETERS["max_det"])
+    if type(max_det) is not int or not 1 <= max_det <= 300:
+        raise ValueError("max_det must be an integer in [1, 300]")
+    return {"categories": normalized, "conf": float(conf), "max_det": max_det}
+
+
+def hbb_vocabulary(categories):
+    """Bind raw labels to this request's ordered names, including novel concepts."""
+    classes = hbb_parameters({"categories": categories})["categories"]
+    names = {str(i): name for i, name in enumerate(classes)}
+    mapping = {}
+    for key, name in names.items():
+        canonical = canonical_category(name)
+        mapping[key] = (re.sub(r"[^a-z0-9]+", "_", name).strip("_")
+                        if canonical.startswith("unmapped:") else canonical)
+    return {"raw_names": names, "category_mapping": mapping,
+            "text_prompt": " . ".join(classes) + " .", "custom_entities": True,
+            "request_vocabulary_sha256": hashlib.sha256(json.dumps(classes, ensure_ascii=False,
+                                                                     separators=(",", ":")).encode()).hexdigest()}
+
+
+def normalize_predictions(raw, classes, width, height, conf, max_det, category_mapping=None):
     """Filter raw model scores and resolve labels in the actual prompt's order."""
     if not isinstance(raw, dict):
         raise RuntimeError("LAE-DINO predictions must be an object")
@@ -48,7 +95,8 @@ def normalize_predictions(raw, classes, width, height, conf, max_det):
             raise RuntimeError("LAE-DINO retained box has no area inside the original image")
         raw_name = classes[label]
         detections.append({"source_id": f"hbb_detect:{index}", "raw_class_id": label,
-                           "raw_class_name": raw_name, "category": canonical_category(raw_name),
+                           "raw_class_name": raw_name, "category": (category_mapping[str(label)] if category_mapping is not None
+                                                                       else canonical_category(raw_name)),
                            "bbox": bbox, "confidence": float(score)})
     return detections
 
@@ -182,17 +230,20 @@ class LaeDinoBackend:
                 "model_path": self.config["checkpoint"], "model_sha256": sha256(self.config["checkpoint"]),
                 "model_config": self.config["model_config"], "config_sha256": sha256(self.config["model_config"]),
                 "bert_dir": self.config["bert_dir"], "python": self.config["python"],
-                "vocabulary_mode": "fixed", "vocabulary_version": self.vocabulary_version,
+                "vocabulary_mode": "open_vocabulary", "open_vocabulary": True,
+                "vocabulary_version": self.vocabulary_version,
                 "vocabulary_file": self.config["vocabulary_file"],
                 "vocabulary_sha256": sha256(self.config["vocabulary_file"]),
-                "text_prompt": self.prompt, "custom_entities": True,
+                "custom_entities": True,
                 "raw_names": names, "category_mapping": mapping,
                 "supported_categories": sorted({v for v in mapping.values() if not v.startswith("unmapped:")}),
                 "unmapped_raw_categories": [name for name in self.classes if canonical_category(name).startswith("unmapped:")],
-                "parameters": dict(DEFAULT_PARAMETERS), "allowed_arguments": ["conf", "max_det"],
-                "parameter_constraints": {"conf": "finite number in [0,1]; retain score > conf", "max_det": "integer in [1,300]"},
+                "parameters": dict(DEFAULT_PARAMETERS), "allowed_arguments": ["categories", "conf", "max_det"],
+                "required_arguments": ["categories"],
+                "parameter_constraints": {"categories": "required nonempty unique list of English noun phrases; new categories allowed; only these categories are detected; no spatial/ranking conditions",
+                                          "conf": "finite number in [0,1]; retain score > conf", "max_det": "integer in [1,300]"},
                 "resize_policy": "model-config pipeline; no imgsz argument; return original-image xyxy",
-                "coverage_note": "Configured request vocabulary; detection accuracy and completeness are not certified",
+                "coverage_note": "Open-vocabulary text-conditioned detection. supported_categories lists known canonical aliases, not an allowlist; novel English categories are accepted. Availability does not certify detection accuracy or completeness. SAM3/OBB retain their own category limits.",
             }
         return copy.deepcopy(self._capability)
 
@@ -220,22 +271,26 @@ class LaeDinoBackend:
 
     def call(self, image, width, height, parameters, artifact_dir):
         started = time.monotonic()
+        parameters = hbb_parameters(parameters)
+        vocabulary = hbb_vocabulary(parameters["categories"])
+        classes = list(vocabulary["raw_names"].values())
         artifact_dir = Path(artifact_dir).resolve()
         artifact_dir.mkdir(parents=True, exist_ok=True)
         capability = self.capabilities()
         request = {"image": str(image), "image_size": {"width": width, "height": height},
-                   "text_prompt": self.prompt, "custom_entities": True, "parameters": parameters}
+                   **vocabulary, "parameters": parameters}
         save_json(artifact_dir / "worker_request.json", request)
         try:
             self._start(artifact_dir)
-            result = self._worker.request("infer", {"image": str(image)}, self.config["inference_timeout_seconds"])
+            result = self._worker.request("infer", {"image": str(image), "classes": classes}, self.config["inference_timeout_seconds"])
             if result.get("image_size") != request["image_size"]:
                 raise RuntimeError("LAE-DINO worker image dimensions differ from the source image")
-            if result.get("classes") != self.classes:
+            if result.get("classes") != classes:
                 raise RuntimeError("LAE-DINO worker vocabulary differs from the requested label order")
             raw = result.get("predictions")
             save_json(artifact_dir / "raw_predictions.json", result)
-            detections = normalize_predictions(raw, self.classes, width, height, **parameters)
+            detections = normalize_predictions(raw, classes, width, height, parameters["conf"], parameters["max_det"],
+                                               vocabulary["category_mapping"])
         except BaseException:
             self.close()
             raise
@@ -243,12 +298,13 @@ class LaeDinoBackend:
             "tool": "hbb_detect", "backend": "lae_dino", "status": "ok",
             "image_size": request["image_size"],
             **{key: capability[key] for key in ("model_path", "model_sha256", "model_config", "config_sha256",
-                "bert_dir", "raw_names", "supported_categories", "vocabulary_mode", "vocabulary_version",
-                "vocabulary_sha256", "text_prompt", "custom_entities", "resize_policy")},
+                "bert_dir", "vocabulary_mode", "vocabulary_version", "vocabulary_sha256", "resize_policy")},
+            **vocabulary, "supported_categories": sorted(set(vocabulary["category_mapping"].values())),
+            "hbb_planner_contract": HBB_PLANNER_CONTRACT,
             "parameters": parameters, "score_filter": "score > conf", "detections": detections,
             "raw_prediction_count": len(raw["scores"]), "raw_predictions_file": str(artifact_dir / "raw_predictions.json"),
             "worker_runtime": copy.deepcopy(self._runtime), "worker_log": str(self._worker.log_path),
-            "warnings": ["Fixed request vocabulary does not certify detection accuracy or completeness.",
+            "warnings": ["Requested open vocabulary does not certify detection accuracy or completeness.",
                          "HBB does not measure a rotated long axis, head/tail or semantic inside."],
             "latency_seconds": round(time.monotonic() - started, 6),
         }

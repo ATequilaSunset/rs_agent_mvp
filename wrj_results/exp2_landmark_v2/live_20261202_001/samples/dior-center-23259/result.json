@@ -1,0 +1,103 @@
+{
+  "sample_id": "dior-center-23259",
+  "route": "landmark",
+  "route_policy": "landmark",
+  "prompt_version": "v2",
+  "status": "deferred_ambiguous_landmark",
+  "landmark_id": null,
+  "TEXT_star": null,
+  "target_ids": null,
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"标出那块棒球场左下方的所有网球场。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"棒球场\",\"bbox\":[393.0,281.0,634.0,512.0],\"center\":[513.5,396.5]},{\"id\":\"o002\",\"category\":\"网球场\",\"bbox\":[17.0,427.0,78.0,549.0],\"center\":[47.5,488.0]},{\"id\":\"o003\",\"category\":\"网球场\",\"bbox\":[207.0,250.0,268.0,372.0],\"center\":[237.5,311.0]},{\"id\":\"o004\",\"category\":\"网球场\",\"bbox\":[119.0,246.0,180.0,368.0],\"center\":[149.5,307.0]},{\"id\":\"o005\",\"category\":\"网球场\",\"bbox\":[27.0,241.0,88.0,363.0],\"center\":[57.5,302.0]},{\"id\":\"o006\",\"category\":\"网球场\",\"bbox\":[200.0,436.0,261.0,558.0],\"center\":[230.5,497.0]},{\"id\":\"o007\",\"category\":\"网球场\",\"bbox\":[109.0,432.0,170.0,554.0],\"center\":[139.5,493.0]},{\"id\":\"o008\",\"category\":\"网球场\",\"bbox\":[220.0,67.0,281.0,189.0],\"center\":[250.5,128.0]},{\"id\":\"o009\",\"category\":\"网球场\",\"bbox\":[128.0,63.0,189.0,185.0],\"center\":[158.5,124.0]},{\"id\":\"o010\",\"category\":\"网球场\",\"bbox\":[37.0,58.0,98.0,180.0],\"center\":[67.5,119.0]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 912,
+      "response": {
+        "id": "chatcmpl-5c92f78fa14d4a2599f6e9c35c0c3184",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要处理用户的查询：“标出那块棒球场左下方的所有网球场。”首先，用户希望找到棒球场左下方的网球场。根据规则，我需要先确定参照物，也就是棒球场，然后在这个类别内定位。\n\n查看TEXT.E中的数据，发现有一个棒球场，ID是o001，中心坐标是[513.5, 396.5]。接下来，用户要的是这个棒球场左下方的网球场。这里的“左下方”可能指的是相对于棒球场的位置，即x坐标小于棒球场的中心x坐标（513.5），同时y坐标大于中心y坐标（396.5）的网球场。\n\n现在检查所有网球场的数据。网球场的ID从o002到o010，我需要逐个检查它们的中心坐标是否符合x < 513.5且y > 396.5的条件。例如，o002的中心是[47.5, 488.0]，x明显小于513.5，y是488，大于396.5，符合条件。o006的中心是[230.5, 497.0]，同样符合条件。o007的中心是[139.5, 493.0]，也符合。而其他网球场如o003、o004、o005的y坐标都在300左右，小于396.5，不符合。o008、o009、o010的y坐标在128以下，也不符合条件。所以符合条件的网球场有o002、o006、o007。\n\n但根据规则，用户要求的是“左下方的所有网球场”，而这里可能有多个符合条件的网球场。不过问题中的“所有”可能意味着需要返回多个结果，但根据输出格式，只能返回一个地标。因此，这里可能存在多个符合条件的网球场，导致无法唯一确定，所以状态应该是ambiguous。不过用户的问题是要标出所有，但系统要求只能定位一个地标，所以可能返回ambiguous，因为无法唯一确定一个地标，而是多个。或者可能用户希望返回所有，但系统规则不允许。因此，根据规则，当无法唯一确定时返回ambiguous。因此，正确的处理是返回ambiguous，因为存在多个符合条件的网球场，无法唯一确定一个。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796184449,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 556,
+          "prompt_tokens": 912,
+          "total_tokens": 1468,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 22.902,
+      "parsed": {
+        "status": "ambiguous",
+        "landmark_category": null,
+        "landmark_condition": null,
+        "landmark_id": null
+      }
+    }
+  ],
+  "metrics": {
+    "original_nodes": 10,
+    "original_edges": 270,
+    "selected_edges": null,
+    "original_prompt_tokens": 6332,
+    "edge_reduction_fraction": null,
+    "total_prompt_tokens": 912,
+    "total_completion_tokens": 556,
+    "llm_calls": 1,
+    "route_reasons": [
+      "forced_landmark"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-02T04:07:29.362412+00:00",
+      "prompt_version": "v2",
+      "request_sha256": "7838691d4bb5c9987140b4531bb5ce47a3fe2a6431399048f6048c7880b76dc4",
+      "messages_sha256": "4caa28a0e823c38e92b1ef9a9a294db3c2cf46e98df812fecfc3be414eb18cbc",
+      "system_prompt_sha256": "cc6e109044339c12c41e0658de4cf66bac82fd9072aa23b73f1cae7ef3718f42",
+      "elapsed_seconds": 22.901,
+      "finished_at_utc": "2026-12-02T04:07:52.264073+00:00",
+      "usage": {
+        "completion_tokens": 556,
+        "prompt_tokens": 912,
+        "total_tokens": 1468,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}

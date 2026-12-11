@@ -1,0 +1,54 @@
+dataset_dir: /data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp5/runtime_inputs
+gold_root: /data/lz/DIOR/samples_650/gold_category/test
+images_root: /data/lz/DIOR/samples_650/images_category/test
+weights_dir: /data/lz/models/yolo26
+segmentation:
+  backend: sam3
+  requires_hbb: true
+  python: /data/wgq/anaconda3/envs/rs_agent/bin/python
+  checkpoint: /data/lz/models/sam3/sam3.pt
+  bpe_path: /data/lz/pythonProjects/sam3/assets/bpe_simple_vocab_16e6.txt.gz
+  vocabulary_file: configs/sam3_dior20_river.json
+  confidence_threshold: 0.5
+  mask_threshold: 0.5
+  resolution: 1008
+  seed: 0
+  startup_timeout_seconds: 180
+  inference_timeout_seconds: 180
+hbb:
+  backend: lae_dino
+  python: /data/wgq/anaconda3/envs/lae/bin/python
+  repo_dir: /data/lz/pythonProjects/LAE-DINO
+  model_config: /data/lz/pythonProjects/LAE-DINO/mmdetection_lae/configs/lae_dino/lae_dino_swin-t_pretrain_LAE-1M.py
+  checkpoint: /data/lz/pythonProjects/LAE-DINO/weights/lae_dino_swint_lae1m-28ca3a15.pth
+  bert_dir: /data/lz/pythonProjects/LAE-DINO/weights/bert-base-uncased
+  vocabulary_file: configs/lae_dino_dior20_river.json
+  startup_timeout_seconds: 120
+  inference_timeout_seconds: 120
+reference_graph: output/full.jsonl
+skill_path: skill.md
+planner_prompt: prompts/planner_system.txt
+output_root: /data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp5
+tool_device: '0'
+physical_tool_gpu: '6'
+planner:
+  base_url: http://127.0.0.1:18036/v1
+  model: qwen3-32b
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  seed: 42
+  max_tokens: 512
+  timeout_seconds: 120
+max_rounds: 8
+max_tool_calls: 3
+stop_on_error: true
+tool_timeout_seconds: 300
+sample_timeout_seconds: 600
+fusion_iou_threshold: 0.5
+graph_mode: spatial_v2
+spatial_graph_revision: multi_measurement_center_v1
+spatial_policy:
+  min_axis_aspect_ratio: 0
+  parallel_tolerance_deg: 10.0
+  perpendicular_tolerance_deg: 10.0

@@ -1,0 +1,225 @@
+{
+  "exp1": {
+    "sample_id": "dior-spatial-SR30",
+    "execution_status": "failed",
+    "finished": false,
+    "n_nodes": 6,
+    "n_edges": 120,
+    "tool_calls": [
+      "hbb_detect"
+    ],
+    "elapsed_seconds": 97.272,
+    "limitations": [
+      "semantic_inside_and_directed_heading_unknown",
+      "detection_coverage_unknown"
+    ],
+    "error": "ValueError: Box guidance does not match its saved HBB category and coordinates"
+  },
+  "exp4": {
+    "sample_id": "dior-spatial-SR30",
+    "execution_status": "completed",
+    "finished": true,
+    "n_nodes": 7,
+    "n_edges": 320,
+    "tool_calls": [
+      "hbb_detect",
+      "segment_objects"
+    ],
+    "elapsed_seconds": 104.392,
+    "limitations": [
+      "semantic_inside_and_directed_heading_unknown",
+      "detection_coverage_unknown",
+      "cross_tool_association_is_iou_estimate"
+    ],
+    "error": null
+  },
+  "sam3_argument_binding": {
+    "planner_categories": [
+      "expressway-service-area",
+      "vehicle"
+    ],
+    "planner_supplied_boxes": false,
+    "number_of_bound_boxes": 6,
+    "all_exact_raw_hbb_boxes": true,
+    "execution_observation_parameters_match": true
+  },
+  "validation_passed": true,
+  "perception_audit": {
+    "reference_counts": {
+      "vehicle": 3,
+      "expressway-service-area": 2
+    },
+    "prediction_counts": {
+      "expressway-service-area": 2,
+      "vehicle": 5
+    },
+    "unmatched_reference_ids": [],
+    "unmatched_prediction_ids": [
+      "o003",
+      "o006"
+    ],
+    "matched_without_mask_ids": [],
+    "mask_errors": [],
+    "reference_union_metrics": {
+      "reference_type": "approximate merged preview, not independent instance truth",
+      "gt_foreground": 193575,
+      "pred_foreground": 164043,
+      "intersection": 163081,
+      "union_iou": 0.8383,
+      "precision": 0.9941,
+      "recall": 0.8425,
+      "compared_categories": [
+        "expressway-service-area",
+        "vehicle"
+      ]
+    },
+    "offline_geometry_diagnostic": {
+      "status": "computable_under_pilot_margins",
+      "result": {
+        "bboxes": [
+          [
+            537,
+            261,
+            558,
+            285
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "operation": "category",
+          "result": [
+            "o001",
+            "o002"
+          ]
+        },
+        {
+          "operation": "extreme_margin",
+          "side": "bottom",
+          "resolved_id": "o002",
+          "runner_up_gap_px": 305.5
+        },
+        {
+          "operation": "extreme",
+          "result": "o002"
+        },
+        {
+          "operation": "category",
+          "result": [
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ]
+        },
+        {
+          "operation": "topology",
+          "a": "o003",
+          "b": "o002",
+          "relation": "disjoint",
+          "intersection_px": 0,
+          "a_only_px": 148,
+          "b_only_px": 85944,
+          "value": true,
+          "minimum_foreground_center_gap_px": 378.5828857421875
+        },
+        {
+          "operation": "topology",
+          "a": "o004",
+          "b": "o002",
+          "relation": "disjoint",
+          "intersection_px": 189,
+          "a_only_px": 0,
+          "b_only_px": 85755,
+          "value": false
+        },
+        {
+          "operation": "topology",
+          "a": "o005",
+          "b": "o002",
+          "relation": "disjoint",
+          "intersection_px": 0,
+          "a_only_px": 120,
+          "b_only_px": 85944,
+          "value": true,
+          "minimum_foreground_center_gap_px": 177.41758728027344
+        },
+        {
+          "operation": "topology",
+          "a": "o006",
+          "b": "o002",
+          "relation": "disjoint",
+          "intersection_px": 0,
+          "a_only_px": 68,
+          "b_only_px": 85944,
+          "value": true,
+          "minimum_foreground_center_gap_px": 393.0216369628906
+        },
+        {
+          "operation": "topology",
+          "a": "o007",
+          "b": "o002",
+          "relation": "disjoint",
+          "intersection_px": 0,
+          "a_only_px": 218,
+          "b_only_px": 85944,
+          "value": true,
+          "minimum_foreground_center_gap_px": 177.45140075683594
+        },
+        {
+          "operation": "filter_disjoint",
+          "result": [
+            "o003",
+            "o005",
+            "o006",
+            "o007"
+          ]
+        },
+        {
+          "operation": "area_ranking",
+          "areas_px2": [
+            [
+              "o007",
+              218
+            ],
+            [
+              "o003",
+              148
+            ],
+            [
+              "o005",
+              120
+            ],
+            [
+              "o006",
+              68
+            ]
+          ]
+        },
+        {
+          "operation": "rank_area",
+          "result": [
+            "o007"
+          ]
+        },
+        {
+          "operation": "bboxes",
+          "result": {
+            "bboxes": [
+              [
+                537,
+                261,
+                558,
+                285
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "draft_comparison": {
+      "status": "no_final_reference"
+    }
+  }
+}

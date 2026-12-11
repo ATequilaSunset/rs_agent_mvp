@@ -1,0 +1,34 @@
+{
+  "id": "chatcmpl-687b9f7dd1ab453d9f82e389a722f018",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null,
+      "message": {
+        "content": "\n\n{\"status\":\"found\",\"landmarks\":{\"L1\":\"o019\"}}",
+        "refusal": null,
+        "role": "assistant",
+        "annotations": null,
+        "audio": null,
+        "function_call": null,
+        "tool_calls": [],
+        "reasoning_content": "\n好的，我现在需要处理用户提供的地标实体定位查询。首先，用户的目标是找到最右侧的车辆，对应的角色ID是L1，类别是vehicle。根据提供的定位规则，这是一个极值问题，属性是center.0（x坐标），顺序是max，也就是最大的x坐标值。\n\n接下来，我需要查看提供的候选对象。对于L1，有两个候选对象：o018和o019。它们的center.0分别是274.77667236328125和345.76377868652344。显然，o019的x坐标更大，因此根据极值规则，o019应该是正确的选择。\n\n检查是否有其他依赖关系，这里depends_on是空的，所以不需要考虑其他角色的依赖。同时，distinct_pairs也是空的，没有需要特别处理的配对。候选对象的属性都齐全，没有缺失的必要属性，因此可以确定o019是符合条件的。\n\n最后确认所有规则都已满足，没有歧义的情况，因此可以输出结果。\n"
+      },
+      "stop_reason": null
+    }
+  ],
+  "created": 1796714132,
+  "model": "qwen3-32b",
+  "object": "chat.completion",
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+    "completion_tokens": 259,
+    "prompt_tokens": 536,
+    "total_tokens": 795,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": null
+  },
+  "prompt_logprobs": null
+}

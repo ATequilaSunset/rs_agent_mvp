@@ -1,0 +1,31 @@
+{
+  "experiment_id": "exp9_spatial_roles",
+  "status": "implemented_pending_future_validation",
+  "previous_experiment": "exp8_unified_spatial",
+  "dataset_root": "dataset/DIOR_unified_spatial/benchmark_77",
+  "expected_images": 55,
+  "expected_questions": 77,
+  "conditions": {
+    "A_full": "Full graph, one answer request, common Exp9 answer protocol",
+    "B_landmark": "Size-adaptive direct, role-specific E-only locator and original incident union, or relation-free attribute route",
+    "C_optimized": "Same route/locator as B; role and target-group evidence projection, safe directional dedup, reversible token-saving transport"
+  },
+  "inference_options": {
+    "max_nodes": 15,
+    "max_edges": 200,
+    "landmark_max_tokens": 1024,
+    "multi_landmark_max_tokens": 1536,
+    "dependent_landmark_max_tokens": 2048
+  },
+  "locator_policy": "Scope each independent/dependent role to observed matching-category candidates and necessary primitive attributes; model selects IDs; verify binding/category/distinctness/declared extremum/dependency, never substitute the correct ID or retry",
+  "shared_locator_default": "Within a question, B and C share only byte-equivalent actual Step1 requests with identical model parameters and budget; record physical calls and standalone composed usage separately",
+  "attribute_only_policy": "Explicit relation-free category count or real mask-area ranking; no fake landmark, no global pair solution; candidate attributes missing remain unknown",
+  "multi_target_policy": "Strict independent, explicit unordered union of different target-category groups; role-specific constraints/projection; no arbitrary nesting or cross-target relation grammar",
+  "answer_validation": "Native spatial_answers_v2 for supported kinds; typed witnesses/role/measurement checks for count, direction, distance; not an exhaustive semantic solver, never rank/repair/return a program-chosen answer",
+  "bbox_iou_threshold": 0.5,
+  "distance_absolute_tolerance_px": 1.0,
+  "evaluation": "Retain separate Center50 + latest Pilot27 scores, eligible draft coverage, and fixed predicted Graphs from Exp8 dataset",
+  "no_retries": true,
+  "unsupported_policy": "Explicit unsupported/deferred/missing evidence; no fabricated directed heading or global pair processing",
+  "validation_status": "Code construction only; no upstream collection, formal preflight, live inference, or experiment scoring performed for Exp9"
+}

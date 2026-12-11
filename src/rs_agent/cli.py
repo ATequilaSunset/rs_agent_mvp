@@ -157,8 +157,11 @@ def check_tools(config, args):
         statuses = []
         for name, sample in zip(capabilities, selected):
             arguments = {}
+            if name == "hbb_detect":
+                arguments = {"categories": capabilities[name]["supported_categories"]}
             if name == "segment_objects" and capabilities[name].get("backend") == "sam3":
-                hbb = registry.call("hbb_detect", sample["image"], {}, output / name / "hbb")
+                hbb = registry.call("hbb_detect", sample["image"],
+                                    {"categories": capabilities["segment_objects"]["supported_categories"]}, output / name / "hbb")
                 save_json(output / name / "hbb" / "observation.json", hbb)
                 categories = sorted({d["category"] for d in hbb["detections"]}
                                     & set(capabilities[name]["supported_categories"]))

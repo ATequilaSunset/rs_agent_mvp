@@ -94,27 +94,35 @@ def _parse_answer(parsed, known):
         elif answer["answer_type"] == "boolean" and value is not None and type(value) is not bool:
             raise ValueError("Boolean answer must be true, false or null")
         elif answer["answer_type"] == "number":
-            if answer["unit"] not in {"pixel^2", "fraction"} or answer["relation"] is not None:
-                raise ValueError("Numerical mask answers require pixel^2/fraction and relation null")
+            if answer["unit"] not in {"pixel^2", "fraction", "meter"} or answer["relation"] is not None:
+                raise ValueError("Numerical answers require pixel^2/fraction/meter and relation null")
             if value is not None:
                 if answer["unit"] == "pixel^2" and type(value) is not int:
                     raise ValueError("Pixel area answers must be integers or null")
                 if answer["unit"] == "fraction" and (not number(value) or not 0 <= value <= 1):
                     raise ValueError("Mask ratios must be fractions in [0,1]")
+                if answer["unit"] == "meter" and (not number(value) or value < 0):
+                    raise ValueError("Meter distances must be finite nonnegative numbers or null")
             calculation = answer["calculation"]
             if calculation is None:
                 if value is not None:
                     raise ValueError("A numerical answer requires calculation evidence")
             else:
-                if (not isinstance(calculation, dict) or set(calculation) != {"operation", "operand_ids"}
-                        or calculation["operation"] not in {"subtract", *MASK_OPERATIONS}):
-                    raise ValueError("Invalid mask calculation operation")
-                expected_unit = "fraction" if calculation["operation"] in {"iou", "coverage"} else "pixel^2"
+                required_calc = {"operation", "operand_ids"}
+                if (not isinstance(calculation, dict) or not required_calc <= set(calculation)
+                        or set(calculation) - (required_calc | {"gsd_m_per_pixel"})
+                        or calculation["operation"] not in {"subtract", "dist_center_px", *MASK_OPERATIONS}):
+                    raise ValueError("Invalid numerical calculation operation")
+                distance = calculation["operation"] == "dist_center_px"
+                if "gsd_m_per_pixel" in calculation and (not distance or not number(calculation["gsd_m_per_pixel"])
+                                                         or calculation["gsd_m_per_pixel"] <= 0):
+                    raise ValueError("gsd_m_per_pixel must be a positive finite scale for a distance calculation")
+                expected_unit = "meter" if distance else "fraction" if calculation["operation"] in {"iou", "coverage"} else "pixel^2"
                 if answer["unit"] != expected_unit:
                     raise ValueError("Calculation unit disagrees with operation")
                 operands = _ids(calculation["operand_ids"], known, "operand_ids")
                 if len(operands) != 2:
-                    raise ValueError("Mask calculation requires two different object IDs")
+                    raise ValueError("Numerical calculation requires two different object IDs")
         _ids(answer["reference_ids"], known, "reference_ids")
         relation = answer["relation"]
         if relation is not None and (not isinstance(relation, str) or not relation.strip()):
@@ -246,6 +254,40 @@ def _check_area_calculation(answer, evidence, graph):
         values.append(area)
     if answer["answer"] != values[0] - values[1]:
         raise EvidenceIssue("answer_conflict", "area_arithmetic_conflict", "模型给出的面积差与所引用面积的减法不一致，保留原始答案，不替换数值。")
+
+
+def _check_distance_calculation(answer, evidence, graph, query):
+    """Validate the selected pair and explicit query scale, without repairing output."""
+    operands = answer["calculation"]["operand_ids"]
+    edge = next((e for e in graph["V"] if e["relation"] == "dist_center_px"
+                 and [e["source"], e["target"]] == operands), None)
+    if edge is None or not any(e["kind"] == "edge" and e["relation"] == "dist_center_px"
+                              and [e["source"], e["target"]] == operands for e in evidence):
+        raise EvidenceIssue("needs_evidence", "center_distance_evidence_missing", "须引用所选两对象的实际 dist_center_px 像素距离边。")
+    # Match an explicit length-per-pixel quantity, never a bare GSD number or
+    # a reciprocal pixels-per-meter value. Multiple differing scales are ambiguous.
+    numeric = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?"
+    unit = r"(?:meters?|metres?|m|米)\s*(?:/|per|每)\s*(?:pixels?|px|像素)"
+    scales = [float(m.group(1)) for m in re.finditer(r"(?<![0-9A-Za-z_.])(" + numeric + r")\s*" + unit + r"(?![a-z])", query, re.I)]
+    if (not scales or any(not math.isfinite(s) or s <= 0 for s in scales)
+            or any(not math.isclose(s, scales[0], rel_tol=1e-12, abs_tol=0) for s in scales)):
+        raise EvidenceIssue("needs_evidence", "gsd_missing_or_ambiguous", "题目须明确给出唯一、正值的 GSD（米/像素）；不能猜测比例或将像素/米直接相乘。")
+    gsd = scales[0]
+    declared = answer["calculation"].get("gsd_m_per_pixel")
+    if declared is not None and not math.isclose(declared, gsd, rel_tol=1e-12, abs_tol=0):
+        raise EvidenceIssue("answer_conflict", "gsd_conflict", "模型声明的 GSD 与原问题不一致。")
+    if edge.get("unit") != "pixel":
+        raise EvidenceIssue("needs_evidence", "distance_unit_missing", "中心距离边必须以原图像素计量。")
+    expected = edge["value"] * gsd
+    whole = re.search(r"nearest\s+(?:whole(?:\s+number)?|integer)|round\w*[^.;。]{0,45}\binteger\b|四舍五入[^。；]{0,15}整数|保留整数", query, re.I)
+    if whole and answer["answer"] != round(answer["answer"]):
+        raise EvidenceIssue("answer_conflict", "distance_rounding_conflict", "题目要求最近整数，模型距离未按整数舍入。")
+    tolerance = .500000001 if whole else .005000001
+    if not math.isfinite(expected) or not math.isclose(answer["answer"], expected, rel_tol=0, abs_tol=tolerance):
+        raise EvidenceIssue("answer_conflict", "distance_arithmetic_conflict", "米制距离与所引用像素距离乘题目 GSD 不一致；保留模型原答案。")
+    return {"operation": "dist_center_px", "operand_ids": copy.deepcopy(operands),
+            "distance_px": edge["value"], "gsd_m_per_pixel": gsd, "gsd_source": "query",
+            "expected_distance_m": expected, "rounding_tolerance_m": tolerance}
 
 
 def _check_topology_claim(answer, evidence, graph):
@@ -387,7 +429,10 @@ def decode_spatial_response(response, prepared):
         if answer["answer_type"] == "objects" and not set(answer["answer"]) <= covered:
             raise EvidenceIssue("needs_evidence", "target_evidence_missing", "返回的目标缺少可核验的实体属性或关系证据。")
         if answer["answer_type"] == "number":
-            _check_area_calculation(answer, evidence, graph)
+            if answer["unit"] == "meter":
+                result["distance_conversion_audit"] = _check_distance_calculation(answer, evidence, graph, prepared["query"])
+            else:
+                _check_area_calculation(answer, evidence, graph)
             angles = []
         else:
             angles = _check_axis_claim(answer, evidence, graph)
@@ -404,6 +449,9 @@ def decode_spatial_response(response, prepared):
                           calculation=copy.deepcopy(answer["calculation"]), object_ids=copy.deepcopy(ids),
                           objects=[copy.deepcopy(nodes[i]) for i in ids], selection_completeness="not_applicable")
             result["checks"]["arithmetic_consistent"] = True
+            if answer["unit"] == "meter":
+                result["checks"]["gsd_matches_query"] = True
+                result["validation_scope"] += "_and_metric_center_distance"
         else:
             ids = list(dict.fromkeys([i for e in evidence for i in
                         ([e["object_id"]] if e["kind"] == "node" else [e["source"], e["target"]])]))

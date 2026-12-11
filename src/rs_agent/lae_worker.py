@@ -47,10 +47,25 @@ def initialize(request):
 
 
 def infer(inferencer, classes, request):
+    # The model stays resident; label IDs are local to each infer request.
+    import re
+    classes = request.get("classes")
+    if (not isinstance(classes, list) or not 1 <= len(classes) <= 64
+            or any(not isinstance(name, str) or not 1 <= len(name) <= 80
+                   or re.fullmatch(r"[A-Za-z][A-Za-z0-9 _'-]*", name) is None for name in classes)
+            or len(set(classes)) != len(classes)):
+        raise ValueError("infer requires explicit unique English classes for this request")
+    text = " . ".join(classes) + " ."
+    language = inferencer.model.language_model
+    tokens = language.tokenizer(text, truncation=False)["input_ids"]
+    if len(tokens) > language.max_tokens:
+        raise ValueError("Requested vocabulary exceeds the model text-token budget; use fewer categories")
+    inferencer.model.dataset_meta["classes"] = tuple(classes)
+    inferencer.visualizer.dataset_meta = {"classes": tuple(classes), "palette": "random"}
     from PIL import Image
     with Image.open(request["image"]) as image:
         width, height = image.size
-    result = inferencer(request["image"], texts=" . ".join(classes) + " .", custom_entities=True,
+    result = inferencer(request["image"], texts=text, custom_entities=True,
                         no_save_pred=True, no_save_vis=True, return_vis=False,
                         print_result=False, out_dir="")
     predictions = result["predictions"]

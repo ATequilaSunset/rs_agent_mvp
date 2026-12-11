@@ -1,0 +1,376 @@
+{
+  "sample_id": "dior-center-12758",
+  "route": "landmark",
+  "route_policy": "landmark",
+  "status": "completed",
+  "landmark_id": "o002",
+  "TEXT_star": {
+    "E": [
+      {
+        "id": "o001",
+        "category": "风力发电机",
+        "bbox": [
+          205.0,
+          207.0,
+          243.0,
+          252.0
+        ],
+        "center": [
+          224.0,
+          229.5
+        ]
+      },
+      {
+        "id": "o002",
+        "category": "风力发电机",
+        "bbox": [
+          24.0,
+          520.0,
+          74.0,
+          568.0
+        ],
+        "center": [
+          49.0,
+          544.0
+        ]
+      },
+      {
+        "id": "o003",
+        "category": "风力发电机",
+        "bbox": [
+          370.0,
+          604.0,
+          419.0,
+          649.0
+        ],
+        "center": [
+          394.5,
+          626.5
+        ]
+      },
+      {
+        "id": "o004",
+        "category": "风力发电机",
+        "bbox": [
+          481.0,
+          118.0,
+          531.0,
+          158.0
+        ],
+        "center": [
+          506.0,
+          138.0
+        ]
+      },
+      {
+        "id": "o005",
+        "category": "风力发电机",
+        "bbox": [
+          718.0,
+          135.0,
+          754.0,
+          187.0
+        ],
+        "center": [
+          736.0,
+          161.0
+        ]
+      }
+    ],
+    "V": [
+      [
+        "o001",
+        "right",
+        "o002"
+      ],
+      [
+        "o001",
+        "above",
+        "o002"
+      ],
+      [
+        "o001",
+        "dist_center_px",
+        "o002",
+        359.910058208992
+      ],
+      [
+        "o002",
+        "left",
+        "o001"
+      ],
+      [
+        "o002",
+        "below",
+        "o001"
+      ],
+      [
+        "o002",
+        "dist_center_px",
+        "o001",
+        359.910058208992
+      ],
+      [
+        "o002",
+        "left",
+        "o003"
+      ],
+      [
+        "o002",
+        "above",
+        "o003"
+      ],
+      [
+        "o002",
+        "dist_center_px",
+        "o003",
+        355.2133161918342
+      ],
+      [
+        "o002",
+        "left",
+        "o004"
+      ],
+      [
+        "o002",
+        "below",
+        "o004"
+      ],
+      [
+        "o002",
+        "dist_center_px",
+        "o004",
+        611.2977997670203
+      ],
+      [
+        "o002",
+        "left",
+        "o005"
+      ],
+      [
+        "o002",
+        "below",
+        "o005"
+      ],
+      [
+        "o002",
+        "dist_center_px",
+        "o005",
+        786.5481549148786
+      ],
+      [
+        "o003",
+        "right",
+        "o002"
+      ],
+      [
+        "o003",
+        "below",
+        "o002"
+      ],
+      [
+        "o003",
+        "dist_center_px",
+        "o002",
+        355.2133161918342
+      ],
+      [
+        "o004",
+        "right",
+        "o002"
+      ],
+      [
+        "o004",
+        "above",
+        "o002"
+      ],
+      [
+        "o004",
+        "dist_center_px",
+        "o002",
+        611.2977997670203
+      ],
+      [
+        "o005",
+        "right",
+        "o002"
+      ],
+      [
+        "o005",
+        "above",
+        "o002"
+      ],
+      [
+        "o005",
+        "dist_center_px",
+        "o002",
+        786.5481549148786
+      ]
+    ]
+  },
+  "target_ids": [
+    "o005",
+    "o004"
+  ],
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是遥感场景图的地标（参照物）定位助手。输入只有原始 query 和 TEXT.E；E 中每个对象包含真实 id、category、bbox=[xmin,ymin,xmax,ymax]，可能还有 center=[cx,cy]。当前任务只定位题目用来参照、进而筛选其他目标的那个固定对象，不回答原问题，不选择最终目标，不计算目标排序，也不假定存在任何 V 关系边。\n按题意区分地标与待找目标，即使两者类别相同也必须区分角色。图像左上角为原点，x 向右、y 向下；若没有 center，可以使用 bbox 中点。最上/下/左/右的参照物应在题目指定的参照类别内比较中心坐标，不能按 E 的顺序或 ID 判定；题目明确给出并列优先规则时遵守。没有极值描述时必须依据描述唯一定位。若无法仅凭 E 唯一定位、存在多个必要参照物、或需要 V 才能定位，就返回 ambiguous，不猜测。若题目没有固定地标（例如全图中相距最远的两个目标、任意两对象间的比较或全局排序），返回 no_landmark，而不是自行选取某个对象作为地标。\n只输出一个严格 JSON 对象，字段必须恰好为 status 和 landmark_ids：\n唯一明确的地标：{\"status\":\"found\",\"landmark_ids\":[\"实际对象ID\"]}\n没有固定地标：{\"status\":\"no_landmark\",\"landmark_ids\":[]}\n参照不唯一、无法确定或多个必要参照：{\"status\":\"ambiguous\",\"landmark_ids\":[]}\nID 必须来自当前 E，不可编造；不要输出 Markdown 或解释。"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到最左侧那台风力发电机上方最远的两台风力发电机。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"风力发电机\",\"bbox\":[205.0,207.0,243.0,252.0],\"center\":[224.0,229.5]},{\"id\":\"o002\",\"category\":\"风力发电机\",\"bbox\":[24.0,520.0,74.0,568.0],\"center\":[49.0,544.0]},{\"id\":\"o003\",\"category\":\"风力发电机\",\"bbox\":[370.0,604.0,419.0,649.0],\"center\":[394.5,626.5]},{\"id\":\"o004\",\"category\":\"风力发电机\",\"bbox\":[481.0,118.0,531.0,158.0],\"center\":[506.0,138.0]},{\"id\":\"o005\",\"category\":\"风力发电机\",\"bbox\":[718.0,135.0,754.0,187.0],\"center\":[736.0,161.0]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 664,
+      "response": {
+        "id": "chatcmpl-8bbf8f5e95ed4f5d8613c62d33a61b29",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"status\":\"found\",\"landmark_ids\":[\"o002\"]}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要分析用户的问题，确定地标的位置。用户的问题是“找到最左侧那台风力发电机上方最远的两台风力发电机。”首先，要明确地标是“最左侧的风力发电机”，而目标是要在它的上方找到最远的两个。\n\n首先，查看所有风力发电机的center坐标中的x值，找出最左侧的。E中的对象有o001到o005，它们的center分别是224.0, 49.0, 394.5, 506.0, 736.0。最左侧的是o002，x=49.0。所以地标应该是o002。\n\n接下来，需要确定“上方最远的两台”。这里的“上方”应该是指y轴坐标较小的位置，因为图像坐标系中y是向下的。所以要找的是在o002上方（即y坐标小于544.0）的风力发电机，并且距离最远的两个。但原问题中的地标是作为参照物，而题目要求的是定位用于参照的固定对象，不涉及后续的目标选择或计算。因此，这里地标就是最左侧的那台，即o002，不需要考虑后续的两台。因此，正确的地标是o002，所以返回found，landmark_ids为[\"o002\"]。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796129342,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 315,
+          "prompt_tokens": 664,
+          "total_tokens": 979,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 13.463,
+      "parsed": {
+        "status": "found",
+        "landmark_ids": [
+          "o002"
+        ]
+      }
+    },
+    {
+      "stage": "answer",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你根据自然语言 query 和 TEXT 中的对象及关系回答问题。TEXT.E 是对象列表，含 id、category、原图像素 bbox=[xmin,ymin,xmax,ymax] 和 center=[cx,cy]；TEXT.V 每项为 [主体ID,关系,参照ID] 或 [主体ID,dist_center_px,参照ID,像素距离]。\n图像左上角为原点，x 向右、y 向下。中心为 cx=(xmin+xmax)/2、cy=(ymin+ymax)/2。左侧要求主体 cx<参照 cx，右侧要求 cx>参照 cx，上方要求 cy<参照 cy，下方要求 cy>参照 cy；左上/右上/左下/右下同时满足对应的两个中心不等式。单轴方位不限制另一轴，且不要求对象框整体越过参照框边界。\n“最上方/最下方/最左侧/最右侧”的参照物按该类对象的中心 y 最小/最大、中心 x 最小/最大确定。候选为问题指定类别的全部已标注对象，排除参照物自身。距离统一为两个中心点的欧氏距离，即 dist_center_px。\n先按方位筛选，再按问题要求选择最近或最远的 k 个；最近按距离升序输出，最远按距离降序输出。“所有”返回全部满足方位的对象，按 E 中的顺序输出。必要证据缺失或参照不能唯一确定时，输出 {\"target_ids\":null}。\n最终只输出严格 JSON：{\"target_ids\":[\"o001\",\"o002\"]}。ID 必须来自当前 TEXT，不附加解释。\n\n本次输入为地标关联子图 TEXT*。第一步仅依据 query 和 E 定位的地标 ID 为 \"o002\"。E 完整保留；V 只保留与该地标相接的原始关系（两个方向），非地标对象之间的边被省略，不能把省略的关系断言为不存在。核验地标是否符合原问题；如不符合或证据不足，返回原协议的 null。仍由你根据原 query 和保留的证据选择答案，遵守原输出 JSON 格式。"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到最左侧那台风力发电机上方最远的两台风力发电机。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"风力发电机\",\"bbox\":[205.0,207.0,243.0,252.0],\"center\":[224.0,229.5]},{\"id\":\"o002\",\"category\":\"风力发电机\",\"bbox\":[24.0,520.0,74.0,568.0],\"center\":[49.0,544.0]},{\"id\":\"o003\",\"category\":\"风力发电机\",\"bbox\":[370.0,604.0,419.0,649.0],\"center\":[394.5,626.5]},{\"id\":\"o004\",\"category\":\"风力发电机\",\"bbox\":[481.0,118.0,531.0,158.0],\"center\":[506.0,138.0]},{\"id\":\"o005\",\"category\":\"风力发电机\",\"bbox\":[718.0,135.0,754.0,187.0],\"center\":[736.0,161.0]}],\"V\":[[\"o001\",\"right\",\"o002\"],[\"o001\",\"above\",\"o002\"],[\"o001\",\"dist_center_px\",\"o002\",359.910058208992],[\"o002\",\"left\",\"o001\"],[\"o002\",\"below\",\"o001\"],[\"o002\",\"dist_center_px\",\"o001\",359.910058208992],[\"o002\",\"left\",\"o003\"],[\"o002\",\"above\",\"o003\"],[\"o002\",\"dist_center_px\",\"o003\",355.2133161918342],[\"o002\",\"left\",\"o004\"],[\"o002\",\"below\",\"o004\"],[\"o002\",\"dist_center_px\",\"o004\",611.2977997670203],[\"o002\",\"left\",\"o005\"],[\"o002\",\"below\",\"o005\"],[\"o002\",\"dist_center_px\",\"o005\",786.5481549148786],[\"o003\",\"right\",\"o002\"],[\"o003\",\"below\",\"o002\"],[\"o003\",\"dist_center_px\",\"o002\",355.2133161918342],[\"o004\",\"right\",\"o002\"],[\"o004\",\"above\",\"o002\"],[\"o004\",\"dist_center_px\",\"o002\",611.2977997670203],[\"o005\",\"right\",\"o002\"],[\"o005\",\"above\",\"o002\"],[\"o005\",\"dist_center_px\",\"o002\",786.5481549148786]]}}"
+        }
+      ],
+      "max_tokens": 4096,
+      "prompt_tokens": 1224,
+      "response": {
+        "id": "chatcmpl-4b75f6150e7049b18734bb4f126f95b5",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"target_ids\":[\"o005\",\"o004\"]}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要解决用户的问题：“找到最左侧那台风力发电机上方最远的两台风力发电机。” 首先，我需要仔细分析提供的TEXT数据，包括E和V中的信息。\n\n首先，确定最左侧的风力发电机。根据E中的对象，每个风力发电机的center的x坐标（cx）决定了它们的左右位置。最左侧的应该是在所有风力发电机中cx最小的那个。查看各个对象的center：\n\n- o001: [224.0, 229.5]\n- o002: [49.0, 544.0]\n- o003: [394.5, 626.5]\n- o004: [506.0, 138.0]\n- o005: [736.0, 161.0]\n\n显然，o002的cx是49.0，是最小的，因此最左侧的风力发电机是o002。这一步确认正确，因为用户的问题中提到的“最左侧那台”应该对应o002。\n\n接下来，需要找到位于o002上方的风力发电机，并且这些发电机中距离o002最远的两个。根据V中的关系，查看与o002相连的“above”或“below”关系。在V中，o002的“below”关系对应的是其他对象在其下方，而“above”则是在其上方。例如，检查V中的条目：\n\n- [\"o002\",\"below\",\"o001\"] 表示o001在o002的上方（因为o002在下方，所以o001在上方）。\n- [\"o002\",\"above\",\"o003\"] 表示o002在o003的上方，所以o003在下方，不是上方。\n- [\"o002\",\"below\",\"o004\"] 表示o004在上方。\n- [\"o002\",\"below\",\"o005\"] 表示o005在上方。\n\n因此，位于o002上方的对象有o001、o004、o005。接下来需要计算这些对象与o002的中心距离，找出最远的两个。\n\n查看V中的距离数据：\n\n- o002与o001的距离是359.91\n- o002与o004的距离是611.2978\n- o002与o005的距离是786.5482\n\n按距离从大到小排序，最远的两个是o005（786.5482）和o004（611.2978）。因此，答案应该是这两个对象。但需要确认这些对象是否确实在o002的上方。\n\n根据V中的关系，o002与o004的关系是[\"o002\",\"below\",\"o004\"]，即o004在上方；同理，o005的关系是[\"o002\",\"below\",\"o005\"]，所以o005也在上方。而o001的关系是[\"o002\",\"below\",\"o001\"]，同样在上方。因此，这三个对象都在o002的上方。\n\n所以，取最远的两个，即o005和o004。但用户的问题要求的是“上方最远的两台”，所以正确的顺序应该是o005和o004。因此，最终答案应该是这两个对象的ID。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796129355,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 830,
+          "prompt_tokens": 1224,
+          "total_tokens": 2054,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 35.611,
+      "parsed": {
+        "target_ids": [
+          "o005",
+          "o004"
+        ]
+      }
+    }
+  ],
+  "metrics": {
+    "original_nodes": 5,
+    "original_edges": 60,
+    "selected_edges": 24,
+    "original_prompt_tokens": 1793,
+    "edge_reduction_fraction": 0.6,
+    "total_prompt_tokens": 1888,
+    "total_completion_tokens": 1145,
+    "llm_calls": 2,
+    "route_reasons": [
+      "forced_landmark"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-01T12:49:02.328008+00:00",
+      "elapsed_seconds": 13.462,
+      "finished_at_utc": "2026-12-01T12:49:15.790432+00:00",
+      "usage": {
+        "completion_tokens": 315,
+        "prompt_tokens": 664,
+        "total_tokens": 979,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "stage": "answer",
+      "status": "completed",
+      "started_at_utc": "2026-12-01T12:49:15.794591+00:00",
+      "elapsed_seconds": 35.61,
+      "finished_at_utc": "2026-12-01T12:49:51.404993+00:00",
+      "usage": {
+        "completion_tokens": 830,
+        "prompt_tokens": 1224,
+        "total_tokens": 2054,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}

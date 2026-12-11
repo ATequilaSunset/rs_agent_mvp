@@ -9,6 +9,7 @@ import time
 from .geometry import build_edges, fuse_observations
 from .graph_io import make_record, validate_record
 from .trace import save_json
+from .lae_dino import HBB_PLANNER_CONTRACT, hbb_parameters, hbb_vocabulary
 
 
 # Text-only extraction controls conservative scope validation, never object facts.
@@ -121,10 +122,12 @@ def run_sample(sample, planner, registry, capabilities, config, run_dir, system_
                           f"本轮最多调用 {config.get('max_tool_calls', 5)} 次工具；HBB 和 Segment 各计一次，取得所需测量后 finish，缺失证据交给下游报告。")
     expected_categories = question_categories(sample["question"])
     supported_all = set().union(*(set(c["supported_categories"]) for c in capabilities.values()))
+    if capabilities.get("hbb_detect", {}).get("open_vocabulary"):
+        supported_all.update(expected_categories)
     required_supported = set(expected_categories) & supported_all
     planner_capability_keys = ("supported_categories", "task", "backend", "vocabulary_mode", "vocabulary_version",
                                "parameters", "fixed_parameters", "allowed_arguments", "parameter_constraints", "resize_policy", "coverage_note",
-                               "requires_tools", "required_arguments", "box_prompt_binding")
+                               "requires_tools", "required_arguments", "box_prompt_binding", "open_vocabulary")
     compact_capabilities = {name: {key: cap[key] for key in planner_capability_keys if key in cap}
                             for name, cap in capabilities.items()}
     initial = {**sample, "question_categories_from_text": expected_categories}
@@ -133,7 +136,8 @@ def run_sample(sample, planner, registry, capabilities, config, run_dir, system_
         {"role": "user", "content": json.dumps(initial, ensure_ascii=False)},
     ]
     trace = {"sample_id": sample_id, "input": sample, "rounds": [], "observations": [],
-             "finished": False, "execution_status": "failed", "limitations": []}
+             "finished": False, "execution_status": "failed", "limitations": [],
+             "hbb_planner_contract": HBB_PLANNER_CONTRACT}
     observations = []
     hbb_observation = hbb_reference = None
     called = []
@@ -162,8 +166,10 @@ def run_sample(sample, planner, registry, capabilities, config, run_dir, system_
                         if not observations:
                             raise ValueError("At least one successful real tool call is required before finish")
                         covered = set()
-                        for observation in observations:
-                            if observation.get("backend") == "sam3":
+                        for observation in latest_observations(observations):
+                            if observation["tool"] == "hbb_detect":
+                                covered.update(hbb_vocabulary(observation["parameters"]["categories"])["category_mapping"].values())
+                            elif observation.get("backend") == "sam3":
                                 covered.update(observation["parameters"]["categories"])
                             else:
                                 covered.update(capabilities[observation["tool"]]["supported_categories"])
@@ -205,6 +211,7 @@ def run_sample(sample, planner, registry, capabilities, config, run_dir, system_
                     resolved_arguments = arguments
                     if action["name"] == "hbb_detect":
                         hbb_observation = hbb_reference = None
+                        resolved_arguments = hbb_parameters(arguments)
                     if action["name"] == "segment_objects":
                         from .sam3_backend import (SAM3_PLANNER_CONTRACT, latest_hbb_observation,
                                                    resolve_planner_sam3_arguments)

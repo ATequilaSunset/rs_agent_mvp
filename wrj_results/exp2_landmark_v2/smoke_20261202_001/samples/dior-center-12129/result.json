@@ -1,0 +1,337 @@
+{
+  "sample_id": "dior-center-12129",
+  "route": "landmark",
+  "route_policy": "landmark",
+  "prompt_version": "v2",
+  "status": "completed",
+  "landmark_id": "o004",
+  "TEXT_star": {
+    "E": [
+      {
+        "id": "o001",
+        "category": "船",
+        "bbox": [
+          55.0,
+          189.0,
+          186.0,
+          462.0
+        ],
+        "center": [
+          120.5,
+          325.5
+        ]
+      },
+      {
+        "id": "o002",
+        "category": "船",
+        "bbox": [
+          188.0,
+          258.0,
+          348.0,
+          620.0
+        ],
+        "center": [
+          268.0,
+          439.0
+        ]
+      },
+      {
+        "id": "o003",
+        "category": "船",
+        "bbox": [
+          433.0,
+          396.0,
+          752.0,
+          498.0
+        ],
+        "center": [
+          592.5,
+          447.0
+        ]
+      },
+      {
+        "id": "o004",
+        "category": "船",
+        "bbox": [
+          385.0,
+          469.0,
+          653.0,
+          556.0
+        ],
+        "center": [
+          519.0,
+          512.5
+        ]
+      }
+    ],
+    "V": [
+      [
+        "o001",
+        "left",
+        "o004"
+      ],
+      [
+        "o001",
+        "above",
+        "o004"
+      ],
+      [
+        "o001",
+        "dist_center_px",
+        "o004",
+        440.19455925760826
+      ],
+      [
+        "o002",
+        "left",
+        "o004"
+      ],
+      [
+        "o002",
+        "above",
+        "o004"
+      ],
+      [
+        "o002",
+        "dist_center_px",
+        "o004",
+        261.54014988142836
+      ],
+      [
+        "o003",
+        "right",
+        "o004"
+      ],
+      [
+        "o003",
+        "above",
+        "o004"
+      ],
+      [
+        "o003",
+        "dist_center_px",
+        "o004",
+        98.45049517397055
+      ],
+      [
+        "o004",
+        "right",
+        "o001"
+      ],
+      [
+        "o004",
+        "below",
+        "o001"
+      ],
+      [
+        "o004",
+        "dist_center_px",
+        "o001",
+        440.19455925760826
+      ],
+      [
+        "o004",
+        "right",
+        "o002"
+      ],
+      [
+        "o004",
+        "below",
+        "o002"
+      ],
+      [
+        "o004",
+        "dist_center_px",
+        "o002",
+        261.54014988142836
+      ],
+      [
+        "o004",
+        "left",
+        "o003"
+      ],
+      [
+        "o004",
+        "below",
+        "o003"
+      ],
+      [
+        "o004",
+        "dist_center_px",
+        "o003",
+        98.45049517397055
+      ]
+    ]
+  },
+  "target_ids": [
+    "o001"
+  ],
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到最下方那艘船左侧最远的一艘船。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"船\",\"bbox\":[55.0,189.0,186.0,462.0],\"center\":[120.5,325.5]},{\"id\":\"o002\",\"category\":\"船\",\"bbox\":[188.0,258.0,348.0,620.0],\"center\":[268.0,439.0]},{\"id\":\"o003\",\"category\":\"船\",\"bbox\":[433.0,396.0,752.0,498.0],\"center\":[592.5,447.0]},{\"id\":\"o004\",\"category\":\"船\",\"bbox\":[385.0,469.0,653.0,556.0],\"center\":[519.0,512.5]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 602,
+      "response": {
+        "id": "chatcmpl-dc6c6aacaaf94c70aaad38d3ec9c5bbd",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"status\":\"found\",\"landmark_category\":\"船\",\"landmark_condition\":\"bottommost\",\"landmark_id\":\"o004\"}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要分析用户的问题和提供的数据。用户的问题是要找到“最下方那艘船左侧最远的一艘船”。首先，我需要确定参照物和待找目标。参照物是“最下方的船”，而待找目标是“在参照物左侧最远的船”。\n\n根据TEXT.E中的数据，所有对象都是“船”类别。首先，我需要找到最下方的船。最下方的船应该是在y轴坐标最大的那个。查看各个船的center点：\n\n- o001: (120.5, 325.5)\n- o002: (268.0, 439.0)\n- o003: (592.5, 447.0)\n- o004: (519.0, 512.5)\n\n其中o004的cy是512.5，最大，所以最下方的船是o004。接下来，需要找这艘船左侧最远的船。左侧最远意味着cx最小，且在o004的左侧（cx小于o004的cx，即519.0）。\n\n剩下的船中，o001的cx是120.5，o002是268.0，o003是592.5。但o003的cx是592.5，比519大，所以在右侧，排除。剩下的o001和o002都在左侧。其中o001的cx更小，是120.5，所以左侧最远的是o001。因此，参照物是o004（最下方的船），待找目标是o001。但根据规则，我只需要定位参照物，也就是最下方的船o004。因此，返回status为found，landmark_category为“船”，condition为bottommost，id为o004。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796179998,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 466,
+          "prompt_tokens": 602,
+          "total_tokens": 1068,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 19.014,
+      "parsed": {
+        "status": "found",
+        "landmark_category": "船",
+        "landmark_condition": "bottommost",
+        "landmark_id": "o004"
+      }
+    },
+    {
+      "stage": "answer",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你根据自然语言 query 和 TEXT 中的对象及关系回答问题。TEXT.E 是对象列表，含 id、category、原图像素 bbox=[xmin,ymin,xmax,ymax] 和 center=[cx,cy]；TEXT.V 每项为 [主体ID,关系,参照ID] 或 [主体ID,dist_center_px,参照ID,像素距离]。\n图像左上角为原点，x 向右、y 向下。中心为 cx=(xmin+xmax)/2、cy=(ymin+ymax)/2。左侧要求主体 cx<参照 cx，右侧要求 cx>参照 cx，上方要求 cy<参照 cy，下方要求 cy>参照 cy；左上/右上/左下/右下同时满足对应的两个中心不等式。单轴方位不限制另一轴，且不要求对象框整体越过参照框边界。\n“最上方/最下方/最左侧/最右侧”的参照物按该类对象的中心 y 最小/最大、中心 x 最小/最大确定。候选为问题指定类别的全部已标注对象，排除参照物自身。距离统一为两个中心点的欧氏距离，即 dist_center_px。\n先按方位筛选，再按问题要求选择最近或最远的 k 个；最近按距离升序输出，最远按距离降序输出。“所有”返回全部满足方位的对象，按 E 中的顺序输出。必要证据缺失或参照不能唯一确定时，输出 {\"target_ids\":null}。\n最终只输出严格 JSON：{\"target_ids\":[\"o001\",\"o002\"]}。ID 必须来自当前 TEXT，不附加解释。\n\n补充推理步骤（遵守原任务定义与输出协议）：\n1. 类别：区分参照物和待找目标，从完整 E 按 query 的类别列出候选，排除参照自身。参照若含最上/最下/最左/最右，在参照类别内分别取中心 cy 最小/最大、cx 最小/最大；不要按 ID 或列表顺序选取。\n2. 方位：以目标为主体、地标为参照，正确读取 V 的 [主体ID,关系,参照ID]，不要把反向边当成正向边。左/右比较主体中心 x 小于/大于参照中心 x，上/下比较主体中心 y 小于/大于参照中心 y；组合方向需同时满足，单轴方向不限制另一轴。没有 center 可用 bbox 中点。\n3. 距离：先筛选符合方位条件的候选，再按 query 需要的距离关系排序（最近升序、最远降序，选择指定的 k 个）；“所有”不做距离筛选，按 E 顺序保留全部符合条件者。\n4. 返回：仅输出原协议的严格 JSON；必要证据不足或参照无法唯一确定时返回原协议的 null。\n\n本次输入为地标关联子图 TEXT*。第一步仅依据 query 和 E 定位的地标 ID 为 \"o004\"。E 完整保留；V 只保留与该地标相接的原始关系（两个方向），非地标对象之间的边被省略，不能把省略的关系断言为不存在。核验地标是否符合原问题；如不符合或证据不足，返回原协议的 null。仍由你根据原 query 和保留的证据选择答案，遵守原输出 JSON 格式。"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到最下方那艘船左侧最远的一艘船。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"船\",\"bbox\":[55.0,189.0,186.0,462.0],\"center\":[120.5,325.5]},{\"id\":\"o002\",\"category\":\"船\",\"bbox\":[188.0,258.0,348.0,620.0],\"center\":[268.0,439.0]},{\"id\":\"o003\",\"category\":\"船\",\"bbox\":[433.0,396.0,752.0,498.0],\"center\":[592.5,447.0]},{\"id\":\"o004\",\"category\":\"船\",\"bbox\":[385.0,469.0,653.0,556.0],\"center\":[519.0,512.5]}],\"V\":[[\"o001\",\"left\",\"o004\"],[\"o001\",\"above\",\"o004\"],[\"o001\",\"dist_center_px\",\"o004\",440.19455925760826],[\"o002\",\"left\",\"o004\"],[\"o002\",\"above\",\"o004\"],[\"o002\",\"dist_center_px\",\"o004\",261.54014988142836],[\"o003\",\"right\",\"o004\"],[\"o003\",\"above\",\"o004\"],[\"o003\",\"dist_center_px\",\"o004\",98.45049517397055],[\"o004\",\"right\",\"o001\"],[\"o004\",\"below\",\"o001\"],[\"o004\",\"dist_center_px\",\"o001\",440.19455925760826],[\"o004\",\"right\",\"o002\"],[\"o004\",\"below\",\"o002\"],[\"o004\",\"dist_center_px\",\"o002\",261.54014988142836],[\"o004\",\"left\",\"o003\"],[\"o004\",\"below\",\"o003\"],[\"o004\",\"dist_center_px\",\"o003\",98.45049517397055]]}}"
+        }
+      ],
+      "max_tokens": 4096,
+      "prompt_tokens": 1315,
+      "response": {
+        "id": "chatcmpl-016c80f40cb54f738477b6024007a9e9",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"target_ids\":[\"o001\"]}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要解决用户的问题：“找到最下方那艘船左侧最远的一艘船。”首先，我需要仔细分析提供的TEXT数据，包括对象列表E和关系列表V。\n\n首先，确定“最下方那艘船”。根据规则，最下方的船应该是在所有船中中心点y坐标最大的。查看E中的各个船：\n- o001的center是(120.5, 325.5)\n- o002的center是(268.0, 439.0)\n- o003的center是(592.5, 447.0)\n- o004的center是(519.0, 512.5)\n\n显然，o004的y坐标512.5是最大的，所以最下方的船是o004。\n\n接下来，需要找到位于o004左侧且距离最远的船。左侧意味着目标船的中心x坐标要小于o004的x坐标519.0。查看V中与o004相关的关系，特别是左侧的船。在V中，有[\"o001\",\"left\",\"o004\"]和[\"o002\",\"left\",\"o004\"]，而o003在右侧，所以排除。\n\n现在，候选船是o001和o002。需要计算它们与o004的中心距离。根据V中的数据：\n- o001与o004的距离是440.19像素\n- o002与o004的距离是261.54像素\n\n因此，最远的是o001，距离更远。所以答案应该是o001。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796180017,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 398,
+          "prompt_tokens": 1315,
+          "total_tokens": 1713,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 16.738,
+      "parsed": {
+        "target_ids": [
+          "o001"
+        ]
+      }
+    }
+  ],
+  "metrics": {
+    "original_nodes": 4,
+    "original_edges": 36,
+    "selected_edges": 18,
+    "original_prompt_tokens": 1548,
+    "edge_reduction_fraction": 0.5,
+    "total_prompt_tokens": 1917,
+    "total_completion_tokens": 864,
+    "llm_calls": 2,
+    "route_reasons": [
+      "forced_landmark"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-02T02:53:18.230428+00:00",
+      "prompt_version": "v2",
+      "request_sha256": "7e83f350db5b31b65d69859c87d4a4a81761ee4e7df1355819d2510af243b41f",
+      "messages_sha256": "e6447646d23c2250ad60bcbb325afcf11af115d6ef507d0e1d0e72d183299022",
+      "system_prompt_sha256": "cc6e109044339c12c41e0658de4cf66bac82fd9072aa23b73f1cae7ef3718f42",
+      "elapsed_seconds": 19.014,
+      "finished_at_utc": "2026-12-02T02:53:37.244158+00:00",
+      "usage": {
+        "completion_tokens": 466,
+        "prompt_tokens": 602,
+        "total_tokens": 1068,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "stage": "answer",
+      "status": "completed",
+      "started_at_utc": "2026-12-02T02:53:37.248794+00:00",
+      "prompt_version": "v2",
+      "request_sha256": "aef1c0ed3b8208b6c849c8fd874fef89c338d00f15c6e9c295b5dc24d445a2ac",
+      "messages_sha256": "85beb464538ddf53c6b2ba7a9d84519091d68cf32559cccceb25cb2b594c8372",
+      "system_prompt_sha256": "84dd5dc7d7c867d2cea1b62051a14f1df2701dd55f76fc8bd90957e7e1e3e197",
+      "elapsed_seconds": 16.737,
+      "finished_at_utc": "2026-12-02T02:53:53.986142+00:00",
+      "usage": {
+        "completion_tokens": 398,
+        "prompt_tokens": 1315,
+        "total_tokens": 1713,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}

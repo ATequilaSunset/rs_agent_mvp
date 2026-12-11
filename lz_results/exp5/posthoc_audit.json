@@ -1,0 +1,60 @@
+{
+  "thinkgeo-Q0087": {
+    "verdict": "未作答：上下文超限",
+    "benchmark_outcome": "unanswered",
+    "finding": "两座储罐均被实际检测到；完整图保留其他车辆等观测，49,390 输入 tokens 加 4,096 输出预算超过 40,960，预检阻断下游调用。",
+    "model_answer_generated": false,
+    "input_tokens": 49390,
+    "input_plus_output_budget": 53486,
+    "max_model_len": 40960,
+    "posthoc_diagnostic_only": {
+      "tank_ids": [
+        "o001",
+        "o002"
+      ],
+      "distance_px": 181.16686399595815,
+      "gsd_m_per_px": 0.6,
+      "distance_m": 108.70011839757488,
+      "benchmark_distance_m": 108.0,
+      "inside_benchmark_tolerance": true
+    },
+    "diagnostic_is_model_answer": false,
+    "additional_contract_gap": "当前主下游数值类型只校验掩码面积/交集/IoU/覆盖率；米制距离及 GSD 换算没有已实现的答案校验分支。本次在上下文预检已阻断，尚未实际触发该分支。"
+  },
+  "thinkgeo-Q0306": {
+    "verdict": "作答错误：长轴平行被当成机头同向",
+    "benchmark_outcome": "incorrect",
+    "accepted_model_answer": true,
+    "benchmark_answer": false,
+    "program_status": "answered",
+    "finding": "模型使用 o001、o004 的无向 OBB 长轴，夹角 2.358976° 小于 10°，得出 parallel=true。该事实与图一致，但无向轴无法区分相反机头朝向；benchmark 参考为两架飞机方向不同。",
+    "semantic_mismatch": "当前系统将 same direction 映射为无向长轴平行；benchmark 使用有向机头朝向。",
+    "axis_angle_difference_deg": 2.3589761456082385,
+    "association_issue": "原图有两架飞机，跨工具融合后保留了 4 个飞机节点；o001/o002 与 o003/o004 分别是空间上重叠的候选，HBB/OBB 框 IoU 未达关联阈值。未在推理后手工合并或改答案。",
+    "graph_consistency_is_benchmark_correctness": false
+  },
+  "thinkgeo-Q0345": {
+    "verdict": "未作答：缺少机身颜色证据",
+    "benchmark_outcome": "unanswered",
+    "finding": "HBB 实际检测到 7 架飞机；模型正确指出图中没有机身颜色属性，返回 answer=null。基准蓝色飞机已被检测到，但下游不能从仅含类别与几何的图中确认其颜色。",
+    "raw_model_answer": null,
+    "program_status": "needs_evidence",
+    "posthoc_detection_match_only": {
+      "benchmark_bbox": [
+        575.0,
+        114.0,
+        635.0,
+        162.0
+      ],
+      "matched_observed_id": "o006",
+      "observed_bbox": [
+        576.4967651367188,
+        114.46368408203125,
+        636.5137939453125,
+        162.3484344482422
+      ],
+      "bbox_iou": 0.9354684894771704
+    },
+    "diagnostic_is_model_answer": false
+  }
+}

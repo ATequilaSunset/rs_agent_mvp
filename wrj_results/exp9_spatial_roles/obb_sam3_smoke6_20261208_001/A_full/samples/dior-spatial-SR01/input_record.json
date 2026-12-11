@@ -1,0 +1,249 @@
+{
+  "query": {
+    "sample_id": "dior-spatial-SR01",
+    "task_id": "SR01",
+    "image_id": "03308",
+    "query": "图中位于下方的那个储罐的面积比上方那个储罐的面积大多少平方像素？",
+    "answer_kind": "area_difference_px2",
+    "requires_masks": true,
+    "source_dataset": "pilot27"
+  },
+  "TEXT": {
+    "schema_version": "spatial_v2",
+    "E": [
+      {
+        "id": "o001",
+        "category": "storagetank",
+        "bbox": [
+          232,
+          192,
+          312,
+          273
+        ],
+        "center": [
+          272.0,
+          232.5
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "area_px2": 5038,
+          "area_unit": "pixel^2",
+          "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/03308/artifacts/segment_objects/masks/category_00_instance_0000.npz",
+          "mask_sha256": "2696b7e90d620a58fce9ec3e6fb8ad5790a74d70e1ec3010cf10814304b37de0",
+          "confidence": 0.9776315093040466
+        },
+        "provenance": {
+          "tool": "segment_objects",
+          "source_id": "segment_objects:0:0",
+          "measurements": [
+            {
+              "tool": "hbb_detect",
+              "source_id": "hbb_detect:0",
+              "bbox": [
+                232.85777282714844,
+                192.66969299316406,
+                311.2228698730469,
+                271.7254943847656
+              ],
+              "confidence": 0.5116316080093384
+            },
+            {
+              "tool": "segment_objects",
+              "source_id": "segment_objects:0:0",
+              "bbox": [
+                232,
+                192,
+                312,
+                273
+              ],
+              "confidence": 0.9776315093040466
+            }
+          ]
+        }
+      },
+      {
+        "id": "o002",
+        "category": "storagetank",
+        "bbox": [
+          354,
+          626,
+          500,
+          774
+        ],
+        "center": [
+          427.0,
+          700.0
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "area_px2": 16944,
+          "area_unit": "pixel^2",
+          "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/03308/artifacts/segment_objects/masks/category_00_instance_0001.npz",
+          "mask_sha256": "d776b9d2fac1050d59ab2319d01983135d48995e1e75cf7370706190aa31f16b",
+          "confidence": 0.9864374399185181
+        },
+        "provenance": {
+          "tool": "segment_objects",
+          "source_id": "segment_objects:0:1",
+          "measurements": [
+            {
+              "tool": "hbb_detect",
+              "source_id": "hbb_detect:1",
+              "bbox": [
+                353.4087219238281,
+                626.9530029296875,
+                499.7479553222656,
+                772.7066040039062
+              ],
+              "confidence": 0.47224587202072144
+            },
+            {
+              "tool": "segment_objects",
+              "source_id": "segment_objects:0:1",
+              "bbox": [
+                354,
+                626,
+                500,
+                774
+              ],
+              "confidence": 0.9864374399185181
+            }
+          ]
+        }
+      }
+    ],
+    "V": [
+      {
+        "source": "o001",
+        "relation": "left",
+        "target": "o002"
+      },
+      {
+        "source": "o001",
+        "relation": "above",
+        "target": "o002"
+      },
+      {
+        "source": "o001",
+        "relation": "dist_center_px",
+        "target": "o002",
+        "value": 492.52538,
+        "unit": "pixel"
+      },
+      {
+        "source": "o001",
+        "relation": "dist_box_px",
+        "target": "o002",
+        "value": 401.953045,
+        "unit": "pixel"
+      },
+      {
+        "source": "o002",
+        "relation": "right",
+        "target": "o001"
+      },
+      {
+        "source": "o002",
+        "relation": "below",
+        "target": "o001"
+      },
+      {
+        "source": "o002",
+        "relation": "dist_center_px",
+        "target": "o001",
+        "value": 492.52538,
+        "unit": "pixel"
+      },
+      {
+        "source": "o002",
+        "relation": "dist_box_px",
+        "target": "o001",
+        "value": 442.21488,
+        "unit": "pixel"
+      },
+      {
+        "source": "o002",
+        "relation": "area_greater_than",
+        "target": "o001"
+      },
+      {
+        "source": "o001",
+        "relation": "area_less_than",
+        "target": "o002"
+      },
+      {
+        "source": "o001",
+        "relation": "intersection_area_px2",
+        "target": "o002",
+        "value": 0,
+        "unit": "pixel^2",
+        "symmetric": true
+      },
+      {
+        "source": "o001",
+        "relation": "mask_iou",
+        "target": "o002",
+        "value": 0.0,
+        "unit": "fraction",
+        "symmetric": true
+      },
+      {
+        "source": "o001",
+        "relation": "mask_coverage_fraction",
+        "target": "o002",
+        "value": 0.0,
+        "unit": "fraction"
+      },
+      {
+        "source": "o002",
+        "relation": "mask_coverage_fraction",
+        "target": "o001",
+        "value": 0.0,
+        "unit": "fraction"
+      },
+      {
+        "source": "o001",
+        "relation": "mask_disjoint",
+        "target": "o002",
+        "symmetric": true
+      }
+    ],
+    "metadata": {
+      "measurement_source": "fused",
+      "measurement_sources": [
+        "hbb_detect",
+        "segment_objects"
+      ],
+      "graph_revision": "multi_measurement_center_v1",
+      "association": {
+        "method": "same_category_one_to_one_bbox_iou",
+        "iou_threshold": 0.5,
+        "unmatched": "retained_without_missing_measurements"
+      },
+      "bbox_priority": "segment_mask_extent > obb_envelope > hbb",
+      "scope": "all_detected_objects",
+      "axis_convention": "image x-right y-down; undirected modulo 180 degrees",
+      "direction_convention": "subject center compared strictly to reference center",
+      "distance_convention": "original-image pixels; dist_box_px is center-to-box",
+      "policy": {
+        "min_axis_aspect_ratio": 0,
+        "parallel_tolerance_deg": 10.0,
+        "perpendicular_tolerance_deg": 10.0
+      },
+      "upstream_coverage": "unknown",
+      "image_size": {
+        "width": 800,
+        "height": 800
+      },
+      "area_definition": "visible foreground pixels; holes preserved; no occlusion completion",
+      "topology_definition": "predicted foreground pixel sets only; intersection includes zero; IoU is intersection/union; coverage is intersection/source area",
+      "area_comparison": {
+        "scope": "all_measured_objects",
+        "comparison": "strict",
+        "equal_areas": "no_edge"
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "model": "qwen3-32b",
+  "messages": [
+    {
+      "role": "system",
+      "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+    },
+    {
+      "role": "user",
+      "content": "{\"query\":\"标出最左侧那辆车右上方的所有船。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"船\",\"bbox\":[37.0,159.0,270.0,250.0],\"center\":[153.5,204.5]},{\"id\":\"o002\",\"category\":\"船\",\"bbox\":[298.0,153.0,517.0,236.0],\"center\":[407.5,194.5]},{\"id\":\"o003\",\"category\":\"船\",\"bbox\":[550.0,126.0,766.0,208.0],\"center\":[658.0,167.0]},{\"id\":\"o004\",\"category\":\"船\",\"bbox\":[314.0,303.0,527.0,378.0],\"center\":[420.5,340.5]},{\"id\":\"o005\",\"category\":\"车\",\"bbox\":[288.0,684.0,312.0,739.0],\"center\":[300.0,711.5]},{\"id\":\"o006\",\"category\":\"车\",\"bbox\":[380.0,690.0,404.0,744.0],\"center\":[392.0,717.0]},{\"id\":\"o007\",\"category\":\"港口\",\"bbox\":[80.0,205.0,758.0,458.0],\"center\":[419.0,331.5]}]}}"
+    }
+  ],
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "seed": 42,
+  "max_tokens": 1024,
+  "extra_body": {
+    "top_k": 20,
+    "min_p": 0,
+    "chat_template_kwargs": {
+      "enable_thinking": true
+    }
+  }
+}

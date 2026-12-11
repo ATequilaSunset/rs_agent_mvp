@@ -1,0 +1,44 @@
+{
+  "targeted_tool_selection_issue_fixed_in_final_retest": true,
+  "initial_retest": {
+    "SR15": "completed HBB→Segment",
+    "SR29": "selected correct categories but malformed action rejected"
+  },
+  "final_retest": {
+    "SR15": {
+      "tools": [
+        "hbb_detect",
+        "segment_objects"
+      ],
+      "nodes": 6,
+      "masked_ship_nodes": 6,
+      "approx_reference_union_iou": 0.8661,
+      "remaining_issue": "two additional small ship candidates at left edge, not covered by the four annotated instances",
+      "post_experiment_question_revision": {
+        "old_question": "找出图中最小的一艘船。",
+        "new_question": "找出图中最大的一艘船。",
+        "experiment_reexecuted": false
+      }
+    },
+    "SR29": {
+      "tools": [
+        "hbb_detect",
+        "segment_objects"
+      ],
+      "nodes": 7,
+      "vehicle_masks": 5,
+      "service_area_masks": 2,
+      "approx_reference_union_iou": 0.8383,
+      "remaining_issue": "one of the two upper service-area vehicle masks has 2/120 pixels outside the predicted region (coverage 118/120), so exact containment is false despite visually lying inside",
+      "human_review": {
+        "status": "accepted",
+        "reviewer": "user",
+        "decision": "2像素包含误差可接受，不影响后续下游推理；不作为本轮待修复问题。",
+        "raw_measurements_unchanged": true
+      }
+    }
+  },
+  "final_validation_passed": true,
+  "downstream_llm_calls": 0,
+  "unchanged": "perception/model/thresholds/graph code/action validation/vocabulary/sampling settings/GPU settings"
+}

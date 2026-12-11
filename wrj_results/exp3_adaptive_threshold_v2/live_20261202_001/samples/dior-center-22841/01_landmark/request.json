@@ -1,0 +1,24 @@
+{
+  "model": "qwen3-32b",
+  "messages": [
+    {
+      "role": "system",
+      "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+    },
+    {
+      "role": "user",
+      "content": "{\"query\":\"找到那个篮球场上方最近的一艘船。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"篮球场\",\"bbox\":[483.0,566.0,547.0,664.0],\"center\":[515.0,615.0]},{\"id\":\"o002\",\"category\":\"船\",\"bbox\":[376.0,645.0,418.0,775.0],\"center\":[397.0,710.0]},{\"id\":\"o003\",\"category\":\"船\",\"bbox\":[312.0,370.0,371.0,529.0],\"center\":[341.5,449.5]},{\"id\":\"o004\",\"category\":\"船\",\"bbox\":[257.0,157.0,294.0,268.0],\"center\":[275.5,212.5]},{\"id\":\"o005\",\"category\":\"船\",\"bbox\":[283.0,155.0,319.0,273.0],\"center\":[301.0,214.0]},{\"id\":\"o006\",\"category\":\"船\",\"bbox\":[282.0,40.0,353.0,63.0],\"center\":[317.5,51.5]},{\"id\":\"o007\",\"category\":\"船\",\"bbox\":[281.0,59.0,354.0,80.0],\"center\":[317.5,69.5]},{\"id\":\"o008\",\"category\":\"船\",\"bbox\":[281.0,75.0,350.0,94.0],\"center\":[315.5,84.5]},{\"id\":\"o009\",\"category\":\"船\",\"bbox\":[285.0,90.0,355.0,110.0],\"center\":[320.0,100.0]},{\"id\":\"o010\",\"category\":\"船\",\"bbox\":[284.0,105.0,353.0,129.0],\"center\":[318.5,117.0]},{\"id\":\"o011\",\"category\":\"船\",\"bbox\":[356.0,11.0,401.0,35.0],\"center\":[378.5,23.0]},{\"id\":\"o012\",\"category\":\"船\",\"bbox\":[361.0,31.0,405.0,53.0],\"center\":[383.0,42.0]},{\"id\":\"o013\",\"category\":\"船\",\"bbox\":[366.0,46.0,413.0,71.0],\"center\":[389.5,58.5]}]}}"
+    }
+  ],
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "seed": 42,
+  "max_tokens": 1024,
+  "extra_body": {
+    "top_k": 20,
+    "min_p": 0,
+    "chat_template_kwargs": {
+      "enable_thinking": true
+    }
+  }
+}

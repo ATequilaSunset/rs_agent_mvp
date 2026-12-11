@@ -1,0 +1,66 @@
+{
+  "created_at_utc": "2026-12-02T12:15:03.736367+00:00",
+  "run_id": "spatial_v2_exp4_preflight_20261202",
+  "experiment": {
+    "experiment_id": "exp7_landmark_roles",
+    "status": "implemented",
+    "description": "Native spatial_v2 adaptive direct/single-landmark/multi-landmark inference using the existing spatial_answers_v2 contract.",
+    "scope": "Upstream graph.jsonl only. Independent center-relative positional roles may be projected; all other questions retain full evidence or report context overflow.",
+    "route_policy": "adaptive_landmark_roles",
+    "max_nodes": 15,
+    "max_edges": 200,
+    "prompt_version": "spatial_answers_v2",
+    "no_retries": true,
+    "gold_policy": "Gold is read only after all selected live records are terminal. Dry-run does not read or hash gold.",
+    "default_dataset": "Explicit --input upstream graph.jsonl; no GT graph construction.",
+    "comparison_note": "Historical Center-v1 ablation results are archived and are not comparable as a single protocol experiment."
+  },
+  "common_config": {
+    "tokenizer_path": "/data/lz/models/Qwen3-32B",
+    "model": "qwen3-32b",
+    "base_url": "http://127.0.0.1:18000/v1",
+    "max_model_len": 40960,
+    "answer_max_tokens": 4096,
+    "landmark_max_tokens": 1024,
+    "thinking": true,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "timeout": 1800
+  },
+  "input_graph": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp4/upstream/graph.jsonl",
+  "input_graph_sha256": "ab8e2ff4b51de947d633acb0968abf80e34d2e61aac687741feef3c73198d591",
+  "selected_samples": 1,
+  "options": {
+    "max_nodes": 15,
+    "max_edges": 200,
+    "max_model_len": 40960,
+    "landmark_max_tokens": 1024,
+    "answer_max_tokens": 4096,
+    "route_policy": "adaptive"
+  },
+  "dry_run": true,
+  "gold_read_before_inference": false,
+  "code_and_config_sha256": {
+    "wrj_scripts/run_landmark_roles_experiment.py": "b12ec3f3d0f6af4bdef06f7f2bc504b250d7fa6a2ae21a269ce5dc7df5818824",
+    "wrj_scripts/landmark_roles_pipeline.py": "35cbbe17b708f194e05b57259ef8353ec32317d00eaa187a2b27b29e71638ccc",
+    "wrj_scripts/landmark_roles_query.py": "71b67ea62cd73611694680c42b50ca8f2e0b1c313f9bc014353859767afae864",
+    "wrj_scripts/landmark_pipeline.py": "fcb794e477ad885c8025a6e37e94021f0c83085afe6fe8069f88b632ba5bf970",
+    "wrj_scripts/run_landmark_experiment.py": "0119733ed69e58c20fa4e54f1e5b9776d499ee86dbbdc66402f4a99fc596d0b9",
+    "src/rs_agent/query_graph.py": "7666700ad0a93ac0067b2885e72c87c7b84a217f6b8dbeada10c9618c081347e",
+    "src/rs_agent/spatial_graph.py": "b8bb1b47b481622cd06765cf7d7bb9347bb902921d637480fe7bce65c8e161ae",
+    "src/rs_agent/spatial_downstream.py": "9eb798aa5f46ec6d85c9e598490d6627f7cdf5b4f2dc3cdc27b5432c269d487b",
+    "prompts/downstream_spatial_system.txt": "24460bc21c0ff0f42eb5a8461c3ce536f37c9aa1ffc115697d37c9ebf4801f07",
+    "wrj_experiments/common_config.json": "01701c7710c4bf1b64411099696fa54c7a87eef9d8233fddaaa8f80b87c0197e",
+    "wrj_experiments/exp7_landmark_roles/experiment.json": "fd2cdbfafc323a7d9396f0433cfad9101f40ac1e6b49a7a8238877871dbe8807",
+    "wrj_experiments/exp7_landmark_roles/run.py": "56b95f1973658de003ed70d7d108f681e4c66576a05c4ccd9cc2f4b9564bd287"
+  },
+  "effective_options": {
+    "max_nodes": 15,
+    "max_edges": 200,
+    "max_model_len": 40960,
+    "landmark_max_tokens": 1024,
+    "answer_max_tokens": 4096,
+    "route_policy": "adaptive"
+  }
+}

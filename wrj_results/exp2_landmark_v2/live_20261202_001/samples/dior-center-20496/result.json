@@ -1,0 +1,103 @@
+{
+  "sample_id": "dior-center-20496",
+  "route": "landmark",
+  "route_policy": "landmark",
+  "prompt_version": "v2",
+  "status": "deferred_ambiguous_landmark",
+  "landmark_id": null,
+  "TEXT_star": null,
+  "target_ids": null,
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到那块田径场左侧最近的两块棒球场。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"田径场\",\"bbox\":[416.0,77.0,638.0,484.0],\"center\":[527.0,280.5]},{\"id\":\"o002\",\"category\":\"网球场\",\"bbox\":[325.0,543.0,380.0,568.0],\"center\":[352.5,555.5]},{\"id\":\"o003\",\"category\":\"网球场\",\"bbox\":[415.0,544.0,471.0,569.0],\"center\":[443.0,556.5]},{\"id\":\"o004\",\"category\":\"网球场\",\"bbox\":[318.0,591.0,343.0,648.0],\"center\":[330.5,619.5]},{\"id\":\"o005\",\"category\":\"网球场\",\"bbox\":[452.0,678.0,477.0,735.0],\"center\":[464.5,706.5]},{\"id\":\"o006\",\"category\":\"网球场\",\"bbox\":[418.0,678.0,443.0,735.0],\"center\":[430.5,706.5]},{\"id\":\"o007\",\"category\":\"网球场\",\"bbox\":[318.0,678.0,343.0,735.0],\"center\":[330.5,706.5]},{\"id\":\"o008\",\"category\":\"网球场\",\"bbox\":[353.0,678.0,378.0,735.0],\"center\":[365.5,706.5]},{\"id\":\"o009\",\"category\":\"网球场\",\"bbox\":[452.0,591.0,477.0,648.0],\"center\":[464.5,619.5]},{\"id\":\"o010\",\"category\":\"网球场\",\"bbox\":[418.0,592.0,443.0,649.0],\"center\":[430.5,620.5]},{\"id\":\"o011\",\"category\":\"网球场\",\"bbox\":[353.0,591.0,378.0,648.0],\"center\":[365.5,619.5]},{\"id\":\"o012\",\"category\":\"棒球场\",\"bbox\":[68.0,116.0,151.0,198.0],\"center\":[109.5,157.0]},{\"id\":\"o013\",\"category\":\"棒球场\",\"bbox\":[79.0,252.0,186.0,360.0],\"center\":[132.5,306.0]},{\"id\":\"o014\",\"category\":\"棒球场\",\"bbox\":[35.0,626.0,143.0,735.0],\"center\":[89.0,680.5]},{\"id\":\"o015\",\"category\":\"棒球场\",\"bbox\":[692.0,615.0,768.0,690.0],\"center\":[730.0,652.5]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 1187,
+      "response": {
+        "id": "chatcmpl-196783d73ff6479a89f4f282875c98c0",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要分析用户的问题，找到田径场左侧最近的两块棒球场。首先，用户提到的“田径场”是参照物，所以我要先确定田径场的类别和位置。在TEXT.E中，田径场的ID是o001，中心坐标是(527.0, 280.5)。\n\n接下来，用户要找的是左侧最近的两块棒球场。但根据规则，只能定位一个地标，所以这里可能需要进一步分析。不过用户的问题是要找两块，这可能意味着需要两个地标，但根据指示，如果无法唯一确定或需要多个，应该返回ambiguous。不过根据问题中的规则，可能只能返回一个地标，所以需要看是否有符合条件的。\n\n棒球场的类别是“棒球场”，在TEXT.E中有四个实例：o012、o013、o014、o015。需要找到位于田径场左侧的棒球场。田径场的中心x坐标是527.0，所以左侧的棒球场应该有cx小于527.0。查看各个棒球场的cx：\n\n- o012: 109.5\n- o013: 132.5\n- o014: 89.0\n- o015: 730.0（右侧，排除）\n\n所以左侧的有o012、o013、o014。接下来要找离田径场最近的两个。计算每个的x距离：\n\n- o012: 527 - 109.5 = 417.5\n- o013: 527 - 132.5 = 394.5\n- o014: 527 - 89 = 438\n\n所以最近的是o013（394.5），然后是o012（417.5）。但根据规则，只能返回一个地标，所以需要看是否有明确的唯一条件。用户的问题中提到“左侧最近的两块”，但系统只能处理一个地标，因此可能返回ambiguous，因为无法唯一确定两个。但根据问题中的规则，如果无法唯一确定，应该返回ambiguous。不过可能用户的问题需要两个，但系统只能处理一个，所以可能返回ambiguous。或者，可能用户的问题有误，但根据规则，必须只返回一个地标。因此，正确的做法是返回ambiguous，因为用户要求两个，而系统只能处理一个，或者无法唯一确定。但根据指示，如果必须依赖V（视觉信息）才能确定多个，但这里可能不需要。不过根据规则，如果没有固定参照物或无法唯一确定，返回ambiguous。因此，这里应该返回ambiguous，因为用户的问题需要两个，但系统只能处理一个，并且可能无法唯一确定。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796183960,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 643,
+          "prompt_tokens": 1187,
+          "total_tokens": 1830,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 26.063,
+      "parsed": {
+        "status": "ambiguous",
+        "landmark_category": null,
+        "landmark_condition": null,
+        "landmark_id": null
+      }
+    }
+  ],
+  "metrics": {
+    "original_nodes": 15,
+    "original_edges": 604,
+    "selected_edges": null,
+    "original_prompt_tokens": 12797,
+    "edge_reduction_fraction": null,
+    "total_prompt_tokens": 1187,
+    "total_completion_tokens": 643,
+    "llm_calls": 1,
+    "route_reasons": [
+      "forced_landmark"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-02T03:59:20.559494+00:00",
+      "prompt_version": "v2",
+      "request_sha256": "1c37d679d0d33e8cb49ccdc7022f17aa6780068e42f6b954ba9324edd188cbc6",
+      "messages_sha256": "1c278ca91950878360d28c6b9ffe1cb0887ac2be598a27f49257e538135b4ef7",
+      "system_prompt_sha256": "cc6e109044339c12c41e0658de4cf66bac82fd9072aa23b73f1cae7ef3718f42",
+      "elapsed_seconds": 26.062,
+      "finished_at_utc": "2026-12-02T03:59:46.621780+00:00",
+      "usage": {
+        "completion_tokens": 643,
+        "prompt_tokens": 1187,
+        "total_tokens": 1830,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}

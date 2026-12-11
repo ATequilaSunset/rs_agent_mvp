@@ -1,0 +1,103 @@
+{
+  "sample_id": "dior-center-22225",
+  "route": "landmark",
+  "route_policy": "landmark",
+  "prompt_version": "v2",
+  "status": "deferred_ambiguous_landmark",
+  "landmark_id": null,
+  "TEXT_star": null,
+  "target_ids": null,
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到那个篮球场右侧最远的三艘船。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"船\",\"bbox\":[68.0,437.0,221.0,483.0],\"center\":[144.5,460.0]},{\"id\":\"o002\",\"category\":\"船\",\"bbox\":[235.0,360.0,442.0,458.0],\"center\":[338.5,409.0]},{\"id\":\"o003\",\"category\":\"船\",\"bbox\":[543.0,463.0,582.0,592.0],\"center\":[562.5,527.5]},{\"id\":\"o004\",\"category\":\"船\",\"bbox\":[612.0,500.0,659.0,661.0],\"center\":[635.5,580.5]},{\"id\":\"o005\",\"category\":\"船\",\"bbox\":[675.0,493.0,723.0,646.0],\"center\":[699.0,569.5]},{\"id\":\"o006\",\"category\":\"车\",\"bbox\":[257.0,773.0,263.0,785.0],\"center\":[260.0,779.0]},{\"id\":\"o007\",\"category\":\"车\",\"bbox\":[218.0,778.0,223.0,789.0],\"center\":[220.5,783.5]},{\"id\":\"o008\",\"category\":\"车\",\"bbox\":[189.0,782.0,195.0,793.0],\"center\":[192.0,787.5]},{\"id\":\"o009\",\"category\":\"车\",\"bbox\":[163.0,785.0,169.0,795.0],\"center\":[166.0,790.0]},{\"id\":\"o010\",\"category\":\"港口\",\"bbox\":[612.0,432.0,723.0,690.0],\"center\":[667.5,561.0]},{\"id\":\"o011\",\"category\":\"篮球场\",\"bbox\":[263.0,517.0,293.0,555.0],\"center\":[278.0,536.0]},{\"id\":\"o012\",\"category\":\"车\",\"bbox\":[49.0,776.0,61.0,787.0],\"center\":[55.0,781.5]},{\"id\":\"o013\",\"category\":\"车\",\"bbox\":[261.0,722.0,274.0,729.0],\"center\":[267.5,725.5]},{\"id\":\"o014\",\"category\":\"车\",\"bbox\":[261.0,709.0,273.0,715.0],\"center\":[267.0,712.0]},{\"id\":\"o015\",\"category\":\"车\",\"bbox\":[259.0,696.0,269.0,703.0],\"center\":[264.0,699.5]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 1171,
+      "response": {
+        "id": "chatcmpl-e2a591b620ec4292843d5889e0bbe11d",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要分析用户的问题，找到篮球场右侧最远的三艘船。首先，确定参照物是篮球场，类别是“篮球场”，对应ID是o011，中心坐标是(278, 536)。接下来，要找的是位于篮球场右侧的船。船的类别是“船”，有多个实例，需要筛选出那些中心x坐标大于篮球场中心x坐标（278）的船只。\n\n查看所有船的数据，o001的x是144.5，小于278，排除。o002的x是338.5，大于278，符合条件。o003的x是562.5，符合。o004的x是635.5，符合。o005的x是699.0，符合。剩下的o006到o015都是车或其他，不考虑。所以右侧的船有o002、o003、o004、o005四艘。\n\n用户要找的是最远的三艘，这里“最远”可能指距离篮球场右侧最远，即x坐标最大的三个。所以按x坐标排序，最大的三个是o005（699.0）、o004（635.5）、o003（562.5）。但问题要求的是“最远的三艘船”，可能需要确认是否按距离篮球场右侧的距离排序。不过根据x坐标，这三个确实是最右边的三艘。不过用户的问题可能要求只选三个，但根据规则，这里需要定位一个固定地标，所以可能需要找最右侧的船作为地标。但用户的问题是要找三艘船，但系统只能定位一个地标。因此，这里可能存在歧义，因为需要选三个，但只能返回一个。或者，可能用户的问题中的“最远”指的是相对于篮球场的位置，所以最右侧的船是o005，但其他三个也在右侧。由于问题中提到“最远的三艘”，但系统只能返回一个地标，所以可能需要判断是否有唯一的最右侧船。但根据数据，o005是x最大的，所以可能作为最右侧的地标。但用户的问题需要三艘，而系统只能返回一个，所以可能无法满足，导致状态为ambiguous。不过根据规则，必须定位一个地标，所以可能选择最右侧的船o005作为地标，但用户的问题需要三艘，所以可能无法处理，返回ambiguous。不过根据指示，必须只定位一个地标，所以可能用户的问题有误，或者需要返回ambiguous。但根据系统规则，如果有多个符合条件的参照物，且无法唯一确定，应返回ambiguous。因此，最终状态应为ambiguous，因为需要选三个，但系统只能返回一个地标，且无法唯一确定。不过可能用户的问题中的“最远”是指相对于篮球场的位置，所以最右侧的船是o005，作为地标，但需要确认是否唯一。因此，可能状态是found，地标为o005，条件为rightmost。需要再检查所有船的x坐标，确认是否有多个船的x等于最大值。o005的x是699.0，其他右侧的船x较小，所以是唯一的最右侧船。因此，地标应为o005，状态found，条件rightmost。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796184181,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 762,
+          "prompt_tokens": 1171,
+          "total_tokens": 1933,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 31.231,
+      "parsed": {
+        "status": "ambiguous",
+        "landmark_category": null,
+        "landmark_condition": null,
+        "landmark_id": null
+      }
+    }
+  ],
+  "metrics": {
+    "original_nodes": 15,
+    "original_edges": 630,
+    "selected_edges": null,
+    "original_prompt_tokens": 13473,
+    "edge_reduction_fraction": null,
+    "total_prompt_tokens": 1171,
+    "total_completion_tokens": 762,
+    "llm_calls": 1,
+    "route_reasons": [
+      "forced_landmark"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-02T04:03:01.939680+00:00",
+      "prompt_version": "v2",
+      "request_sha256": "195d168b9fb43887169cc4b9584e6be3ad76f71d59210143d35184b1abbacc80",
+      "messages_sha256": "f89059b1f146502072456990cb582337eb79a534b0ccbd634dc27272941204d7",
+      "system_prompt_sha256": "cc6e109044339c12c41e0658de4cf66bac82fd9072aa23b73f1cae7ef3718f42",
+      "elapsed_seconds": 31.23,
+      "finished_at_utc": "2026-12-02T04:03:33.170083+00:00",
+      "usage": {
+        "completion_tokens": 762,
+        "prompt_tokens": 1171,
+        "total_tokens": 1933,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}

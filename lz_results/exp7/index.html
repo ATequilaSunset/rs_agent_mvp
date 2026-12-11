@@ -1,0 +1,132 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>Q0345 · exp7</title>
+<style>body{font-family:system-ui;max-width:1300px;margin:30px auto;padding:0 18px;background:#f5f7fa;color:#17253b}.overview{width:100%}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:18px}article{background:white;padding:20px;border-radius:12px}.crop{max-width:100%;height:230px;object-fit:contain}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf1f6;padding:12px;border-radius:6px}a{color:#1260a8}</style>
+<h1>q0345：Qwen4 整图定位与 HBB 裁剪颜色识别</h1><p>问题：Detect the plane with blue fuselage.</p>
+<p>整图成功：<b>True</b>；GT 裁剪识别蓝色：<b>True</b>；HBB 候选蓝色判断：<b>7/7</b>；选择：<b>[&#x27;o006&#x27;]</b>。</p>
+<p>相同 Qwen4 BF16 参考后端，GPU 3,6,2,7，关闭 thinking，贪心生成。裁剪每边扩展 bbox 宽/高的 25%，不附加框线或类别文字；GT 与 HBB 裁剪使用相同颜色提示。GT 仅在推理完成后评估，GT 裁剪是有位置先验的诊断组。</p>
+<p>本轮冻结并复用真实 HBB 观测，仅测试视觉能力；没有运行 Planner 自主工具选择闭环或下游答案生成。结果仅针对这一道题。完整图沿用 spatial_v2 并通过共享校验。</p>
+<p><a href="report.json">完整报告</a> · <a href="comparison.png">下载可视化</a> · <a href="vlm/run_006/runtime.json">运行配置</a> · <a href="hbb/graph.json">原始 HBB 图</a></p>
+<img class="overview" src="comparison.png"><h2>逐次输入与原始输出</h2><div class="cards"><article><h3>full_image</h3><img class="crop" src="inputs/original.jpg"><pre>{
+  &quot;bbox_1000&quot;: [
+    606,
+    133,
+    672,
+    202
+  ],
+  &quot;fuselage_color&quot;: &quot;blue&quot;,
+  &quot;visual_evidence&quot;: &quot;The plane located on the runway in the upper right section of the image has a distinct blue fuselage, which contrasts with its white wings and the surrounding gray tarmac.&quot;
+}</pre><p>16.87 seconds / 102 tokens / truncated: False</p><details><summary>原始模型输出</summary><pre>```json
+{
+  &quot;bbox_1000&quot;: [
+    606,
+    133,
+    672,
+    202
+  ],
+  &quot;fuselage_color&quot;: &quot;blue&quot;,
+  &quot;visual_evidence&quot;: &quot;The plane located on the runway in the upper right section of the image has a distinct blue fuselage, which contrasts with its white wings and the surrounding gray tarmac.&quot;
+}
+```&lt;|im_end|&gt;</pre></details><a href="vlm/run_006/full_image/response.json">响应审计 JSON</a></article><article><h3>gt_crop_diagnostic</h3><img class="crop" src="crops/diagnostic.png"><pre>{
+  &quot;fuselage_color&quot;: &quot;blue&quot;,
+  &quot;is_blue_fuselage&quot;: true,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;visual_evidence&quot;: &quot;The central, elongated cylindrical body of the airplane (the fuselage) is clearly painted blue. This blue section is distinct from the white wings, the red tail fin, the dark shadow cast on the ground, and the gray runway surface.&quot;
+}</pre><p>11.16 seconds / 95 tokens / truncated: False</p><details><summary>原始模型输出</summary><pre>```json
+{
+  &quot;fuselage_color&quot;: &quot;blue&quot;,
+  &quot;is_blue_fuselage&quot;: true,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;visual_evidence&quot;: &quot;The central, elongated cylindrical body of the airplane (the fuselage) is clearly painted blue. This blue section is distinct from the white wings, the red tail fin, the dark shadow cast on the ground, and the gray runway surface.&quot;
+}
+```&lt;|im_end|&gt;</pre></details><a href="vlm/run_006/gt_crop_diagnostic/response.json">响应审计 JSON</a></article><article><h3>o001</h3><img class="crop" src="crops/o001.png"><pre>{
+  &quot;fuselage_color&quot;: &quot;white&quot;,
+  &quot;is_blue_fuselage&quot;: false,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;visual_evidence&quot;: &quot;The central, elongated cylindrical body of the airplane (the fuselage) is clearly visible and is a light, uniform color consistent with white. It is distinct from the darker grey wings and tail surfaces, the dark shadows cast by the aircraft onto the ground, and the grey pavement with yellow markings of the airport tarmac. There is no visible blue coloration on the fuselage.&quot;
+}</pre><p>14.8 seconds / 123 tokens / truncated: False</p><details><summary>原始模型输出</summary><pre>```json
+{
+  &quot;fuselage_color&quot;: &quot;white&quot;,
+  &quot;is_blue_fuselage&quot;: false,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;visual_evidence&quot;: &quot;The central, elongated cylindrical body of the airplane (the fuselage) is clearly visible and is a light, uniform color consistent with white. It is distinct from the darker grey wings and tail surfaces, the dark shadows cast by the aircraft onto the ground, and the grey pavement with yellow markings of the airport tarmac. There is no visible blue coloration on the fuselage.&quot;
+}
+```&lt;|im_end|&gt;</pre></details><a href="vlm/run_006/o001/response.json">响应审计 JSON</a></article><article><h3>o002</h3><img class="crop" src="crops/o002.png"><pre>{
+  &quot;fuselage_color&quot;: &quot;white&quot;,
+  &quot;is_blue_fuselage&quot;: false,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;visual_evidence&quot;: &quot;The fuselage (the main cylindrical body of the airplane) is clearly visible as a light, uniform color consistent with white paint. It contrasts with the darker gray wings and tail surfaces, as well as the shadows cast on the ground. There is no visible blue coloring on the fuselage itself; any blue tones in the image are likely due to shadows or reflections on the tarmac, not the aircraft&#x27;s body.&quot;
+}</pre><p>15.43 seconds / 129 tokens / truncated: False</p><details><summary>原始模型输出</summary><pre>```json
+{
+  &quot;fuselage_color&quot;: &quot;white&quot;,
+  &quot;is_blue_fuselage&quot;: false,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;visual_evidence&quot;: &quot;The fuselage (the main cylindrical body of the airplane) is clearly visible as a light, uniform color consistent with white paint. It contrasts with the darker gray wings and tail surfaces, as well as the shadows cast on the ground. There is no visible blue coloring on the fuselage itself; any blue tones in the image are likely due to shadows or reflections on the tarmac, not the aircraft&#x27;s body.&quot;
+}
+```&lt;|im_end|&gt;</pre></details><a href="vlm/run_006/o002/response.json">响应审计 JSON</a></article><article><h3>o003</h3><img class="crop" src="crops/o003.png"><pre>{
+  &quot;fuselage_color&quot;: &quot;white&quot;,
+  &quot;is_blue_fuselage&quot;: false,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;visual_evidence&quot;: &quot;The main body (fuselage) of the airplane is clearly visible as a long, white structure running down the center of the image. It is distinct from the darker grey wings, the orange tail section, and the grey ground below.&quot;
+}</pre><p>11.06 seconds / 93 tokens / truncated: False</p><details><summary>原始模型输出</summary><pre>```json
+{
+  &quot;fuselage_color&quot;: &quot;white&quot;,
+  &quot;is_blue_fuselage&quot;: false,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;visual_evidence&quot;: &quot;The main body (fuselage) of the airplane is clearly visible as a long, white structure running down the center of the image. It is distinct from the darker grey wings, the orange tail section, and the grey ground below.&quot;
+}
+```&lt;|im_end|&gt;</pre></details><a href="vlm/run_006/o003/response.json">响应审计 JSON</a></article><article><h3>o004</h3><img class="crop" src="crops/o004.png"><pre>{
+  &quot;fuselage_color&quot;: &quot;white&quot;,
+  &quot;is_blue_fuselage&quot;: false,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;visual_evidence&quot;: &quot;The main body (fuselage) of the airplane nearest the center of the image is clearly visible and is predominantly white. This is distinct from the darker grey wings, the shadow cast on the ground, and the ground markings. There is no visible blue color on the fuselage itself, although there appears to be a small red marking on the tail fin.&quot;
+}</pre><p>13.75 seconds / 117 tokens / truncated: False</p><details><summary>原始模型输出</summary><pre>```json
+{
+  &quot;fuselage_color&quot;: &quot;white&quot;,
+  &quot;is_blue_fuselage&quot;: false,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;visual_evidence&quot;: &quot;The main body (fuselage) of the airplane nearest the center of the image is clearly visible and is predominantly white. This is distinct from the darker grey wings, the shadow cast on the ground, and the ground markings. There is no visible blue color on the fuselage itself, although there appears to be a small red marking on the tail fin.&quot;
+}
+```&lt;|im_end|&gt;</pre></details><a href="vlm/run_006/o004/response.json">响应审计 JSON</a></article><article><h3>o005</h3><img class="crop" src="crops/o005.png"><pre>{
+  &quot;fuselage_color&quot;: &quot;white&quot;,
+  &quot;is_blue_fuselage&quot;: false,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;visual_evidence&quot;: &quot;The main cylindrical body (fuselage) of the airplane nearest the center of the image is clearly visible and is white. This is distinct from the darker grey wings, the dark shadow cast by the aircraft onto the ground, and the faint ground markings. There is no blue coloration visible on the fuselage.&quot;
+}</pre><p>12.88 seconds / 108 tokens / truncated: False</p><details><summary>原始模型输出</summary><pre>```json
+{
+  &quot;fuselage_color&quot;: &quot;white&quot;,
+  &quot;is_blue_fuselage&quot;: false,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;visual_evidence&quot;: &quot;The main cylindrical body (fuselage) of the airplane nearest the center of the image is clearly visible and is white. This is distinct from the darker grey wings, the dark shadow cast by the aircraft onto the ground, and the faint ground markings. There is no blue coloration visible on the fuselage.&quot;
+}
+```&lt;|im_end|&gt;</pre></details><a href="vlm/run_006/o005/response.json">响应审计 JSON</a></article><article><h3>o006</h3><img class="crop" src="crops/o006.png"><pre>{
+  &quot;fuselage_color&quot;: &quot;blue&quot;,
+  &quot;is_blue_fuselage&quot;: true,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;visual_evidence&quot;: &quot;The central, elongated cylindrical body of the airplane (the fuselage) is clearly painted blue. This is distinct from the white wings and tail fin, the dark shadow cast on the ground, and the grey pavement with white markings.&quot;
+}</pre><p>11.05 seconds / 93 tokens / truncated: False</p><details><summary>原始模型输出</summary><pre>```json
+{
+  &quot;fuselage_color&quot;: &quot;blue&quot;,
+  &quot;is_blue_fuselage&quot;: true,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;visual_evidence&quot;: &quot;The central, elongated cylindrical body of the airplane (the fuselage) is clearly painted blue. This is distinct from the white wings and tail fin, the dark shadow cast on the ground, and the grey pavement with white markings.&quot;
+}
+```&lt;|im_end|&gt;</pre></details><a href="vlm/run_006/o006/response.json">响应审计 JSON</a></article><article><h3>o007</h3><img class="crop" src="crops/o007.png"><pre>{
+  &quot;fuselage_color&quot;: &quot;white&quot;,
+  &quot;is_blue_fuselage&quot;: false,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;visual_evidence&quot;: &quot;The fuselage (the main cylindrical body of the airplane) is clearly visible and appears uniformly white or light gray under direct sunlight. It contrasts with the darker shadows cast on the tarmac and the gray pavement. There are no visible blue markings, stripes, or paint on the fuselage itself — only the white body is apparent. The wings and tail also appear white, consistent with the fuselage, but the question specifically asks about the fuselage, which is unambiguously white.&quot;
+}</pre><p>16.78 seconds / 144 tokens / truncated: False</p><details><summary>原始模型输出</summary><pre>```json
+{
+  &quot;fuselage_color&quot;: &quot;white&quot;,
+  &quot;is_blue_fuselage&quot;: false,
+  &quot;confidence&quot;: &quot;high&quot;,
+  &quot;visual_evidence&quot;: &quot;The fuselage (the main cylindrical body of the airplane) is clearly visible and appears uniformly white or light gray under direct sunlight. It contrasts with the darker shadows cast on the tarmac and the gray pavement. There are no visible blue markings, stripes, or paint on the fuselage itself — only the white body is apparent. The wings and tail also appear white, consistent with the fuselage, but the question specifically asks about the fuselage, which is unambiguously white.&quot;
+}
+```&lt;|im_end|&gt;</pre></details><a href="vlm/run_006/o007/response.json">响应审计 JSON</a></article></div>
+<h2>完整性检查</h2><pre>{
+  &quot;inputs&quot;: {
+    &quot;passed&quot;: true,
+    &quot;changed&quot;: []
+  },
+  &quot;original_protected_sources_unchanged&quot;: true,
+  &quot;changed_sources&quot;: []
+}</pre></html>

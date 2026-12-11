@@ -1,0 +1,635 @@
+{
+  "tool": "segment_objects",
+  "backend": "sam3",
+  "status": "ok",
+  "image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "model_path": "/data/lz/models/sam3/sam3.pt",
+  "model_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+  "supported_categories": [
+    "airplane",
+    "airport",
+    "baseballfield",
+    "basketballcourt",
+    "bridge",
+    "chimney",
+    "dam",
+    "expressway-service-area",
+    "expressway-toll-station",
+    "golffield",
+    "groundtrackfield",
+    "harbor",
+    "overpass",
+    "river_corridor",
+    "ship",
+    "stadium",
+    "storagetank",
+    "tenniscourt",
+    "trainstation",
+    "vehicle",
+    "windmill"
+  ],
+  "vocabulary_mode": "category_text_prompts",
+  "vocabulary_version": "sam3_dior20_plus_river_experimental_v1",
+  "vocabulary_sha256": "ffa51a54e75e603a9e8994ed99c9ef548f138add53a2757e368f39ee32e69fbe",
+  "fixed_parameters": {
+    "confidence_threshold": 0.5,
+    "mask_threshold": 0.5,
+    "resolution": 1008,
+    "seed": 0
+  },
+  "bpe_sha256": "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
+  "parameters": {
+    "categories": [
+      "harbor",
+      "ship",
+      "vehicle"
+    ],
+    "box_prompts": [
+      {
+        "category": "vehicle",
+        "bbox": [
+          380.3900146484375,
+          692.5546875,
+          403.5107116699219,
+          742.0390014648438
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:0"
+      },
+      {
+        "category": "vehicle",
+        "bbox": [
+          287.23309326171875,
+          687.9288330078125,
+          310.8756408691406,
+          738.0130004882812
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:1"
+      },
+      {
+        "category": "ship",
+        "bbox": [
+          548.09228515625,
+          123.96700286865234,
+          765.3737182617188,
+          207.3974151611328
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:2"
+      },
+      {
+        "category": "ship",
+        "bbox": [
+          37.856590270996094,
+          156.3140106201172,
+          269.68927001953125,
+          250.12356567382812
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:3"
+      },
+      {
+        "category": "harbor",
+        "bbox": [
+          63.04545593261719,
+          125.75016021728516,
+          767.2109985351562,
+          447.64312744140625
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:4"
+      },
+      {
+        "category": "ship",
+        "bbox": [
+          299.3993225097656,
+          150.618408203125,
+          516.8800048828125,
+          238.96095275878906
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:5"
+      },
+      {
+        "category": "ship",
+        "bbox": [
+          312.9388427734375,
+          304.3681945800781,
+          525.6146240234375,
+          379.2662353515625
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:6"
+      },
+      {
+        "category": "harbor",
+        "bbox": [
+          36.180233001708984,
+          124.06086730957031,
+          778.92138671875,
+          786.218017578125
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:7"
+      }
+    ]
+  },
+  "prompts": [
+    {
+      "category": "harbor",
+      "text": "harbor",
+      "boxes": [
+        {
+          "category": "harbor",
+          "bbox": [
+            63.04545593261719,
+            125.75016021728516,
+            767.2109985351562,
+            447.64312744140625
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:4",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.5189102840423584,
+            0.35837080478668215,
+            0.8802069282531738,
+            0.40236620903015136
+          ]
+        },
+        {
+          "category": "harbor",
+          "bbox": [
+            36.180233001708984,
+            124.06086730957031,
+            778.92138671875,
+            786.218017578125
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:7",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.5094385123252869,
+            0.5689243030548096,
+            0.9284264421463013,
+            0.8276964378356934
+          ]
+        }
+      ]
+    },
+    {
+      "category": "ship",
+      "text": "ship",
+      "boxes": [
+        {
+          "category": "ship",
+          "bbox": [
+            548.09228515625,
+            123.96700286865234,
+            765.3737182617188,
+            207.3974151611328
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:2",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.8209162521362304,
+            0.2071027612686157,
+            0.27160179138183593,
+            0.10428801536560059
+          ]
+        },
+        {
+          "category": "ship",
+          "bbox": [
+            37.856590270996094,
+            156.3140106201172,
+            269.68927001953125,
+            250.12356567382812
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:3",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.1922161626815796,
+            0.2540234851837158,
+            0.2897908496856689,
+            0.11726194381713867
+          ]
+        },
+        {
+          "category": "ship",
+          "bbox": [
+            299.3993225097656,
+            150.618408203125,
+            516.8800048828125,
+            238.96095275878906
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:5",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.5101745796203613,
+            0.2434871006011963,
+            0.2718508529663086,
+            0.11042818069458007
+          ]
+        },
+        {
+          "category": "ship",
+          "bbox": [
+            312.9388427734375,
+            304.3681945800781,
+            525.6146240234375,
+            379.2662353515625
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:6",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.5240959167480469,
+            0.42727151870727537,
+            0.2658447265625,
+            0.09362255096435547
+          ]
+        }
+      ]
+    },
+    {
+      "category": "vehicle",
+      "text": "vehicle",
+      "boxes": [
+        {
+          "category": "vehicle",
+          "bbox": [
+            380.3900146484375,
+            692.5546875,
+            403.5107116699219,
+            742.0390014648438
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:0",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.4899379539489746,
+            0.8966210556030273,
+            0.028900871276855467,
+            0.06185539245605469
+          ]
+        },
+        {
+          "category": "vehicle",
+          "bbox": [
+            287.23309326171875,
+            687.9288330078125,
+            310.8756408691406,
+            738.0130004882812
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:1",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.3738179588317871,
+            0.8912136459350586,
+            0.029553184509277342,
+            0.06260520935058594
+          ]
+        }
+      ]
+    }
+  ],
+  "detections": [
+    {
+      "source_id": "segment_objects:0:0",
+      "raw_class_id": 0,
+      "raw_class_name": "harbor",
+      "category": "harbor",
+      "confidence": 0.7345778346061707,
+      "bbox": [
+        39,
+        126,
+        766,
+        444
+      ],
+      "model_bbox": [
+        48.537086486816406,
+        123.91064453125,
+        764.427490234375,
+        451.35687255859375
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12169/artifacts/segment_objects/masks/category_00_instance_0000.npz",
+      "mask_area_px": 94869
+    },
+    {
+      "source_id": "segment_objects:0:1",
+      "raw_class_id": 0,
+      "raw_class_name": "harbor",
+      "category": "harbor",
+      "confidence": 0.9615347981452942,
+      "bbox": [
+        40,
+        127,
+        766,
+        785
+      ],
+      "model_bbox": [
+        50.88899230957031,
+        124.56717681884766,
+        766.4793090820312,
+        782.1646118164062
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12169/artifacts/segment_objects/masks/category_00_instance_0001.npz",
+      "mask_area_px": 84122
+    },
+    {
+      "source_id": "segment_objects:1:0",
+      "raw_class_id": 1,
+      "raw_class_name": "ship",
+      "category": "ship",
+      "confidence": 0.9822999835014343,
+      "bbox": [
+        38,
+        157,
+        271,
+        251
+      ],
+      "model_bbox": [
+        37.649871826171875,
+        156.25131225585938,
+        271.4488525390625,
+        250.5500030517578
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12169/artifacts/segment_objects/masks/category_01_instance_0000.npz",
+      "mask_area_px": 17315
+    },
+    {
+      "source_id": "segment_objects:1:1",
+      "raw_class_id": 1,
+      "raw_class_name": "ship",
+      "category": "ship",
+      "confidence": 0.9817560911178589,
+      "bbox": [
+        550,
+        125,
+        766,
+        208
+      ],
+      "model_bbox": [
+        548.6229858398438,
+        124.537109375,
+        765.6701049804688,
+        207.40940856933594
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12169/artifacts/segment_objects/masks/category_01_instance_0001.npz",
+      "mask_area_px": 12876
+    },
+    {
+      "source_id": "segment_objects:1:2",
+      "raw_class_id": 1,
+      "raw_class_name": "ship",
+      "category": "ship",
+      "confidence": 0.9808641076087952,
+      "bbox": [
+        312,
+        302,
+        524,
+        381
+      ],
+      "model_bbox": [
+        311.83404541015625,
+        303.0986022949219,
+        524.608154296875,
+        380.1582946777344
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12169/artifacts/segment_objects/masks/category_01_instance_0002.npz",
+      "mask_area_px": 13162
+    },
+    {
+      "source_id": "segment_objects:1:3",
+      "raw_class_id": 1,
+      "raw_class_name": "ship",
+      "category": "ship",
+      "confidence": 0.9815855026245117,
+      "bbox": [
+        302,
+        152,
+        516,
+        240
+      ],
+      "model_bbox": [
+        300.5856018066406,
+        151.4016571044922,
+        516.951416015625,
+        238.60678100585938
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12169/artifacts/segment_objects/masks/category_01_instance_0003.npz",
+      "mask_area_px": 12953
+    },
+    {
+      "source_id": "segment_objects:2:0",
+      "raw_class_id": 2,
+      "raw_class_name": "vehicle",
+      "category": "vehicle",
+      "confidence": 0.8577325940132141,
+      "bbox": [
+        313,
+        303,
+        524,
+        381
+      ],
+      "model_bbox": [
+        312.4671936035156,
+        303.4181823730469,
+        524.4874267578125,
+        380.8689880371094
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12169/artifacts/segment_objects/masks/category_02_instance_0000.npz",
+      "mask_area_px": 12985
+    },
+    {
+      "source_id": "segment_objects:2:1",
+      "raw_class_id": 2,
+      "raw_class_name": "vehicle",
+      "category": "vehicle",
+      "confidence": 0.9639954566955566,
+      "bbox": [
+        287,
+        688,
+        312,
+        738
+      ],
+      "model_bbox": [
+        287.370361328125,
+        687.919189453125,
+        311.1461181640625,
+        738.2850341796875
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12169/artifacts/segment_objects/masks/category_02_instance_0001.npz",
+      "mask_area_px": 1044
+    },
+    {
+      "source_id": "segment_objects:2:2",
+      "raw_class_id": 2,
+      "raw_class_name": "vehicle",
+      "category": "vehicle",
+      "confidence": 0.9006590247154236,
+      "bbox": [
+        38,
+        158,
+        270,
+        253
+      ],
+      "model_bbox": [
+        37.06642532348633,
+        157.8353271484375,
+        270.3666687011719,
+        252.44522094726562
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12169/artifacts/segment_objects/masks/category_02_instance_0002.npz",
+      "mask_area_px": 17170
+    },
+    {
+      "source_id": "segment_objects:2:3",
+      "raw_class_id": 2,
+      "raw_class_name": "vehicle",
+      "category": "vehicle",
+      "confidence": 0.8662771582603455,
+      "bbox": [
+        551,
+        126,
+        766,
+        209
+      ],
+      "model_bbox": [
+        549.6455078125,
+        125.58262634277344,
+        765.3984985351562,
+        208.36842346191406
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12169/artifacts/segment_objects/masks/category_02_instance_0003.npz",
+      "mask_area_px": 12714
+    },
+    {
+      "source_id": "segment_objects:2:4",
+      "raw_class_id": 2,
+      "raw_class_name": "vehicle",
+      "category": "vehicle",
+      "confidence": 0.9629009366035461,
+      "bbox": [
+        380,
+        693,
+        404,
+        743
+      ],
+      "model_bbox": [
+        380.28424072265625,
+        692.709228515625,
+        403.16680908203125,
+        742.2333984375
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12169/artifacts/segment_objects/masks/category_02_instance_0004.npz",
+      "mask_area_px": 1069
+    },
+    {
+      "source_id": "segment_objects:2:5",
+      "raw_class_id": 2,
+      "raw_class_name": "vehicle",
+      "category": "vehicle",
+      "confidence": 0.876709520816803,
+      "bbox": [
+        303,
+        152,
+        517,
+        240
+      ],
+      "model_bbox": [
+        302.6573791503906,
+        151.46807861328125,
+        515.9431762695312,
+        239.5439453125
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12169/artifacts/segment_objects/masks/category_02_instance_0005.npz",
+      "mask_area_px": 12832
+    }
+  ],
+  "worker_runtime": {
+    "python": "/data/wgq/anaconda3/envs/rs_agent/bin/python3.10",
+    "python_version": "3.10.22",
+    "sam3_source": "/data/lz/pythonProjects/sam3/sam3/__init__.py",
+    "sam3_version": "0.1.0",
+    "packages": {
+      "torch": "2.6.0+cu124",
+      "torchvision": "0.21.0+cu124",
+      "numpy": "2.2.6",
+      "Pillow": "12.3.0"
+    },
+    "device": "cuda:0",
+    "cuda_visible_devices": "4",
+    "checkpoint_load": "strict",
+    "checkpoint_audit": {
+      "policy": "strict_active_detector_with_audited_unused_interactive_neck",
+      "allowed_unused_prefix": "backbone.vision_backbone.sam2_convs.",
+      "detector_key_count": 1156,
+      "loaded_key_count": 1134,
+      "ignored_key_count": 22,
+      "ignored_unused_keys": [
+        "backbone.vision_backbone.sam2_convs.0.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.0.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.0.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.0.conv_3x3.weight",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_0.bias",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_0.weight",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_1.bias",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_1.weight",
+        "backbone.vision_backbone.sam2_convs.1.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.1.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.1.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.1.conv_3x3.weight",
+        "backbone.vision_backbone.sam2_convs.1.dconv_2x2.bias",
+        "backbone.vision_backbone.sam2_convs.1.dconv_2x2.weight",
+        "backbone.vision_backbone.sam2_convs.2.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.2.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.2.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.2.conv_3x3.weight",
+        "backbone.vision_backbone.sam2_convs.3.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.3.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.3.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.3.conv_3x3.weight"
+      ],
+      "missing_keys": [],
+      "unexpected_keys": []
+    },
+    "precision": "float32",
+    "seed": 0,
+    "confidence_threshold": 0.5,
+    "mask_threshold": 0.5,
+    "resolution": 1008,
+    "annotation_loading": false
+  },
+  "worker_log": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/03308/artifacts/segment_objects/worker_stderr.log",
+  "raw_predictions_file": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12169/artifacts/segment_objects/raw_predictions.json",
+  "warnings": [
+    "Category-prompt coverage does not certify instance correctness or completeness."
+  ],
+  "latency_seconds": 0.762417,
+  "hbb_guidance": {
+    "source_tool": "hbb_detect",
+    "image": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-12169/original.jpg",
+    "image_sha256": "c3b54b08128a5138b1f6a23e0e83524cc1ba4e4de4d2760783c76023bbcb3f3c",
+    "model_sha256": "f7eb68d62fc4e2f038ec247fb83ba8a4cf09f9a4703a284d82a1ad1260b7a96f",
+    "source_ids": [
+      "hbb_detect:0",
+      "hbb_detect:1",
+      "hbb_detect:2",
+      "hbb_detect:3",
+      "hbb_detect:4",
+      "hbb_detect:5",
+      "hbb_detect:6",
+      "hbb_detect:7"
+    ]
+  }
+}

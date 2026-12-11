@@ -1,0 +1,35 @@
+{
+  "run_id": "preflight_center50_20261202_001",
+  "experiment": {
+    "experiment_id": "exp7_landmark_roles",
+    "status": "implemented",
+    "description": "Three-route adaptive legacy E/V reasoning: direct for simple graphs, isolated reference localization for complex single- or multi-landmark graphs, then task-target answering with stage-specific prompts.",
+    "scope": "Center-v1 legacy E/V; simple/full graph, independent explicit landmark roles; complex unsupported queries do not silently fall back or truncate.",
+    "route_policy": "adaptive_landmark_roles",
+    "max_nodes": 15,
+    "max_edges": 200,
+    "prompt_version": "landmark_roles_v1",
+    "no_retries": true,
+    "gold_policy": "Gold is read only after all selected live records are terminal. Dry-run does not read or hash gold.",
+    "default_dataset": "Center50; multi-landmark readiness requires separate input fixtures or task data.",
+    "comparison_note": "Combined new architecture, not an isolated prompt or category-filter ablation. Historical experiment files remain unchanged."
+  },
+  "common_config": {
+    "input": "dataset/DIOR_center_relative_50/full_graphs.jsonl",
+    "gold": "dataset/DIOR_center_relative_50/tasks.jsonl",
+    "tokenizer_path": "/data/lz/models/Qwen3-32B",
+    "model": "qwen3-32b",
+    "base_url": "http://127.0.0.1:18000/v1",
+    "max_model_len": 40960,
+    "answer_max_tokens": 4096,
+    "landmark_max_tokens": 1024,
+    "thinking": true,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "timeout": 1800
+  },
+  "status": "dry_run_completed",
+  "returncode": 0,
+  "summary_sha256": "59b8d48e75a98a62f12c891eb275c7f57d90f2fadab42b28b6bf37eb1823125a"
+}

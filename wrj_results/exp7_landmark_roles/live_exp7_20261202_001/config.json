@@ -1,0 +1,64 @@
+{
+  "created_at_utc": "2026-12-02T10:33:20.044904+00:00",
+  "run_id": "live_exp7_20261202_001",
+  "experiment": {
+    "experiment_id": "exp7_landmark_roles",
+    "status": "implemented",
+    "description": "Three-route adaptive legacy E/V reasoning: direct for simple graphs, isolated reference localization for complex single- or multi-landmark graphs, then task-target answering with stage-specific prompts.",
+    "scope": "Center-v1 legacy E/V; simple/full graph, independent explicit landmark roles; complex unsupported queries do not silently fall back or truncate.",
+    "route_policy": "adaptive_landmark_roles",
+    "max_nodes": 15,
+    "max_edges": 200,
+    "prompt_version": "landmark_roles_v1",
+    "no_retries": true,
+    "gold_policy": "Gold is read only after all selected live records are terminal. Dry-run does not read or hash gold.",
+    "default_dataset": "Center50; multi-landmark readiness requires separate input fixtures or task data.",
+    "comparison_note": "Combined new architecture, not an isolated prompt or category-filter ablation. Historical experiment files remain unchanged."
+  },
+  "common_config": {
+    "input": "dataset/DIOR_center_relative_50/full_graphs.jsonl",
+    "gold": "dataset/DIOR_center_relative_50/tasks.jsonl",
+    "tokenizer_path": "/data/lz/models/Qwen3-32B",
+    "model": "qwen3-32b",
+    "base_url": "http://127.0.0.1:18000/v1",
+    "max_model_len": 40960,
+    "answer_max_tokens": 4096,
+    "landmark_max_tokens": 1024,
+    "thinking": true,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "timeout": 1800
+  },
+  "input_graph": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/full_graphs.jsonl",
+  "input_graph_sha256": "1d767d5765deacf3513ddf14a04251a68e11fde030edb820bbf76200d2ba7d0e",
+  "selected_samples": 50,
+  "options": {
+    "max_nodes": 15,
+    "max_edges": 200,
+    "max_model_len": 40960,
+    "landmark_max_tokens": 1024,
+    "answer_max_tokens": 4096
+  },
+  "dry_run": false,
+  "gold_read_before_inference": false,
+  "code_and_config_sha256": {
+    "wrj_scripts/run_landmark_roles_experiment.py": "af62239cf331ea02c15fce9fb5996da721e64761e497f6293ebf91f144fb7151",
+    "wrj_scripts/landmark_roles_pipeline.py": "5e9b585c548673370681e41667c92bc001c107adb73b6d50af9bb04e8cb53d36",
+    "wrj_scripts/landmark_roles_query.py": "71b67ea62cd73611694680c42b50ca8f2e0b1c313f9bc014353859767afae864",
+    "wrj_scripts/landmark_pipeline.py": "e7f2144fbc0c30506809b52273da5de6f74e7c8786d9c429e895857759693493",
+    "wrj_scripts/step1_reference_scope.py": "fe6ed73b0a8eabbbb124739b7cb057009f0dadef994bc329a38355e4ff569b9e",
+    "wrj_scripts/run_landmark_experiment.py": "838beab29901044f9312ee11d6e8bfa98639917cc35553c1e439111703c196c3",
+    "src/rs_agent/query_graph.py": "7666700ad0a93ac0067b2885e72c87c7b84a217f6b8dbeada10c9618c081347e",
+    "wrj_experiments/common_config.json": "2d2f861bedbd94644a25b4d9edb2c2e0202e7858c61cb9f0462f5cc9eff846d4",
+    "wrj_experiments/exp7_landmark_roles/experiment.json": "83ea22d0081b80168a326442bd7234bea2c6b88308ff649b8f0e6728e2761442",
+    "wrj_experiments/exp7_landmark_roles/run.py": "56b95f1973658de003ed70d7d108f681e4c66576a05c4ccd9cc2f4b9564bd287"
+  },
+  "effective_options": {
+    "max_nodes": 15,
+    "max_edges": 200,
+    "max_model_len": 40960,
+    "landmark_max_tokens": 1024,
+    "answer_max_tokens": 4096
+  }
+}

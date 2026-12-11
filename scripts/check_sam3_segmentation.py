@@ -99,7 +99,7 @@ def main():
                 raise ValueError("Registry did not select the configured SAM3 backend")
             stage = "hbb_detect"
             progress(stage)
-            hbb = registry.call("hbb_detect", str(image_path), {}, output / "hbb")
+            hbb = registry.call("hbb_detect", str(image_path), {"categories": args.categories}, output / "hbb")
             save_json(output / "hbb" / "observation.json", hbb)
             stage = "segment_objects"
             progress(stage, arguments={"categories": args.categories},

@@ -115,6 +115,7 @@ def main():
                 raise ValueError("The requested category is not supported by both configured backends")
             stage = "hbb_detect"
             hbb_parameters = dict(capabilities["hbb_detect"]["parameters"])
+            hbb_parameters["categories"] = [args.category]
             progress(stage, parameters=hbb_parameters, vocabulary=capabilities["hbb_detect"]["vocabulary_version"])
             hbb = registry.call("hbb_detect", str(image_path), hbb_parameters, output / "lae")
             save_json(output / "lae/observation.json", hbb)

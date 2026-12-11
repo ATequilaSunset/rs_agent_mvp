@@ -1,0 +1,24 @@
+{
+  "model": "qwen3-32b",
+  "messages": [
+    {
+      "role": "system",
+      "content": "你是实体定位助手，本步只做 landmark_queries 中的参照物定位。TEXT.E给出完整对象列表及类别、水平框和中心像素坐标。先按各角色的类别定位。左上角为原点，x向右、y向下；极值按中心坐标确定。每个role_id必须分别绑定E中的真实ID。无法唯一确定任一角色返回ambiguous。只输出严格JSON，恰好两个字段，例如{\"status\":\"found\",\"landmarks\":{\"L1\":\"实际ID\",\"L2\":\"实际ID\"}}或{\"status\":\"ambiguous\",\"landmarks\":{}}。不要回答原始任务（如后续目标筛选、方向结论、数量），不要使用未提供的V。"
+    },
+    {
+      "role": "user",
+      "content": "{\"landmark_queries\":[{\"role_id\":\"L1\",\"description\":\"最左侧风力发电机（中心x最小）\"},{\"role_id\":\"L2\",\"description\":\"最右侧风力发电机（中心x最大）\"}],\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"windmill\",\"category_zh\":\"风力发电机\",\"bbox\":[59.0,424.0,92.0,457.0],\"center\":[75.5,440.5]},{\"id\":\"o002\",\"category\":\"windmill\",\"category_zh\":\"风力发电机\",\"bbox\":[268.0,325.0,302.0,361.0],\"center\":[285.0,343.0]},{\"id\":\"o003\",\"category\":\"windmill\",\"category_zh\":\"风力发电机\",\"bbox\":[172.0,110.0,205.0,143.0],\"center\":[188.5,126.5]},{\"id\":\"o004\",\"category\":\"windmill\",\"category_zh\":\"风力发电机\",\"bbox\":[411.0,164.0,446.0,205.0],\"center\":[428.5,184.5]},{\"id\":\"o005\",\"category\":\"windmill\",\"category_zh\":\"风力发电机\",\"bbox\":[621.0,280.0,660.0,314.0],\"center\":[640.5,297.0]},{\"id\":\"o006\",\"category\":\"windmill\",\"category_zh\":\"风力发电机\",\"bbox\":[698.0,559.0,726.0,596.0],\"center\":[712.0,577.5]}]}}"
+    }
+  ],
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "seed": 42,
+  "max_tokens": 1024,
+  "extra_body": {
+    "top_k": 20,
+    "min_p": 0,
+    "chat_template_kwargs": {
+      "enable_thinking": true
+    }
+  }
+}

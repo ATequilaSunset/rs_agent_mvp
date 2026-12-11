@@ -1,0 +1,99 @@
+{
+  "sample_id": "dior-center-12938",
+  "route": "landmark",
+  "route_policy": "adaptive",
+  "prompt_version": "v2",
+  "status": "invalid_landmark_response",
+  "landmark_id": null,
+  "TEXT_star": null,
+  "target_ids": null,
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"标出最上方那座储罐右下方的所有棒球场。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"储罐\",\"bbox\":[342.0,136.0,394.0,184.0],\"center\":[368.0,160.0]},{\"id\":\"o002\",\"category\":\"储罐\",\"bbox\":[340.0,271.0,393.0,319.0],\"center\":[366.5,295.0]},{\"id\":\"o003\",\"category\":\"储罐\",\"bbox\":[408.0,205.0,461.0,253.0],\"center\":[434.5,229.0]},{\"id\":\"o004\",\"category\":\"储罐\",\"bbox\":[473.0,274.0,526.0,322.0],\"center\":[499.5,298.0]},{\"id\":\"o005\",\"category\":\"储罐\",\"bbox\":[220.0,42.0,329.0,148.0],\"center\":[274.5,95.0]},{\"id\":\"o006\",\"category\":\"储罐\",\"bbox\":[394.0,327.0,468.0,399.0],\"center\":[431.0,363.0]},{\"id\":\"o007\",\"category\":\"储罐\",\"bbox\":[336.0,404.0,389.0,452.0],\"center\":[362.5,428.0]},{\"id\":\"o008\",\"category\":\"储罐\",\"bbox\":[267.0,271.0,286.0,282.0],\"center\":[276.5,276.5]},{\"id\":\"o009\",\"category\":\"储罐\",\"bbox\":[265.0,291.0,285.0,303.0],\"center\":[275.0,297.0]},{\"id\":\"o010\",\"category\":\"储罐\",\"bbox\":[421.0,156.0,437.0,169.0],\"center\":[429.0,162.5]},{\"id\":\"o011\",\"category\":\"储罐\",\"bbox\":[453.0,180.0,464.0,188.0],\"center\":[458.5,184.0]},{\"id\":\"o012\",\"category\":\"储罐\",\"bbox\":[539.0,172.0,548.0,180.0],\"center\":[543.5,176.0]},{\"id\":\"o013\",\"category\":\"储罐\",\"bbox\":[546.0,165.0,556.0,173.0],\"center\":[551.0,169.0]},{\"id\":\"o014\",\"category\":\"车\",\"bbox\":[601.0,77.0,614.0,90.0],\"center\":[607.5,83.5]},{\"id\":\"o015\",\"category\":\"车\",\"bbox\":[490.0,1.0,502.0,10.0],\"center\":[496.0,5.5]},{\"id\":\"o016\",\"category\":\"棒球场\",\"bbox\":[33.0,624.0,187.0,780.0],\"center\":[110.0,702.0]},{\"id\":\"o017\",\"category\":\"棒球场\",\"bbox\":[632.0,359.0,749.0,483.0],\"center\":[690.5,421.0]},{\"id\":\"o018\",\"category\":\"棒球场\",\"bbox\":[415.0,555.0,531.0,678.0],\"center\":[473.0,616.5]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 1337,
+      "response": {
+        "id": "chatcmpl-4fe95f644aca43afb5bc4b2730530906",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"status\":\"ambiguous\",\"landmark_category\":\"储罐\",\"landmark_condition\":\"topmost\",\"landmark_id\":\"o005\"}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要处理用户的查询，即“标出最上方那座储罐右下方的所有棒球场。”首先，我要确定参照物和待找目标。参照物是“最上方那座储罐”，而待找目标是“棒球场”。根据规则，参照物和目标类别不同，所以不会混淆。\n\n接下来，我需要从TEXT.E中找到所有储罐，并确定哪个是最上方的。储罐的类别是“储罐”，所以我要检查所有属于这个类别的对象。每个储罐的center坐标中的cy值最小的那个就是最上方的。查看各个储罐的cy值：\n\no001: 160.0\no002: 295.0\no003: 229.0\no004: 298.0\no005: 95.0\no006: 363.0\no007: 428.0\no008: 276.5\no009: 297.0\no010: 162.5\no011: 184.0\no012: 176.0\no013: 169.0\n\n这里，o005的cy是95.0，是最小的，所以它是最上方的储罐。接下来，需要确定该储罐的右下方是否有棒球场。储罐的右下方应该是指其center的cx和cy都更大的区域。o005的center是(274.5,95.0)。现在查看所有棒球场的位置：\n\no016: center [110.0,702.0]\no017: [690.5,421.0]\no018: [473.0,616.5]\n\n这三个棒球场的cy都比95.0大，所以都在储罐的下方。但需要判断是否在右下方。o016的cx是110.0，比274.5小，所以可能在左边下方。o017的cx是690.5，比274.5大，可能在右下方。o018的cx是473.0，也比274.5大。因此，这两个棒球场（o017和o018）可能在右下方。但用户的问题是要“所有”右下方的棒球场，所以可能有多个。但根据规则，只能定位一个地标时返回found，否则ambiguous。这里有两个可能的棒球场，因此需要检查是否有明确的条件区分。用户的问题中没有进一步的消歧规则，所以可能无法唯一确定。因此，状态应该是ambiguous。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796184860,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 653,
+          "prompt_tokens": 1337,
+          "total_tokens": 1990,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "invalid_landmark_response",
+      "elapsed_seconds": 26.082,
+      "error": "unknown or invalid v2 landmark response"
+    }
+  ],
+  "metrics": {
+    "original_nodes": 18,
+    "original_edges": 918,
+    "selected_edges": null,
+    "original_prompt_tokens": 19115,
+    "edge_reduction_fraction": null,
+    "total_prompt_tokens": 1337,
+    "total_completion_tokens": 653,
+    "llm_calls": 1,
+    "route_reasons": [
+      "node_threshold",
+      "edge_threshold"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-02T04:14:20.639201+00:00",
+      "prompt_version": "v2",
+      "request_sha256": "fad7973c6d46b89432ce04f8ca90723b8960dafa05c91f70e99becd5c6b964c6",
+      "messages_sha256": "dab3456e87ea510dc0f05e5547ba487ed52f0a780cf2640331b4b1df681b9619",
+      "system_prompt_sha256": "cc6e109044339c12c41e0658de4cf66bac82fd9072aa23b73f1cae7ef3718f42",
+      "elapsed_seconds": 26.081,
+      "finished_at_utc": "2026-12-02T04:14:46.720800+00:00",
+      "usage": {
+        "completion_tokens": 653,
+        "prompt_tokens": 1337,
+        "total_tokens": 1990,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}

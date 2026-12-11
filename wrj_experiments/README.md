@@ -14,3 +14,7 @@
 ## Exp8 固定多源 Graph
 
 [Exp8](exp8_unified_spatial/README.md) 已构造独立实验文件：先将 HBB、OBB、SAM3 固定观测融合为每图唯一的 Spatial_v2 Graph，再设置 A 完整图、B 地标关联、C 任务筛选/压缩三个下游条件。正式数据仍待固定三源采集；历史 Graph 仅用于离线结构预检。Exp8 原生支持的答案类型复用 `spatial_answers_v2` 解码，count/direction/distance 仅作同结构扩展，不修改现有上游协议和归档代码。
+
+## Exp9 角色化定位与语义核验
+
+[Exp9](exp9_spatial_roles/README.md) 是 Exp8 的独立下游迭代，共用原 Center50 + 最新 Pilot27（77题/55图）的冻结数据；增加角色候选与属性筛选、模型绑定语义校验、无地标属性任务、有限多目标组和 typed 见证核验。同一问题 B/C 默认共享真实 Step1 定位，区分物理调用与各组组合成本。只完成代码构造及单元测试，本轮未开展任何真实实验或正式预检。

@@ -1,0 +1,36 @@
+{
+  "id": "SR24_adaptive",
+  "task_id": "SR24",
+  "route": "multi_landmark",
+  "size_route": "landmark",
+  "forced_multi": false,
+  "dependent_locator": true,
+  "nodes": 9,
+  "edges": 272,
+  "full_prompt_tokens": 6217,
+  "first_prompt_tokens": 1237,
+  "first_context_fits": true,
+  "messages": [
+    {
+      "role": "system",
+      "content": "你是实体定位助手，本步只做 landmark_queries 中的参照物定位。TEXT.E给出完整对象列表及类别、水平框和中心像素坐标。先按各角色的类别定位。左上角为原点，x向右、y向下；极值按中心坐标确定。每个role_id必须分别绑定E中的真实ID。无法唯一确定任一角色返回ambiguous。只输出严格JSON，恰好两个字段，例如{\"status\":\"found\",\"landmarks\":{\"L1\":\"实际ID\",\"L2\":\"实际ID\"}}或{\"status\":\"ambiguous\",\"landmarks\":{}}。不要回答原始任务（如后续目标筛选、方向结论、数量），不要使用未提供的V。\n若角色包含depends_on，先定位其依赖角色，再仅按该角色描述计算所需中心方位及未取整的欧氏距离，从E定位第二参照物。距离计算仅用于参照物定位，不进行最终答案的计数或筛选。"
+    },
+    {
+      "role": "user",
+      "content": "{\"landmark_queries\":[{\"role_id\":\"L1\",\"description\":\"图中唯一的篮球场\"},{\"role_id\":\"L2\",\"description\":\"L1篮球场左下方（中心x更小且y更大）的网球场中，中心欧氏距离L1最近的一块\",\"depends_on\":[\"L1\"]}],\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"tenniscourt\",\"category_zh\":\"网球场\",\"bbox\":[104.0,149.0,194.0,336.0],\"center\":[149.0,242.5],\"axis_orientation_usable\":true,\"axis_orientation_deg\":89.40006611974606,\"axis_aspect_ratio\":2.1460496049350084},{\"id\":\"o002\",\"category\":\"tenniscourt\",\"category_zh\":\"网球场\",\"bbox\":[217.0,145.0,307.0,332.0],\"center\":[262.0,238.5],\"axis_orientation_usable\":true,\"axis_orientation_deg\":89.10014028509559,\"axis_aspect_ratio\":2.1461966500278487},{\"id\":\"o003\",\"category\":\"tenniscourt\",\"category_zh\":\"网球场\",\"bbox\":[334.0,143.0,424.0,330.0],\"center\":[379.0,236.5],\"axis_orientation_usable\":true,\"axis_orientation_deg\":89.10014028509559,\"axis_aspect_ratio\":2.122352980783385},{\"id\":\"o004\",\"category\":\"tenniscourt\",\"category_zh\":\"网球场\",\"bbox\":[106.0,429.0,196.0,616.0],\"center\":[151.0,522.5],\"axis_orientation_usable\":true,\"axis_orientation_deg\":88.49256424122504,\"axis_aspect_ratio\":2.088130666444234},{\"id\":\"o005\",\"category\":\"tenniscourt\",\"category_zh\":\"网球场\",\"bbox\":[220.0,428.0,310.0,615.0],\"center\":[265.0,521.5],\"axis_orientation_usable\":true,\"axis_orientation_deg\":89.39690880561947,\"axis_aspect_ratio\":2.111097756281251},{\"id\":\"o006\",\"category\":\"tenniscourt\",\"category_zh\":\"网球场\",\"bbox\":[337.0,425.0,427.0,612.0],\"center\":[382.0,518.5],\"axis_orientation_usable\":true,\"axis_orientation_deg\":89.39690880561946,\"axis_aspect_ratio\":2.1348149782039303},{\"id\":\"o007\",\"category\":\"basketballcourt\",\"category_zh\":\"篮球场\",\"bbox\":[580.0,328.0,705.0,509.0],\"center\":[642.5,418.5],\"axis_orientation_usable\":false},{\"id\":\"o008\",\"category\":\"vehicle\",\"category_zh\":\"车辆\",\"bbox\":[333.0,34.0,351.0,72.0],\"center\":[342.0,53.0],\"axis_orientation_usable\":true,\"axis_orientation_deg\":85.23635830927383,\"axis_aspect_ratio\":2.1213203435596424},{\"id\":\"o009\",\"category\":\"vehicle\",\"category_zh\":\"车辆\",\"bbox\":[381.0,32.0,396.0,69.0],\"center\":[388.5,50.5],\"axis_orientation_usable\":true,\"axis_orientation_deg\":85.36453657309735,\"axis_aspect_ratio\":2.1798449802522732}]}}"
+    }
+  ],
+  "first_messages_sha256": "8bfe6cdf2741d2c2364bd10ff349d5aea1e4afb01b28f6aec2162f7f23090a05",
+  "hypothetical_bounds": {
+    "assignments": 81,
+    "selected_edges_range": [
+      36,
+      104
+    ],
+    "answer_prompt_tokens_range": [
+      2195,
+      3332
+    ],
+    "overflow_count": 0
+  }
+}

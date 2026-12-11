@@ -1,0 +1,433 @@
+{
+  "sample_id": "dior-center-16842",
+  "route": "landmark",
+  "route_policy": "landmark",
+  "prompt_version": "v2",
+  "status": "completed",
+  "landmark_id": "o001",
+  "TEXT_star": {
+    "E": [
+      {
+        "id": "o001",
+        "category": "风力发电机",
+        "bbox": [
+          114.0,
+          110.0,
+          165.0,
+          160.0
+        ],
+        "center": [
+          139.5,
+          135.0
+        ]
+      },
+      {
+        "id": "o002",
+        "category": "风力发电机",
+        "bbox": [
+          41.0,
+          282.0,
+          87.0,
+          331.0
+        ],
+        "center": [
+          64.0,
+          306.5
+        ]
+      },
+      {
+        "id": "o003",
+        "category": "风力发电机",
+        "bbox": [
+          275.0,
+          570.0,
+          321.0,
+          621.0
+        ],
+        "center": [
+          298.0,
+          595.5
+        ]
+      },
+      {
+        "id": "o004",
+        "category": "风力发电机",
+        "bbox": [
+          285.0,
+          721.0,
+          322.0,
+          769.0
+        ],
+        "center": [
+          303.5,
+          745.0
+        ]
+      },
+      {
+        "id": "o005",
+        "category": "风力发电机",
+        "bbox": [
+          696.0,
+          435.0,
+          733.0,
+          489.0
+        ],
+        "center": [
+          714.5,
+          462.0
+        ]
+      },
+      {
+        "id": "o006",
+        "category": "风力发电机",
+        "bbox": [
+          749.0,
+          550.0,
+          786.0,
+          599.0
+        ],
+        "center": [
+          767.5,
+          574.5
+        ]
+      }
+    ],
+    "V": [
+      [
+        "o001",
+        "right",
+        "o002"
+      ],
+      [
+        "o001",
+        "above",
+        "o002"
+      ],
+      [
+        "o001",
+        "dist_center_px",
+        "o002",
+        187.3832970144351
+      ],
+      [
+        "o001",
+        "left",
+        "o003"
+      ],
+      [
+        "o001",
+        "above",
+        "o003"
+      ],
+      [
+        "o001",
+        "dist_center_px",
+        "o003",
+        487.01386017237746
+      ],
+      [
+        "o001",
+        "left",
+        "o004"
+      ],
+      [
+        "o001",
+        "above",
+        "o004"
+      ],
+      [
+        "o001",
+        "dist_center_px",
+        "o004",
+        631.6613016482805
+      ],
+      [
+        "o001",
+        "left",
+        "o005"
+      ],
+      [
+        "o001",
+        "above",
+        "o005"
+      ],
+      [
+        "o001",
+        "dist_center_px",
+        "o005",
+        661.4786466697168
+      ],
+      [
+        "o001",
+        "left",
+        "o006"
+      ],
+      [
+        "o001",
+        "above",
+        "o006"
+      ],
+      [
+        "o001",
+        "dist_center_px",
+        "o006",
+        766.5143508115161
+      ],
+      [
+        "o002",
+        "left",
+        "o001"
+      ],
+      [
+        "o002",
+        "below",
+        "o001"
+      ],
+      [
+        "o002",
+        "dist_center_px",
+        "o001",
+        187.3832970144351
+      ],
+      [
+        "o003",
+        "right",
+        "o001"
+      ],
+      [
+        "o003",
+        "below",
+        "o001"
+      ],
+      [
+        "o003",
+        "dist_center_px",
+        "o001",
+        487.01386017237746
+      ],
+      [
+        "o004",
+        "right",
+        "o001"
+      ],
+      [
+        "o004",
+        "below",
+        "o001"
+      ],
+      [
+        "o004",
+        "dist_center_px",
+        "o001",
+        631.6613016482805
+      ],
+      [
+        "o005",
+        "right",
+        "o001"
+      ],
+      [
+        "o005",
+        "below",
+        "o001"
+      ],
+      [
+        "o005",
+        "dist_center_px",
+        "o001",
+        661.4786466697168
+      ],
+      [
+        "o006",
+        "right",
+        "o001"
+      ],
+      [
+        "o006",
+        "below",
+        "o001"
+      ],
+      [
+        "o006",
+        "dist_center_px",
+        "o001",
+        766.5143508115161
+      ]
+    ]
+  },
+  "target_ids": [
+    "o006",
+    "o005",
+    "o004"
+  ],
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到最上方那台风力发电机右下方最远的三台风力发电机。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"风力发电机\",\"bbox\":[114.0,110.0,165.0,160.0],\"center\":[139.5,135.0]},{\"id\":\"o002\",\"category\":\"风力发电机\",\"bbox\":[41.0,282.0,87.0,331.0],\"center\":[64.0,306.5]},{\"id\":\"o003\",\"category\":\"风力发电机\",\"bbox\":[275.0,570.0,321.0,621.0],\"center\":[298.0,595.5]},{\"id\":\"o004\",\"category\":\"风力发电机\",\"bbox\":[285.0,721.0,322.0,769.0],\"center\":[303.5,745.0]},{\"id\":\"o005\",\"category\":\"风力发电机\",\"bbox\":[696.0,435.0,733.0,489.0],\"center\":[714.5,462.0]},{\"id\":\"o006\",\"category\":\"风力发电机\",\"bbox\":[749.0,550.0,786.0,599.0],\"center\":[767.5,574.5]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 720,
+      "response": {
+        "id": "chatcmpl-428b5f2f46164c099c3838ec053e152f",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"status\":\"found\",\"landmark_category\":\"风力发电机\",\"landmark_condition\":\"topmost\",\"landmark_id\":\"o001\"}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要分析用户的查询和提供的TEXT.E数据，找到正确的参照物。用户的查询是“找到最上方那台风力发电机右下方最远的三台风力发电机。”首先，要确定参照物是“最上方的风力发电机”，也就是在风力发电机类别中，cy最小的那个。查看TEXT.E中的各个风力发电机的center坐标：\n\n- o001的center是[139.5,135.0]\n- o002的center是[64.0,306.5]\n- o003的center是[298.0,595.5]\n- o004的center是[303.5,745.0]\n- o005的center是[714.5,462.0]\n- o006的center是[767.5,574.5]\n\n其中cy最小的是o001，所以最上方的风力发电机是o001。接下来需要确定其右下方最远的三台风力发电机。右下方意味着cx和cy都大于o001的center。但用户的问题只是要求定位参照物，即最上方的风力发电机，而待找目标是右下方的三台。根据规则，我只需要定位参照物，即o001，因此status是found，landmark_category是风力发电机，landmark_condition是topmost，landmark_id是o001。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796183200,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 360,
+          "prompt_tokens": 720,
+          "total_tokens": 1080,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 14.928,
+      "parsed": {
+        "status": "found",
+        "landmark_category": "风力发电机",
+        "landmark_condition": "topmost",
+        "landmark_id": "o001"
+      }
+    },
+    {
+      "stage": "answer",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你根据自然语言 query 和 TEXT 中的对象及关系回答问题。TEXT.E 是对象列表，含 id、category、原图像素 bbox=[xmin,ymin,xmax,ymax] 和 center=[cx,cy]；TEXT.V 每项为 [主体ID,关系,参照ID] 或 [主体ID,dist_center_px,参照ID,像素距离]。\n图像左上角为原点，x 向右、y 向下。中心为 cx=(xmin+xmax)/2、cy=(ymin+ymax)/2。左侧要求主体 cx<参照 cx，右侧要求 cx>参照 cx，上方要求 cy<参照 cy，下方要求 cy>参照 cy；左上/右上/左下/右下同时满足对应的两个中心不等式。单轴方位不限制另一轴，且不要求对象框整体越过参照框边界。\n“最上方/最下方/最左侧/最右侧”的参照物按该类对象的中心 y 最小/最大、中心 x 最小/最大确定。候选为问题指定类别的全部已标注对象，排除参照物自身。距离统一为两个中心点的欧氏距离，即 dist_center_px。\n先按方位筛选，再按问题要求选择最近或最远的 k 个；最近按距离升序输出，最远按距离降序输出。“所有”返回全部满足方位的对象，按 E 中的顺序输出。必要证据缺失或参照不能唯一确定时，输出 {\"target_ids\":null}。\n最终只输出严格 JSON：{\"target_ids\":[\"o001\",\"o002\"]}。ID 必须来自当前 TEXT，不附加解释。\n\n补充推理步骤（遵守原任务定义与输出协议）：\n1. 类别：区分参照物和待找目标，从完整 E 按 query 的类别列出候选，排除参照自身。参照若含最上/最下/最左/最右，在参照类别内分别取中心 cy 最小/最大、cx 最小/最大；不要按 ID 或列表顺序选取。\n2. 方位：以目标为主体、地标为参照，正确读取 V 的 [主体ID,关系,参照ID]，不要把反向边当成正向边。左/右比较主体中心 x 小于/大于参照中心 x，上/下比较主体中心 y 小于/大于参照中心 y；组合方向需同时满足，单轴方向不限制另一轴。没有 center 可用 bbox 中点。\n3. 距离：先筛选符合方位条件的候选，再按 query 需要的距离关系排序（最近升序、最远降序，选择指定的 k 个）；“所有”不做距离筛选，按 E 顺序保留全部符合条件者。\n4. 返回：仅输出原协议的严格 JSON；必要证据不足或参照无法唯一确定时返回原协议的 null。\n\n本次输入为地标关联子图 TEXT*。第一步仅依据 query 和 E 定位的地标 ID 为 \"o001\"。E 完整保留；V 只保留与该地标相接的原始关系（两个方向），非地标对象之间的边被省略，不能把省略的关系断言为不存在。核验地标是否符合原问题；如不符合或证据不足，返回原协议的 null。仍由你根据原 query 和保留的证据选择答案，遵守原输出 JSON 格式。"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到最上方那台风力发电机右下方最远的三台风力发电机。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"风力发电机\",\"bbox\":[114.0,110.0,165.0,160.0],\"center\":[139.5,135.0]},{\"id\":\"o002\",\"category\":\"风力发电机\",\"bbox\":[41.0,282.0,87.0,331.0],\"center\":[64.0,306.5]},{\"id\":\"o003\",\"category\":\"风力发电机\",\"bbox\":[275.0,570.0,321.0,621.0],\"center\":[298.0,595.5]},{\"id\":\"o004\",\"category\":\"风力发电机\",\"bbox\":[285.0,721.0,322.0,769.0],\"center\":[303.5,745.0]},{\"id\":\"o005\",\"category\":\"风力发电机\",\"bbox\":[696.0,435.0,733.0,489.0],\"center\":[714.5,462.0]},{\"id\":\"o006\",\"category\":\"风力发电机\",\"bbox\":[749.0,550.0,786.0,599.0],\"center\":[767.5,574.5]}],\"V\":[[\"o001\",\"right\",\"o002\"],[\"o001\",\"above\",\"o002\"],[\"o001\",\"dist_center_px\",\"o002\",187.3832970144351],[\"o001\",\"left\",\"o003\"],[\"o001\",\"above\",\"o003\"],[\"o001\",\"dist_center_px\",\"o003\",487.01386017237746],[\"o001\",\"left\",\"o004\"],[\"o001\",\"above\",\"o004\"],[\"o001\",\"dist_center_px\",\"o004\",631.6613016482805],[\"o001\",\"left\",\"o005\"],[\"o001\",\"above\",\"o005\"],[\"o001\",\"dist_center_px\",\"o005\",661.4786466697168],[\"o001\",\"left\",\"o006\"],[\"o001\",\"above\",\"o006\"],[\"o001\",\"dist_center_px\",\"o006\",766.5143508115161],[\"o002\",\"left\",\"o001\"],[\"o002\",\"below\",\"o001\"],[\"o002\",\"dist_center_px\",\"o001\",187.3832970144351],[\"o003\",\"right\",\"o001\"],[\"o003\",\"below\",\"o001\"],[\"o003\",\"dist_center_px\",\"o001\",487.01386017237746],[\"o004\",\"right\",\"o001\"],[\"o004\",\"below\",\"o001\"],[\"o004\",\"dist_center_px\",\"o001\",631.6613016482805],[\"o005\",\"right\",\"o001\"],[\"o005\",\"below\",\"o001\"],[\"o005\",\"dist_center_px\",\"o001\",661.4786466697168],[\"o006\",\"right\",\"o001\"],[\"o006\",\"below\",\"o001\"],[\"o006\",\"dist_center_px\",\"o001\",766.5143508115161]]}}"
+        }
+      ],
+      "max_tokens": 4096,
+      "prompt_tokens": 1659,
+      "response": {
+        "id": "chatcmpl-689b80ef87894f318ef48ac9777d80cd",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"target_ids\":[\"o006\",\"o005\",\"o004\"]}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要解决用户的问题：“找到最上方那台风力发电机右下方最远的三台风力发电机。”首先，我需要理解用户的需求。用户提到的“最上方那台风力发电机”应该是指所有风力发电机中位于最上方的那个。然后，需要找到位于这个最上方风力发电机右下方，并且距离最远的三个风力发电机。\n\n首先，我需要从TEXT中的E部分找到所有风力发电机，并确定哪个是最上方的。最上方的定义是根据中心点的y坐标最小，因为y轴是从上到下增加的。所以，我需要检查每个风力发电机的中心点y坐标，找出最小的那个。\n\n查看E中的各个对象：\n- o001: center [139.5, 135.0]\n- o002: center [64.0, 306.5]\n- o003: center [298.0, 595.5]\n- o004: center [303.5, 745.0]\n- o005: center [714.5, 462.0]\n- o006: center [767.5, 574.5]\n\n比较这些y坐标，135.0是最小的，所以o001是最上方的风力发电机。这确认了用户提到的地标是正确的，即o001。\n\n接下来，需要找到位于o001右下方的风力发电机。右下方意味着这些发电机的中心点x坐标要大于o001的x坐标（139.5），并且y坐标要大于135.0。根据V中的关系，o001有以下关系：\n\n在V中，o001的关系包括：\n- [\"o001\",\"right\",\"o002\"] → 这里可能是指o001在o002的右边？但根据问题，我们需要的是其他发电机在o001的右下方。可能需要检查每个发电机相对于o001的位置。\n- [\"o001\",\"above\",\"o002\"] → o001在o002的上方。\n- 距离信息如[\"o001\",\"dist_center_px\",\"o002\",187.38...]\n- 类似的关系还有与o003、o004、o005、o006的left和above关系，说明这些对象在o001的左侧或下方？\n\n但根据V中的记录，例如[\"o001\",\"left\",\"o003\"]，说明o003在o001的右侧（因为o001的left是o003，即o003在o001的右边）。同样，[\"o001\",\"above\",\"o003\"]说明o001在o003的上方，即o003在o001的下方。所以o003相对于o001的位置是右下方吗？需要检查x和y坐标。\n\no001的中心是(139.5, 135.0)，o003的中心是(298.0, 595.5)。x坐标298>139.5，y坐标595.5>135，所以o003确实在o001的右下方。同理，o004的中心(303.5,745.0)也是右下方。o005(714.5,462.0)和o006(767.5,574.5)同样满足x>139.5和y>135.0的条件。而o002的x=64<139.5，所以不在右侧，因此不在右下方。\n\n所以符合条件的候选是o003、o004、o005、o006这四个。\n\n接下来需要找出这三个中最远的三个。根据V中的距离数据：\n- o003的距离是487.01\n- o004是631.66\n- o005是661.48\n- o006是766.51\n\n按距离从大到小排序，o006(766.51)、o005(661.48)、o004(631.66)、o003(487.01)。用户需要最远的三个，所以取前三个：o006、o005、o004。但需要确认这些对象是否都在右下方。根据之前的判断，这四个都符合条件，所以这三个是正确的。\n\n因此，最终答案应该是这三个对象的ID：o006、o005、o004。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796183215,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 1123,
+          "prompt_tokens": 1659,
+          "total_tokens": 2782,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "completed",
+      "elapsed_seconds": 45.468,
+      "parsed": {
+        "target_ids": [
+          "o006",
+          "o005",
+          "o004"
+        ]
+      }
+    }
+  ],
+  "metrics": {
+    "original_nodes": 6,
+    "original_edges": 90,
+    "selected_edges": 30,
+    "original_prompt_tokens": 2690,
+    "edge_reduction_fraction": 0.6666666666666667,
+    "total_prompt_tokens": 2379,
+    "total_completion_tokens": 1483,
+    "llm_calls": 2,
+    "route_reasons": [
+      "forced_landmark"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-02T03:46:40.294950+00:00",
+      "prompt_version": "v2",
+      "request_sha256": "78ab498fbed30c022f86859ebda3487b01515e2e79db6d025dc3012191a909c8",
+      "messages_sha256": "36c4efe26029ebb1ffeff53993096e5f8aff3bccfa18e4bb173b5621c95fa66f",
+      "system_prompt_sha256": "cc6e109044339c12c41e0658de4cf66bac82fd9072aa23b73f1cae7ef3718f42",
+      "elapsed_seconds": 14.927,
+      "finished_at_utc": "2026-12-02T03:46:55.221800+00:00",
+      "usage": {
+        "completion_tokens": 360,
+        "prompt_tokens": 720,
+        "total_tokens": 1080,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "stage": "answer",
+      "status": "completed",
+      "started_at_utc": "2026-12-02T03:46:55.228552+00:00",
+      "prompt_version": "v2",
+      "request_sha256": "0493acaf6420cdaa3073343484ccd89518d2a291f2abdea95bb979d74dc4f557",
+      "messages_sha256": "792f382632c3c612fc839b5c02c691b1eeea22afed2b5e822d5526f6a383fdee",
+      "system_prompt_sha256": "8d1b95f7d782e7e71aaa58885c378e31a0efe9ab50546794d99d527a2d7967b1",
+      "elapsed_seconds": 45.467,
+      "finished_at_utc": "2026-12-02T03:47:40.695918+00:00",
+      "usage": {
+        "completion_tokens": 1123,
+        "prompt_tokens": 1659,
+        "total_tokens": 2782,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}

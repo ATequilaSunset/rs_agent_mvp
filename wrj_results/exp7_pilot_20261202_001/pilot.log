@@ -1,0 +1,103 @@
+COMMAND: ["/data/wgq/anaconda3/envs/rs_agent/bin/python", "/data/lz/pythonProjects/RS_Agent_MVP/wrj_scripts/exp7_pilot_multi.py", "--run-id", "live_exp7_20261202_001_pilot"]
+SR24_adaptive protocol_or_context_error
+SR26_adaptive completed
+SR26_forced_multi completed
+{
+  "status": "live_completed",
+  "dry_run": false,
+  "actual_completion_attempt_count": 4,
+  "samples": 3,
+  "model_inference_performed": true,
+  "gold_read": true,
+  "planned_routes": {
+    "multi_landmark": 2,
+    "direct": 1
+  },
+  "planned_success_path_requests": 5,
+  "first_context_overflows": 0,
+  "hypothetical_step2_context_overflows": 0,
+  "terminal_samples": 3,
+  "statuses": {
+    "protocol_or_context_error": 1,
+    "completed": 2
+  },
+  "finish_reason_counts": {
+    "length": 1,
+    "stop": 3
+  },
+  "api_seconds": 117.98,
+  "prompt_tokens": 6273,
+  "completion_tokens": 2747,
+  "total_tokens": 9020,
+  "offline_evaluation": {
+    "draft_source": "source_XML / computed_draft_pending_review",
+    "gold_sha256": "5ea182c15c44b2fa68ef28f7edbb81e44ac9706c443979be74b5829d0371adbf",
+    "draft_read_after_all_terminal": true,
+    "conditions": [
+      {
+        "id": "SR24_adaptive",
+        "task_id": "SR24",
+        "route": "multi_landmark",
+        "forced_multi": false,
+        "dependent_locator": true,
+        "predicted_answer": null,
+        "draft_answer": {
+          "count": 3
+        },
+        "draft_answer_exact": false,
+        "draft_human_review_status": "pending",
+        "predicted_landmarks": {},
+        "offline_geometry_landmarks": {
+          "L1": "o007",
+          "L2": "o006"
+        },
+        "landmark_role_exact": false
+      },
+      {
+        "id": "SR26_adaptive",
+        "task_id": "SR26",
+        "route": "direct",
+        "forced_multi": false,
+        "dependent_locator": false,
+        "predicted_answer": {
+          "direction": "左下方"
+        },
+        "draft_answer": {
+          "direction": "左上方"
+        },
+        "draft_answer_exact": false,
+        "draft_human_review_status": "pending",
+        "predicted_landmarks": {},
+        "offline_geometry_landmarks": null,
+        "landmark_role_exact": null
+      },
+      {
+        "id": "SR26_forced_multi",
+        "task_id": "SR26",
+        "route": "multi_landmark",
+        "forced_multi": true,
+        "dependent_locator": false,
+        "predicted_answer": {
+          "direction": "左上方"
+        },
+        "draft_answer": {
+          "direction": "左上方"
+        },
+        "draft_answer_exact": true,
+        "draft_human_review_status": "pending",
+        "predicted_landmarks": {
+          "L1": "o001",
+          "L2": "o006"
+        },
+        "offline_geometry_landmarks": {
+          "L1": "o001",
+          "L2": "o006"
+        },
+        "landmark_role_exact": true
+      }
+    ],
+    "unique_original_questions": 2,
+    "condition_count": 3,
+    "note": "SR26 adaptive and forced are two conditions on the same question, not independent samples. No benchmark-generalization claim."
+  }
+}

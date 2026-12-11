@@ -1,0 +1,457 @@
+PROCESSOR_READY Qwen4VLProcessor
+MODEL_LOAD_START
+Loading weights:   0%|          | 0/1308 [00:00<?, ?it/s]Loading weights:   0%|          | 2/1308 [00:00<06:10,  3.53it/s]Loading weights:   1%|          | 12/1308 [00:01<01:51, 11.62it/s]Loading weights:   5%|▍         | 60/1308 [00:12<04:30,  4.62it/s]Loading weights: 100%|██████████| 1308/1308 [00:12<00:00, 103.25it/s]
+[2026-12-11 16:11:20] WARNING big_modeling.py:446: Some parameters are on the meta device because they were offloaded to the cpu.
+MODEL_READY 17.31 {"model.visual.patch_embed.proj": "1", "model.visual.pos_embed": "1", "model.visual.rotary_emb": "1", "model.visual.blocks": "1", "model.visual.merger": "1", "model.language_model.embed_tokens": "1", "model.language_model.layers.0": "1", "model.language_model.layers.1": "cpu", "model.language_model.layers.2": "cpu", "model.language_model.layers.3": "cpu", "model.language_model.layers.4": "cpu", "model.language_model.layers.5": "cpu", "model.language_model.layers.6": "cpu", "model.language_model.layers.7": "cpu", "model.language_model.layers.8": "cpu", "model.language_model.layers.9": "cpu", "model.language_model.layers.10": "cpu", "model.language_model.layers.11": "cpu", "model.language_model.layers.12": "cpu", "model.language_model.layers.13": "cpu", "model.language_model.layers.14": "cpu", "model.language_model.layers.15": "cpu", "model.language_model.layers.16": "cpu", "model.language_model.layers.17": "cpu", "model.language_model.layers.18": "cpu", "model.language_model.layers.19": "cpu", "model.language_model.layers.20": "cpu", "model.language_model.layers.21": "cpu", "model.language_model.layers.22": "cpu", "model.language_model.layers.23": "cpu", "model.language_model.layers.24": "cpu", "model.language_model.layers.25": "cpu", "model.language_model.layers.26": "cpu", "model.language_model.layers.27": "cpu", "model.language_model.layers.28": "cpu", "model.language_model.layers.29": "cpu", "model.language_model.layers.30": "cpu", "model.language_model.layers.31": "cpu", "model.language_model.layers.32": "cpu", "model.language_model.layers.33": "cpu", "model.language_model.layers.34": "cpu", "model.language_model.layers.35": "cpu", "model.language_model.layers.36": "cpu", "model.language_model.layers.37": "cpu", "model.language_model.layers.38": "cpu", "model.language_model.layers.39": "cpu", "model.language_model.rotary_emb": "cpu", "model.language_model.hyper_connection_mixer": "cpu", "lm_head": "cpu"}
+INFERENCE_START full_image 895
+[transformers] The following generation flags are not valid and may be ignored: ['top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+{"case": "full_image", "generated_tokens": 0, "elapsed_seconds": 1.99}
+INFERENCE_ERROR full_image Traceback (most recent call last):
+  File "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp7/run_qwen4_vlm.py", line 163, in main
+    generated = model.generate(**inputs, generation_config=generation, streamer=streamer)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 2941, in generate
+    model_kwargs = self._maybe_prepare_encoder_kwargs_for_generation(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1022, in _maybe_prepare_encoder_kwargs_for_generation
+    return self._prepare_multimodal_encoder_kwargs_for_generation(model_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1092, in _prepare_multimodal_encoder_kwargs_for_generation
+    model_kwargs["mm_encoder_outputs"][modality] = encoder_fn(**encoder_kwargs)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1144, in wrapper
+    return func(*args, **translated)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2221, in get_image_features
+    vision_outputs = self.visual(pixel_values, grid_thw=image_grid_thw, **kwargs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1227, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/output_capturing.py", line 362, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2000, in forward
+    pos_embeds = (self.pos_embed(interp_indices) * interp_weights[:, :, None]).sum(1)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:1 and cuda:0!
+
+INFERENCE_START gt_crop_diagnostic 209
+{"case": "gt_crop_diagnostic", "generated_tokens": 0, "elapsed_seconds": 0.01}
+INFERENCE_ERROR gt_crop_diagnostic Traceback (most recent call last):
+  File "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp7/run_qwen4_vlm.py", line 163, in main
+    generated = model.generate(**inputs, generation_config=generation, streamer=streamer)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 2941, in generate
+    model_kwargs = self._maybe_prepare_encoder_kwargs_for_generation(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1022, in _maybe_prepare_encoder_kwargs_for_generation
+    return self._prepare_multimodal_encoder_kwargs_for_generation(model_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1092, in _prepare_multimodal_encoder_kwargs_for_generation
+    model_kwargs["mm_encoder_outputs"][modality] = encoder_fn(**encoder_kwargs)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1144, in wrapper
+    return func(*args, **translated)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2221, in get_image_features
+    vision_outputs = self.visual(pixel_values, grid_thw=image_grid_thw, **kwargs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1227, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/output_capturing.py", line 362, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2000, in forward
+    pos_embeds = (self.pos_embed(interp_indices) * interp_weights[:, :, None]).sum(1)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:1 and cuda:0!
+
+INFERENCE_START o001 209
+{"case": "o001", "generated_tokens": 0, "elapsed_seconds": 0.0}
+INFERENCE_ERROR o001 Traceback (most recent call last):
+  File "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp7/run_qwen4_vlm.py", line 163, in main
+    generated = model.generate(**inputs, generation_config=generation, streamer=streamer)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 2941, in generate
+    model_kwargs = self._maybe_prepare_encoder_kwargs_for_generation(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1022, in _maybe_prepare_encoder_kwargs_for_generation
+    return self._prepare_multimodal_encoder_kwargs_for_generation(model_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1092, in _prepare_multimodal_encoder_kwargs_for_generation
+    model_kwargs["mm_encoder_outputs"][modality] = encoder_fn(**encoder_kwargs)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1144, in wrapper
+    return func(*args, **translated)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2221, in get_image_features
+    vision_outputs = self.visual(pixel_values, grid_thw=image_grid_thw, **kwargs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1227, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/output_capturing.py", line 362, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2000, in forward
+    pos_embeds = (self.pos_embed(interp_indices) * interp_weights[:, :, None]).sum(1)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:1 and cuda:0!
+
+INFERENCE_START o002 209
+{"case": "o002", "generated_tokens": 0, "elapsed_seconds": 0.0}
+INFERENCE_ERROR o002 Traceback (most recent call last):
+  File "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp7/run_qwen4_vlm.py", line 163, in main
+    generated = model.generate(**inputs, generation_config=generation, streamer=streamer)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 2941, in generate
+    model_kwargs = self._maybe_prepare_encoder_kwargs_for_generation(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1022, in _maybe_prepare_encoder_kwargs_for_generation
+    return self._prepare_multimodal_encoder_kwargs_for_generation(model_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1092, in _prepare_multimodal_encoder_kwargs_for_generation
+    model_kwargs["mm_encoder_outputs"][modality] = encoder_fn(**encoder_kwargs)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1144, in wrapper
+    return func(*args, **translated)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2221, in get_image_features
+    vision_outputs = self.visual(pixel_values, grid_thw=image_grid_thw, **kwargs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1227, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/output_capturing.py", line 362, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2000, in forward
+    pos_embeds = (self.pos_embed(interp_indices) * interp_weights[:, :, None]).sum(1)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:1 and cuda:0!
+
+INFERENCE_START o003 209
+{"case": "o003", "generated_tokens": 0, "elapsed_seconds": 0.0}
+INFERENCE_ERROR o003 Traceback (most recent call last):
+  File "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp7/run_qwen4_vlm.py", line 163, in main
+    generated = model.generate(**inputs, generation_config=generation, streamer=streamer)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 2941, in generate
+    model_kwargs = self._maybe_prepare_encoder_kwargs_for_generation(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1022, in _maybe_prepare_encoder_kwargs_for_generation
+    return self._prepare_multimodal_encoder_kwargs_for_generation(model_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1092, in _prepare_multimodal_encoder_kwargs_for_generation
+    model_kwargs["mm_encoder_outputs"][modality] = encoder_fn(**encoder_kwargs)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1144, in wrapper
+    return func(*args, **translated)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2221, in get_image_features
+    vision_outputs = self.visual(pixel_values, grid_thw=image_grid_thw, **kwargs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1227, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/output_capturing.py", line 362, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2000, in forward
+    pos_embeds = (self.pos_embed(interp_indices) * interp_weights[:, :, None]).sum(1)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:1 and cuda:0!
+
+INFERENCE_START o004 209
+{"case": "o004", "generated_tokens": 0, "elapsed_seconds": 0.0}
+INFERENCE_ERROR o004 Traceback (most recent call last):
+  File "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp7/run_qwen4_vlm.py", line 163, in main
+    generated = model.generate(**inputs, generation_config=generation, streamer=streamer)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 2941, in generate
+    model_kwargs = self._maybe_prepare_encoder_kwargs_for_generation(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1022, in _maybe_prepare_encoder_kwargs_for_generation
+    return self._prepare_multimodal_encoder_kwargs_for_generation(model_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1092, in _prepare_multimodal_encoder_kwargs_for_generation
+    model_kwargs["mm_encoder_outputs"][modality] = encoder_fn(**encoder_kwargs)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1144, in wrapper
+    return func(*args, **translated)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2221, in get_image_features
+    vision_outputs = self.visual(pixel_values, grid_thw=image_grid_thw, **kwargs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1227, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/output_capturing.py", line 362, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2000, in forward
+    pos_embeds = (self.pos_embed(interp_indices) * interp_weights[:, :, None]).sum(1)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:1 and cuda:0!
+
+INFERENCE_START o005 209
+{"case": "o005", "generated_tokens": 0, "elapsed_seconds": 0.0}
+INFERENCE_ERROR o005 Traceback (most recent call last):
+  File "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp7/run_qwen4_vlm.py", line 163, in main
+    generated = model.generate(**inputs, generation_config=generation, streamer=streamer)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 2941, in generate
+    model_kwargs = self._maybe_prepare_encoder_kwargs_for_generation(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1022, in _maybe_prepare_encoder_kwargs_for_generation
+    return self._prepare_multimodal_encoder_kwargs_for_generation(model_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1092, in _prepare_multimodal_encoder_kwargs_for_generation
+    model_kwargs["mm_encoder_outputs"][modality] = encoder_fn(**encoder_kwargs)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1144, in wrapper
+    return func(*args, **translated)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2221, in get_image_features
+    vision_outputs = self.visual(pixel_values, grid_thw=image_grid_thw, **kwargs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1227, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/output_capturing.py", line 362, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2000, in forward
+    pos_embeds = (self.pos_embed(interp_indices) * interp_weights[:, :, None]).sum(1)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:1 and cuda:0!
+
+INFERENCE_START o006 209
+{"case": "o006", "generated_tokens": 0, "elapsed_seconds": 0.03}
+INFERENCE_ERROR o006 Traceback (most recent call last):
+  File "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp7/run_qwen4_vlm.py", line 163, in main
+    generated = model.generate(**inputs, generation_config=generation, streamer=streamer)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 2941, in generate
+    model_kwargs = self._maybe_prepare_encoder_kwargs_for_generation(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1022, in _maybe_prepare_encoder_kwargs_for_generation
+    return self._prepare_multimodal_encoder_kwargs_for_generation(model_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1092, in _prepare_multimodal_encoder_kwargs_for_generation
+    model_kwargs["mm_encoder_outputs"][modality] = encoder_fn(**encoder_kwargs)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1144, in wrapper
+    return func(*args, **translated)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2221, in get_image_features
+    vision_outputs = self.visual(pixel_values, grid_thw=image_grid_thw, **kwargs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1227, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/output_capturing.py", line 362, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2000, in forward
+    pos_embeds = (self.pos_embed(interp_indices) * interp_weights[:, :, None]).sum(1)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:1 and cuda:0!
+
+INFERENCE_START o007 209
+{"case": "o007", "generated_tokens": 0, "elapsed_seconds": 0.0}
+INFERENCE_ERROR o007 Traceback (most recent call last):
+  File "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp7/run_qwen4_vlm.py", line 163, in main
+    generated = model.generate(**inputs, generation_config=generation, streamer=streamer)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 2941, in generate
+    model_kwargs = self._maybe_prepare_encoder_kwargs_for_generation(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1022, in _maybe_prepare_encoder_kwargs_for_generation
+    return self._prepare_multimodal_encoder_kwargs_for_generation(model_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/generation/utils.py", line 1092, in _prepare_multimodal_encoder_kwargs_for_generation
+    model_kwargs["mm_encoder_outputs"][modality] = encoder_fn(**encoder_kwargs)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1144, in wrapper
+    return func(*args, **translated)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2221, in get_image_features
+    vision_outputs = self.visual(pixel_values, grid_thw=image_grid_thw, **kwargs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/generic.py", line 1227, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/utils/output_capturing.py", line 362, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/qwen4_moe/modeling_qwen4_moe.py", line 2000, in forward
+    pos_embeds = (self.pos_embed(interp_indices) * interp_weights[:, :, None]).sum(1)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:1 and cuda:0!
+
+RUN_FINISHED 9

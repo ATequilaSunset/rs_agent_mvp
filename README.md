@@ -1,5 +1,31 @@
 # RS Agent MVP
 
+## 当前下游：米制中心距离
+
+沿用 `spatial_answers_v2` 的 `answer_type="number"`，支持 `unit="meter"` 和
+`calculation={"operation":"dist_center_px","operand_ids":["o001","o002"]}`。
+模型须引用该对对象的实际 `dist_center_px` 像素边，并使用题目明确的正值 GSD（米/像素）完成乘法。
+可在 calculation 中显式声明 `gsd_m_per_pixel`，校验器会与原问题独立核对；缺失或矛盾的比例、
+错误对象对、错误单位及算术冲突不会被自动修复。默认支持两位小数舍入，题目要求最近整数时按整数精度校验。
+本轮仅扩展下游提示与共用答案校验，上游不变；历史结果保持原样。
+
+## 当前上游：HBB 必填开放词汇 categories
+
+Planner 根据问题选择工具；选择 LAE-DINO HBB 时，必须显式传入本次需要检测的目标与参照类别：
+
+```json
+{"action":"call_tool","name":"hbb_detect","arguments":{"categories":["storage tank"],"conf":0.2,"max_det":300}}
+```
+
+`categories` 为非空英文名称/名词短语列表，支持已知类别及 `parking lot`、`swimming pool` 等新类别。
+配置的 DIOR 类别目录用于已知别名和规范名称映射，不再默认整表检测。缺少类别会在执行前报错；
+每次调用按其独立词表解释原始 label ID，保存实际文本、映射、词表哈希及原始预测。
+模型常驻时可逐次更换词表；再次调用 HBB 会替换此前的 HBB 观测，应包含仍需保留的全部类别。
+开放词汇不保证检测准确或完整，也不扩大 OBB/SAM3 的类别支持范围。
+
+本轮只调整上游工具接口、Planner 提示和审计；下游及 `spatial_v2` / `spatial_answers_v2` 保持不变。
+以下按日期记录的固定词表说明描述历史实现，历史数据和实验产物保持原样。
+
 ## 11/27：HBB 切换为 LAE-DINO
 
 `hbb_detect` 使用本地 LAE-DINO Swin-T LAE-1M 权重与独立 `lae` Python 环境。

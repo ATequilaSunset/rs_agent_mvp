@@ -1,0 +1,98 @@
+{
+  "sample_id": "dior-center-22841",
+  "route": "landmark",
+  "route_policy": "landmark",
+  "prompt_version": "v2",
+  "status": "invalid_landmark_response",
+  "landmark_id": null,
+  "TEXT_star": null,
+  "target_ids": null,
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"找到那个篮球场上方最近的一艘船。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"篮球场\",\"bbox\":[483.0,566.0,547.0,664.0],\"center\":[515.0,615.0]},{\"id\":\"o002\",\"category\":\"船\",\"bbox\":[376.0,645.0,418.0,775.0],\"center\":[397.0,710.0]},{\"id\":\"o003\",\"category\":\"船\",\"bbox\":[312.0,370.0,371.0,529.0],\"center\":[341.5,449.5]},{\"id\":\"o004\",\"category\":\"船\",\"bbox\":[257.0,157.0,294.0,268.0],\"center\":[275.5,212.5]},{\"id\":\"o005\",\"category\":\"船\",\"bbox\":[283.0,155.0,319.0,273.0],\"center\":[301.0,214.0]},{\"id\":\"o006\",\"category\":\"船\",\"bbox\":[282.0,40.0,353.0,63.0],\"center\":[317.5,51.5]},{\"id\":\"o007\",\"category\":\"船\",\"bbox\":[281.0,59.0,354.0,80.0],\"center\":[317.5,69.5]},{\"id\":\"o008\",\"category\":\"船\",\"bbox\":[281.0,75.0,350.0,94.0],\"center\":[315.5,84.5]},{\"id\":\"o009\",\"category\":\"船\",\"bbox\":[285.0,90.0,355.0,110.0],\"center\":[320.0,100.0]},{\"id\":\"o010\",\"category\":\"船\",\"bbox\":[284.0,105.0,353.0,129.0],\"center\":[318.5,117.0]},{\"id\":\"o011\",\"category\":\"船\",\"bbox\":[356.0,11.0,401.0,35.0],\"center\":[378.5,23.0]},{\"id\":\"o012\",\"category\":\"船\",\"bbox\":[361.0,31.0,405.0,53.0],\"center\":[383.0,42.0]},{\"id\":\"o013\",\"category\":\"船\",\"bbox\":[366.0,46.0,413.0,71.0],\"center\":[389.5,58.5]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 1050,
+      "response": {
+        "id": "chatcmpl-d735edcd18294a0a8204154b9a48e319",
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": null,
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要处理用户的查询：“找到那个篮球场上方最近的一艘船。”首先，根据用户的指示，我需要先确定参照物，也就是篮球场，然后在船这个类别中找到符合条件的地标。\n\n首先，查看TEXT.E中的数据。篮球场的条目是o001，中心坐标是(515, 615)。接下来，所有船的条目从o002到o013。用户的问题是要找篮球场上方最近的船，所以需要确定哪些船在篮球场的上方，也就是y坐标（cy）小于篮球场的cy（615）。\n\n现在检查所有船的cy值：\n- o002: 710 → 不在上方\n- o003: 449.5 → 在上方\n- o004: 212.5 → 在上方\n- o005: 214 → 在上方\n- o006: 51.5 → 在上方\n- o007: 69.5 → 在上方\n- o008: 84.5 → 在上方\n- o009: 100 → 在上方\n- o010: 117 → 在上方\n- o011: 23 → 在上方\n- o012: 42 → 在上方\n- o013: 58.5 → 在上方\n\n接下来，需要找出这些船中离篮球场最近的。篮球场的中心是(515, 615)，而船的x坐标范围可能在257到418之间，但篮球场的x坐标是515，所以船的x坐标都比篮球场小，即都在左侧。距离的计算应该使用欧几里得距离，但用户可能指的是垂直距离（y轴方向）还是实际距离？不过问题中说“上方最近”，可能更关注y轴的位置，但严格来说应该计算实际距离。\n\n不过，用户的问题可能更倾向于在篮球场上空正上方的船，但根据坐标，所有符合条件的船都在篮球场的左上方或左下方。需要计算每个符合条件的船到篮球场中心的距离，找到最小的那个。\n\n计算每个船到(515, 615)的距离：\n- o003: (341.5, 449.5) → dx=515-341.5=173.5, dy=615-449.5=165.5 → 距离≈√(173.5² + 165.5²) ≈ 239.8\n- o004: (275.5, 212.5) → dx=239.5, dy=402.5 → 距离≈458.3\n- o005: (301, 214) → dx=214, dy=401 → 距离≈449.8\n- o006: (317.5, 51.5) → dx=197.5, dy=563.5 → 距离≈583.4\n- o007: (317.5, 69.5) → dx=197.5, dy=545.5 → 距离≈564.1\n- o008: (315.5, 84.5) → dx=199.5, dy=530.5 → 距离≈560.7\n- o009: (320, 100) → dx=195, dy=515 → 距离≈542.3\n- o010: (318.5, 117) → dx=196.5, dy=498 → 距离≈523.6\n- o011: (378.5, 23) → dx=136.5, dy=592 → 距离≈592.8\n- o012: (383, 42) → dx=132, dy=573 → 距离≈573.1\n- o013: (389.5, 58.5) → dx=125.5, dy=556."
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796184360,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 1024,
+          "prompt_tokens": 1050,
+          "total_tokens": 2074,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "invalid_landmark_response",
+      "elapsed_seconds": 41.537,
+      "error": "non-stop completion: length"
+    }
+  ],
+  "metrics": {
+    "original_nodes": 13,
+    "original_edges": 466,
+    "selected_edges": null,
+    "original_prompt_tokens": 10190,
+    "edge_reduction_fraction": null,
+    "total_prompt_tokens": 1050,
+    "total_completion_tokens": 1024,
+    "llm_calls": 1,
+    "route_reasons": [
+      "forced_landmark"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-02T04:06:00.378404+00:00",
+      "prompt_version": "v2",
+      "request_sha256": "589d291fbca3f311c09609ee7d8c44c5ef53c3a17ce59e8ffe80929dc17c2c2d",
+      "messages_sha256": "2bb7a1c58bfc01dd516228db71373c6efccfbd0c529936103b207a91c440a1c5",
+      "system_prompt_sha256": "cc6e109044339c12c41e0658de4cf66bac82fd9072aa23b73f1cae7ef3718f42",
+      "elapsed_seconds": 41.536,
+      "finished_at_utc": "2026-12-02T04:06:41.914432+00:00",
+      "usage": {
+        "completion_tokens": 1024,
+        "prompt_tokens": 1050,
+        "total_tokens": 2074,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "length"
+    }
+  ]
+}

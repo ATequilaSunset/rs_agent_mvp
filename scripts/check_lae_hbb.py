@@ -3,11 +3,11 @@ import argparse
 from collections import Counter
 from pathlib import Path
 
-from rs_agent.agent import question_categories
+from rs_agent.agent import export_observations, question_categories
 from rs_agent.cli import ROOT, environment, load_config, tool_registry
 from rs_agent.data import load_inputs
-from rs_agent.geometry import build_edges, fuse_observations
-from rs_agent.graph_io import load_system_template, make_record, validate_record
+from rs_agent.graph_io import validate_record
+from rs_agent.spatial_graph import SYSTEM_TEMPLATE
 from rs_agent.trace import save_json, save_jsonl
 
 
@@ -31,7 +31,7 @@ def main():
     samples = {s["sample_id"]: s for s in load_inputs(config["dataset_dir"])}
     selected = ["dior-14333-distance_top_k", "dior-15776-distance_top_k",
                 "dior-18404-distance_top_k", "dior-16269-distance_top_k"]
-    template = load_system_template(config["reference_graph"])
+    template = SYSTEM_TEMPLATE
     graphs, measurements, checks = [], [], []
     with tool_registry(config) as registry:
         capabilities = registry.capabilities()
@@ -39,12 +39,11 @@ def main():
         for sid in selected:
             sample = samples[sid]
             folder = output / "observations" / sid
-            observation = registry.call("hbb_detect", sample["image"], {}, folder)
-            save_json(folder / "observation.json", observation)
-            nodes = fuse_observations([observation])
             scope = question_categories(sample["question"])
-            nodes = [n for n in nodes if n["category"] in scope]
-            graph = make_record(sid, sample["question"], nodes, build_edges(nodes), template)
+            observation = registry.call("hbb_detect", sample["image"], {"categories": scope}, folder)
+            save_json(folder / "observation.json", observation)
+            graph, nodes, _ = export_observations(sample, [observation], scope,
+                                                  {**config, "graph_mode": "spatial_v2"}, template)
             validate_record(graph, **sample["image_size"], system_template=template)
             graphs.append(graph)
             measurements.append({"sample_id": sid, "nodes": nodes})

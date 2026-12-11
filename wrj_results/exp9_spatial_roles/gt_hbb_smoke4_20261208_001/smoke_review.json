@@ -1,0 +1,576 @@
+{
+  "cases": {
+    "dior-center-11896": {
+      "query": "标出最上方那块棒球场左下方的所有网球场。",
+      "graph_nodes": 10,
+      "graph_edges": 342,
+      "gold_object_ids": [
+        "o002",
+        "o003",
+        "o007",
+        "o008"
+      ],
+      "conditions": {
+        "A_full": {
+          "route": "direct",
+          "status": "invalid_answer_response",
+          "error": "Native spatial answer verification failed: [{\"stage\":\"spatial_evidence\",\"code\":\"invented_relation_value\",\"message\":\"模型为图中关系添加了没有记录的值。\"}]",
+          "landmarks": {},
+          "locator_validation": null,
+          "verified_answer": null,
+          "gold_correct": false,
+          "raw_model_ids": [
+            "o002",
+            "o003",
+            "o007",
+            "o008"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "answer",
+              "prompt_tokens": 11847,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 11847,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o002\", \"o003\", \"o007\", \"o008\"],\n  \"evidence\": [\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"left\",\n      \"target\": \"o010\",\n      \"value\": 219.0,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"below\",\n      \"target\": \"o010\",\n      \"value\": 214.5,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o003\",\n      \"relation\": \"left\",\n      \"target\": \"o010\",\n      \"value\": 420.982482,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o003\",\n      \"relation\": \"below\",\n      \"target\": \"o010\",\n      \"value\": 284.5,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o007\",\n      \"relation\": \"left\",\n      \"target\": \"o010\",\n      \"value\": 498.388654,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o007\",\n      \"relation\": \"below\",\n      \"target\": \"o010\",\n      \"value\": 363.5,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o008\",\n      \"relation\": \"left\",\n      \"target\": \"o010\",\n      \"value\": 567.629501,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o008\",\n      \"relation\": \"below\",\n      \"target\": \"o010\",\n      \"value\": 433.5,\n      \"unit\": \"pixel\"\n    }\n  ],\n  \"reason\": \"最上方棒球场为o010（y=193），其左下方网球场地通过V中left/below关系筛选：o002（左219px下214.5px）、o003（左420.98px下284.5px）、o007（左498.39px下363.5px）、o008（左567.63px下433.5px）。\"\n}",
+          "projection_transport": null
+        },
+        "B_landmark": {
+          "route": "single_landmark",
+          "status": "completed",
+          "error": null,
+          "landmarks": {
+            "L1": "o010"
+          },
+          "locator_validation": {
+            "status": "found",
+            "observed_graph_only": true,
+            "binding_corrected": false,
+            "validated_roles": [
+              "L1"
+            ],
+            "raw_landmarks": {
+              "L1": "o010"
+            },
+            "unmapped_category_count": 0,
+            "reason": "all_observed_role_rules_verified"
+          },
+          "verified_answer": [
+            "o002",
+            "o003",
+            "o007",
+            "o008"
+          ],
+          "gold_correct": true,
+          "raw_model_ids": [
+            "o002",
+            "o003",
+            "o007",
+            "o008"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": 72,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 495,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            },
+            {
+              "stage": "answer",
+              "prompt_tokens": 4701,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 5196,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o002\", \"o003\", \"o007\", \"o008\"],\n  \"evidence\": [\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"left\", \"target\": \"o010\"},\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"below\", \"target\": \"o010\"},\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"left\", \"target\": \"o010\"},\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"below\", \"target\": \"o010\"},\n    {\"kind\": \"edge\", \"source\": \"o007\", \"relation\": \"left\", \"target\": \"o010\"},\n    {\"kind\": \"edge\", \"source\": \"o007\", \"relation\": \"below\", \"target\": \"o010\"},\n    {\"kind\": \"edge\", \"source\": \"o008\", \"relation\": \"left\", \"target\": \"o010\"},\n    {\"kind\": \"edge\", \"source\": \"o008\", \"relation\": \"below\", \"target\": \"o010\"}\n  ],\n  \"reason\": \"根据中心点坐标约束和显式空间关系，o002/o003/o007/o008同时满足相对于地标o010的左下方方位关系。\"\n}",
+          "projection_transport": {
+            "status": "not_requested"
+          }
+        },
+        "C_optimized": {
+          "route": "single_landmark",
+          "status": "completed",
+          "error": null,
+          "landmarks": {
+            "L1": "o010"
+          },
+          "locator_validation": {
+            "status": "found",
+            "observed_graph_only": true,
+            "binding_corrected": false,
+            "validated_roles": [
+              "L1"
+            ],
+            "raw_landmarks": {
+              "L1": "o010"
+            },
+            "unmapped_category_count": 0,
+            "reason": "all_observed_role_rules_verified"
+          },
+          "verified_answer": [
+            "o002",
+            "o003",
+            "o008"
+          ],
+          "gold_correct": false,
+          "raw_model_ids": [
+            "o002",
+            "o003",
+            "o008"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": false,
+          "subgraph_edges": 16,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 495,
+              "actual_api_call": false,
+              "finish_reason": "stop"
+            },
+            {
+              "stage": "answer",
+              "prompt_tokens": 3049,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 3544,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o002\", \"o003\", \"o008\"],\n  \"evidence\": [\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"left\", \"target\": \"o010\"},\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"below\", \"target\": \"o010\"},\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"left\", \"target\": \"o010\"},\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"below\", \"target\": \"o010\"},\n    {\"kind\": \"edge\", \"source\": \"o008\", \"relation\": \"left\", \"target\": \"o010\"},\n    {\"kind\": \"edge\", \"source\": \"o008\", \"relation\": \"below\", \"target\": \"o010\"},\n    {\"kind\": \"node\", \"object_id\": \"o010\", \"attribute\": \"center\", \"value\": [611.5, 193.0]},\n    {\"kind\": \"node\", \"object_id\": \"o002\", \"attribute\": \"center\", \"value\": [269.5, 279.5]},\n    {\"kind\": \"node\", \"object_id\": \"o003\", \"attribute\": \"center\", \"value\": [199.5, 279.5]},\n    {\"kind\": \"node\", \"object_id\": \"o008\", \"attribute\": \"center\", \"value\": [50.5, 279.5]}\n  ],\n  \"reason\": \"根据空间关系图，o002、o003、o008同时满足相对于地标o010（棒球场）的'left'和'below'关系。所有候选对象的中心坐标均符合x轴左侧(y轴向下)的几何约束，且与地标存在明确的空间方位边。\",\n  \"reference_ids\": [\"o010\"]\n}",
+          "projection_transport": {
+            "status": "fallback_no_token_savings",
+            "roundtrip_exact": true,
+            "plain_prompt_tokens": 3049,
+            "packed_prompt_tokens": 3133
+          }
+        }
+      }
+    },
+    "dior-center-12011": {
+      "query": "标出那块田径场上方的所有棒球场。",
+      "graph_nodes": 13,
+      "graph_edges": 624,
+      "gold_object_ids": [
+        "o001",
+        "o002",
+        "o003"
+      ],
+      "conditions": {
+        "A_full": {
+          "route": "direct",
+          "status": "completed_null",
+          "error": null,
+          "landmarks": {},
+          "locator_validation": null,
+          "verified_answer": null,
+          "gold_correct": false,
+          "raw_model_ids": null,
+          "raw_answer_format": "null_or_invalid_id_list",
+          "raw_id_list_matches_gold": false,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "answer",
+              "prompt_tokens": 19987,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 19987,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": null,\n  \"evidence\": [],\n  \"reason\": \"场景图中所有棒球场（baseballfield）与田径场（groundtrackfield o004）的拓扑关系均为 'below' 或 'above'（表示田径场在棒球场上方）。根据坐标验证：田径场中心 y=483.0，所有棒球场中心 y 坐标均小于 483.0（o001:160.0, o002:176.5, o003:310.5, o005:570.0）。但 o005 的 y=570.0 > 483.0 且存在 'above' 边（o004→o005: 'above'），符合语义（田径场在棒球场上方）。因此没有棒球场位于田径场上方。\"\n}",
+          "projection_transport": null
+        },
+        "B_landmark": {
+          "route": "single_landmark",
+          "status": "invalid_answer_response",
+          "error": "Native spatial answer verification failed: [{\"stage\":\"spatial_evidence\",\"code\":\"invented_relation_value\",\"message\":\"模型为图中关系添加了没有记录的值。\"}]",
+          "landmarks": {
+            "L1": "o004"
+          },
+          "locator_validation": {
+            "status": "found",
+            "observed_graph_only": true,
+            "binding_corrected": false,
+            "validated_roles": [
+              "L1"
+            ],
+            "raw_landmarks": {
+              "L1": "o004"
+            },
+            "unmapped_category_count": 0,
+            "reason": "all_observed_role_rules_verified"
+          },
+          "verified_answer": null,
+          "gold_correct": false,
+          "raw_model_ids": [
+            "o001",
+            "o002",
+            "o003"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": 96,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 440,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            },
+            {
+              "stage": "answer",
+              "prompt_tokens": 5818,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 6258,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o001\", \"o002\", \"o003\"],\n  \"evidence\": [\n    {\"kind\": \"edge\", \"source\": \"o001\", \"relation\": \"above\", \"target\": \"o004\", \"value\": null, \"unit\": null},\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"above\", \"target\": \"o004\", \"value\": null, \"unit\": null},\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"above\", \"target\": \"o004\", \"value\": null, \"unit\": null}\n  ],\n  \"reason\": \"根据场景图关系，o001、o002、o003均通过'above'关系指向地标田径场o004，符合'上方'的空间约束条件\",\n  \"reference_ids\": [\"o004\"]\n}",
+          "projection_transport": {
+            "status": "not_requested"
+          }
+        },
+        "C_optimized": {
+          "route": "single_landmark",
+          "status": "completed",
+          "error": null,
+          "landmarks": {
+            "L1": "o004"
+          },
+          "locator_validation": {
+            "status": "found",
+            "observed_graph_only": true,
+            "binding_corrected": false,
+            "validated_roles": [
+              "L1"
+            ],
+            "raw_landmarks": {
+              "L1": "o004"
+            },
+            "unmapped_category_count": 0,
+            "reason": "all_observed_role_rules_verified"
+          },
+          "verified_answer": [
+            "o001",
+            "o002",
+            "o003"
+          ],
+          "gold_correct": true,
+          "raw_model_ids": [
+            "o001",
+            "o002",
+            "o003"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": 4,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 440,
+              "actual_api_call": false,
+              "finish_reason": "stop"
+            },
+            {
+              "stage": "answer",
+              "prompt_tokens": 3321,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 3761,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o001\", \"o002\", \"o003\"],\n  \"evidence\": [\n    {\"kind\": \"edge\", \"source\": \"o001\", \"relation\": \"above\", \"target\": \"o004\"},\n    {\"kind\": \"edge\", \"source\": \"o002\", \"relation\": \"above\", \"target\": \"o004\"},\n    {\"kind\": \"edge\", \"source\": \"o003\", \"relation\": \"above\", \"target\": \"o004\"},\n    {\"kind\": \"node\", \"object_id\": \"o001\", \"attribute\": \"center\", \"value\": [208.5, 160.0]},\n    {\"kind\": \"node\", \"object_id\": \"o002\", \"attribute\": \"center\", \"value\": [391.5, 176.5]},\n    {\"kind\": \"node\", \"object_id\": \"o003\", \"attribute\": \"center\", \"value\": [193.5, 310.5]},\n    {\"kind\": \"node\", \"object_id\": \"o004\", \"attribute\": \"center\", \"value\": [588.0, 483.0]}\n  ],\n  \"reason\": \"根据空间图中的above关系，结合中心点y坐标比较（160.0/176.5/310.5 < 483.0），确认o001/o002/o003位于田径场o004上方\",\n  \"reference_ids\": [\"o004\"]\n}",
+          "projection_transport": {
+            "status": "fallback_no_token_savings",
+            "roundtrip_exact": true,
+            "plain_prompt_tokens": 3321,
+            "packed_prompt_tokens": 3441
+          }
+        }
+      }
+    },
+    "dior-center-12091": {
+      "query": "找到那个篮球场右侧最远的三块网球场。",
+      "graph_nodes": 10,
+      "graph_edges": 360,
+      "gold_object_ids": [
+        "o005",
+        "o006",
+        "o007"
+      ],
+      "conditions": {
+        "A_full": {
+          "route": "direct",
+          "status": "completed",
+          "error": null,
+          "landmarks": {},
+          "locator_validation": null,
+          "verified_answer": [
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "gold_correct": true,
+          "raw_model_ids": [
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "answer",
+              "prompt_tokens": 12386,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 12386,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o005\", \"o006\", \"o007\"],\n  \"evidence\": [\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o001\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o005\",\n      \"value\": 424.423432,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o001\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o006\",\n      \"value\": 344.749547,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o001\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o007\",\n      \"value\": 324.917297,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o005\",\n      \"attribute\": \"category\",\n      \"value\": \"tenniscourt\"\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o006\",\n      \"attribute\": \"category\",\n      \"value\": \"tenniscourt\"\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o007\",\n      \"attribute\": \"category\",\n      \"value\": \"tenniscourt\"\n    }\n  ],\n  \"reason\": \"根据篮球场(o001)右侧的网球场筛选，按中心点距离排序选取最远的三个：o005(424.42px)、o006(344.75px)、o007(324.92px)。\"\n}",
+          "projection_transport": null
+        },
+        "B_landmark": {
+          "route": "single_landmark",
+          "status": "invalid_answer_response",
+          "error": "Expecting value: line 3 column 1 (char 2)",
+          "landmarks": {
+            "L1": "o001"
+          },
+          "locator_validation": {
+            "status": "found",
+            "observed_graph_only": true,
+            "binding_corrected": false,
+            "validated_roles": [
+              "L1"
+            ],
+            "raw_landmarks": {
+              "L1": "o001"
+            },
+            "unmapped_category_count": 0,
+            "reason": "all_observed_role_rules_verified"
+          },
+          "verified_answer": null,
+          "gold_correct": false,
+          "raw_model_ids": [
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "raw_answer_format": "single_json_fence",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": 72,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 437,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            },
+            {
+              "stage": "answer",
+              "prompt_tokens": 4693,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 5130,
+          "raw_final_content": "\n\n```json\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o005\", \"o006\", \"o007\"],\n  \"evidence\": [\n    {\"kind\": \"edge\", \"source\": \"o001\", \"relation\": \"right\", \"target\": \"o005\", \"value\": 424.423432, \"unit\": \"pixel\"},\n    {\"kind\": \"edge\", \"source\": \"o001\", \"relation\": \"right\", \"target\": \"o006\", \"value\": 344.749547, \"unit\": \"pixel\"},\n    {\"kind\": \"edge\", \"source\": \"o001\", \"relation\": \"right\", \"target\": \"o007\", \"value\": 324.917297, \"unit\": \"pixel\"}\n  ],\n  \"reason\": \"筛选出位于篮球场(o001)右侧的网球场，按中心点距离从远到近排序取前三\",\n  \"reference_ids\": [\"L1\"]\n}\n```",
+          "projection_transport": {
+            "status": "not_requested"
+          }
+        },
+        "C_optimized": {
+          "route": "single_landmark",
+          "status": "invalid_answer_response",
+          "error": "Native spatial answer verification failed: [{\"stage\":\"spatial_evidence\",\"code\":\"selection_relation_not_implemented\",\"message\":\"当前显式关系筛选支持平行和垂直；其他筛选可引用节点属性与原始关系，relation 设为 null。\"}]",
+          "landmarks": {
+            "L1": "o001"
+          },
+          "locator_validation": {
+            "status": "found",
+            "observed_graph_only": true,
+            "binding_corrected": false,
+            "validated_roles": [
+              "L1"
+            ],
+            "raw_landmarks": {
+              "L1": "o001"
+            },
+            "unmapped_category_count": 0,
+            "reason": "all_observed_role_rules_verified"
+          },
+          "verified_answer": null,
+          "gold_correct": false,
+          "raw_model_ids": [
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": 12,
+          "first_and_followup_requests": [
+            {
+              "stage": "landmark",
+              "prompt_tokens": 437,
+              "actual_api_call": false,
+              "finish_reason": "stop"
+            },
+            {
+              "stage": "answer",
+              "prompt_tokens": 3086,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 3523,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o005\", \"o006\", \"o007\"],\n  \"evidence\": [\n    {\"kind\": \"edge\", \"source\": \"o005\", \"relation\": \"dist_center_px\", \"target\": \"o001\", \"value\": 424.423432, \"unit\": \"pixel\"},\n    {\"kind\": \"edge\", \"source\": \"o006\", \"relation\": \"dist_center_px\", \"target\": \"o001\", \"value\": 344.749547, \"unit\": \"pixel\"},\n    {\"kind\": \"edge\", \"source\": \"o007\", \"relation\": \"dist_center_px\", \"target\": \"o001\", \"value\": 324.917297, \"unit\": \"pixel\"},\n    {\"kind\": \"edge\", \"source\": \"o005\", \"relation\": \"right\", \"target\": \"o001\"},\n    {\"kind\": \"edge\", \"source\": \"o006\", \"relation\": \"right\", \"target\": \"o001\"},\n    {\"kind\": \"edge\", \"source\": \"o007\", \"relation\": \"right\", \"target\": \"o001\"}\n  ],\n  \"reason\": \"根据篮球场o001右侧的网球场距离中心点排序，最远的三个网球场为o005(424.42px)、o006(344.75px)、o007(324.92px)\",\n  \"reference_ids\": [\"o001\"],\n  \"relation\": \"dist_center_px\"\n}",
+          "projection_transport": {
+            "status": "fallback_no_token_savings",
+            "roundtrip_exact": true,
+            "plain_prompt_tokens": 3086,
+            "packed_prompt_tokens": 3168
+          }
+        }
+      }
+    },
+    "dior-center-12129": {
+      "query": "找到最下方那艘船左侧最远的一艘船。",
+      "graph_nodes": 4,
+      "graph_edges": 48,
+      "gold_object_ids": [
+        "o001"
+      ],
+      "conditions": {
+        "A_full": {
+          "route": "direct",
+          "status": "invalid_answer_response",
+          "error": "Expecting value: line 3 column 1 (char 2)",
+          "landmarks": {},
+          "locator_validation": null,
+          "verified_answer": null,
+          "gold_correct": false,
+          "raw_model_ids": [
+            "o001"
+          ],
+          "raw_answer_format": "single_json_fence",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "answer",
+              "prompt_tokens": 2962,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 2962,
+          "raw_final_content": "\n\n```json\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o001\"],\n  \"evidence\": [\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o004\",\n      \"attribute\": \"center\",\n      \"value\": [519.0, 512.5]\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o001\",\n      \"relation\": \"left\",\n      \"target\": \"o004\",\n      \"value\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o001\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o004\",\n      \"value\": 440.194559,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"left\",\n      \"target\": \"o004\",\n      \"value\": null\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o002\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o004\",\n      \"value\": 261.54015,\n      \"unit\": \"pixel\"\n    }\n  ],\n  \"reason\": \"最下方船o004的左侧候选船为o001和o002。根据中心点距离测量，o001与o004的中心距离为440.19像素，大于o002的261.54像素。\"\n}\n```",
+          "projection_transport": null
+        },
+        "B_landmark": {
+          "route": "direct",
+          "status": "completed",
+          "error": null,
+          "landmarks": {},
+          "locator_validation": null,
+          "verified_answer": [
+            "o001"
+          ],
+          "gold_correct": true,
+          "raw_model_ids": [
+            "o001"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "answer",
+              "prompt_tokens": 2962,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 2962,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o001\"],\n  \"evidence\": [\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o004\",\n      \"attribute\": \"center\",\n      \"value\": [519.0, 512.5]\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o001\",\n      \"attribute\": \"center\",\n      \"value\": [120.5, 325.5]\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o004\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o001\",\n      \"value\": 440.194559,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o001\",\n      \"relation\": \"left\",\n      \"target\": \"o004\"\n    }\n  ],\n  \"reason\": \"最下方的船o004中心y坐标最大(512.5)，左侧候选船o001和o002中，o001的中心x坐标(120.5)比o002(268.0)更靠左且与o004的中心距离(440.19px)大于o002(261.54px)\"\n}",
+          "projection_transport": null
+        },
+        "C_optimized": {
+          "route": "direct",
+          "status": "completed",
+          "error": null,
+          "landmarks": {},
+          "locator_validation": null,
+          "verified_answer": [
+            "o001"
+          ],
+          "gold_correct": true,
+          "raw_model_ids": [
+            "o001"
+          ],
+          "raw_answer_format": "json",
+          "raw_id_list_matches_gold": true,
+          "subgraph_edges": null,
+          "first_and_followup_requests": [
+            {
+              "stage": "answer",
+              "prompt_tokens": 2962,
+              "actual_api_call": true,
+              "finish_reason": "stop"
+            }
+          ],
+          "composed_input_tokens": 2962,
+          "raw_final_content": "\n\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o001\"],\n  \"evidence\": [\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o004\",\n      \"attribute\": \"center\",\n      \"value\": [519.0, 512.5]\n    },\n    {\n      \"kind\": \"node\",\n      \"object_id\": \"o001\",\n      \"attribute\": \"center\",\n      \"value\": [120.5, 325.5]\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o004\",\n      \"relation\": \"dist_center_px\",\n      \"target\": \"o001\",\n      \"value\": 440.194559,\n      \"unit\": \"pixel\"\n    },\n    {\n      \"kind\": \"edge\",\n      \"source\": \"o001\",\n      \"relation\": \"left\",\n      \"target\": \"o004\"\n    }\n  ],\n  \"reason\": \"最下方的船o004中心y坐标最大(512.5)，左侧候选船o001和o002中，o001的中心x坐标(120.5)比o002(268.0)更靠左且与o004的中心距离(440.19px)大于o002(261.54px)\"\n}",
+          "projection_transport": null
+        }
+      }
+    }
+  },
+  "status": "live_completed",
+  "run_id": "gt_hbb_smoke4_20261208_001",
+  "scores": {
+    "A_full": {
+      "strict_correct": 1,
+      "raw_answer_correct": 3,
+      "evidence_accepted_cases": 1,
+      "samples": 4
+    },
+    "B_landmark": {
+      "strict_correct": 2,
+      "raw_answer_correct": 4,
+      "evidence_accepted_cases": 2,
+      "samples": 4
+    },
+    "C_optimized": {
+      "strict_correct": 2,
+      "raw_answer_correct": 3,
+      "evidence_accepted_cases": 3,
+      "samples": 4
+    }
+  },
+  "physical_usage": {
+    "requests": 15,
+    "api_seconds": 591.641,
+    "finish_reasons": {
+      "stop": 15
+    },
+    "prompt_tokens": 79146,
+    "prompt_tokens_coverage": 15,
+    "completion_tokens": 13520,
+    "completion_tokens_coverage": 15,
+    "total_tokens": 92666,
+    "total_tokens_coverage": 15
+  }
+}

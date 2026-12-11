@@ -1,0 +1,18 @@
+{
+  "stage": "downstream_contract_review",
+  "issue": "missing_direction_answer_type",
+  "detail": "SR02 asks for a direction. The current answer contract only accepts objects, boolean, number (area subtraction); direction strings and their target/reference bindings have no typed validation.",
+  "current_answer_types": [
+    "objects",
+    "boolean",
+    "number"
+  ],
+  "stopped_before_downstream_model_request": true,
+  "downstream_model_calls": 0,
+  "proposed_change": "Add answer_type=direction with an eight-direction enum, target/reference IDs and explicit area/center evidence. The LLM chooses and reasons; Python verifies evidence and direction without rewriting the model answer.",
+  "source_sha256": {
+    "prompts/downstream_spatial_system.txt": "90a60e6393443748d2ef04084a04ed68fcfd142ac72bc7016c58e72f28aceeba",
+    "prompts/downstream_spatial_workflow.txt": "6af7715150f86d7918fac275881edd9244d04c54781285cd42bb90d6f283a447",
+    "src/rs_agent/spatial_downstream.py": "d0370dea58bcc5b71a6c71eaaabef6de247b376925c482c1db2d57bdd3468d9d"
+  }
+}

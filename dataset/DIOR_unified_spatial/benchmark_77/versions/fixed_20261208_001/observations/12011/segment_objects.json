@@ -1,0 +1,806 @@
+{
+  "tool": "segment_objects",
+  "backend": "sam3",
+  "status": "ok",
+  "image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "model_path": "/data/lz/models/sam3/sam3.pt",
+  "model_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+  "supported_categories": [
+    "airplane",
+    "airport",
+    "baseballfield",
+    "basketballcourt",
+    "bridge",
+    "chimney",
+    "dam",
+    "expressway-service-area",
+    "expressway-toll-station",
+    "golffield",
+    "groundtrackfield",
+    "harbor",
+    "overpass",
+    "river_corridor",
+    "ship",
+    "stadium",
+    "storagetank",
+    "tenniscourt",
+    "trainstation",
+    "vehicle",
+    "windmill"
+  ],
+  "vocabulary_mode": "category_text_prompts",
+  "vocabulary_version": "sam3_dior20_plus_river_experimental_v1",
+  "vocabulary_sha256": "ffa51a54e75e603a9e8994ed99c9ef548f138add53a2757e368f39ee32e69fbe",
+  "fixed_parameters": {
+    "confidence_threshold": 0.5,
+    "mask_threshold": 0.5,
+    "resolution": 1008,
+    "seed": 0
+  },
+  "bpe_sha256": "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
+  "parameters": {
+    "categories": [
+      "baseballfield",
+      "groundtrackfield",
+      "tenniscourt"
+    ],
+    "box_prompts": [
+      {
+        "category": "baseballfield",
+        "bbox": [
+          146.0764923095703,
+          264.6446838378906,
+          239.26072692871094,
+          359.1786193847656
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:0"
+      },
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          381.8687438964844,
+          703.9841918945312,
+          434.2325134277344,
+          770.6791381835938
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:1"
+      },
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          262.6419372558594,
+          445.7741394042969,
+          314.8658142089844,
+          513.8211059570312
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:2"
+      },
+      {
+        "category": "baseballfield",
+        "bbox": [
+          331.6764221191406,
+          116.16876220703125,
+          453.6415710449219,
+          237.6291961669922
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:3"
+      },
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          342.692626953125,
+          617.4287109375,
+          394.8996887207031,
+          685.523193359375
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:4"
+      },
+      {
+        "category": "baseballfield",
+        "bbox": [
+          146.68641662597656,
+          102.37088012695312,
+          269.264892578125,
+          226.43106079101562
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:5"
+      },
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          302.9368591308594,
+          531.4601440429688,
+          354.2594299316406,
+          599.4117431640625
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:6"
+      },
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          420.3056945800781,
+          686.4725341796875,
+          472.0465087890625,
+          753.7503662109375
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:7"
+      },
+      {
+        "category": "baseballfield",
+        "bbox": [
+          90.16365051269531,
+          521.8218383789062,
+          191.61712646484375,
+          614.8658447265625
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:8"
+      },
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          340.6341552734375,
+          514.040771484375,
+          392.0614318847656,
+          582.32470703125
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:9"
+      },
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          300.70184326171875,
+          428.47186279296875,
+          353.1882019042969,
+          496.1477355957031
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:10"
+      },
+      {
+        "category": "tenniscourt",
+        "bbox": [
+          380.0942077636719,
+          600.0589599609375,
+          432.4234924316406,
+          668.7569580078125
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:11"
+      },
+      {
+        "category": "groundtrackfield",
+        "bbox": [
+          402.72064208984375,
+          253.13772583007812,
+          767.9262084960938,
+          713.3999633789062
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:12"
+      }
+    ]
+  },
+  "prompts": [
+    {
+      "category": "baseballfield",
+      "text": "baseball field",
+      "boxes": [
+        {
+          "category": "baseballfield",
+          "bbox": [
+            146.0764923095703,
+            264.6446838378906,
+            239.26072692871094,
+            359.1786193847656
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:0",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.2408357620239258,
+            0.3898895645141602,
+            0.11648029327392578,
+            0.11816741943359375
+          ]
+        },
+        {
+          "category": "baseballfield",
+          "bbox": [
+            331.6764221191406,
+            116.16876220703125,
+            453.6415710449219,
+            237.6291961669922
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:3",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.49082374572753906,
+            0.22112372398376465,
+            0.15245643615722657,
+            0.15182554244995117
+          ]
+        },
+        {
+          "category": "baseballfield",
+          "bbox": [
+            146.68641662597656,
+            102.37088012695312,
+            269.264892578125,
+            226.43106079101562
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:5",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.25996956825256345,
+            0.20550121307373048,
+            0.15322309494018554,
+            0.15507522583007813
+          ]
+        },
+        {
+          "category": "baseballfield",
+          "bbox": [
+            90.16365051269531,
+            521.8218383789062,
+            191.61712646484375,
+            614.8658447265625
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:8",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.17611298561096192,
+            0.710429801940918,
+            0.12681684494018555,
+            0.11630500793457031
+          ]
+        }
+      ]
+    },
+    {
+      "category": "groundtrackfield",
+      "text": "athletics track",
+      "boxes": [
+        {
+          "category": "groundtrackfield",
+          "bbox": [
+            402.72064208984375,
+            253.13772583007812,
+            767.9262084960938,
+            713.3999633789062
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:12",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.7316542816162109,
+            0.6040860557556152,
+            0.4565069580078125,
+            0.5753277969360352
+          ]
+        }
+      ]
+    },
+    {
+      "category": "tenniscourt",
+      "text": "tennis court",
+      "boxes": [
+        {
+          "category": "tenniscourt",
+          "bbox": [
+            381.8687438964844,
+            703.9841918945312,
+            434.2325134277344,
+            770.6791381835938
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:1",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.5100632858276367,
+            0.9216645812988281,
+            0.0654547119140625,
+            0.08336868286132812
+          ]
+        },
+        {
+          "category": "tenniscourt",
+          "bbox": [
+            262.6419372558594,
+            445.7741394042969,
+            314.8658142089844,
+            513.8211059570312
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:2",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.3609423446655273,
+            0.59974702835083,
+            0.06527984619140625,
+            0.08505870819091797
+          ]
+        },
+        {
+          "category": "tenniscourt",
+          "bbox": [
+            342.692626953125,
+            617.4287109375,
+            394.8996887207031,
+            685.523193359375
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:4",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.4609951972961426,
+            0.8143449401855469,
+            0.06525882720947265,
+            0.08511810302734375
+          ]
+        },
+        {
+          "category": "tenniscourt",
+          "bbox": [
+            302.9368591308594,
+            531.4601440429688,
+            354.2594299316406,
+            599.4117431640625
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:6",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.4107476806640625,
+            0.7067949295043945,
+            0.06415321350097657,
+            0.08493949890136719
+          ]
+        },
+        {
+          "category": "tenniscourt",
+          "bbox": [
+            420.3056945800781,
+            686.4725341796875,
+            472.0465087890625,
+            753.7503662109375
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:7",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.5577201271057128,
+            0.9001393127441406,
+            0.06467601776123047,
+            0.0840972900390625
+          ]
+        },
+        {
+          "category": "tenniscourt",
+          "bbox": [
+            340.6341552734375,
+            514.040771484375,
+            392.0614318847656,
+            582.32470703125
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:9",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.45793474197387696,
+            0.6852284240722656,
+            0.06428409576416015,
+            0.08535491943359375
+          ]
+        },
+        {
+          "category": "tenniscourt",
+          "bbox": [
+            300.70184326171875,
+            428.47186279296875,
+            353.1882019042969,
+            496.1477355957031
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:10",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.40868127822875977,
+            0.5778872489929199,
+            0.06560794830322265,
+            0.08459484100341796
+          ]
+        },
+        {
+          "category": "tenniscourt",
+          "bbox": [
+            380.0942077636719,
+            600.0589599609375,
+            432.4234924316406,
+            668.7569580078125
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:11",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.5078235626220703,
+            0.7930099487304687,
+            0.06541160583496093,
+            0.08587249755859375
+          ]
+        }
+      ]
+    }
+  ],
+  "detections": [
+    {
+      "source_id": "segment_objects:0:0",
+      "raw_class_id": 0,
+      "raw_class_name": "baseball field",
+      "category": "baseballfield",
+      "confidence": 0.979388415813446,
+      "bbox": [
+        91,
+        522,
+        192,
+        615
+      ],
+      "model_bbox": [
+        91.21190643310547,
+        522.0367431640625,
+        191.9967803955078,
+        615.1561889648438
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12011/artifacts/segment_objects/masks/category_00_instance_0000.npz",
+      "mask_area_px": 6618
+    },
+    {
+      "source_id": "segment_objects:0:1",
+      "raw_class_id": 0,
+      "raw_class_name": "baseball field",
+      "category": "baseballfield",
+      "confidence": 0.9818471670150757,
+      "bbox": [
+        146,
+        103,
+        269,
+        227
+      ],
+      "model_bbox": [
+        145.57589721679688,
+        102.40507507324219,
+        268.8117980957031,
+        226.17877197265625
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12011/artifacts/segment_objects/masks/category_00_instance_0001.npz",
+      "mask_area_px": 13132
+    },
+    {
+      "source_id": "segment_objects:0:2",
+      "raw_class_id": 0,
+      "raw_class_name": "baseball field",
+      "category": "baseballfield",
+      "confidence": 0.9741466045379639,
+      "bbox": [
+        333,
+        116,
+        453,
+        238
+      ],
+      "model_bbox": [
+        332.49053955078125,
+        116.27378845214844,
+        453.19085693359375,
+        237.96649169921875
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12011/artifacts/segment_objects/masks/category_00_instance_0002.npz",
+      "mask_area_px": 8899
+    },
+    {
+      "source_id": "segment_objects:0:3",
+      "raw_class_id": 0,
+      "raw_class_name": "baseball field",
+      "category": "baseballfield",
+      "confidence": 0.9759615063667297,
+      "bbox": [
+        146,
+        266,
+        240,
+        360
+      ],
+      "model_bbox": [
+        145.07772827148438,
+        266.1719665527344,
+        239.4815216064453,
+        361.0693359375
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12011/artifacts/segment_objects/masks/category_00_instance_0003.npz",
+      "mask_area_px": 7646
+    },
+    {
+      "source_id": "segment_objects:1:0",
+      "raw_class_id": 1,
+      "raw_class_name": "athletics track",
+      "category": "groundtrackfield",
+      "confidence": 0.9875381588935852,
+      "bbox": [
+        405,
+        255,
+        765,
+        713
+      ],
+      "model_bbox": [
+        406.18585205078125,
+        254.50656127929688,
+        764.4810180664062,
+        711.673095703125
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12011/artifacts/segment_objects/masks/category_01_instance_0000.npz",
+      "mask_area_px": 28880
+    },
+    {
+      "source_id": "segment_objects:2:0",
+      "raw_class_id": 2,
+      "raw_class_name": "tennis court",
+      "category": "tenniscourt",
+      "confidence": 0.9407210946083069,
+      "bbox": [
+        342,
+        516,
+        391,
+        582
+      ],
+      "model_bbox": [
+        341.4875183105469,
+        514.8692016601562,
+        391.753662109375,
+        581.0322875976562
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12011/artifacts/segment_objects/masks/category_02_instance_0000.npz",
+      "mask_area_px": 1753
+    },
+    {
+      "source_id": "segment_objects:2:1",
+      "raw_class_id": 2,
+      "raw_class_name": "tennis court",
+      "category": "tenniscourt",
+      "confidence": 0.9456727504730225,
+      "bbox": [
+        383,
+        705,
+        433,
+        770
+      ],
+      "model_bbox": [
+        382.92449951171875,
+        705.1747436523438,
+        433.5926513671875,
+        769.8750610351562
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12011/artifacts/segment_objects/masks/category_02_instance_0001.npz",
+      "mask_area_px": 1793
+    },
+    {
+      "source_id": "segment_objects:2:2",
+      "raw_class_id": 2,
+      "raw_class_name": "tennis court",
+      "category": "tenniscourt",
+      "confidence": 0.9440937638282776,
+      "bbox": [
+        263,
+        447,
+        314,
+        513
+      ],
+      "model_bbox": [
+        263.22528076171875,
+        447.006591796875,
+        314.5505065917969,
+        512.6669921875
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12011/artifacts/segment_objects/masks/category_02_instance_0002.npz",
+      "mask_area_px": 1795
+    },
+    {
+      "source_id": "segment_objects:2:3",
+      "raw_class_id": 2,
+      "raw_class_name": "tennis court",
+      "category": "tenniscourt",
+      "confidence": 0.9435258507728577,
+      "bbox": [
+        304,
+        532,
+        353,
+        600
+      ],
+      "model_bbox": [
+        303.8546447753906,
+        532.5790405273438,
+        353.6639709472656,
+        599.6889038085938
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12011/artifacts/segment_objects/masks/category_02_instance_0003.npz",
+      "mask_area_px": 1786
+    },
+    {
+      "source_id": "segment_objects:2:4",
+      "raw_class_id": 2,
+      "raw_class_name": "tennis court",
+      "category": "tenniscourt",
+      "confidence": 0.949051022529602,
+      "bbox": [
+        422,
+        687,
+        471,
+        753
+      ],
+      "model_bbox": [
+        421.31646728515625,
+        687.423828125,
+        471.587890625,
+        753.0961303710938
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12011/artifacts/segment_objects/masks/category_02_instance_0004.npz",
+      "mask_area_px": 1739
+    },
+    {
+      "source_id": "segment_objects:2:5",
+      "raw_class_id": 2,
+      "raw_class_name": "tennis court",
+      "category": "tenniscourt",
+      "confidence": 0.9476907253265381,
+      "bbox": [
+        382,
+        601,
+        431,
+        668
+      ],
+      "model_bbox": [
+        381.2462463378906,
+        600.994873046875,
+        431.36993408203125,
+        667.452880859375
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12011/artifacts/segment_objects/masks/category_02_instance_0005.npz",
+      "mask_area_px": 1756
+    },
+    {
+      "source_id": "segment_objects:2:6",
+      "raw_class_id": 2,
+      "raw_class_name": "tennis court",
+      "category": "tenniscourt",
+      "confidence": 0.9374955892562866,
+      "bbox": [
+        344,
+        619,
+        393,
+        685
+      ],
+      "model_bbox": [
+        342.85272216796875,
+        618.3820190429688,
+        394.0117492675781,
+        684.7409057617188
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12011/artifacts/segment_objects/masks/category_02_instance_0006.npz",
+      "mask_area_px": 1787
+    },
+    {
+      "source_id": "segment_objects:2:7",
+      "raw_class_id": 2,
+      "raw_class_name": "tennis court",
+      "category": "tenniscourt",
+      "confidence": 0.9524418115615845,
+      "bbox": [
+        302,
+        429,
+        352,
+        496
+      ],
+      "model_bbox": [
+        301.2459716796875,
+        429.270751953125,
+        352.488525390625,
+        495.73565673828125
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12011/artifacts/segment_objects/masks/category_02_instance_0007.npz",
+      "mask_area_px": 1775
+    }
+  ],
+  "worker_runtime": {
+    "python": "/data/wgq/anaconda3/envs/rs_agent/bin/python3.10",
+    "python_version": "3.10.22",
+    "sam3_source": "/data/lz/pythonProjects/sam3/sam3/__init__.py",
+    "sam3_version": "0.1.0",
+    "packages": {
+      "torch": "2.6.0+cu124",
+      "torchvision": "0.21.0+cu124",
+      "numpy": "2.2.6",
+      "Pillow": "12.3.0"
+    },
+    "device": "cuda:0",
+    "cuda_visible_devices": "4",
+    "checkpoint_load": "strict",
+    "checkpoint_audit": {
+      "policy": "strict_active_detector_with_audited_unused_interactive_neck",
+      "allowed_unused_prefix": "backbone.vision_backbone.sam2_convs.",
+      "detector_key_count": 1156,
+      "loaded_key_count": 1134,
+      "ignored_key_count": 22,
+      "ignored_unused_keys": [
+        "backbone.vision_backbone.sam2_convs.0.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.0.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.0.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.0.conv_3x3.weight",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_0.bias",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_0.weight",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_1.bias",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_1.weight",
+        "backbone.vision_backbone.sam2_convs.1.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.1.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.1.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.1.conv_3x3.weight",
+        "backbone.vision_backbone.sam2_convs.1.dconv_2x2.bias",
+        "backbone.vision_backbone.sam2_convs.1.dconv_2x2.weight",
+        "backbone.vision_backbone.sam2_convs.2.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.2.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.2.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.2.conv_3x3.weight",
+        "backbone.vision_backbone.sam2_convs.3.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.3.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.3.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.3.conv_3x3.weight"
+      ],
+      "missing_keys": [],
+      "unexpected_keys": []
+    },
+    "precision": "float32",
+    "seed": 0,
+    "confidence_threshold": 0.5,
+    "mask_threshold": 0.5,
+    "resolution": 1008,
+    "annotation_loading": false
+  },
+  "worker_log": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/03308/artifacts/segment_objects/worker_stderr.log",
+  "raw_predictions_file": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/12011/artifacts/segment_objects/raw_predictions.json",
+  "warnings": [
+    "Category-prompt coverage does not certify instance correctness or completeness."
+  ],
+  "latency_seconds": 0.836602,
+  "hbb_guidance": {
+    "source_tool": "hbb_detect",
+    "image": "/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_center_relative_50/samples/dior-center-12011/original.jpg",
+    "image_sha256": "6c2b94bef63dcc90552edc4ca799552b35a5d701feb1d17ddbd535131881fd32",
+    "model_sha256": "f7eb68d62fc4e2f038ec247fb83ba8a4cf09f9a4703a284d82a1ad1260b7a96f",
+    "source_ids": [
+      "hbb_detect:0",
+      "hbb_detect:1",
+      "hbb_detect:2",
+      "hbb_detect:3",
+      "hbb_detect:4",
+      "hbb_detect:5",
+      "hbb_detect:6",
+      "hbb_detect:7",
+      "hbb_detect:8",
+      "hbb_detect:9",
+      "hbb_detect:10",
+      "hbb_detect:11",
+      "hbb_detect:12"
+    ]
+  }
+}

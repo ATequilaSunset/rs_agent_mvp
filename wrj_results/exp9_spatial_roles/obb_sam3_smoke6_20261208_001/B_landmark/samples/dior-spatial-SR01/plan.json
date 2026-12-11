@@ -1,0 +1,107 @@
+{
+  "sample_id": "dior-spatial-SR01",
+  "image_id": "03308",
+  "source_dataset": "pilot27",
+  "condition": "B_landmark",
+  "answer_kind": "area_difference_px2",
+  "task": {
+    "status": "ready",
+    "reason": null,
+    "parser_source": "pilot_public_template_v1",
+    "roles": [
+      {
+        "role_id": "L1",
+        "description": "仅在恰有两座储罐且中心纵坐标不相同时，定位纵坐标较大（下方）者",
+        "category": "storagetank",
+        "depends_on": [],
+        "required_attributes": [
+          "id",
+          "category",
+          "center"
+        ],
+        "locator_rule": {
+          "kind": "extreme",
+          "attribute": "center.1",
+          "order": "max",
+          "category_count": 2
+        }
+      },
+      {
+        "role_id": "L2",
+        "description": "仅在恰有两座储罐且中心纵坐标不相同时，定位纵坐标较小（上方）者",
+        "category": "storagetank",
+        "depends_on": [],
+        "required_attributes": [
+          "id",
+          "category",
+          "center"
+        ],
+        "locator_rule": {
+          "kind": "extreme",
+          "attribute": "center.1",
+          "order": "min",
+          "category_count": 2
+        }
+      }
+    ],
+    "target_category": null,
+    "target_required_attributes": [],
+    "constraints": [],
+    "reference_pairs": [
+      {
+        "roles": [
+          "L1",
+          "L2"
+        ],
+        "source_role": "L1",
+        "target_role": "L2",
+        "relations": [
+          "area_greater_than",
+          "area_less_than"
+        ]
+      }
+    ],
+    "candidate_pair_required": false,
+    "answer_kind": "area_difference_px2",
+    "typed_answer_kind": "area_difference_px2",
+    "selection": "reference_pair_measurement",
+    "rank": null,
+    "top_k": null,
+    "landmark_count": 2,
+    "route_kind": "landmarks",
+    "distinct_pairs": [
+      [
+        "L1",
+        "L2"
+      ]
+    ],
+    "target_groups": [],
+    "semantic_intent": {
+      "kind": "area",
+      "operation": "subtract",
+      "subject_role": "L1",
+      "reference_role": "L2"
+    }
+  },
+  "route": "direct",
+  "status": "ready",
+  "nodes": 2,
+  "edges": 15,
+  "complex_graph": false,
+  "full_prompt_tokens": 2248,
+  "first_prompt_tokens": 2248,
+  "first_max_tokens": 4096,
+  "messages": [
+    {
+      "role": "system",
+      "content": "你是遥感场景图推理助手。只使用当前 query、TEXT 和已经给出的地标绑定，不编造对象或测量值。TEXT 是 Spatial_v2 场景图或明确标记的关系投影视图；E 含对象 ID/类别、bbox、center、attributes 及测量来源，V 中 source 是主体、target 是参照。metadata 定义上游几何语义、单位及阈值，必须遵守。缺失的测量或裁剪掉的关系不等于否定事实。\n先按任务类别从 E 确定候选，再依据候选→参照的原始空间事实筛选；不要把地标邻居直接当成目标，也不要把反向边同向读取。图像 x 向右、y 向下，按 metadata 的中心/方向约定；dist_center_px 与 dist_box_px 不是同一种距离。单轴方位不约束另一轴。方向条件满足后才做距离/面积排序，根据 query 决定是否计数、比较、返回全部或排名。\nOBB 的长轴无向、角度按180度取模，使用实际 axis_angle_difference 或有效的轴属性及 metadata.policy 阈值；没有可靠 OBB 不推断方向。分割的 area_px2 是前景像素数，不使用 bbox/OBB 面积代替。intersection_area_px2 是实际掩码交集，mask_inside 要求交集等于 source 面积，mask_contains 要求交集等于 target 面积，mask_coverage_fraction 是交集/source面积且有方向；不能互换。只有相应测量证据可判断包含/重叠/横跨。\n只输出一个严格 JSON 对象，包含 answer_type、answer、evidence、reason；可提供 reference_ids 和 relation。reason 简要说明依据或证据不足的原因。evidence 是引用本次可见事实的列表，元素为 {\"kind\":\"node\",\"object_id\":\"实际ID\",\"attribute\":\"例如 attributes.area_px2\",\"value\":实际值} 或 {\"kind\":\"edge\",\"source\":\"实际ID\",\"relation\":\"实际关系\",\"target\":\"实际ID\",\"value\":实际值,\"unit\":\"实际单位\"}（无值/无单位的原始边省略相应字段；对称边可交换端点，不对称边不可）。对象答案须为每个目标提供支持证据。长轴平行/垂直填 relation=parallel/perpendicular 并引用角差；拓扑判断或筛选填对应 mask_* 关系并引用原始交集及面积证据；横跨引用实际 bridge_spans_corridor 测量。其他筛选 relation 可为 null。不编造引用。证据不足时 answer=null，可保留已知证据或空列表。不要输出 Markdown 或 JSON 之外的解释。\nanswer_type=number；answer 为题目指定顺序的两个面积之差（整数平方像素），unit=pixel^2，calculation={\"operation\":\"subtract\",\"operand_ids\":[被减面积对象ID,减面积对象ID]}，引用两对象真实掩膜面积，证据不足可令 answer/calculation 为 null。 若已绑定地标，声明的reference_ids只能引用这些绑定；数值计算的操作数必须符合题意中的角色及顺序。证据不足输出null，不编造见证。\n当前为完整图直接推理。"
+    },
+    {
+      "role": "user",
+      "content": "{\"query\":\"图中位于下方的那个储罐的面积比上方那个储罐的面积大多少平方像素？\",\"answer_kind\":\"area_difference_px2\",\"TEXT\":{\"schema_version\":\"spatial_v2\",\"E\":[{\"id\":\"o001\",\"category\":\"storagetank\",\"bbox\":[232,192,312,273],\"center\":[272.0,232.5],\"attributes\":{\"axis_status\":\"missing\",\"axis_reason\":\"obb_corners_missing\",\"area_px2\":5038,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/03308/artifacts/segment_objects/masks/category_00_instance_0000.npz\",\"mask_sha256\":\"2696b7e90d620a58fce9ec3e6fb8ad5790a74d70e1ec3010cf10814304b37de0\",\"confidence\":0.9776315093040466},\"provenance\":{\"tool\":\"segment_objects\",\"source_id\":\"segment_objects:0:0\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"hbb_detect:0\",\"bbox\":[232.85777282714844,192.66969299316406,311.2228698730469,271.7254943847656],\"confidence\":0.5116316080093384},{\"tool\":\"segment_objects\",\"source_id\":\"segment_objects:0:0\",\"bbox\":[232,192,312,273],\"confidence\":0.9776315093040466}]}},{\"id\":\"o002\",\"category\":\"storagetank\",\"bbox\":[354,626,500,774],\"center\":[427.0,700.0],\"attributes\":{\"axis_status\":\"missing\",\"axis_reason\":\"obb_corners_missing\",\"area_px2\":16944,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_unified_spatial/benchmark_77/versions/fixed_20261208_001/observations/03308/artifacts/segment_objects/masks/category_00_instance_0001.npz\",\"mask_sha256\":\"d776b9d2fac1050d59ab2319d01983135d48995e1e75cf7370706190aa31f16b\",\"confidence\":0.9864374399185181},\"provenance\":{\"tool\":\"segment_objects\",\"source_id\":\"segment_objects:0:1\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"hbb_detect:1\",\"bbox\":[353.4087219238281,626.9530029296875,499.7479553222656,772.7066040039062],\"confidence\":0.47224587202072144},{\"tool\":\"segment_objects\",\"source_id\":\"segment_objects:0:1\",\"bbox\":[354,626,500,774],\"confidence\":0.9864374399185181}]}}],\"V\":[{\"source\":\"o001\",\"relation\":\"left\",\"target\":\"o002\"},{\"source\":\"o001\",\"relation\":\"above\",\"target\":\"o002\"},{\"source\":\"o001\",\"relation\":\"dist_center_px\",\"target\":\"o002\",\"value\":492.52538,\"unit\":\"pixel\"},{\"source\":\"o001\",\"relation\":\"dist_box_px\",\"target\":\"o002\",\"value\":401.953045,\"unit\":\"pixel\"},{\"source\":\"o002\",\"relation\":\"right\",\"target\":\"o001\"},{\"source\":\"o002\",\"relation\":\"below\",\"target\":\"o001\"},{\"source\":\"o002\",\"relation\":\"dist_center_px\",\"target\":\"o001\",\"value\":492.52538,\"unit\":\"pixel\"},{\"source\":\"o002\",\"relation\":\"dist_box_px\",\"target\":\"o001\",\"value\":442.21488,\"unit\":\"pixel\"},{\"source\":\"o002\",\"relation\":\"area_greater_than\",\"target\":\"o001\"},{\"source\":\"o001\",\"relation\":\"area_less_than\",\"target\":\"o002\"},{\"source\":\"o001\",\"relation\":\"intersection_area_px2\",\"target\":\"o002\",\"value\":0,\"unit\":\"pixel^2\",\"symmetric\":true},{\"source\":\"o001\",\"relation\":\"mask_iou\",\"target\":\"o002\",\"value\":0.0,\"unit\":\"fraction\",\"symmetric\":true},{\"source\":\"o001\",\"relation\":\"mask_coverage_fraction\",\"target\":\"o002\",\"value\":0.0,\"unit\":\"fraction\"},{\"source\":\"o002\",\"relation\":\"mask_coverage_fraction\",\"target\":\"o001\",\"value\":0.0,\"unit\":\"fraction\"},{\"source\":\"o001\",\"relation\":\"mask_disjoint\",\"target\":\"o002\",\"symmetric\":true}],\"metadata\":{\"measurement_source\":\"fused\",\"measurement_sources\":[\"hbb_detect\",\"segment_objects\"],\"graph_revision\":\"multi_measurement_center_v1\",\"association\":{\"method\":\"same_category_one_to_one_bbox_iou\",\"iou_threshold\":0.5,\"unmatched\":\"retained_without_missing_measurements\"},\"bbox_priority\":\"segment_mask_extent > obb_envelope > hbb\",\"scope\":\"all_detected_objects\",\"axis_convention\":\"image x-right y-down; undirected modulo 180 degrees\",\"direction_convention\":\"subject center compared strictly to reference center\",\"distance_convention\":\"original-image pixels; dist_box_px is center-to-box\",\"policy\":{\"min_axis_aspect_ratio\":0,\"parallel_tolerance_deg\":10.0,\"perpendicular_tolerance_deg\":10.0},\"upstream_coverage\":\"unknown\",\"image_size\":{\"width\":800,\"height\":800},\"area_definition\":\"visible foreground pixels; holes preserved; no occlusion completion\",\"topology_definition\":\"predicted foreground pixel sets only; intersection includes zero; IoU is intersection/union; coverage is intersection/source area\",\"area_comparison\":{\"scope\":\"all_measured_objects\",\"comparison\":\"strict\",\"equal_areas\":\"no_edge\"}}}}"
+    }
+  ],
+  "locator_input_audit": null,
+  "answer_view": null,
+  "projection_audit": null
+}

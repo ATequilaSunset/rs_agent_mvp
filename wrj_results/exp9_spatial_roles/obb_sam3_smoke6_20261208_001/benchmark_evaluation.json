@@ -1,0 +1,406 @@
+{
+  "status": "mixed_reference_and_draft_scores",
+  "gold_read_after_all_selected_conditions": true,
+  "source_sha256": {
+    "pilot27_public": "12365756e9017d59b2af38a8f51afb71c39ae2e48e45d939d73f7a0e60d041f1",
+    "pilot27_draft": "289d97144910532ff3d9edfd1f87a81d233d19f9f9ce719d029d5cc405f722d0",
+    "pilot27_revision": "71932b2d73ac28fcde936f8f4c1eb6a06acc9753ef3e7e180e9d1e4e0dc20c98"
+  },
+  "draft_sha256": "289d97144910532ff3d9edfd1f87a81d233d19f9f9ce719d029d5cc405f722d0",
+  "combined_denominator": "matching-revision Center50 annotations plus matching-revision Pilot27 drafts pending human review; not all questions are necessarily scoreable",
+  "rules": {
+    "center50": "complete unordered one-to-one matching by canonical category and bbox IoU; historical ground-truth IDs cannot equal predicted graph IDs",
+    "pilot27": "computed_draft_pending_review and matching public/private revision; bbox complete IoU matching or ordered pairs; exact typed answers except distance tolerance",
+    "bbox_iou_threshold": 0.5,
+    "distance_absolute_tolerance_px": 1.0,
+    "failures": "terminal inference failures/null predictions count as incorrect for eligible labels; missing or stale labels unscored",
+    "geometry": "predicted fused bbox may differ from annotated HBB; score is end-to-end on fixed predicted graph, not historical ground-truth-ID accuracy"
+  },
+  "groups": {
+    "A_full": {
+      "samples": 6,
+      "eligible_scored_samples": 2,
+      "correct": 2,
+      "unscored": 4,
+      "accuracy": 1.0,
+      "eligible_draft_samples": 2,
+      "by_source": {
+        "center50": {
+          "samples": 0,
+          "eligible_scored_samples": 0,
+          "correct": 0,
+          "unscored": 0,
+          "accuracy": null
+        },
+        "pilot27": {
+          "samples": 6,
+          "eligible_scored_samples": 2,
+          "correct": 2,
+          "unscored": 4,
+          "accuracy": 1.0
+        }
+      },
+      "rows": [
+        {
+          "sample_id": "dior-spatial-SR01",
+          "image_id": "03308",
+          "source_dataset": "pilot27",
+          "condition": "A_full",
+          "answer_kind": "area_difference_px2",
+          "status": "invalid_answer_response",
+          "prediction": null,
+          "correct": null,
+          "score_status": "unscored_no_reviewed_draft"
+        },
+        {
+          "sample_id": "dior-spatial-SR14",
+          "image_id": "12091",
+          "source_dataset": "pilot27",
+          "condition": "A_full",
+          "answer_kind": "bboxes",
+          "status": "completed",
+          "prediction": [
+            "o009",
+            "o010"
+          ],
+          "correct": true,
+          "score_status": "draft_scored_pending_human_review",
+          "draft_answer": {
+            "bboxes": [
+              [
+                96.0,
+                421.0,
+                112.0,
+                461.0
+              ],
+              [
+                405.0,
+                662.0,
+                418.0,
+                692.0
+              ]
+            ]
+          },
+          "predicted_bboxes": [
+            [
+              94.47944641113281,
+              420.7147216796875,
+              113.670654296875,
+              462.84326171875
+            ],
+            [
+              402.3602294921875,
+              661.9049682617188,
+              417.9951171875,
+              692.6216430664062
+            ]
+          ]
+        },
+        {
+          "sample_id": "dior-spatial-SR20",
+          "image_id": "12996",
+          "source_dataset": "pilot27",
+          "condition": "A_full",
+          "answer_kind": "distance_px",
+          "status": "invalid_answer_response",
+          "prediction": null,
+          "correct": null,
+          "score_status": "unscored_no_reviewed_draft"
+        },
+        {
+          "sample_id": "dior-spatial-SR24",
+          "image_id": "13930",
+          "source_dataset": "pilot27",
+          "condition": "A_full",
+          "answer_kind": "count",
+          "status": "completed",
+          "prediction": 3,
+          "correct": true,
+          "score_status": "draft_scored_pending_human_review",
+          "draft_answer": {
+            "count": 3
+          }
+        },
+        {
+          "sample_id": "dior-spatial-SR29",
+          "image_id": "18404",
+          "source_dataset": "pilot27",
+          "condition": "A_full",
+          "answer_kind": "bboxes",
+          "status": "invalid_answer_response",
+          "prediction": null,
+          "correct": null,
+          "score_status": "unscored_no_reviewed_draft"
+        },
+        {
+          "sample_id": "dior-spatial-SR30",
+          "image_id": "18404",
+          "source_dataset": "pilot27",
+          "condition": "A_full",
+          "answer_kind": "bboxes",
+          "status": "invalid_answer_response",
+          "prediction": null,
+          "correct": null,
+          "score_status": "unscored_no_reviewed_draft"
+        }
+      ]
+    },
+    "B_landmark": {
+      "samples": 6,
+      "eligible_scored_samples": 2,
+      "correct": 1,
+      "unscored": 4,
+      "accuracy": 0.5,
+      "eligible_draft_samples": 2,
+      "by_source": {
+        "center50": {
+          "samples": 0,
+          "eligible_scored_samples": 0,
+          "correct": 0,
+          "unscored": 0,
+          "accuracy": null
+        },
+        "pilot27": {
+          "samples": 6,
+          "eligible_scored_samples": 2,
+          "correct": 1,
+          "unscored": 4,
+          "accuracy": 0.5
+        }
+      },
+      "rows": [
+        {
+          "sample_id": "dior-spatial-SR01",
+          "image_id": "03308",
+          "source_dataset": "pilot27",
+          "condition": "B_landmark",
+          "answer_kind": "area_difference_px2",
+          "status": "completed",
+          "prediction": 11906,
+          "correct": null,
+          "score_status": "unscored_no_reviewed_draft"
+        },
+        {
+          "sample_id": "dior-spatial-SR14",
+          "image_id": "12091",
+          "source_dataset": "pilot27",
+          "condition": "B_landmark",
+          "answer_kind": "bboxes",
+          "status": "invalid_answer_response",
+          "prediction": null,
+          "correct": false,
+          "score_status": "draft_scored_pending_human_review",
+          "draft_answer": {
+            "bboxes": [
+              [
+                96.0,
+                421.0,
+                112.0,
+                461.0
+              ],
+              [
+                405.0,
+                662.0,
+                418.0,
+                692.0
+              ]
+            ]
+          }
+        },
+        {
+          "sample_id": "dior-spatial-SR20",
+          "image_id": "12996",
+          "source_dataset": "pilot27",
+          "condition": "B_landmark",
+          "answer_kind": "distance_px",
+          "status": "invalid_answer_response",
+          "prediction": null,
+          "correct": null,
+          "score_status": "unscored_no_reviewed_draft"
+        },
+        {
+          "sample_id": "dior-spatial-SR24",
+          "image_id": "13930",
+          "source_dataset": "pilot27",
+          "condition": "B_landmark",
+          "answer_kind": "count",
+          "status": "completed",
+          "prediction": 3,
+          "correct": true,
+          "score_status": "draft_scored_pending_human_review",
+          "draft_answer": {
+            "count": 3
+          }
+        },
+        {
+          "sample_id": "dior-spatial-SR29",
+          "image_id": "18404",
+          "source_dataset": "pilot27",
+          "condition": "B_landmark",
+          "answer_kind": "bboxes",
+          "status": "invalid_answer_response",
+          "prediction": null,
+          "correct": null,
+          "score_status": "unscored_no_reviewed_draft"
+        },
+        {
+          "sample_id": "dior-spatial-SR30",
+          "image_id": "18404",
+          "source_dataset": "pilot27",
+          "condition": "B_landmark",
+          "answer_kind": "bboxes",
+          "status": "invalid_answer_response",
+          "prediction": null,
+          "correct": null,
+          "score_status": "unscored_no_reviewed_draft"
+        }
+      ]
+    },
+    "C_optimized": {
+      "samples": 6,
+      "eligible_scored_samples": 2,
+      "correct": 1,
+      "unscored": 4,
+      "accuracy": 0.5,
+      "eligible_draft_samples": 2,
+      "by_source": {
+        "center50": {
+          "samples": 0,
+          "eligible_scored_samples": 0,
+          "correct": 0,
+          "unscored": 0,
+          "accuracy": null
+        },
+        "pilot27": {
+          "samples": 6,
+          "eligible_scored_samples": 2,
+          "correct": 1,
+          "unscored": 4,
+          "accuracy": 0.5
+        }
+      },
+      "rows": [
+        {
+          "sample_id": "dior-spatial-SR01",
+          "image_id": "03308",
+          "source_dataset": "pilot27",
+          "condition": "C_optimized",
+          "answer_kind": "area_difference_px2",
+          "status": "completed",
+          "prediction": 11906,
+          "correct": null,
+          "score_status": "unscored_no_reviewed_draft"
+        },
+        {
+          "sample_id": "dior-spatial-SR14",
+          "image_id": "12091",
+          "source_dataset": "pilot27",
+          "condition": "C_optimized",
+          "answer_kind": "bboxes",
+          "status": "completed",
+          "prediction": [
+            "o009",
+            "o010"
+          ],
+          "correct": true,
+          "score_status": "draft_scored_pending_human_review",
+          "draft_answer": {
+            "bboxes": [
+              [
+                96.0,
+                421.0,
+                112.0,
+                461.0
+              ],
+              [
+                405.0,
+                662.0,
+                418.0,
+                692.0
+              ]
+            ]
+          },
+          "predicted_bboxes": [
+            [
+              94.47944641113281,
+              420.7147216796875,
+              113.670654296875,
+              462.84326171875
+            ],
+            [
+              402.3602294921875,
+              661.9049682617188,
+              417.9951171875,
+              692.6216430664062
+            ]
+          ]
+        },
+        {
+          "sample_id": "dior-spatial-SR20",
+          "image_id": "12996",
+          "source_dataset": "pilot27",
+          "condition": "C_optimized",
+          "answer_kind": "distance_px",
+          "status": "invalid_answer_response",
+          "prediction": null,
+          "correct": null,
+          "score_status": "unscored_no_reviewed_draft"
+        },
+        {
+          "sample_id": "dior-spatial-SR24",
+          "image_id": "13930",
+          "source_dataset": "pilot27",
+          "condition": "C_optimized",
+          "answer_kind": "count",
+          "status": "invalid_answer_response",
+          "prediction": null,
+          "correct": false,
+          "score_status": "draft_scored_pending_human_review",
+          "draft_answer": {
+            "count": 3
+          }
+        },
+        {
+          "sample_id": "dior-spatial-SR29",
+          "image_id": "18404",
+          "source_dataset": "pilot27",
+          "condition": "C_optimized",
+          "answer_kind": "bboxes",
+          "status": "invalid_answer_response",
+          "prediction": null,
+          "correct": null,
+          "score_status": "unscored_no_reviewed_draft"
+        },
+        {
+          "sample_id": "dior-spatial-SR30",
+          "image_id": "18404",
+          "source_dataset": "pilot27",
+          "condition": "C_optimized",
+          "answer_kind": "bboxes",
+          "status": "invalid_answer_response",
+          "prediction": null,
+          "correct": null,
+          "score_status": "unscored_no_reviewed_draft"
+        }
+      ]
+    }
+  },
+  "input_diagnostic": {
+    "kind": "task_tool_selected_prediction_diagnostic",
+    "baseline_run_id": "smoke4_20261208_001",
+    "graph_geometry_is_detector_prediction_not_ground_truth": true,
+    "all_answer_labels_read_only_after_inference": true,
+    "scoring_rules_unchanged": true,
+    "known_terminal_status_additions": [
+      "landmark_ambiguous",
+      "landmark_insufficient_evidence",
+      "landmark_invalid_binding",
+      "landmark_invalid_graph",
+      "landmark_invalid_response",
+      "landmark_no_landmark",
+      "landmark_unsupported_rule",
+      "locator_preparation_failed"
+    ],
+    "note": "Six selected Pilot27 questions using frozen OBB-only or HBB+SAM3 observations; no live planner or detector. Only matching-revision eligible draft answers are scored, and missing or stale drafts remain unscored."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "model": "qwen3-32b",
+  "messages": [
+    {
+      "role": "system",
+      "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+    },
+    {
+      "role": "user",
+      "content": "{\"query\":\"标出最右侧那块网球场右侧的所有篮球场。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"篮球场\",\"bbox\":[227.0,322.0,365.0,404.0],\"center\":[296.0,363.0]},{\"id\":\"o002\",\"category\":\"篮球场\",\"bbox\":[233.0,409.0,371.0,491.0],\"center\":[302.0,450.0]},{\"id\":\"o003\",\"category\":\"篮球场\",\"bbox\":[239.0,496.0,377.0,578.0],\"center\":[308.0,537.0]},{\"id\":\"o004\",\"category\":\"篮球场\",\"bbox\":[371.0,399.0,506.0,478.0],\"center\":[438.5,438.5]},{\"id\":\"o005\",\"category\":\"篮球场\",\"bbox\":[378.0,484.0,513.0,563.0],\"center\":[445.5,523.5]},{\"id\":\"o006\",\"category\":\"篮球场\",\"bbox\":[503.0,303.0,638.0,382.0],\"center\":[570.5,342.5]},{\"id\":\"o007\",\"category\":\"篮球场\",\"bbox\":[509.0,389.0,644.0,468.0],\"center\":[576.5,428.5]},{\"id\":\"o008\",\"category\":\"篮球场\",\"bbox\":[515.0,474.0,650.0,553.0],\"center\":[582.5,513.5]},{\"id\":\"o009\",\"category\":\"篮球场\",\"bbox\":[154.0,331.0,228.0,410.0],\"center\":[191.0,370.5]},{\"id\":\"o010\",\"category\":\"篮球场\",\"bbox\":[161.0,417.0,235.0,496.0],\"center\":[198.0,456.5]},{\"id\":\"o011\",\"category\":\"篮球场\",\"bbox\":[165.0,501.0,239.0,580.0],\"center\":[202.0,540.5]},{\"id\":\"o012\",\"category\":\"网球场\",\"bbox\":[171.0,631.0,244.0,770.0],\"center\":[207.5,700.5]},{\"id\":\"o013\",\"category\":\"网球场\",\"bbox\":[270.0,623.0,343.0,762.0],\"center\":[306.5,692.5]},{\"id\":\"o014\",\"category\":\"网球场\",\"bbox\":[374.0,615.0,447.0,754.0],\"center\":[410.5,684.5]},{\"id\":\"o015\",\"category\":\"网球场\",\"bbox\":[478.0,607.0,551.0,746.0],\"center\":[514.5,676.5]}]}}"
+    }
+  ],
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "seed": 42,
+  "max_tokens": 1024,
+  "extra_body": {
+    "top_k": 20,
+    "min_p": 0,
+    "chat_template_kwargs": {
+      "enable_thinking": true
+    }
+  }
+}

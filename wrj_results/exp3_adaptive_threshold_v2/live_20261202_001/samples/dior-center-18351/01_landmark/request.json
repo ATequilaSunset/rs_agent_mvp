@@ -1,0 +1,24 @@
+{
+  "model": "qwen3-32b",
+  "messages": [
+    {
+      "role": "system",
+      "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+    },
+    {
+      "role": "user",
+      "content": "{\"query\":\"找到图中最上方那艘船右下方、距离这艘船最远的两辆车。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"车\",\"bbox\":[272.0,269.0,322.0,306.0],\"center\":[297.0,287.5]},{\"id\":\"o002\",\"category\":\"车\",\"bbox\":[384.0,257.0,429.0,293.0],\"center\":[406.5,275.0]},{\"id\":\"o003\",\"category\":\"车\",\"bbox\":[365.0,374.0,411.0,414.0],\"center\":[388.0,394.0]},{\"id\":\"o004\",\"category\":\"车\",\"bbox\":[402.0,683.0,452.0,724.0],\"center\":[427.0,703.5]},{\"id\":\"o005\",\"category\":\"车\",\"bbox\":[596.0,731.0,630.0,785.0],\"center\":[613.0,758.0]},{\"id\":\"o006\",\"category\":\"车\",\"bbox\":[687.0,607.0,731.0,642.0],\"center\":[709.0,624.5]},{\"id\":\"o007\",\"category\":\"车\",\"bbox\":[729.0,311.0,779.0,345.0],\"center\":[754.0,328.0]},{\"id\":\"o008\",\"category\":\"船\",\"bbox\":[344.0,490.0,432.0,565.0],\"center\":[388.0,527.5]},{\"id\":\"o009\",\"category\":\"船\",\"bbox\":[231.0,646.0,311.0,711.0],\"center\":[271.0,678.5]},{\"id\":\"o010\",\"category\":\"船\",\"bbox\":[251.0,613.0,336.0,677.0],\"center\":[293.5,645.0]},{\"id\":\"o011\",\"category\":\"桥梁\",\"bbox\":[142.0,116.0,632.0,537.0],\"center\":[387.0,326.5]}]}}"
+    }
+  ],
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "seed": 42,
+  "max_tokens": 1024,
+  "extra_body": {
+    "top_k": 20,
+    "min_p": 0,
+    "chat_template_kwargs": {
+      "enable_thinking": true
+    }
+  }
+}

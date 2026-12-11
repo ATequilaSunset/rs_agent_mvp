@@ -1,0 +1,63 @@
+{
+  "sample_id": "fixture-complex-single-role",
+  "route": "single_landmark",
+  "status": "ready",
+  "nodes": 16,
+  "edges": 718,
+  "full_prompt_tokens": 14864,
+  "first_prompt_tokens": 1083,
+  "roles": [
+    {
+      "role_id": "L1",
+      "reference_expression": "找到最上方篮球场",
+      "reference_category": "basketballcourt",
+      "reference_mode": "top",
+      "reference_tie_break": null
+    }
+  ],
+  "constraints": [
+    {
+      "role_id": "L1",
+      "direction": "right"
+    }
+  ],
+  "target_category": "vehicle",
+  "messages": [
+    {
+      "role": "system",
+      "content": "你是实体定位助手。landmark_query 只是一条独立的参照物定位子任务；请在 TEXT.E 中找到它对应的对象，而不是猜测任何后续任务。\n先按描述的类别定位。图像左上角为原点，x 向右、y 向下，使用 center=[cx,cy]（缺失时使用 bbox 中点）：最上方取最小 cy，最下方取最大 cy，最左侧取最小 cx，最右侧取最大 cx；若描述给出并列优先规则则遵守。无极值描述时，类别内必须能唯一定位。\n一旦定位唯一参照物，立即结束并输出 found；只有参照物本身无法唯一确定时才返回 ambiguous。不要进行任何其他对象的筛选、数量判断、距离计算或排序。\n仅返回严格 JSON，且恰好两个字段：\n{\"status\":\"found\",\"landmark_ids\":[\"实际ID\"]}\n{\"status\":\"ambiguous\",\"landmark_ids\":[]}\n{\"status\":\"no_landmark\",\"landmark_ids\":[]}\nID 必须来自当前 E，不输出 Markdown 或解释。"
+    },
+    {
+      "role": "user",
+      "content": "{\"landmark_query\":\"找到最上方篮球场\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"篮球场\",\"bbox\":[90.0,70.0,110.0,90.0],\"center\":[100.0,80.0]},{\"id\":\"o002\",\"category\":\"篮球场\",\"bbox\":[640.0,100.0,660.0,120.0],\"center\":[650.0,110.0]},{\"id\":\"o003\",\"category\":\"篮球场\",\"bbox\":[340.0,440.0,360.0,460.0],\"center\":[350.0,450.0]},{\"id\":\"o004\",\"category\":\"网球场\",\"bbox\":[550.0,210.0,570.0,230.0],\"center\":[560.0,220.0]},{\"id\":\"o005\",\"category\":\"网球场\",\"bbox\":[570.0,610.0,590.0,630.0],\"center\":[580.0,620.0]},{\"id\":\"o006\",\"category\":\"车\",\"bbox\":[170.0,150.0,190.0,170.0],\"center\":[180.0,160.0]},{\"id\":\"o007\",\"category\":\"车\",\"bbox\":[310.0,710.0,330.0,730.0],\"center\":[320.0,720.0]},{\"id\":\"o008\",\"category\":\"车\",\"bbox\":[630.0,290.0,650.0,310.0],\"center\":[640.0,300.0]},{\"id\":\"o009\",\"category\":\"车\",\"bbox\":[20.0,390.0,40.0,410.0],\"center\":[30.0,400.0]},{\"id\":\"o010\",\"category\":\"车\",\"bbox\":[460.0,400.0,480.0,420.0],\"center\":[470.0,410.0]},{\"id\":\"o011\",\"category\":\"车\",\"bbox\":[690.0,750.0,710.0,770.0],\"center\":[700.0,760.0]},{\"id\":\"o012\",\"category\":\"车\",\"bbox\":[260.0,530.0,280.0,550.0],\"center\":[270.0,540.0]},{\"id\":\"o013\",\"category\":\"体育场\",\"bbox\":[190.0,550.0,210.0,570.0],\"center\":[200.0,560.0]},{\"id\":\"o014\",\"category\":\"桥梁\",\"bbox\":[350.0,550.0,370.0,570.0],\"center\":[360.0,560.0]},{\"id\":\"o015\",\"category\":\"船\",\"bbox\":[290.0,330.0,310.0,350.0],\"center\":[300.0,340.0]},{\"id\":\"o016\",\"category\":\"棒球场\",\"bbox\":[745.0,80.0,765.0,100.0],\"center\":[755.0,90.0]}]}}"
+    }
+  ],
+  "size_route": "landmark",
+  "query_parse": {
+    "status": "ready",
+    "roles": [
+      {
+        "role_id": "L1",
+        "reference_expression": "找到最上方篮球场",
+        "reference_category": "basketballcourt",
+        "reference_mode": "top",
+        "reference_tie_break": null
+      }
+    ],
+    "target_category": "vehicle",
+    "constraints": [
+      {
+        "role_id": "L1",
+        "direction": "right"
+      }
+    ],
+    "conjunction": null,
+    "rank": null,
+    "top_k": null,
+    "all": true,
+    "landmark_count": 1
+  },
+  "first_request_messages_sha256": "e1ce55cff02e6a6c5ab30bde71cbefde275fcd02218ae1445f549d5614a59430",
+  "first_request_system_prompt_sha256": "218ea5b088d23a8cd769bfbf0c92c122c0e0b6d45a3e7981f9d4d8406796b296",
+  "first_request_context_fits": true
+}

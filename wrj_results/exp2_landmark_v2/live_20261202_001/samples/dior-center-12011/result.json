@@ -1,0 +1,98 @@
+{
+  "sample_id": "dior-center-12011",
+  "route": "landmark",
+  "route_policy": "landmark",
+  "prompt_version": "v2",
+  "status": "invalid_landmark_response",
+  "landmark_id": null,
+  "TEXT_star": null,
+  "target_ids": null,
+  "steps": [
+    {
+      "stage": "landmark",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你只负责从 query 和 TEXT.E 定位一个固定地标（参照物），不回答原问题、不筛选或排序待找目标、不可使用 V。\n1. 区分参照物和待找目标，即使两者类别相同也不要混淆。先确定参照物类别，使用 E 中的原始 category 字符串，只在该类别内定位。\n2. 图像左上角为原点，x 向右、y 向下。使用 center=[cx,cy]；没有 center 时用 bbox 中点。参照描述与 landmark_condition 对应：无极值且唯一=unique，最上方=topmost（cy 最小），最下方=bottommost（cy 最大），最左侧=leftmost（cx 最小），最右侧=rightmost（cx 最大），其他明确描述=other。不要用 ID、列表顺序、框边缘或目标的距离排名选地标。\n3. 没有固定参照物时返回 no_landmark。只能定位一个地标才返回 found；无法唯一定位、极值并列且 query 无明确消歧规则、多参照或必须依赖 V 时返回 ambiguous。\n只输出严格 JSON，恰好四个字段，无 Markdown 或解释：\n{\"status\":\"found\",\"landmark_category\":\"E 中实际地标类别\",\"landmark_condition\":\"unique\",\"landmark_id\":\"E 中实际地标ID\"}\nfound 的 landmark_condition 必须为 unique/topmost/bottommost/leftmost/rightmost/other 之一。\n{\"status\":\"no_landmark\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}\n{\"status\":\"ambiguous\",\"landmark_category\":null,\"landmark_condition\":null,\"landmark_id\":null}"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"标出那块田径场上方的所有棒球场。\",\"TEXT\":{\"E\":[{\"id\":\"o001\",\"category\":\"棒球场\",\"bbox\":[146.0,99.0,271.0,221.0],\"center\":[208.5,160.0]},{\"id\":\"o002\",\"category\":\"棒球场\",\"bbox\":[331.0,116.0,452.0,237.0],\"center\":[391.5,176.5]},{\"id\":\"o003\",\"category\":\"棒球场\",\"bbox\":[146.0,261.0,241.0,360.0],\"center\":[193.5,310.5]},{\"id\":\"o004\",\"category\":\"田径场\",\"bbox\":[411.0,251.0,765.0,715.0],\"center\":[588.0,483.0]},{\"id\":\"o005\",\"category\":\"棒球场\",\"bbox\":[86.0,523.0,194.0,617.0],\"center\":[140.0,570.0]},{\"id\":\"o006\",\"category\":\"网球场\",\"bbox\":[262.0,443.0,314.0,515.0],\"center\":[288.0,479.0]},{\"id\":\"o007\",\"category\":\"网球场\",\"bbox\":[300.0,424.0,353.0,497.0],\"center\":[326.5,460.5]},{\"id\":\"o008\",\"category\":\"网球场\",\"bbox\":[302.0,529.0,356.0,602.0],\"center\":[329.0,565.5]},{\"id\":\"o009\",\"category\":\"网球场\",\"bbox\":[341.0,512.0,393.0,585.0],\"center\":[367.0,548.5]},{\"id\":\"o010\",\"category\":\"网球场\",\"bbox\":[341.0,616.0,395.0,687.0],\"center\":[368.0,651.5]},{\"id\":\"o011\",\"category\":\"网球场\",\"bbox\":[379.0,597.0,433.0,669.0],\"center\":[406.0,633.0]},{\"id\":\"o012\",\"category\":\"网球场\",\"bbox\":[383.0,701.0,436.0,776.0],\"center\":[409.5,738.5]},{\"id\":\"o013\",\"category\":\"网球场\",\"bbox\":[420.0,684.0,474.0,755.0],\"center\":[447.0,719.5]}]}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "prompt_tokens": 1082,
+      "response": {
+        "id": "chatcmpl-b5067f15798247a29c823955b70de7ca",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "\n\n{\"status\":\"ambiguous\",\"landmark_category\":\"田径场\",\"landmark_condition\":\"unique\",\"landmark_id\":\"o004\"}",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": "\n好的，我需要分析用户的问题，即“标出那块田径场上方的所有棒球场。”首先，用户要求的是找到位于田径场上方的棒球场。根据提供的TEXT.E数据，我需要先确定田径场的位置，然后找出在其上方的棒球场。\n\n首先，查找田径场的类别。在TEXT.E中，id为o004的对象是田径场，中心坐标为(588.0, 483.0)。接下来，需要确定哪些棒球场的中心y坐标小于田径场的中心y坐标（483.0），即位于其上方。\n\n查看所有棒球场的center数据：\n- o001: (208.5, 160.0)\n- o002: (391.5, 176.5)\n- o003: (193.5, 310.5)\n- o005: (140.0, 570.0)\n\n其中，o001、o002、o003的cy分别为160.0、176.5、310.0，均小于483.0，因此位于田径场上。而o005的cy为570.0，超过了483.0，位于下方。因此，符合条件的有三个棒球场。\n\n但根据用户的问题，需要定位一个固定地标作为参照物。这里，田径场是参照物，其类别为“田径场”，ID为o004。问题中的待找目标是棒球场，但用户要求的是所有位于其上方的，但系统只能定位一个地标。因此，可能需要进一步确定是否有多个符合条件的地标，但根据规则，如果无法唯一确定，则返回ambiguous。\n\n不过，用户的问题是要标出所有符合条件的，但系统只能处理一个地标。因此，可能无法满足要求，因为存在多个符合条件的棒球场。因此，返回ambiguous，因为无法唯一确定一个地标，且问题中没有明确的消歧规则。\n"
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1796182164,
+        "model": "qwen3-32b",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 483,
+          "prompt_tokens": 1082,
+          "total_tokens": 1565,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "status": "invalid_landmark_response",
+      "elapsed_seconds": 19.686,
+      "error": "unknown or invalid v2 landmark response"
+    }
+  ],
+  "metrics": {
+    "original_nodes": 13,
+    "original_edges": 468,
+    "selected_edges": null,
+    "original_prompt_tokens": 10294,
+    "edge_reduction_fraction": null,
+    "total_prompt_tokens": 1082,
+    "total_completion_tokens": 483,
+    "llm_calls": 1,
+    "route_reasons": [
+      "forced_landmark"
+    ]
+  },
+  "actual_completion_attempts": [
+    {
+      "stage": "landmark",
+      "status": "completed",
+      "started_at_utc": "2026-12-02T03:29:24.788956+00:00",
+      "prompt_version": "v2",
+      "request_sha256": "fa863c56e28db28fb9e193deb02d1e9af267190e3a884dbaf907a49d49d529e8",
+      "messages_sha256": "203946dfdbdd274ff2d9f930dbb69314464fcf2c1a94bd8e05b3c1ba0f349346",
+      "system_prompt_sha256": "cc6e109044339c12c41e0658de4cf66bac82fd9072aa23b73f1cae7ef3718f42",
+      "elapsed_seconds": 19.685,
+      "finished_at_utc": "2026-12-02T03:29:44.474381+00:00",
+      "usage": {
+        "completion_tokens": 483,
+        "prompt_tokens": 1082,
+        "total_tokens": 1565,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}

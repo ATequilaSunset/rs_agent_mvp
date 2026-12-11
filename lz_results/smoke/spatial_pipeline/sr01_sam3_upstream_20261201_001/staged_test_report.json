@@ -1,0 +1,52 @@
+{
+  "at": "2026-12-01T17:25:23.974094+08:00",
+  "status": "stopped_on_first_upstream_failure",
+  "test_order": [
+    "upstream",
+    "downstream",
+    "end_to_end"
+  ],
+  "fixed_parameters": {
+    "confidence_threshold": 0.5,
+    "mask_threshold": 0.5,
+    "resolution": 1008,
+    "seed": 0
+  },
+  "segmentation_backend": "sam3",
+  "checkpoint": "/data/lz/models/sam3/sam3.pt",
+  "offline_tests": {
+    "passed": true,
+    "tests_run": 143
+  },
+  "upstream": {
+    "status": "failed",
+    "planner_response_count": 0,
+    "successful_tool_calls": [],
+    "sam3_calls": 0,
+    "error": "PlannerRequestError: APIConnectionError: Connection error.",
+    "valid_scene_graph_produced": false
+  },
+  "downstream": {
+    "status": "not_started",
+    "model_calls": 0,
+    "gate": "upstream must pass first"
+  },
+  "end_to_end": {
+    "status": "not_started",
+    "gate": "upstream and standalone downstream must pass first"
+  },
+  "read_only_diagnosis": {
+    "before_run": "GET /v1/models on port 18000 and SDK models.list succeeded with qwen3-32b",
+    "after_failure": "GET /v1/models returned connection refused (Errno 111); no matching vLLM API process on port 18000 was found",
+    "proxy_variables": "HTTP_PROXY/HTTPS_PROXY/ALL_PROXY/NO_PROXY and lowercase variants were unset",
+    "server_exit_cause": "not yet determined; APIConnectionError alone does not establish the cause",
+    "service_restarted": false,
+    "thresholds_retuned": false,
+    "downstream_started": false
+  },
+  "proposed_repair_for_discussion_only": [
+    "Run a project-owned Planner service with recorded PID/log/launch parameters and verify service readiness.",
+    "Set SDK max_retries to zero for strict stop-on-first-error experiments; archive exception cause chains.",
+    "Rerun only upstream in a new output directory after service availability is resolved."
+  ]
+}

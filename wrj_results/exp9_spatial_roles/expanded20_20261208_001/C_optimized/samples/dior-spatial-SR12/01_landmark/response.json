@@ -1,0 +1,34 @@
+{
+  "id": "chatcmpl-bd9aa519feb94c778eb15ec7c3954f5d",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null,
+      "message": {
+        "content": "\n\n{\"status\":\"found\",\"landmarks\":{\"L1\":\"o005\"}}",
+        "refusal": null,
+        "role": "assistant",
+        "annotations": null,
+        "audio": null,
+        "function_call": null,
+        "tool_calls": [],
+        "reasoning_content": "\n好的，我现在需要处理用户提供的地标实体定位查询。首先，用户给了一个包含一个角色查询的JSON数据，角色ID是L1，描述是“图中唯一田径场”，类别是groundtrackfield。定位规则是“unique”，并且要求该类别的候选数量恰好为1。需要的属性是id和category。\n\n接下来，我查看role_candidates部分，发现L1有一个候选对象o005，类别正确，且没有缺失属性。同时，unmapped_category_count是0，说明所有候选都正确映射到了类别。根据定位规则，这里只需要一个groundtrackfield的实例，而候选中正好有一个，符合category_count的要求。因此，这个候选o005满足所有条件，可以确定为L1的唯一对应对象。\n\n没有其他角色或依赖需要处理，所以直接输出结果。状态应为“found”，并将L1绑定到o005。没有歧义的情况存在，因此不需要返回ambiguous状态。\n"
+      },
+      "stop_reason": null
+    }
+  ],
+  "created": 1796715678,
+  "model": "qwen3-32b",
+  "object": "chat.completion",
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+    "completion_tokens": 226,
+    "prompt_tokens": 439,
+    "total_tokens": 665,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": null
+  },
+  "prompt_logprobs": null
+}

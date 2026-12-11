@@ -1,0 +1,1228 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exp9 OBB / SAM3 验证图</title><style>body{font-family:system-ui,sans-serif;max-width:1800px;margin:auto;padding:24px;background:#f0f4f8;color:#162335}article{background:white;padding:18px;margin:20px 0;border-radius:12px}img{width:100%;height:auto}a{color:#245cb0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f4f7;padding:12px}details{margin:12px 0}p{line-height:1.6}</style><h1>Exp9 — OBB / SAM3 小规模验证</h1><p>图示来自固定原始观测与已保存推理结果。OBB 图绘制原始四角点和有效无向轴；SAM3 图只填充真实二值掩码前景。显示候选、地标、原始模型引用及已通过校验的模型输出。数值题的参与对象仅用于解释保存的引用，不代表另行生成的目标。无可评分草稿时不绘制标注框，也不补造标准答案。绿色代表原 Exp9 图内校验通过，并不等于匹配人工待审草稿；紫色为可评分待审草稿。</p><article><h2>SR01：图中位于下方的那个储罐的面积比上方那个储罐的面积大多少平方像素？</h2><p>原始 SAM3 掩码（填充真实前景像素）</p><a href="SR01_03308_comparison.png"><img src="SR01_03308_comparison.png" alt="SR01：图中位于下方的那个储罐的面积比上方那个储罐的面积大多少平方像素？"></a><details><summary>A · 完整图 — invalid_answer_response</summary><pre>{
+  &quot;route&quot;: &quot;direct&quot;,
+  &quot;status&quot;: &quot;invalid_answer_response&quot;,
+  &quot;error&quot;: &quot;Expecting value: line 3 column 1 (char 2)&quot;,
+  &quot;answer_kind&quot;: &quot;area_difference_px2&quot;,
+  &quot;accepted_answer&quot;: null,
+  &quot;raw_answer&quot;: 11906,
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {},
+  &quot;raw_landmarks&quot;: null,
+  &quot;locator_candidate_ids&quot;: [],
+  &quot;target_candidate_ids&quot;: [],
+  &quot;accepted_participants&quot;: [],
+  &quot;accepted_declared_refs&quot;: [],
+  &quot;raw_participants&quot;: [
+    &quot;o001&quot;,
+    &quot;o002&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;unscored_no_reviewed_draft&quot;,
+  &quot;draft_match&quot;: null,
+  &quot;draft_answer&quot;: null,
+  &quot;kept_edges&quot;: null,
+  &quot;verified_evidence_count&quot;: 0
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+```json
+{
+  &quot;answer_type&quot;: &quot;number&quot;,
+  &quot;answer&quot;: 11906,
+  &quot;unit&quot;: &quot;pixel^2&quot;,
+  &quot;calculation&quot;: {
+    &quot;operation&quot;: &quot;subtract&quot;,
+    &quot;operand_ids&quot;: [&quot;o002&quot;, &quot;o001&quot;]
+  },
+  &quot;evidence&quot;: [
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o001&quot;,
+      &quot;attribute&quot;: &quot;attributes.area_px2&quot;,
+      &quot;value&quot;: 5038
+    },
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o002&quot;,
+      &quot;attribute&quot;: &quot;attributes.area_px2&quot;,
+      &quot;value&quot;: 16944
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o002&quot;,
+      &quot;relation&quot;: &quot;below&quot;,
+      &quot;target&quot;: &quot;o001&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o002&quot;,
+      &quot;relation&quot;: &quot;area_greater_than&quot;,
+      &quot;target&quot;: &quot;o001&quot;
+    }
+  ],
+  &quot;reason&quot;: &quot;下方储罐(o002)面积16944px²比上方储罐(o001)面积5038px²大11906平方像素。通过&#x27;below&#x27;关系确定位置，&#x27;area_greater_than&#x27;关系及具体area_px2数值验证差异。&quot;
+}
+```</pre></details><details><summary>B · 地标筛选 — completed</summary><pre>{
+  &quot;route&quot;: &quot;direct&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;error&quot;: null,
+  &quot;answer_kind&quot;: &quot;area_difference_px2&quot;,
+  &quot;accepted_answer&quot;: 11906,
+  &quot;raw_answer&quot;: 11906,
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {},
+  &quot;raw_landmarks&quot;: null,
+  &quot;locator_candidate_ids&quot;: [],
+  &quot;target_candidate_ids&quot;: [],
+  &quot;accepted_participants&quot;: [
+    &quot;o001&quot;,
+    &quot;o002&quot;
+  ],
+  &quot;accepted_declared_refs&quot;: [],
+  &quot;raw_participants&quot;: [
+    &quot;o001&quot;,
+    &quot;o002&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;unscored_no_reviewed_draft&quot;,
+  &quot;draft_match&quot;: null,
+  &quot;draft_answer&quot;: null,
+  &quot;kept_edges&quot;: null,
+  &quot;verified_evidence_count&quot;: 4
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+{
+  &quot;answer_type&quot;: &quot;number&quot;,
+  &quot;answer&quot;: 11906,
+  &quot;unit&quot;: &quot;pixel^2&quot;,
+  &quot;calculation&quot;: {
+    &quot;operation&quot;: &quot;subtract&quot;,
+    &quot;operand_ids&quot;: [&quot;o002&quot;, &quot;o001&quot;]
+  },
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o001&quot;, &quot;attribute&quot;: &quot;attributes.area_px2&quot;, &quot;value&quot;: 5038},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o002&quot;, &quot;attribute&quot;: &quot;attributes.area_px2&quot;, &quot;value&quot;: 16944},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o002&quot;, &quot;relation&quot;: &quot;area_greater_than&quot;, &quot;target&quot;: &quot;o001&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o001&quot;, &quot;relation&quot;: &quot;area_less_than&quot;, &quot;target&quot;: &quot;o002&quot;}
+  ],
+  &quot;reason&quot;: &quot;通过中心点坐标确认o001在上方(o002在下方)，利用明确标注的分割面积差值计算，下方储罐(o002)面积16944px²比上方(o001)5038px²大11906px²&quot;
+}</pre></details><details><summary>C · 优化筛选 — completed</summary><pre>{
+  &quot;route&quot;: &quot;direct&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;error&quot;: null,
+  &quot;answer_kind&quot;: &quot;area_difference_px2&quot;,
+  &quot;accepted_answer&quot;: 11906,
+  &quot;raw_answer&quot;: 11906,
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {},
+  &quot;raw_landmarks&quot;: null,
+  &quot;locator_candidate_ids&quot;: [],
+  &quot;target_candidate_ids&quot;: [],
+  &quot;accepted_participants&quot;: [
+    &quot;o001&quot;,
+    &quot;o002&quot;
+  ],
+  &quot;accepted_declared_refs&quot;: [],
+  &quot;raw_participants&quot;: [
+    &quot;o001&quot;,
+    &quot;o002&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;unscored_no_reviewed_draft&quot;,
+  &quot;draft_match&quot;: null,
+  &quot;draft_answer&quot;: null,
+  &quot;kept_edges&quot;: null,
+  &quot;verified_evidence_count&quot;: 4
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+{
+  &quot;answer_type&quot;: &quot;number&quot;,
+  &quot;answer&quot;: 11906,
+  &quot;unit&quot;: &quot;pixel^2&quot;,
+  &quot;calculation&quot;: {
+    &quot;operation&quot;: &quot;subtract&quot;,
+    &quot;operand_ids&quot;: [&quot;o002&quot;, &quot;o001&quot;]
+  },
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o001&quot;, &quot;attribute&quot;: &quot;attributes.area_px2&quot;, &quot;value&quot;: 5038},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o002&quot;, &quot;attribute&quot;: &quot;attributes.area_px2&quot;, &quot;value&quot;: 16944},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o002&quot;, &quot;relation&quot;: &quot;area_greater_than&quot;, &quot;target&quot;: &quot;o001&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o001&quot;, &quot;relation&quot;: &quot;area_less_than&quot;, &quot;target&quot;: &quot;o002&quot;}
+  ],
+  &quot;reason&quot;: &quot;通过中心点坐标确认o001在上方(o002在下方)，利用明确标注的分割面积差值计算，下方储罐(o002)面积16944px²比上方(o001)5038px²大11906px²&quot;
+}</pre></details></article><article><h2>SR14：找出与图中最右侧网球场长轴方向一致的车辆？</h2><p>OBB 原始多边形与无向长轴</p><a href="SR14_12091_comparison.png"><img src="SR14_12091_comparison.png" alt="SR14：找出与图中最右侧网球场长轴方向一致的车辆？"></a><details><summary>A · 完整图 — completed</summary><pre>{
+  &quot;route&quot;: &quot;direct&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;error&quot;: null,
+  &quot;answer_kind&quot;: &quot;bboxes&quot;,
+  &quot;accepted_answer&quot;: [
+    &quot;o009&quot;,
+    &quot;o010&quot;
+  ],
+  &quot;raw_answer&quot;: [
+    &quot;o009&quot;,
+    &quot;o010&quot;
+  ],
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {},
+  &quot;raw_landmarks&quot;: null,
+  &quot;locator_candidate_ids&quot;: [],
+  &quot;target_candidate_ids&quot;: [],
+  &quot;accepted_participants&quot;: [
+    &quot;o009&quot;,
+    &quot;o010&quot;
+  ],
+  &quot;accepted_declared_refs&quot;: [],
+  &quot;raw_participants&quot;: [
+    &quot;o009&quot;,
+    &quot;o010&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;draft_scored_pending_human_review&quot;,
+  &quot;draft_match&quot;: true,
+  &quot;draft_answer&quot;: {
+    &quot;bboxes&quot;: [
+      [
+        96.0,
+        421.0,
+        112.0,
+        461.0
+      ],
+      [
+        405.0,
+        662.0,
+        418.0,
+        692.0
+      ]
+    ]
+  },
+  &quot;kept_edges&quot;: null,
+  &quot;verified_evidence_count&quot;: 5
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o009&quot;, &quot;o010&quot;],
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o007&quot;, &quot;attribute&quot;: &quot;attributes.axis_orientation_deg&quot;, &quot;value&quot;: 90.28327408990212},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o009&quot;, &quot;attribute&quot;: &quot;attributes.axis_orientation_deg&quot;, &quot;value&quot;: 92.16177788904156},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o010&quot;, &quot;attribute&quot;: &quot;attributes.axis_orientation_deg&quot;, &quot;value&quot;: 91.2629688442067},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o007&quot;, &quot;relation&quot;: &quot;axis_angle_difference&quot;, &quot;target&quot;: &quot;o009&quot;, &quot;value&quot;: 1.8785037991394375, &quot;unit&quot;: &quot;degree&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o007&quot;, &quot;relation&quot;: &quot;axis_angle_difference&quot;, &quot;target&quot;: &quot;o010&quot;, &quot;value&quot;: 0.9796947543045746, &quot;unit&quot;: &quot;degree&quot;}
+  ],
+  &quot;reason&quot;: &quot;最右侧网球场o007的长轴方向为90.28°，车辆o009和o010的长轴方向与之差值分别为1.88°和0.98°，均在10°平行阈值内。&quot;
+}</pre></details><details><summary>B · 地标筛选 — invalid_answer_response</summary><pre>{
+  &quot;route&quot;: &quot;single_landmark&quot;,
+  &quot;status&quot;: &quot;invalid_answer_response&quot;,
+  &quot;error&quot;: &quot;Expecting value: line 3 column 1 (char 2)&quot;,
+  &quot;answer_kind&quot;: &quot;bboxes&quot;,
+  &quot;accepted_answer&quot;: null,
+  &quot;raw_answer&quot;: [
+    &quot;o009&quot;,
+    &quot;o010&quot;
+  ],
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {
+    &quot;L1&quot;: &quot;o007&quot;
+  },
+  &quot;raw_landmarks&quot;: {
+    &quot;L1&quot;: &quot;o007&quot;
+  },
+  &quot;locator_candidate_ids&quot;: [
+    &quot;o002&quot;,
+    &quot;o003&quot;,
+    &quot;o004&quot;,
+    &quot;o005&quot;,
+    &quot;o006&quot;,
+    &quot;o007&quot;
+  ],
+  &quot;target_candidate_ids&quot;: [
+    &quot;o008&quot;,
+    &quot;o009&quot;,
+    &quot;o010&quot;
+  ],
+  &quot;accepted_participants&quot;: [],
+  &quot;accepted_declared_refs&quot;: [],
+  &quot;raw_participants&quot;: [
+    &quot;o009&quot;,
+    &quot;o010&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;draft_scored_pending_human_review&quot;,
+  &quot;draft_match&quot;: false,
+  &quot;draft_answer&quot;: {
+    &quot;bboxes&quot;: [
+      [
+        96.0,
+        421.0,
+        112.0,
+        461.0
+      ],
+      [
+        405.0,
+        662.0,
+        418.0,
+        692.0
+      ]
+    ]
+  },
+  &quot;kept_edges&quot;: 81,
+  &quot;verified_evidence_count&quot;: 0
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+```json
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o009&quot;, &quot;o010&quot;],
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o007&quot;, &quot;relation&quot;: &quot;axis_angle_difference&quot;, &quot;target&quot;: &quot;o009&quot;, &quot;value&quot;: 1.8785037991394375, &quot;unit&quot;: &quot;degree&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o007&quot;, &quot;relation&quot;: &quot;axis_angle_difference&quot;, &quot;target&quot;: &quot;o010&quot;, &quot;value&quot;: 0.9796947543045746, &quot;unit&quot;: &quot;degree&quot;},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o009&quot;, &quot;attribute&quot;: &quot;attributes.axis_status&quot;, &quot;value&quot;: &quot;valid&quot;},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o010&quot;, &quot;attribute&quot;: &quot;attributes.axis_status&quot;, &quot;value&quot;: &quot;valid&quot;}
+  ],
+  &quot;reason&quot;: &quot;根据绑定地标o007（最右侧网球场）的长轴方向（90.28°），车辆o009和o010的长轴夹角分别为1.88°和0.98°，均在10°平行公差内。&quot;
+}
+```</pre></details><details><summary>C · 优化筛选 — completed</summary><pre>{
+  &quot;route&quot;: &quot;single_landmark&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;error&quot;: null,
+  &quot;answer_kind&quot;: &quot;bboxes&quot;,
+  &quot;accepted_answer&quot;: [
+    &quot;o009&quot;,
+    &quot;o010&quot;
+  ],
+  &quot;raw_answer&quot;: [
+    &quot;o009&quot;,
+    &quot;o010&quot;
+  ],
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {
+    &quot;L1&quot;: &quot;o007&quot;
+  },
+  &quot;raw_landmarks&quot;: {
+    &quot;L1&quot;: &quot;o007&quot;
+  },
+  &quot;locator_candidate_ids&quot;: [
+    &quot;o002&quot;,
+    &quot;o003&quot;,
+    &quot;o004&quot;,
+    &quot;o005&quot;,
+    &quot;o006&quot;,
+    &quot;o007&quot;
+  ],
+  &quot;target_candidate_ids&quot;: [
+    &quot;o008&quot;,
+    &quot;o009&quot;,
+    &quot;o010&quot;
+  ],
+  &quot;accepted_participants&quot;: [
+    &quot;o009&quot;,
+    &quot;o010&quot;
+  ],
+  &quot;accepted_declared_refs&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;raw_participants&quot;: [
+    &quot;o009&quot;,
+    &quot;o010&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;draft_scored_pending_human_review&quot;,
+  &quot;draft_match&quot;: true,
+  &quot;draft_answer&quot;: {
+    &quot;bboxes&quot;: [
+      [
+        96.0,
+        421.0,
+        112.0,
+        461.0
+      ],
+      [
+        405.0,
+        662.0,
+        418.0,
+        692.0
+      ]
+    ]
+  },
+  &quot;kept_edges&quot;: 3,
+  &quot;verified_evidence_count&quot;: 5
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o009&quot;, &quot;o010&quot;],
+  &quot;evidence&quot;: [
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o007&quot;,
+      &quot;relation&quot;: &quot;axis_angle_difference&quot;,
+      &quot;target&quot;: &quot;o009&quot;,
+      &quot;value&quot;: 1.8785037991394375,
+      &quot;unit&quot;: &quot;degree&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o007&quot;,
+      &quot;relation&quot;: &quot;axis_angle_difference&quot;,
+      &quot;target&quot;: &quot;o010&quot;,
+      &quot;value&quot;: 0.9796947543045746,
+      &quot;unit&quot;: &quot;degree&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o007&quot;,
+      &quot;attribute&quot;: &quot;attributes.axis_orientation_deg&quot;,
+      &quot;value&quot;: 90.28327408990212
+    },
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o009&quot;,
+      &quot;attribute&quot;: &quot;attributes.axis_orientation_deg&quot;,
+      &quot;value&quot;: 92.16177788904156
+    },
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o010&quot;,
+      &quot;attribute&quot;: &quot;attributes.axis_orientation_deg&quot;,
+      &quot;value&quot;: 91.2629688442067
+    }
+  ],
+  &quot;reason&quot;: &quot;根据最右侧网球场o007的长轴方向（90.28°）和预设的平行公差阈值（≤10°），车辆o009（夹角1.88°）和o010（夹角0.98°）满足平行条件。o008的夹角30.32°超出阈值。&quot;,
+  &quot;reference_ids&quot;: [&quot;o007&quot;],
+  &quot;relation&quot;: &quot;parallel&quot;
+}</pre></details></article><article><h2>SR20：在最右侧储罐左下方的储罐中，面积较大的一座到最右侧储罐中心的距离是多少像素？</h2><p>原始 SAM3 掩码（填充真实前景像素）</p><a href="SR20_12996_comparison.png"><img src="SR20_12996_comparison.png" alt="SR20：在最右侧储罐左下方的储罐中，面积较大的一座到最右侧储罐中心的距离是多少像素？"></a><details><summary>A · 完整图 — invalid_answer_response</summary><pre>{
+  &quot;route&quot;: &quot;direct&quot;,
+  &quot;status&quot;: &quot;invalid_answer_response&quot;,
+  &quot;error&quot;: &quot;Invalid typed spatial answer envelope&quot;,
+  &quot;answer_kind&quot;: &quot;distance_px&quot;,
+  &quot;accepted_answer&quot;: null,
+  &quot;raw_answer&quot;: 593.853938,
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {},
+  &quot;raw_landmarks&quot;: null,
+  &quot;locator_candidate_ids&quot;: [],
+  &quot;target_candidate_ids&quot;: [],
+  &quot;accepted_participants&quot;: [],
+  &quot;accepted_declared_refs&quot;: [],
+  &quot;raw_participants&quot;: [
+    &quot;o002&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [
+    &quot;o005&quot;
+  ],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;unscored_no_reviewed_draft&quot;,
+  &quot;draft_match&quot;: null,
+  &quot;draft_answer&quot;: null,
+  &quot;kept_edges&quot;: null,
+  &quot;verified_evidence_count&quot;: 0
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+{
+  &quot;answer_type&quot;: &quot;distance_px&quot;,
+  &quot;answer&quot;: 593.853938,
+  &quot;evidence&quot;: [
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o002&quot;,
+      &quot;attribute&quot;: &quot;attributes.area_px2&quot;,
+      &quot;value&quot;: 38564
+    },
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o004&quot;,
+      &quot;attribute&quot;: &quot;attributes.area_px2&quot;,
+      &quot;value&quot;: 29342
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o005&quot;,
+      &quot;relation&quot;: &quot;dist_center_px&quot;,
+      &quot;target&quot;: &quot;o002&quot;,
+      &quot;value&quot;: 593.853938,
+      &quot;unit&quot;: &quot;pixel&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o005&quot;,
+      &quot;relation&quot;: &quot;right&quot;,
+      &quot;target&quot;: &quot;o002&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o005&quot;,
+      &quot;relation&quot;: &quot;above&quot;,
+      &quot;target&quot;: &quot;o002&quot;
+    }
+  ],
+  &quot;reason&quot;: &quot;最右侧储罐o005左下方的储罐为o002和o004。面积较大的o002（38564px²）到o005中心的dist_center_px为593.85像素。&quot;,
+  &quot;subject_id&quot;: &quot;o002&quot;,
+  &quot;reference_id&quot;: &quot;o005&quot;
+}</pre></details><details><summary>B · 地标筛选 — invalid_answer_response</summary><pre>{
+  &quot;route&quot;: &quot;direct&quot;,
+  &quot;status&quot;: &quot;invalid_answer_response&quot;,
+  &quot;error&quot;: &quot;Expecting value: line 3 column 1 (char 2)&quot;,
+  &quot;answer_kind&quot;: &quot;distance_px&quot;,
+  &quot;accepted_answer&quot;: null,
+  &quot;raw_answer&quot;: 593.853938,
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {},
+  &quot;raw_landmarks&quot;: null,
+  &quot;locator_candidate_ids&quot;: [],
+  &quot;target_candidate_ids&quot;: [],
+  &quot;accepted_participants&quot;: [],
+  &quot;accepted_declared_refs&quot;: [],
+  &quot;raw_participants&quot;: [
+    &quot;o002&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [
+    &quot;o005&quot;
+  ],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;unscored_no_reviewed_draft&quot;,
+  &quot;draft_match&quot;: null,
+  &quot;draft_answer&quot;: null,
+  &quot;kept_edges&quot;: null,
+  &quot;verified_evidence_count&quot;: 0
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+```json
+{
+  &quot;answer_type&quot;: &quot;distance_px&quot;,
+  &quot;answer&quot;: 593.853938,
+  &quot;evidence&quot;: [
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o002&quot;,
+      &quot;attribute&quot;: &quot;attributes.area_px2&quot;,
+      &quot;value&quot;: 38564
+    },
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o004&quot;,
+      &quot;attribute&quot;: &quot;attributes.area_px2&quot;,
+      &quot;value&quot;: 29342
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o002&quot;,
+      &quot;relation&quot;: &quot;dist_center_px&quot;,
+      &quot;target&quot;: &quot;o005&quot;,
+      &quot;value&quot;: 593.853938,
+      &quot;unit&quot;: &quot;pixel&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o002&quot;,
+      &quot;relation&quot;: &quot;area_greater_than&quot;,
+      &quot;target&quot;: &quot;o004&quot;,
+      &quot;value&quot;: null
+    }
+  ],
+  &quot;reason&quot;: &quot;最右侧储罐为o005（中心x=708.0），其左下方储罐为o002（中心x=183.5,y=606.5）和o004（x=599.5,y=664.5）。面积比较显示o002(38564px²)大于o004(29342px²)。根据dist_center_px关系，o002到o005的距离为593.85像素。&quot;,
+  &quot;subject_id&quot;: &quot;o002&quot;,
+  &quot;reference_id&quot;: &quot;o005&quot;
+}
+```</pre></details><details><summary>C · 优化筛选 — invalid_answer_response</summary><pre>{
+  &quot;route&quot;: &quot;direct&quot;,
+  &quot;status&quot;: &quot;invalid_answer_response&quot;,
+  &quot;error&quot;: &quot;Expecting value: line 3 column 1 (char 2)&quot;,
+  &quot;answer_kind&quot;: &quot;distance_px&quot;,
+  &quot;accepted_answer&quot;: null,
+  &quot;raw_answer&quot;: 593.853938,
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {},
+  &quot;raw_landmarks&quot;: null,
+  &quot;locator_candidate_ids&quot;: [],
+  &quot;target_candidate_ids&quot;: [],
+  &quot;accepted_participants&quot;: [],
+  &quot;accepted_declared_refs&quot;: [],
+  &quot;raw_participants&quot;: [
+    &quot;o002&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [
+    &quot;o005&quot;
+  ],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;unscored_no_reviewed_draft&quot;,
+  &quot;draft_match&quot;: null,
+  &quot;draft_answer&quot;: null,
+  &quot;kept_edges&quot;: null,
+  &quot;verified_evidence_count&quot;: 0
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+```json
+{
+  &quot;answer_type&quot;: &quot;distance_px&quot;,
+  &quot;answer&quot;: 593.853938,
+  &quot;evidence&quot;: [
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o002&quot;,
+      &quot;attribute&quot;: &quot;attributes.area_px2&quot;,
+      &quot;value&quot;: 38564
+    },
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o004&quot;,
+      &quot;attribute&quot;: &quot;attributes.area_px2&quot;,
+      &quot;value&quot;: 29342
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o002&quot;,
+      &quot;relation&quot;: &quot;dist_center_px&quot;,
+      &quot;target&quot;: &quot;o005&quot;,
+      &quot;value&quot;: 593.853938,
+      &quot;unit&quot;: &quot;pixel&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o002&quot;,
+      &quot;relation&quot;: &quot;area_greater_than&quot;,
+      &quot;target&quot;: &quot;o004&quot;,
+      &quot;value&quot;: null
+    }
+  ],
+  &quot;reason&quot;: &quot;最右侧储罐为o005（中心x=708.0），其左下方储罐为o002（中心x=183.5,y=606.5）和o004（x=599.5,y=664.5）。面积比较显示o002(38564px²)大于o004(29342px²)。根据dist_center_px关系，o002到o005的距离为593.85像素。&quot;,
+  &quot;subject_id&quot;: &quot;o002&quot;,
+  &quot;reference_id&quot;: &quot;o005&quot;
+}
+```</pre></details></article><article><h2>SR24：篮球场上方的网球场中，与篮球场左下方最近那块网球场长轴平行的有几块？</h2><p>OBB 原始多边形与无向长轴</p><a href="SR24_13930_comparison.png"><img src="SR24_13930_comparison.png" alt="SR24：篮球场上方的网球场中，与篮球场左下方最近那块网球场长轴平行的有几块？"></a><details><summary>A · 完整图 — completed</summary><pre>{
+  &quot;route&quot;: &quot;direct&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;error&quot;: null,
+  &quot;answer_kind&quot;: &quot;count&quot;,
+  &quot;accepted_answer&quot;: 3,
+  &quot;raw_answer&quot;: 3,
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {},
+  &quot;raw_landmarks&quot;: null,
+  &quot;locator_candidate_ids&quot;: [],
+  &quot;target_candidate_ids&quot;: [],
+  &quot;accepted_participants&quot;: [
+    &quot;o002&quot;,
+    &quot;o004&quot;,
+    &quot;o006&quot;
+  ],
+  &quot;accepted_declared_refs&quot;: [
+    &quot;o001&quot;,
+    &quot;o005&quot;
+  ],
+  &quot;raw_participants&quot;: [
+    &quot;o002&quot;,
+    &quot;o004&quot;,
+    &quot;o006&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [
+    &quot;o001&quot;,
+    &quot;o005&quot;
+  ],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;draft_scored_pending_human_review&quot;,
+  &quot;draft_match&quot;: true,
+  &quot;draft_answer&quot;: {
+    &quot;count&quot;: 3
+  },
+  &quot;kept_edges&quot;: null,
+  &quot;verified_evidence_count&quot;: 3
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+{
+  &quot;answer_type&quot;: &quot;count&quot;,
+  &quot;answer&quot;: 3,
+  &quot;evidence&quot;: [
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o005&quot;,
+      &quot;relation&quot;: &quot;axis_angle_difference&quot;,
+      &quot;target&quot;: &quot;o002&quot;,
+      &quot;value&quot;: 0.02504174244789681,
+      &quot;unit&quot;: &quot;degree&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o005&quot;,
+      &quot;relation&quot;: &quot;axis_angle_difference&quot;,
+      &quot;target&quot;: &quot;o004&quot;,
+      &quot;value&quot;: 0.12422552380257912,
+      &quot;unit&quot;: &quot;degree&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o005&quot;,
+      &quot;relation&quot;: &quot;axis_angle_difference&quot;,
+      &quot;target&quot;: &quot;o006&quot;,
+      &quot;value&quot;: 0.07664988176951226,
+      &quot;unit&quot;: &quot;degree&quot;
+    }
+  ],
+  &quot;reason&quot;: &quot;篮球场左下方最近的网球场是o005（距离388.04像素）。与o005长轴平行（角度差&lt;10度）且位于篮球场上侧的网球场包括o002（左上方）、o004（左上方）、o006（右上方）。&quot;,
+  &quot;reference_ids&quot;: [&quot;o001&quot;, &quot;o005&quot;],
+  &quot;witness_ids&quot;: [&quot;o002&quot;, &quot;o004&quot;, &quot;o006&quot;]
+}</pre></details><details><summary>B · 地标筛选 — completed</summary><pre>{
+  &quot;route&quot;: &quot;dependent_landmark&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;error&quot;: null,
+  &quot;answer_kind&quot;: &quot;count&quot;,
+  &quot;accepted_answer&quot;: 3,
+  &quot;raw_answer&quot;: 3,
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {
+    &quot;L1&quot;: &quot;o001&quot;,
+    &quot;L2&quot;: &quot;o007&quot;
+  },
+  &quot;raw_landmarks&quot;: {
+    &quot;L1&quot;: &quot;o001&quot;,
+    &quot;L2&quot;: &quot;o007&quot;
+  },
+  &quot;locator_candidate_ids&quot;: [
+    &quot;o001&quot;,
+    &quot;o002&quot;,
+    &quot;o003&quot;,
+    &quot;o004&quot;,
+    &quot;o005&quot;,
+    &quot;o006&quot;,
+    &quot;o007&quot;
+  ],
+  &quot;target_candidate_ids&quot;: [
+    &quot;o002&quot;,
+    &quot;o003&quot;,
+    &quot;o004&quot;,
+    &quot;o005&quot;,
+    &quot;o006&quot;,
+    &quot;o007&quot;
+  ],
+  &quot;accepted_participants&quot;: [
+    &quot;o002&quot;,
+    &quot;o004&quot;,
+    &quot;o006&quot;
+  ],
+  &quot;accepted_declared_refs&quot;: [],
+  &quot;raw_participants&quot;: [
+    &quot;o002&quot;,
+    &quot;o004&quot;,
+    &quot;o006&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;draft_scored_pending_human_review&quot;,
+  &quot;draft_match&quot;: true,
+  &quot;draft_answer&quot;: {
+    &quot;count&quot;: 3
+  },
+  &quot;kept_edges&quot;: 135,
+  &quot;verified_evidence_count&quot;: 7
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+{
+  &quot;answer_type&quot;: &quot;count&quot;,
+  &quot;answer&quot;: 3,
+  &quot;witness_ids&quot;: [&quot;o002&quot;, &quot;o004&quot;, &quot;o006&quot;],
+  &quot;evidence&quot;: [
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o002&quot;,
+      &quot;relation&quot;: &quot;axis_angle_difference&quot;,
+      &quot;target&quot;: &quot;o007&quot;,
+      &quot;value&quot;: 0.10882487370234628,
+      &quot;unit&quot;: &quot;degree&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o004&quot;,
+      &quot;relation&quot;: &quot;axis_angle_difference&quot;,
+      &quot;target&quot;: &quot;o007&quot;,
+      &quot;value&quot;: 0.2080086550570286,
+      &quot;unit&quot;: &quot;degree&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o006&quot;,
+      &quot;relation&quot;: &quot;axis_angle_difference&quot;,
+      &quot;target&quot;: &quot;o007&quot;,
+      &quot;value&quot;: 0.00713324948493721,
+      &quot;unit&quot;: &quot;degree&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o002&quot;,
+      &quot;attribute&quot;: &quot;center&quot;,
+      &quot;value&quot;: [150.00963973999023, 243.20310974121094]
+    },
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o004&quot;,
+      &quot;attribute&quot;: &quot;center&quot;,
+      &quot;value&quot;: [264.06124114990234, 241.72428131103516]
+    },
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o006&quot;,
+      &quot;attribute&quot;: &quot;center&quot;,
+      &quot;value&quot;: [378.44451904296875, 239.84861755371094]
+    },
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o001&quot;,
+      &quot;attribute&quot;: &quot;center&quot;,
+      &quot;value&quot;: [641.9644165039062, 419.04998779296875]
+    }
+  ],
+  &quot;reason&quot;: &quot;L1篮球场(o001)中心(641.96,419.05)上方的网球场为o002(y=243.20)、o004(y=241.72)、o006(y=239.85)。它们与L2网球场(o007)的长轴夹角分别为0.1088°、0.2080°、0.0071°，均小于10°平行阈值。&quot;
+}</pre></details><details><summary>C · 优化筛选 — invalid_answer_response</summary><pre>{
+  &quot;route&quot;: &quot;dependent_landmark&quot;,
+  &quot;status&quot;: &quot;invalid_answer_response&quot;,
+  &quot;error&quot;: &quot;模型为图中关系添加了没有记录的值。&quot;,
+  &quot;answer_kind&quot;: &quot;count&quot;,
+  &quot;accepted_answer&quot;: null,
+  &quot;raw_answer&quot;: 3,
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {
+    &quot;L1&quot;: &quot;o001&quot;,
+    &quot;L2&quot;: &quot;o007&quot;
+  },
+  &quot;raw_landmarks&quot;: {
+    &quot;L1&quot;: &quot;o001&quot;,
+    &quot;L2&quot;: &quot;o007&quot;
+  },
+  &quot;locator_candidate_ids&quot;: [
+    &quot;o001&quot;,
+    &quot;o002&quot;,
+    &quot;o003&quot;,
+    &quot;o004&quot;,
+    &quot;o005&quot;,
+    &quot;o006&quot;,
+    &quot;o007&quot;
+  ],
+  &quot;target_candidate_ids&quot;: [
+    &quot;o002&quot;,
+    &quot;o003&quot;,
+    &quot;o004&quot;,
+    &quot;o005&quot;,
+    &quot;o006&quot;,
+    &quot;o007&quot;
+  ],
+  &quot;accepted_participants&quot;: [],
+  &quot;accepted_declared_refs&quot;: [],
+  &quot;raw_participants&quot;: [
+    &quot;o002&quot;,
+    &quot;o004&quot;,
+    &quot;o006&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;draft_scored_pending_human_review&quot;,
+  &quot;draft_match&quot;: false,
+  &quot;draft_answer&quot;: {
+    &quot;count&quot;: 3
+  },
+  &quot;kept_edges&quot;: 13,
+  &quot;verified_evidence_count&quot;: 0
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+{
+  &quot;answer_type&quot;: &quot;count&quot;,
+  &quot;answer&quot;: 3,
+  &quot;witness_ids&quot;: [&quot;o002&quot;, &quot;o004&quot;, &quot;o006&quot;],
+  &quot;evidence&quot;: [
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o002&quot;,
+      &quot;relation&quot;: &quot;above&quot;,
+      &quot;target&quot;: &quot;o001&quot;,
+      &quot;value&quot;: null
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o002&quot;,
+      &quot;relation&quot;: &quot;axis_angle_difference&quot;,
+      &quot;target&quot;: &quot;o007&quot;,
+      &quot;value&quot;: 0.10882487370234628,
+      &quot;unit&quot;: &quot;degree&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o004&quot;,
+      &quot;relation&quot;: &quot;above&quot;,
+      &quot;target&quot;: &quot;o001&quot;,
+      &quot;value&quot;: null
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o004&quot;,
+      &quot;relation&quot;: &quot;axis_angle_difference&quot;,
+      &quot;target&quot;: &quot;o007&quot;,
+      &quot;value&quot;: 0.2080086550570286,
+      &quot;unit&quot;: &quot;degree&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o006&quot;,
+      &quot;relation&quot;: &quot;above&quot;,
+      &quot;target&quot;: &quot;o001&quot;,
+      &quot;value&quot;: null
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o006&quot;,
+      &quot;relation&quot;: &quot;axis_angle_difference&quot;,
+      &quot;target&quot;: &quot;o007&quot;,
+      &quot;value&quot;: 0.00713324948493721,
+      &quot;unit&quot;: &quot;degree&quot;
+    }
+  ],
+  &quot;reason&quot;: &quot;篮球场(o001)上方的网球场o002/o004/o006与左下方最近的网球场o007长轴夹角均小于10度阈值，符合平行判定&quot;
+}</pre></details></article><article><h2>SR29：完整位于上方服务区内的车辆中，中心距离下方服务区最近的一辆车是哪辆？</h2><p>原始 SAM3 掩码（填充真实前景像素）</p><a href="SR29_18404_comparison.png"><img src="SR29_18404_comparison.png" alt="SR29：完整位于上方服务区内的车辆中，中心距离下方服务区最近的一辆车是哪辆？"></a><details><summary>A · 完整图 — invalid_answer_response</summary><pre>{
+  &quot;route&quot;: &quot;direct&quot;,
+  &quot;status&quot;: &quot;invalid_answer_response&quot;,
+  &quot;error&quot;: &quot;Expecting value: line 3 column 1 (char 2)&quot;,
+  &quot;answer_kind&quot;: &quot;bboxes&quot;,
+  &quot;accepted_answer&quot;: null,
+  &quot;raw_answer&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {},
+  &quot;raw_landmarks&quot;: null,
+  &quot;locator_candidate_ids&quot;: [],
+  &quot;target_candidate_ids&quot;: [],
+  &quot;accepted_participants&quot;: [],
+  &quot;accepted_declared_refs&quot;: [],
+  &quot;raw_participants&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;unscored_no_reviewed_draft&quot;,
+  &quot;draft_match&quot;: null,
+  &quot;draft_answer&quot;: null,
+  &quot;kept_edges&quot;: null,
+  &quot;verified_evidence_count&quot;: 0
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+```json
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o007&quot;],
+  &quot;evidence&quot;: [
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o001&quot;,
+      &quot;relation&quot;: &quot;mask_contains&quot;,
+      &quot;target&quot;: &quot;o007&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o007&quot;,
+      &quot;relation&quot;: &quot;dist_center_px&quot;,
+      &quot;target&quot;: &quot;o002&quot;,
+      &quot;value&quot;: 312.191047,
+      &quot;unit&quot;: &quot;pixel&quot;
+    }
+  ],
+  &quot;reason&quot;: &quot;车辆 o007 完全位于上方服务区 o001 内（mask_contains 关系），且其中心到下方服务区 o002 的距离为 312.19 像素，是符合条件车辆中距离最近的。&quot;
+}
+```</pre></details><details><summary>B · 地标筛选 — invalid_answer_response</summary><pre>{
+  &quot;route&quot;: &quot;multi_landmark&quot;,
+  &quot;status&quot;: &quot;invalid_answer_response&quot;,
+  &quot;error&quot;: &quot;Expecting value: line 3 column 1 (char 2)&quot;,
+  &quot;answer_kind&quot;: &quot;bboxes&quot;,
+  &quot;accepted_answer&quot;: null,
+  &quot;raw_answer&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {
+    &quot;L1&quot;: &quot;o001&quot;,
+    &quot;L2&quot;: &quot;o002&quot;
+  },
+  &quot;raw_landmarks&quot;: {
+    &quot;L1&quot;: &quot;o001&quot;,
+    &quot;L2&quot;: &quot;o002&quot;
+  },
+  &quot;locator_candidate_ids&quot;: [
+    &quot;o001&quot;,
+    &quot;o002&quot;
+  ],
+  &quot;target_candidate_ids&quot;: [
+    &quot;o003&quot;,
+    &quot;o004&quot;,
+    &quot;o005&quot;,
+    &quot;o006&quot;,
+    &quot;o007&quot;
+  ],
+  &quot;accepted_participants&quot;: [],
+  &quot;accepted_declared_refs&quot;: [],
+  &quot;raw_participants&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;unscored_no_reviewed_draft&quot;,
+  &quot;draft_match&quot;: null,
+  &quot;draft_answer&quot;: null,
+  &quot;kept_edges&quot;: 170,
+  &quot;verified_evidence_count&quot;: 0
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+```json
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o007&quot;],
+  &quot;evidence&quot;: [
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o007&quot;,
+      &quot;attribute&quot;: &quot;attributes.mask_coverage_fraction&quot;,
+      &quot;value&quot;: 1.0
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o001&quot;,
+      &quot;relation&quot;: &quot;mask_contains&quot;,
+      &quot;target&quot;: &quot;o007&quot;,
+      &quot;value&quot;: null,
+      &quot;unit&quot;: null
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o007&quot;,
+      &quot;relation&quot;: &quot;dist_center_px&quot;,
+      &quot;target&quot;: &quot;o002&quot;,
+      &quot;value&quot;: 312.191047,
+      &quot;unit&quot;: &quot;pixel&quot;
+    }
+  ],
+  &quot;reason&quot;: &quot;车辆 o007 完全位于上方服务区 o001 内（mask_coverage_fraction=1.0 且 mask_contains 关系成立），且其中心到下方服务区 o002 的距离为 312.19 像素，是所有符合条件车辆中距离最近的。&quot;
+}
+```</pre></details><details><summary>C · 优化筛选 — invalid_answer_response</summary><pre>{
+  &quot;route&quot;: &quot;multi_landmark&quot;,
+  &quot;status&quot;: &quot;invalid_answer_response&quot;,
+  &quot;error&quot;: &quot;Native spatial answer verification failed: [{\&quot;stage\&quot;:\&quot;spatial_evidence\&quot;,\&quot;code\&quot;:\&quot;invalid_final_JSON\&quot;,\&quot;message\&quot;:\&quot;模型输出未通过答案协议校验。\&quot;,\&quot;details\&quot;:{\&quot;error\&quot;:\&quot;reference_ids must contain unique IDs from the current graph\&quot;}}]&quot;,
+  &quot;answer_kind&quot;: &quot;bboxes&quot;,
+  &quot;accepted_answer&quot;: null,
+  &quot;raw_answer&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {
+    &quot;L1&quot;: &quot;o001&quot;,
+    &quot;L2&quot;: &quot;o002&quot;
+  },
+  &quot;raw_landmarks&quot;: {
+    &quot;L1&quot;: &quot;o001&quot;,
+    &quot;L2&quot;: &quot;o002&quot;
+  },
+  &quot;locator_candidate_ids&quot;: [
+    &quot;o001&quot;,
+    &quot;o002&quot;
+  ],
+  &quot;target_candidate_ids&quot;: [
+    &quot;o003&quot;,
+    &quot;o004&quot;,
+    &quot;o005&quot;,
+    &quot;o006&quot;,
+    &quot;o007&quot;
+  ],
+  &quot;accepted_participants&quot;: [],
+  &quot;accepted_declared_refs&quot;: [],
+  &quot;raw_participants&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [
+    &quot;L1&quot;,
+    &quot;L2&quot;
+  ],
+  &quot;undrawable_claimed_ids&quot;: [
+    &quot;L1&quot;,
+    &quot;L2&quot;
+  ],
+  &quot;score_status&quot;: &quot;unscored_no_reviewed_draft&quot;,
+  &quot;draft_match&quot;: null,
+  &quot;draft_answer&quot;: null,
+  &quot;kept_edges&quot;: 16,
+  &quot;verified_evidence_count&quot;: 0
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o007&quot;],
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o007&quot;, &quot;attribute&quot;: &quot;attributes.area_px2&quot;, &quot;value&quot;: 218},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o007&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [547.5, 273.0]},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o007&quot;, &quot;relation&quot;: &quot;mask_inside&quot;, &quot;target&quot;: &quot;o001&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o007&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o002&quot;, &quot;value&quot;: 312.191047, &quot;unit&quot;: &quot;pixel&quot;}
+  ],
+  &quot;reason&quot;: &quot;车辆 o007 完全位于上方服务区 o001 内（mask_inside 关系），且其与下方服务区 o002 的中心距离为 312.19 像素，是满足条件的唯一车辆。&quot;,
+  &quot;reference_ids&quot;: [&quot;L1&quot;, &quot;L2&quot;]
+}</pre></details></article><article><h2>SR30：位于下方服务区之外的车辆中，面积较大的一辆车是哪辆？给出边界框。</h2><p>原始 SAM3 掩码（填充真实前景像素）</p><a href="SR30_18404_comparison.png"><img src="SR30_18404_comparison.png" alt="SR30：位于下方服务区之外的车辆中，面积较大的一辆车是哪辆？给出边界框。"></a><details><summary>A · 完整图 — invalid_answer_response</summary><pre>{
+  &quot;route&quot;: &quot;direct&quot;,
+  &quot;status&quot;: &quot;invalid_answer_response&quot;,
+  &quot;error&quot;: &quot;Native spatial answer verification failed: [{\&quot;stage\&quot;:\&quot;spatial_evidence\&quot;,\&quot;code\&quot;:\&quot;relation_value_conflict\&quot;,\&quot;message\&quot;:\&quot;模型引用的关系数值或单位与当前图不一致。\&quot;}]&quot;,
+  &quot;answer_kind&quot;: &quot;bboxes&quot;,
+  &quot;accepted_answer&quot;: null,
+  &quot;raw_answer&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {},
+  &quot;raw_landmarks&quot;: null,
+  &quot;locator_candidate_ids&quot;: [],
+  &quot;target_candidate_ids&quot;: [],
+  &quot;accepted_participants&quot;: [],
+  &quot;accepted_declared_refs&quot;: [],
+  &quot;raw_participants&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [
+    &quot;o002&quot;
+  ],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;unscored_no_reviewed_draft&quot;,
+  &quot;draft_match&quot;: null,
+  &quot;draft_answer&quot;: null,
+  &quot;kept_edges&quot;: null,
+  &quot;verified_evidence_count&quot;: 0
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o007&quot;],
+  &quot;evidence&quot;: [
+    {
+      &quot;kind&quot;: &quot;node&quot;,
+      &quot;object_id&quot;: &quot;o007&quot;,
+      &quot;attribute&quot;: &quot;attributes.area_px2&quot;,
+      &quot;value&quot;: 218
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o002&quot;,
+      &quot;relation&quot;: &quot;mask_coverage_fraction&quot;,
+      &quot;target&quot;: &quot;o007&quot;,
+      &quot;value&quot;: 0.0
+    },
+    {
+      &quot;kind&quot;: &quot;edge&quot;,
+      &quot;source&quot;: &quot;o007&quot;,
+      &quot;relation&quot;: &quot;mask_coverage_fraction&quot;,
+      &quot;target&quot;: &quot;o002&quot;,
+      &quot;value&quot;: 0.0
+    }
+  ],
+  &quot;reason&quot;: &quot;车辆o007的面积为218像素²，且与下方服务区o002无掩膜覆盖关系（mask_coverage_fraction=0），满足&#x27;位于下方服务区之外且面积较大&#x27;的条件。&quot;,
+  &quot;reference_ids&quot;: [&quot;o002&quot;]
+}</pre></details><details><summary>B · 地标筛选 — invalid_answer_response</summary><pre>{
+  &quot;route&quot;: &quot;single_landmark&quot;,
+  &quot;status&quot;: &quot;invalid_answer_response&quot;,
+  &quot;error&quot;: &quot;Expecting value: line 3 column 1 (char 2)&quot;,
+  &quot;answer_kind&quot;: &quot;bboxes&quot;,
+  &quot;accepted_answer&quot;: null,
+  &quot;raw_answer&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {
+    &quot;L1&quot;: &quot;o002&quot;
+  },
+  &quot;raw_landmarks&quot;: {
+    &quot;L1&quot;: &quot;o002&quot;
+  },
+  &quot;locator_candidate_ids&quot;: [
+    &quot;o001&quot;,
+    &quot;o002&quot;
+  ],
+  &quot;target_candidate_ids&quot;: [
+    &quot;o003&quot;,
+    &quot;o004&quot;,
+    &quot;o005&quot;,
+    &quot;o006&quot;,
+    &quot;o007&quot;
+  ],
+  &quot;accepted_participants&quot;: [],
+  &quot;accepted_declared_refs&quot;: [],
+  &quot;raw_participants&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [
+    &quot;o002&quot;
+  ],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;unscored_no_reviewed_draft&quot;,
+  &quot;draft_match&quot;: null,
+  &quot;draft_answer&quot;: null,
+  &quot;kept_edges&quot;: 92,
+  &quot;verified_evidence_count&quot;: 0
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+```json
+{
+  &quot;answer_type&quot;: &quot;bboxes&quot;,
+  &quot;answer&quot;: [&quot;o007&quot;],
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o007&quot;, &quot;attribute&quot;: &quot;attributes.area_px2&quot;, &quot;value&quot;: 218},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o002&quot;, &quot;relation&quot;: &quot;mask_disjoint&quot;, &quot;target&quot;: &quot;o007&quot;}
+  ],
+  &quot;reason&quot;: &quot;车辆o007与下方服务区o002无交集且面积最大&quot;,
+  &quot;reference_ids&quot;: [&quot;o002&quot;],
+  &quot;relation&quot;: &quot;mask_disjoint&quot;
+}
+```</pre></details><details><summary>C · 优化筛选 — invalid_answer_response</summary><pre>{
+  &quot;route&quot;: &quot;single_landmark&quot;,
+  &quot;status&quot;: &quot;invalid_answer_response&quot;,
+  &quot;error&quot;: &quot;Selected witness lacks actual mask measurements and citation&quot;,
+  &quot;answer_kind&quot;: &quot;bboxes&quot;,
+  &quot;accepted_answer&quot;: null,
+  &quot;raw_answer&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;raw_json_parsed&quot;: true,
+  &quot;landmarks&quot;: {
+    &quot;L1&quot;: &quot;o002&quot;
+  },
+  &quot;raw_landmarks&quot;: {
+    &quot;L1&quot;: &quot;o002&quot;
+  },
+  &quot;locator_candidate_ids&quot;: [
+    &quot;o001&quot;,
+    &quot;o002&quot;
+  ],
+  &quot;target_candidate_ids&quot;: [
+    &quot;o003&quot;,
+    &quot;o004&quot;,
+    &quot;o005&quot;,
+    &quot;o006&quot;,
+    &quot;o007&quot;
+  ],
+  &quot;accepted_participants&quot;: [],
+  &quot;accepted_declared_refs&quot;: [],
+  &quot;raw_participants&quot;: [
+    &quot;o007&quot;
+  ],
+  &quot;raw_declared_refs&quot;: [],
+  &quot;undrawable_claimed_ids&quot;: [],
+  &quot;score_status&quot;: &quot;unscored_no_reviewed_draft&quot;,
+  &quot;draft_match&quot;: null,
+  &quot;draft_answer&quot;: null,
+  &quot;kept_edges&quot;: 14,
+  &quot;verified_evidence_count&quot;: 0
+}</pre><h4>实际原始最终响应（未修改）</h4><pre>
+
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o007&quot;],
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o007&quot;, &quot;attribute&quot;: &quot;attributes.area_px2&quot;, &quot;value&quot;: 218},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o002&quot;, &quot;relation&quot;: &quot;mask_disjoint&quot;, &quot;target&quot;: &quot;o007&quot;}
+  ],
+  &quot;reason&quot;: &quot;候选车辆o003(148px²)、o005(120px²)、o006(68px²)、o007(218px²)均与下方服务区o002无交集，其中o007面积最大。&quot;
+}</pre></details></article></html>
