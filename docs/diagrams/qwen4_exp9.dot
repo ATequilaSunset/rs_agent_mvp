@@ -1,0 +1,53 @@
+// Generate the standalone SVG with neato -n2 -Tsvg.
+digraph Exp9 {
+  graph [bgcolor="#101b2b", pad="0.38", splines=ortho, outputorder=edgesfirst, fontname="Noto Sans CJK SC"]
+  node [shape=box, style="filled,rounded", fontname="Noto Sans CJK SC", fontsize=15,
+        color="#365570", fillcolor="#182d44", fontcolor="#e2effb", penwidth=1.1, margin="0.12,0.10",
+        width=3.15, height=0.91]
+  edge [color="#83a3bc", arrowsize=0.75, penwidth=1.4]
+  title [shape=plain,style="",pos="490,1146!",label=<<FONT POINT-SIZE="25"><B>Exp9　/　Qwen4 分步空间推理</B></FONT>>]
+  hint [shape=plain,style="",pos="490,1108!",fontsize=14,fontcolor="#a3c0d7",
+        label="Qwen4-35B-A3B　·　同一实例，独立请求　·　每次请求使用模型原生模板计算 token"]
+  graphin [pos="490,1040!",width=6.6,label=<<B>原问题 + 公开答案类型 + spatial_v2 空间图</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">E　对象节点与属性　　　 V　原始关系与测量</FONT>>]
+  route [pos="490,940!",width=6.6,fillcolor="#203750",label=<<B>按实验条件、节点数、边数及上下文预算分流</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">简单图最多 15 个节点、200 条边，且完整请求可放入上下文</FONT>>]
+  direct [pos="102,828!",width=2.92,label=<<B>A 全图或 B/C 简单图</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">保留完整图</FONT>>]
+  parse [pos="490,828!",width=6.6,label=<<B>B/C 复杂图　·　原任务解析</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">确定角色、目标类别和证据要求</FONT>>]
+  unsupported [pos="879,828!",width=2.9,fillcolor="#352833",color="#995a5b",fontcolor="#f7c1b3",
+               label=<<B>不支持的复杂任务</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">停止并记录原因</FONT>>]
+  roles [pos="490,725!",width=6.6,label=<<B>单地标　/　多地标　/　依赖式地标</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">按角色保留同类候选和必要属性，不暴露目标任务或关系边</FONT>>]
+  attr [pos="879,725!",width=2.9,label=<<B>无地标属性任务</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">按 B/C 保留节点属性，去除 V</FONT>>]
+  step1 [pos="490,622!",width=6.6,fillcolor="#134778",color="#489ee8",
+         label=<<B>Step 1　·　Qwen4 只定位地标</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">同题 B/C 请求完全相同时共享这次定位结果</FONT>>]
+  check [pos="490,519!",width=6.6,label=<<B>核验角色与地标绑定</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">核对类别、唯一性、极值、互异与依赖约束</FONT>>]
+  reject [pos="156,519!",width=2.1,fillcolor="#352833",color="#995a5b",fontcolor="#f7c1b3",
+          label=<<B>未通过则停止</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">记录原因，不重试</FONT>>]
+  b [pos="345,408!",width=3.62,label=<<B>B　地标关联子图</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">保留原始地标关联边并集</FONT>>]
+  c [pos="635,408!",width=3.62,label=<<B>C　优化子图</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">按角色、类别和关系筛选<BR/><FONT POINT-SIZE="3"> </FONT><BR/>安全方向去重与可逆压缩</FONT>>]
+  projected [pos="490,302!",width=6.6,label=<<B>各条件独立构造 Step 2 请求</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">原问题 + 题型 + 已核验地标 + 对应子图</FONT>>]
+  index [pos="490,196!",width=6.6,label=<<B>Python　·　列出当前可见关系的编号</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">按本次 V 的顺序编号，保留原始关系与测量值</FONT>>]
+  answer [pos="490,94!",width=6.6,fillcolor="#134778",color="#489ee8",
+          label=<<B>Qwen4　·　给出答案并选择证据编号</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">直答题自行选择参照物，分步题沿用已核验的地标</FONT>>]
+  prediction [pos="312,-10!",width=4.32,label=<<B>独立保留模型答案</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">检查正常结束、答案类型、可见 ID 与单位</FONT>>]
+  resolve [pos="668,-10!",width=4.32,label=<<B>Python　·　按编号取回原边</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">有 Step 1 绑定时自动写入地标实体 ID</FONT>>]
+  validate [pos="668,-111!",width=4.32,label=<<B>严格核验</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">检查回复协议、参照物、证据与声明</FONT>>]
+  score [pos="490,-214!",width=6.6,fillcolor="#103d40",color="#398f88",fontcolor="#b9f1de",
+         label=<<B>全部推理结束后读取标注，按条件分组统计</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13">答案正确率　 /　 证据校验通过率　 /　 严格联合正确率</FONT>>]
+  graphin -> route
+  route -> direct
+  route -> parse
+  parse:e -> unsupported:w
+  parse -> roles
+  parse:se -> attr:w
+  roles -> step1 -> check
+  check -> reject
+  check -> b
+  check -> c
+  b -> projected
+  c -> projected
+  projected -> index
+  direct -> index
+  attr -> index
+  index -> answer
+  answer -> prediction -> score
+  answer -> resolve -> validate -> score
+}

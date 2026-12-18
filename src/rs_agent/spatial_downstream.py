@@ -1,8 +1,9 @@
 """Full graph -> LLM -> typed answer, with graph-local evidence checks.
 
 Question interpretation, reference grounding and candidate selection belong to
-LLM inference. There is no question-keyword routing, category-count gate, or
-preselected reference. Checks do not certify interpretation or completeness.
+LLM inference. No reference is preselected. A reversed center-direction
+citation can be grounded after independent checks of the returned IDs.
+Checks do not certify interpretation or detection completeness.
 """
 from __future__ import annotations
 
@@ -11,12 +12,14 @@ import json
 import math
 import re
 
-from .spatial_graph import SCHEMA_VERSION, MASK_RELATIONS, MASK_SYMMETRIC_RELATIONS, mask_relation_values, number, validate_spatial_graph
+from .query_graph import QueryGraphError, center_bindings, check_answer
+from .spatial_graph import CENTER_DIRECTION, SCHEMA_VERSION, MASK_RELATIONS, MASK_SYMMETRIC_RELATIONS, mask_relation_values, number, validate_spatial_graph
 
 ANSWER_VERSION = "spatial_answers_v2"
 AXIS_RELATIONS = {"parallel", "perpendicular"}
 TOPOLOGY_RELATIONS = MASK_RELATIONS | {"bridge_spans_corridor"}
 MASK_OPERATIONS = {"intersection": "intersection_area_px2", "iou": "mask_iou", "coverage": "mask_coverage_fraction"}
+OPPOSITE = {"left": "right", "right": "left", "above": "below", "below": "above"}
 
 
 def _feedback(code, message, **details):
@@ -223,6 +226,67 @@ def _verify_evidence(items, graph):
     return verified, covered
 
 
+def _ground_reversed_directions(answer, prepared):
+    """Use visible edges only. Never substitute IDs, drop claims or infer missing edges."""
+    graph = prepared["TEXT_star"]
+    ids = answer["answer"]
+    if (graph["metadata"].get("direction_convention") != CENTER_DIRECTION
+            or answer["answer_type"] != "objects" or not ids or answer["relation"] is not None
+            or len(answer["reference_ids"]) != 1):
+        return None
+    try:
+        bindings = center_bindings(prepared["query"], graph["E"])
+    except QueryGraphError:
+        return None
+    if bindings["reference_ids"] != answer["reference_ids"]:
+        return None
+    selection = check_answer(ids, {**prepared, "bindings": bindings})
+    if selection["status"] != "consistent":
+        return None
+
+    ref = bindings["reference_id"]
+    candidates = set(bindings["candidate_ids"])
+    edges = {(e["source"], e["relation"], e["target"]): e for e in graph["V"]}
+    items = list(answer["evidence"])
+    changes = []
+    for index, item in enumerate(items):
+        if not isinstance(item, dict) or item.get("kind") != "edge":
+            continue
+        s, rel, t = (item.get(k) for k in ("source", "relation", "target"))
+        if not all(isinstance(x, str) for x in (s, rel, t)) or rel not in OPPOSITE or (s, rel, t) in edges:
+            continue
+        # Both directed views must exist, including for cited rejected candidates.
+        if (set(item) != {"kind", "source", "relation", "target"}
+                or not ((s == ref and t in candidates) or (t == ref and s in candidates))
+                or (s, OPPOSITE[rel], t) not in edges or (t, rel, s) not in edges):
+            return None
+        items[index] = {"kind": "edge", **edges[t, rel, s]}
+        changes.append({"index": index, "original": item, "grounded": items[index]})
+    if not changes:
+        return None
+
+    # Recheck every claim, including non-directional measurements, before adding
+    # canonical target -> reference citations. An uncited target stays invalid.
+    verified, covered = _verify_evidence(items, graph)
+    if not set(ids) <= covered:
+        return None
+    required = bindings["direction"].split("_")
+    if bindings["rank"]:
+        required.append("dist_center_px")
+    added = []
+    for identifier in ids:
+        for relation in required:
+            edge = edges.get((identifier, relation, ref))
+            if edge is None:
+                return None
+            citation = {"kind": "edge", **edge}
+            if citation not in verified:
+                added.append(citation)
+    evidence, covered = _verify_evidence(verified + added, graph)
+    return evidence, covered, {"source": "visible_graph", "changes": changes, "added": added,
+                               "selection_checks": selection["checks"]}
+
+
 def _check_area_calculation(answer, evidence, graph):
     """Verify the LLM's ordered subtraction; never choose operands or repair it."""
     nodes = {n["id"]: n for n in graph["E"]}
@@ -420,7 +484,19 @@ def decode_spatial_response(response, prepared):
                       reason=answer["reason"])
         if answer["relation"] in AXIS_RELATIONS:
             _axis_quality(list(dict.fromkeys(refs + participants)), nodes)
-        evidence, covered = _verify_evidence(answer["evidence"], graph)
+        try:
+            evidence, covered = _verify_evidence(answer["evidence"], graph)
+        except EvidenceIssue as issue:
+            # Exp9 passes a graph-only validation context. Its original citations
+            # must stand on their own, without the phase-1 query-based correction.
+            if issue.code != "relation_missing" or not prepared.get("query"):
+                raise
+            grounded = _ground_reversed_directions(answer, prepared)
+            if grounded is None:
+                raise
+            evidence, covered, result["direction_evidence_audit"] = grounded
+            result["feedback"].append(_feedback(
+                "direction_evidence_grounded", "原始方向引用反向。参照物和目标集合经几何复核后，已从可见图中重新取证。"))
         result["evidence"] = evidence
         if answer["answer"] is None:
             result.update(status="needs_evidence", evidence_consistency="insufficient")

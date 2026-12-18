@@ -244,26 +244,36 @@ def _extremal(nodes, mode):
     return [n for n in nodes if n["center"][axis] == best]
 
 
+def center_bindings(query, nodes):
+    """Resolve a single explicit center-relative query from observed nodes only."""
+    spec = parse_query(query)
+    refs = [n for n in nodes if canonical_category(n["category"]) == spec["reference_category"]]
+    if not refs:
+        _fail("needs_evidence", "missing_reference", "当前 E 未观察到所需参照类别。", category=spec["reference_category"])
+    if spec["reference_mode"] != "unique":
+        refs = _extremal(refs, spec["reference_mode"])
+    if len(refs) > 1 and spec["reference_tie_break"]:
+        refs = _extremal(refs, spec["reference_tie_break"])
+    if len(refs) != 1:
+        _fail("needs_evidence", "ambiguous_reference", "参照物无法唯一确定。", candidate_reference_ids=[n["id"] for n in refs])
+    ref = refs[0]
+    candidates = [n for n in nodes if canonical_category(n["category"]) == spec["target_category"] and n["id"] != ref["id"]]
+    if not candidates:
+        _fail("needs_evidence", "missing_target_category", "当前 E 没有所需目标候选，未检出不等于不存在。", category=spec["target_category"])
+    return {**spec, "reference_id": ref["id"], "reference_ids": [ref["id"]],
+            "candidate_ids": [n["id"] for n in candidates]}
+
+
 def prepare_query_graph(query, text):
     """Normalize observed geometry, bind roles, and emit all candidate-to-ref facts."""
     base = {"status": "invalid_input", "query": query, "TEXT_star": None, "bindings": None,
             "geometry_semantics": GEOMETRY_SEMANTICS, "audit": {}, "feedback": []}
     try:
         nodes, audit = _normalize_text(text)
-        spec = parse_query(query)
-        refs = [n for n in nodes if canonical_category(n["category"]) == spec["reference_category"]]
-        if not refs:
-            _fail("needs_evidence", "missing_reference", "当前 E 未观察到所需参照类别。", category=spec["reference_category"])
-        if spec["reference_mode"] != "unique":
-            refs = _extremal(refs, spec["reference_mode"])
-        if len(refs) > 1 and spec["reference_tie_break"]:
-            refs = _extremal(refs, spec["reference_tie_break"])
-        if len(refs) != 1:
-            _fail("needs_evidence", "ambiguous_reference", "参照物无法唯一确定。", candidate_reference_ids=[n["id"] for n in refs])
-        ref = refs[0]
-        candidates = [n for n in nodes if canonical_category(n["category"]) == spec["target_category"] and n["id"] != ref["id"]]
-        if not candidates:
-            _fail("needs_evidence", "missing_target_category", "当前 E 没有所需目标候选；未检出不等于不存在。", category=spec["target_category"])
+        bindings = center_bindings(query, nodes)
+        by_id = {n["id"]: n for n in nodes}
+        ref = by_id[bindings["reference_id"]]
+        candidates = [by_id[i] for i in bindings["candidate_ids"]]
         edges = []
         for node in candidates:
             for relation, (axis, sign) in _ATOMIC.items():
@@ -279,8 +289,6 @@ def prepare_query_graph(query, text):
                      candidate_filter="category only; exclude reference; no direction or distance or top-k filtering",
                      labels_or_gold_read=False, observation_coverage="unknown; consistency does not certify detection completeness",
                      truncated=False)
-        bindings = {**spec, "reference_id": ref["id"], "reference_ids": [ref["id"]],
-                    "candidate_ids": [n["id"] for n in candidates]}
         base.update(status="ready", TEXT_star={"E": nodes, "V": edges}, bindings=bindings, audit=audit)
         return base
     except QueryGraphError as error:

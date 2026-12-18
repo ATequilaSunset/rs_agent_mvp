@@ -143,9 +143,8 @@ def match_center_objects(pred, gold, threshold):
     return _perfect_match(edges, len(pred))
 
 
-def _prediction_objects(query, result, graphs):
+def _prediction_objects(query, ids, graphs):
     """Return real full-graph objects or None for invalid model ID lists."""
-    ids = result.get("answer")
     if not isinstance(ids, list) or any(not isinstance(i, str) for i in ids) or len(ids) != len(set(ids)):
         return None
     by_id = _index(graphs[query["image_id"]]["TEXT"]["E"], "id")
@@ -154,16 +153,32 @@ def _prediction_objects(query, result, graphs):
     return [{k: by_id[i].get(k) for k in ("id", "category", "bbox")} for i in ids]
 
 
-def _base_row(query, result, condition):
-    return {
+def _base_row(query, result, condition, separate):
+    row = {
         "sample_id": query["sample_id"], "image_id": query["image_id"],
         "source_dataset": _source(query), "condition": condition,
         "answer_kind": query["answer_kind"], "status": result["status"],
-        "prediction": result.get("answer"), "correct": None,
+        "prediction": result.get("answer") if result["status"] == "completed" else None,
+        "correct": None,
     }
+    if separate:
+        valid = result.get("answer_status") == "valid"
+        passed = result["status"] == "completed"
+        if valid and (result["status"] not in {"completed", "invalid_answer_response"}
+                      or result.get("answer_prediction") is None
+                      or result.get("evidence_status") != ("passed" if passed else "failed")):
+            raise ValueError("Inconsistent answer and evidence audit")
+        if passed and (not valid or result["answer_prediction"] != result["answer"]):
+            raise ValueError("Verified answer differs from the reported value")
+        row.update(prediction=result["answer_prediction"] if valid else None,
+                   answer_status=result.get("answer_status", "not_attempted"),
+                   evidence_status=result.get("evidence_status", "not_evaluated"),
+                   evidence_passed=passed if valid else None,
+                   validation_error=result.get("error") if valid and not passed else None)
+    return row
 
 
-def _center_row(query, result, row, graphs, public, gold, threshold):
+def _center_row(query, row, graphs, public, gold, threshold):
     sid, iid = query["sample_id"], query["image_id"]
     g, p = gold.get(sid), public.get(sid)
     if g is None:
@@ -179,8 +194,8 @@ def _center_row(query, result, row, graphs, public, gold, threshold):
         row["score_status"] = "unscored_invalid_center_reference"
         return row
     row.update(score_status="center50_scored", gold_objects=expected, correct=False)
-    if result["status"] == "completed" and result.get("answer") is not None:
-        pred = _prediction_objects(query, result, graphs)
+    if row["prediction"] is not None:
+        pred = _prediction_objects(query, row["prediction"], graphs)
         if pred is not None:
             row["predicted_objects"] = pred
             row["predicted_bboxes"] = [o["bbox"] for o in pred]
@@ -190,7 +205,7 @@ def _center_row(query, result, row, graphs, public, gold, threshold):
     return row
 
 
-def _pilot_row(query, result, row, graphs, public, draft, revision, threshold, distance_tolerance):
+def _pilot_row(query, row, graphs, public, draft, revision, threshold, distance_tolerance):
     tid = query["task_id"]
     d, p, rev = draft.get(tid), public.get(tid), revision.get(tid)
     row["score_status"] = "unscored_no_reviewed_draft"
@@ -201,12 +216,12 @@ def _pilot_row(query, result, row, graphs, public, draft, revision, threshold, d
             or d["sample_id"] != query["sample_id"] or d["image_id"] != query["image_id"]):
         row["score_status"] = "unscored_revision_mismatch"
         return row
-    kind, expected, pred = query["answer_kind"], d["answer"], result.get("answer")
+    kind, expected, pred = query["answer_kind"], d["answer"], row["prediction"]
     row.update(score_status="draft_scored_pending_human_review", draft_answer=expected, correct=False)
-    if result["status"] != "completed" or pred is None:
+    if pred is None:
         return row
     if kind in ("bboxes", "ordered_bboxes"):
-        objects = _prediction_objects(query, result, graphs)
+        objects = _prediction_objects(query, pred, graphs)
         if objects is not None:
             boxes = [o["bbox"] for o in objects]
             row["predicted_bboxes"] = boxes
@@ -222,12 +237,21 @@ def _pilot_row(query, result, row, graphs, public, draft, revision, threshold, d
     return row
 
 
-def _metrics(rows):
+def _metrics(rows, separate=False):
     eligible = [r for r in rows if r["correct"] is not None]
     correct = sum(r["correct"] is True for r in eligible)
-    return {"samples": len(rows), "eligible_scored_samples": len(eligible),
-            "correct": correct, "unscored": len(rows) - len(eligible),
-            "accuracy": correct / len(eligible) if eligible else None}
+    metrics = {"samples": len(rows), "eligible_scored_samples": len(eligible),
+               "correct": correct, "unscored": len(rows) - len(eligible),
+               "accuracy": correct / len(eligible) if eligible else None}
+    if separate:
+        evaluated = [r for r in rows if r["evidence_passed"] is not None]
+        passed = sum(r["evidence_passed"] for r in evaluated)
+        joint = sum(r["joint_correct"] for r in eligible)
+        metrics.update(answer_correct=correct, answer_accuracy=metrics["accuracy"],
+                       evidence_evaluated=len(evaluated), evidence_passed=passed,
+                       evidence_pass_rate=passed / len(evaluated) if evaluated else None,
+                       joint_correct=joint, joint_accuracy=joint / len(eligible) if eligible else None)
+    return metrics
 
 
 def score_benchmark_after_all(queries, graphs, results, experiment, *, root=ROOT):
@@ -256,18 +280,23 @@ def score_benchmark_after_all(queries, graphs, results, experiment, *, root=ROOT
         public_pilot = _index(read_rows(paths["pilot27_public"]), "task_id")
         pilot_draft = _index(read_rows(paths["pilot27_draft"]), "task_id")
         pilot_revision = _index(read_rows(paths["pilot27_revision"]), "task_id")
+    separate = experiment.get("separate_answer_evidence", False)
     groups = {}
     for condition, results_rows in results.items():
         rows = []
         for query, result in zip(queries, results_rows):
-            row = _base_row(query, result, condition)
+            row = _base_row(query, result, condition, separate)
             if row["source_dataset"] == "center50":
-                row = _center_row(query, result, row, graphs, public_center, center_gold, threshold)
+                row = _center_row(query, row, graphs, public_center, center_gold, threshold)
             else:
-                row = _pilot_row(query, result, row, graphs, public_pilot, pilot_draft, pilot_revision, threshold, tolerance)
+                row = _pilot_row(query, row, graphs, public_pilot, pilot_draft, pilot_revision, threshold, tolerance)
+            if separate:
+                row["answer_correct"] = row["correct"]
+                row["joint_correct"] = (None if row["correct"] is None
+                                        else row["correct"] and row["evidence_passed"] is True)
             rows.append(row)
-        breakdown = {s: _metrics([r for r in rows if r["source_dataset"] == s]) for s in SOURCES}
-        groups[condition] = {**_metrics(rows), "eligible_draft_samples": breakdown["pilot27"]["eligible_scored_samples"],
+        breakdown = {s: _metrics([r for r in rows if r["source_dataset"] == s], separate) for s in SOURCES}
+        groups[condition] = {**_metrics(rows, separate), "eligible_draft_samples": breakdown["pilot27"]["eligible_scored_samples"],
                              "by_source": breakdown, "rows": rows}
     return {
         "status": "mixed_reference_and_draft_scores",
@@ -279,7 +308,10 @@ def score_benchmark_after_all(queries, graphs, results, experiment, *, root=ROOT
             "center50": "complete unordered one-to-one matching by canonical category and bbox IoU; historical ground-truth IDs cannot equal predicted graph IDs",
             "pilot27": "computed_draft_pending_review and matching public/private revision; bbox complete IoU matching or ordered pairs; exact typed answers except distance tolerance",
             "bbox_iou_threshold": threshold, "distance_absolute_tolerance_px": tolerance,
-            "failures": "terminal inference failures/null predictions count as incorrect for eligible labels; missing or stale labels unscored",
+            "failures": "missing or invalid answers count as incorrect for eligible labels; missing or stale labels unscored",
+            **({"accuracy": "answer alone, including typed predictions with failed evidence",
+                "evidence_pass_rate": "strict protocol and evidence passes among valid non-null predictions, independent of gold",
+                "joint_accuracy": "correct answer and strict validation pass among eligible labels"} if separate else {}),
             "geometry": "predicted fused bbox may differ from annotated HBB; score is end-to-end on fixed predicted graph, not historical ground-truth-ID accuracy",
         },
         "groups": groups,

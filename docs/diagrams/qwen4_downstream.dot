@@ -1,0 +1,39 @@
+// Render with neato -n2. Positions are in points.
+digraph Qwen4Downstream {
+  graph [bgcolor="white", pad="0.35", outputorder="edgesfirst", splines=line,
+         fontname="Noto Sans CJK SC"];
+  node [shape=box, style="filled,rounded", fontname="Noto Sans CJK SC", fontsize=14,
+        color="#b0c6d9", fillcolor="#f2f7fc", fontcolor="#183d5c", penwidth=1.3,
+        width=5.55, height=1.06, margin="0.13,0.10"];
+  edge [color="#3e6587", penwidth=1.5, arrowsize=0.75];
+
+  title [pos="389,752!", shape=plain, style="", label=<<FONT POINT-SIZE="25" COLOR="#112e4a"><B>RS Agent  /  Qwen4 下游空间问答</B></FONT>>];
+  subtitle [pos="389,715!", shape=plain, style="", label="端到端共用一个 Qwen4 实例    ·    下游只接收问题和空间图    ·    下游每题最多生成一次", fontcolor="#49647a"];
+  left [pos="200,666!", shape=plain, style="", label=<<B>主流程</B>>, fontcolor="#265c85"];
+  right [pos="620,666!", shape=plain, style="", label=<<B>提前结束与反馈</B>>, fontcolor="#99502a"];
+
+  input [pos="200,604!", label=<<B>01　校验输入并保留全图</B><BR/><FONT POINT-SIZE="4"> </FONT><BR/><FONT POINT-SIZE="13">原问题 + spatial_v2<BR/><FONT POINT-SIZE="4"> </FONT><BR/>校验节点、关系边、测量和来源</FONT>>];
+  budget [pos="200,492!", label=<<B>02　用 Qwen4 模板计算输入长度</B><BR/><FONT POINT-SIZE="4"> </FONT><BR/><FONT POINT-SIZE="13">系统提示 + 工作流 + 问题 + 完整图<BR/><FONT POINT-SIZE="4"> </FONT><BR/>默认输入 token 数 + 4,096 ≤ 40,960</FONT>>];
+  model [pos="200,380!", fillcolor="#284c92", color="#284c92", fontcolor="white",
+         label=<<B>03　Qwen4-35B-A3B 纯文本推理</B><BR/><FONT POINT-SIZE="4"> </FONT><BR/><FONT POINT-SIZE="13">复用上游权重，独立会话，默认开启思考<BR/><FONT POINT-SIZE="4"> </FONT><BR/>定位参照物、筛选目标、推理或计算</FONT>>];
+  parse [pos="200,268!", label=<<B>04　提取最终 JSON</B><BR/><FONT POINT-SIZE="4"> </FONT><BR/><FONT POINT-SIZE="13">按控制 token 分离思考和答案<BR/><FONT POINT-SIZE="4"> </FONT><BR/>检查正常结束、字段类型和对象 ID</FONT>>];
+  check [pos="200,156!", label=<<B>05　对照空间图核验证据</B><BR/><FONT POINT-SIZE="4"> </FONT><BR/><FONT POINT-SIZE="13">核对节点属性、关系边和单位<BR/><FONT POINT-SIZE="4"> </FONT><BR/>按题型校验几何关系和数值运算</FONT>>];
+  answer [pos="200,44!", fillcolor="#dff4ee", color="#3a9b88", fontcolor="#115949",
+          label=<<B>06　输出 spatial_answers_v2</B><BR/><FONT POINT-SIZE="4"> </FONT><BR/><FONT POINT-SIZE="13">对象集合、布尔值或数值<BR/><FONT POINT-SIZE="4"> </FONT><BR/>保存 answer.json 和可核验的证据</FONT>>];
+  input -> budget -> model -> parse -> check -> answer;
+
+  node [width=4.16, height=0.88, fillcolor="#fff7ed", color="#e6b78e", fontcolor="#884222"];
+  bad [pos="620,604!", label=<<B>图或问题无效</B><BR/><FONT POINT-SIZE="4"> </FONT><BR/><FONT POINT-SIZE="13">invalid_input　跳过推理</FONT>>];
+  overflow [pos="620,492!", label=<<B>超出上下文预算</B><BR/><FONT POINT-SIZE="4"> </FONT><BR/><FONT POINT-SIZE="13">context_error　保留全部证据</FONT>>];
+  error [pos="620,380!", label=<<B>生成失败</B><BR/><FONT POINT-SIZE="4"> </FONT><BR/><FONT POINT-SIZE="13">记录异常，停止本题</FONT>>];
+  malformed [pos="620,268!", label=<<B>生成截断或格式错误</B><BR/><FONT POINT-SIZE="4"> </FONT><BR/><FONT POINT-SIZE="13">invalid_response　拒绝该输出</FONT>>];
+  evidence [pos="620,156!", label=<<B>证据不足、长轴不明确或结论矛盾</B><BR/><FONT POINT-SIZE="4"> </FONT><BR/><FONT POINT-SIZE="13">返回对应状态和原因</FONT>>];
+  note [pos="620,44!", shape=plain, style="", fontcolor="#52697e", fontsize=13,
+        label="每题保留请求、调用次数与校验记录\n证据一致性只针对当前图内事实"];
+  edge [style=dashed, color="#cc8858", penwidth=1.2, arrowsize=0.68];
+  input -> bad;
+  budget -> overflow;
+  model -> error;
+  parse -> malformed;
+  check -> evidence;
+}

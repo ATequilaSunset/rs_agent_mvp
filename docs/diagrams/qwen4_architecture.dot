@@ -1,0 +1,67 @@
+digraph Qwen4RSAgent {
+  graph [rankdir=TB, bgcolor="white", pad="0.35", nodesep="0.26", ranksep="0.48", splines=spline,
+         fontname="Noto Sans CJK SC", fontsize=23, fontcolor="#172554", labelloc=t,
+         label="RS Agent · 上下游共享 Qwen4\n ", compound=true];
+  node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=12,
+        color="#8593a7", fillcolor="#f4f7fb", fontcolor="#18283f", penwidth=1.2, margin="0.15,0.10"];
+  edge [fontname="Noto Sans CJK SC", fontsize=10, color="#6b7d96", fontcolor="#52637c", arrowsize=0.65, penwidth=1.2];
+
+  input [label="遥感原图 + 自然语言问题", fillcolor="#e9eef5", width=3.8];
+
+  subgraph cluster_upstream {
+    label="① 上游多模态 ReAct 取证";
+    fontname="Noto Sans CJK SC"; fontsize=17; fontcolor="#4355a5"; labeljust=l;
+    color="#c7d1f0"; fillcolor="#f8faff"; style="rounded,filled"; margin=20;
+    planner [label="Qwen4-35B-A3B 规划器\n图像 · 问题 · 需求 · 当前证据 · 工具能力 · 预算", color="#6676c9", fillcolor="#e7ecff", width=5.2];
+    action [label="选择动作", shape=diamond, style=filled, color="#bd9a51", fillcolor="#fff3d9", width=1.7];
+    hbb [label="hbb_detect\nLAE-DINO\n开放词汇水平框 / 中心", color="#4e9f8c", fillcolor="#e8f5ef"];
+    obb [label="obb_detect\nOpenRSD\n缓存类别旋转框 / 无向轴", color="#4e9f8c", fillcolor="#e8f5ef"];
+    sam [label="segment_objects\nSAM3\nHBB 引导的掩膜 / 面积", color="#4e9f8c", fillcolor="#e8f5ef"];
+    vision [label="perceive · Qwen4\n对象裁剪属性 / 整图补检\n与规划器共用一个模型实例", color="#6676c9", fillcolor="#e7ecff"];
+    state [label="ExtractionState · 证据状态\n全部候选 / 稳定 ID / 逐属性来源 / 未知与冲突", width=5.2];
+    finish [label="finish 检查\n模型确认 + 程序证据校验", shape=diamond, style=filled, color="#bd9a51", fillcolor="#fff3d9"];
+    results [label="extraction_results.json\n规范化对象事实", width=3.9];
+    fail [label="上游失败\n保存部分证据与审计", color="#c47a7a", fillcolor="#fff0f0", fontcolor="#903c3c"];
+    budget [label="call_tool / perceive 合计最多 3 次\n第三次取证后，仅允许一次只读决策检查", shape=note,
+            color="#c3cce0", fillcolor="#ffffff", fontsize=10];
+
+    planner -> action;
+    action -> hbb [label="call_tool"];
+    action -> obb;
+    action -> sam;
+    action -> vision [label="perceive"];
+    {rank=same; hbb; obb; sam; vision;}
+    hbb -> sam [style=dashed, color="#4e9f8c", constraint=false];
+    hbb -> state; obb -> state; sam -> state; vision -> state;
+    state -> planner [label="观测反馈", color="#6676c9", constraint=false];
+    action -> finish [label="finish", color="#b68a35"];
+    state -> finish [label="校验对象事实", style=dashed];
+    finish -> results [label="通过"];
+    finish -> planner [label="未通过且仍有预算", constraint=false, style=dashed];
+    finish -> fail [label="预算耗尽仍未通过", color="#c47a7a"];
+    {rank=same; results; fail;}
+    budget -> planner [style=dotted, arrowhead=none, constraint=false];
+  }
+
+  subgraph cluster_transition {
+    label="② Python 构图"; fontname="Noto Sans CJK SC"; fontsize=17; fontcolor="#237365"; labeljust=l;
+    color="#b9dcd2"; fillcolor="#f5fbf8"; style="rounded,filled"; margin=18;
+    transition [label="extractions_to_graph\n根据实际测量确定性计算几何与空间关系", fillcolor="#e8f5ef", color="#4e9f8c", width=5.5];
+    graph_data [label="完整 spatial_v2 空间图\nE：对象、测量、外观属性与来源\nV：方位、距离、轴关系及可用的掩膜关系", width=5.5];
+    transition -> graph_data;
+  }
+
+  subgraph cluster_downstream {
+    label="③ 空间问答"; fontname="Noto Sans CJK SC"; fontsize=17; fontcolor="#4355a5"; labeljust=l;
+    color="#c7d1f0"; fillcolor="#f8faff"; style="rounded,filled"; margin=18;
+    downstream [label="Qwen4-35B-A3B · 复用上游实例\n原问题 + 完整空间图 → 参照绑定与答案推理", color="#6676c9", fillcolor="#e7ecff", width=5.5];
+    validator [label="答案与图内证据校验", width=5.5];
+    output [label="spatial_answers_v2\n对象集合 / 布尔值 / 数值\n或证据不足、弃答状态", fillcolor="#e8f5ef", color="#4e9f8c", width=5.5];
+    downstream -> validator -> output;
+  }
+
+  input -> planner;
+  results -> transition;
+  graph_data -> downstream;
+  input -> downstream [label="原问题", style=dashed, color="#a2adbf", constraint=false];
+}

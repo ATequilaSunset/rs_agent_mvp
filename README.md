@@ -1,5 +1,107 @@
 # RS Agent MVP
 
+当前分步下游实验使用 [Exp9 原流程与 Qwen4 模型配置](wrj_experiments/exp9_spatial_roles/README.md)。[小样本实验目录](qwen4_experiments/README.md) 单独保存真实推理结果。
+
+## 12/14 上下游共享本地 Qwen4
+
+默认端到端入口在一个进程中加载一次 `Qwen4-35B-A3B`。上游完成规划、取证和构图复核后，下游复用该实例做纯文本问答。只传原问题和完整的 `spatial_v2`，最后由现有 `spatial_answers_v2` 校验器检查答案。无需启动 Qwen3 服务。
+
+[下游流程图](docs/diagrams/qwen4_downstream.svg) · [系统框架与参数](docs/qwen4_architecture.md) · [独立地标实验](wrj_scripts/README.md) · [当前主线与最终对比实验](wrj_experiments/README.md#当前主线与最终对比实验)
+
+使用 `sr_harness` 环境，从项目根目录执行。以下两条命令分别适用于从图像开始推理和直接使用已保存的图。
+
+```bash
+export PYTHONPATH=src
+/data/wrj/sr_harness/bin/python scripts/run_spatial_end_to_end.py \
+  --input-jsonl output/upstream_migration/20261211_001/public_inputs/inputs.jsonl \
+  --sample-id thinkgeo_q0087 --output-dir output/my_qwen4_run
+
+/data/wrj/sr_harness/bin/python -m rs_agent.downstream_cli run \
+  --input output/my_qwen4_run/acquisition/graph.jsonl --output-dir output/my_qwen4_qa
+```
+
+两个入口默认选用 [六卡配置](configs/react_extraction_ngram_sharded.yaml)。也可用 `--config configs/react_extraction.yaml` 选择四卡配置。端到端运行中，`--upstream-only` 在构图复核后结束，`--no-thinking` 仅关闭下游思考。下游预留 4,096 个输出 token，上下文预算为 40,960。端到端用 `--downstream-max-tokens` 和 `--downstream-max-model-len` 调整，独立问答用 `--max-tokens` 和 `--max-model-len`。超限会保留完整证据并返回 `context_error`。
+
+独立下游支持 `prepare` 和 `replay`，两者都不加载模型权重。单题端到端结果见 `downstream/answer.json` 和根目录的 `report.json`。下文按日期保留的模型服务配置供历史实验查阅。
+
+## 12/14：六卡 n-gram 行分片部署
+
+`configs/react_extraction_ngram_sharded.yaml` 使用 GPU3/6/2/1 放置视觉编码器和解码器，
+GPU7/4 分别存放约 19.07 GiB 的 n-gram 行分片。配置中的 `ngram_gpu_count: 2`
+决定最后两张可见卡承载分片；原四卡 profile 保留。
+先按原转换流程在 CPU 合并并严格加载 checkpoint，再逐片复制到目标卡，避免单张 GPU
+临时放置完整的 38.15 GiB 表。加载前会检查主机 staging 内存和各卡权重/激活余量。
+分片保持 BF16 权重、哈希索引、行号与查表值；运行时根据索引路由并恢复原顺序。
+原模型文件、工具取证策略、实例关联和下游不变。
+
+```bash
+PYTHONPATH=src python -m rs_agent.upstream_cli \
+  --config configs/react_extraction_ngram_sharded.yaml \
+  --input-jsonl /path/to/inputs.jsonl --output-dir output/upstream_runs/my_six_gpu_run
+```
+
+运行审计中的 `ngram_shards` 保存每片的原始行范围、形状、设备及权重大小；
+始终从原 checkpoint 加载，分片模块仅用于推理，不导出为另一套训练权重。
+
+## 12/13：ReAct 上游 OBB 接入 OpenRSD 缓存类别
+
+`configs/react_extraction.yaml` 的 `obb` 配置现在选择独立常驻 OpenRSD worker，
+复用本地 `epoch_24.pth` 和 `Step5_3_Prepare_Visual_Text_DINOv2_support.pkl`。
+工具名仍为 `obb_detect`，`categories` 必填；仅检测本次明确请求的缓存类别：
+
+```json
+{"action":"call_tool","name":"obb_detect","arguments":{"categories":["airplane"],"conf":0.3,"max_det":300}}
+```
+
+实际类别范围由 support 内容生成的 `supported_categories` 决定，接受已有英文别名，
+不提供缓存外新类别的在线文本编码。工具能力明确标记 `open_vocabulary=false`、
+`vocabulary_mode=cached_text_prompts`，不把模型的开放提示能力等同于当前入口能力。
+固定使用 text/align、8 个 support prompts、尺度 800、seed 42；每次请求重置采样种子。
+保存每次实际类别顺序、原始 5D 旋转框及四点、得分、权重/support 哈希和 worker 日志；
+无向轴继续通过共享几何校验从四点计算。实例关联、航向处理与下游均保持原实现。
+没有 `obb` 配置的旧 profile 继续使用 YOLO；本轮未更改历史结果或图/答案协议。
+
+## 12/11：多模态 ReAct 上游与独立构图层
+
+新入口使用 `configs/react_extraction.yaml`：图片和 question → Qwen4 规划 →
+最多三次 `call_tool` / `perceive` 取证 → 规范化 extraction results →
+独立 Python 过渡层生成完整 `spatial_v2`。`finish` 必须同时通过模型判断和程序证据检查；
+第三次取证后仅允许一次只读检查。批量识别多个对象算一个取证动作，实际视觉生成请求分别计数。
+
+取证状态保留全部候选、稳定对象 ID、逐属性来源、未知和冲突；不生成空间关系或最终目标选择。
+MLLM 可以补充颜色等外观属性或在有效 HBB 未检出后补充 bbox，不能凭空估计 mask 面积或长轴。
+MLLM 补检框不会伪装为 HBB，SAM3 继续检查真实 HBB 来源。图和答案仍使用既有
+`spatial_v2` / `spatial_answers_v2`，下游实现与提示词不变。
+
+主脑和视觉取证共用 Qwen4 Transformers BF16 参考后端。默认使用 GPU3/6/2/7；
+HBB 和 SAM3 复用既有 worker 环境。依赖见 `requirements-sr-harness-reference.txt`，
+设计与验收要求见 [plan.md](plan.md)。旧上游入口保留作为对照；下方早期章节描述旧路径。
+
+```bash
+conda activate sr_harness
+cd /data/lz/pythonProjects/RS_Agent_MVP
+export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
+
+# 单张原图；使用新的、非空目录不会被覆盖的 output 路径。
+python -m rs_agent.upstream_cli --config configs/react_extraction.yaml \
+  --image /data/lz/Bench/ThinkGeo/RGB_non_disaster/image/002.jpg \
+  --question 'Detect the plane with blue fuselage.' \
+  --sample-id thinkgeo_q0345 --output-dir output/upstream_runs/my_q0345
+
+# 或使用仅含 sample_id、question、相对 image 路径的公开 inputs.jsonl。
+python -m rs_agent.upstream_cli --input-jsonl /path/to/inputs.jsonl \
+  --output-dir output/upstream_runs/my_batch
+
+# 独立重验原始观测、预算、对象事实与转换后的图，不调用模型。
+python -m rs_agent.upstream_cli --validate-dir output/upstream_runs/my_q0345
+```
+
+每个样本分别保存 `upstream/` 和 `transition/`：前者包含需求、原始请求/响应、
+动作及裁剪绑定、`extraction_results.json`（失败时为 `.partial.json`）；后者仅在成功时保存图。
+正常失败不会进入下游。预算与图内一致性检查不保证检测召回或语义预测正确。
+
+完整流程见本文开头的 Qwen4 共享实例运行说明。
+
 ## 当前下游：米制中心距离
 
 沿用 `spatial_answers_v2` 的 `answer_type="number"`，支持 `unit="meter"` 和

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+import types
 import unittest
 from unittest.mock import Mock, patch
 
@@ -13,7 +14,7 @@ import torch
 from rs_agent.agent import observation_summary, run_sample
 from rs_agent.sam3_backend import (Sam3Backend, resolve_planner_sam3_arguments,
                                    resolve_sam3_arguments, validate_box_prompt_sources)
-from rs_agent.sam3_worker import UNUSED_INTERACTIVE_NECK_PREFIX, ground_with_prompts, infer, load_detector_weights
+from rs_agent.sam3_worker import UNUSED_INTERACTIVE_NECK_PREFIX, ground_with_prompts, infer, initialize, load_detector_weights
 from rs_agent.spatial_graph import SYSTEM_TEMPLATE
 
 
@@ -52,6 +53,51 @@ def raw_result(folder):
             "detections": [{"source_id": "segment_objects:0:0", "category": "storagetank",
                             "confidence": .8, "bbox": [0, 0, 4, 3],
                             "mask_path": str(path), "mask_area_px": 12}]}
+
+
+class Sam3DeviceTests(unittest.TestCase):
+    def test_constructor_cuda_cache_follows_worker_device_before_model_to(self):
+        # Native SAM3 creates plain cached tensors on device="cuda" in its
+        # constructor. Moving parameters later does not move these tensors.
+        for target in ('cuda:0', 'cuda:1'):
+            with self.subTest(target=target):
+                current = [0]
+                class Model:
+                    def __init__(self):
+                        self.cache_device = f'cuda:{current[0]}'
+                    def to(self, device):
+                        self.device = device
+                        return self
+                    def eval(self):
+                        return self
+                def processor(model, **kwargs):
+                    if model.cache_device != kwargs['device']:
+                        raise RuntimeError('Constructor cache and model inputs are on different devices')
+                    return types.SimpleNamespace(model=model, **kwargs)
+                package = types.ModuleType('sam3')
+                package.__file__, package.__version__, package.__path__ = '/synthetic/sam3/__init__.py', 'fixture', []
+                builder = types.ModuleType('sam3.model_builder')
+                builder.build_sam3_image_model = lambda **kwargs: Model()
+                model_package = types.ModuleType('sam3.model');model_package.__path__ = []
+                image_processor = types.ModuleType('sam3.model.sam3_image_processor')
+                image_processor.Sam3Processor = processor
+                request = {'device':target, 'seed':0, 'bpe_path':'fixture', 'checkpoint':'fixture',
+                           'resolution':1008, 'confidence_threshold':.5, 'mask_threshold':.5}
+                modules = {'sam3':package, 'sam3.model_builder':builder, 'sam3.model':model_package,
+                           'sam3.model.sam3_image_processor':image_processor}
+                with patch.dict(sys.modules, modules), patch.object(torch.cuda, 'is_available', return_value=True), \
+                     patch.object(torch.cuda, 'set_device', side_effect=lambda device: current.__setitem__(0, int(str(device).split(':')[1]))), \
+                     patch.object(torch.cuda, 'current_device', side_effect=lambda: current[0]), \
+                     patch.object(torch, 'manual_seed'), patch.object(torch, 'set_num_threads'), \
+                     patch.object(torch, 'load', return_value={}), patch('rs_agent.sam3_worker.load_detector_weights', return_value={}):
+                    result, _, runtime = initialize(request)
+                self.assertEqual(result.model.cache_device, target)
+                self.assertEqual(runtime['device'], target)
+                self.assertEqual(runtime['cuda_current_device'], int(target.split(':')[1]))
+
+    def test_unavailable_cuda_fails_before_loading_sam3(self):
+        with patch.object(torch.cuda, 'is_available', return_value=False), self.assertRaisesRegex(RuntimeError, 'unavailable'):
+            initialize({'device':'cuda:1'})
 
 
 class Sam3CheckpointTests(unittest.TestCase):

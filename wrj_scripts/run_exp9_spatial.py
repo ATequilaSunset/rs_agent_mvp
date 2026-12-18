@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Exp9 runner; execute only on a complete frozen benchmark77 dataset.
+"""Exp9 on a selected subset of the frozen benchmark77 dataset.
 
 By default B/C reuse the same actual Step1 request/response within a question,
 where their locator message and budget are identical. This isolates Step2
 changes; physical calls and standalone/composed usage are separately reported.
-No models or upstream tools start automatically.
+Live runs load one local Qwen4 instance for all samples, roles and conditions.
 """
 from __future__ import annotations
 
 import argparse
 from collections import Counter
+from contextlib import ExitStack
 import copy
 import json
 from pathlib import Path
@@ -23,16 +24,48 @@ from wrj_scripts.exp8_runtime import load_token_counter,message_fingerprint,save
 from wrj_scripts.run_exp8_unified import load_frozen_dataset
 from wrj_scripts.exp8_benchmark_scoring import score_benchmark_after_all
 from wrj_scripts.spatial_adaptive_pipeline_v9 import CONDITIONS,prepare_spatial_plan_v9,run_spatial_pipeline_v9
+from rs_agent.qwen4_downstream import MODEL, Qwen4TextClient, standalone_client, text_ids
 
 EXP=ROOT/"wrj_experiments/exp9_spatial_roles"
 RESULTS=ROOT/"wrj_results/exp9_spatial_roles"
 LANDMARK_ROUTES={"single_landmark","multi_landmark","dependent_landmark"}
+QWEN4_RESULTS=ROOT/"qwen4_experiments/exp9_spatial_roles"
+DEFAULT_SAMPLES=tuple("dior-center-"+i for i in ("15624","11896","21589","12223","12011","12091","14511"))
 
 
 def read(path):return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def _fingerprint_request(request):return message_fingerprint([request])
+
+
+def _score_selected(queries, graphs, results, experiment):
+    # Reuse the terminal vocabulary from the original Exp9 diagnostics.
+    # Preserve the exact outcome (including a failed locator) and denominator.
+    from wrj_scripts import exp8_benchmark_scoring as scoring
+    from wrj_scripts.run_exp9_gt_diagnostic import EXTRA_TERMINAL
+    previous = scoring.TERMINAL
+    try:
+        scoring.TERMINAL = previous | EXTRA_TERMINAL
+        return score_benchmark_after_all(queries, graphs, results, experiment)
+    finally:
+        scoring.TERMINAL = previous
+
+
+def _completion(client, request):
+    """Adapt only the local transport. Exp9 still parses and validates JSON."""
+    if not isinstance(client, Qwen4TextClient):
+        return client.chat.completions.create(**request).model_dump(mode="json")
+    response = client(request)
+    choice = response["choices"][0]
+    message = choice["message"]
+    text = message["content"]
+    if choice["finish_reason"] == "stop" and isinstance(text, str):
+        fence = re.fullmatch(r"```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```", text.strip(), re.I)
+        if fence:
+            response["original_final_content"] = text
+            message["content"] = fence.group(1)
+    return response
 
 
 def execute_case(query,graph,condition,plan,folder,common,counter,options,client,locator_cache):
@@ -70,7 +103,9 @@ def execute_case(query,graph,condition,plan,folder,common,counter,options,client
                 attempt.update(elapsed_seconds=round(time.monotonic()-started,3),finished_at_utc=now());save(sf/"attempt.json",attempt)
         response=None;error=None
         try:
-            response=client.chat.completions.create(**request).model_dump(mode="json")
+            response=_completion(client,request)
+            if isinstance(client,Qwen4TextClient) and response["usage"]["prompt_tokens"]!=attempt["prompt_tokens_local"]:
+                raise ValueError("Qwen4 generation and planned prompt token counts disagree")
             save(sf/"response.json",response)
             attempt.update(status="completed",response_sha256=sha256(sf/"response.json"),usage=response.get("usage"),
                            finish_reason=response["choices"][0].get("finish_reason") if response.get("choices") else None)
@@ -88,7 +123,7 @@ def execute_case(query,graph,condition,plan,folder,common,counter,options,client
     result.update(source_dataset=query["source_dataset"],actual_completion_attempts=attempts)
     save(folder/"result.json",result)
     if result.get("TEXT_star") is not None:save(folder/"TEXT_star.json",result["TEXT_star"])
-    for field in ("locator_input_audit","locator_validation","projection_audit","answer_validation"):
+    for field in ("locator_input_audit","locator_validation","projection_audit","citation_audit","resolved_answer","answer_validation"):
         if result.get(field) is not None:save(folder/(field+".json"),result[field])
     return result
 
@@ -115,30 +150,65 @@ def summarize(rows):
 
 
 def main(argv=None):
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--version-id",required=True);p.add_argument("--run-id",required=True);p.add_argument("--dry-run",action="store_true");p.add_argument("--condition",choices=CONDITIONS,action="append");p.add_argument("--limit",type=int);p.add_argument("--independent-locators",action="store_true",help="Optional explicitly independent B/C locator replay instead of shared comparison")
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--version-id",required=True)
+    p.add_argument("--run-id",required=True)
+    p.add_argument("--dry-run",action="store_true")
+    p.add_argument("--condition",choices=CONDITIONS,action="append")
+    scope=p.add_mutually_exclusive_group()
+    scope.add_argument("--limit",type=int)
+    scope.add_argument("--sample-id",action="append",help="Repeat for specific public sample IDs")
+    scope.add_argument("--full",action="store_true",help="Explicitly select the full benchmark")
+    p.add_argument("--independent-locators",action="store_true",help="Issue separate B/C locator requests")
     args=p.parse_args(argv)
     if any(not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*",v) for v in (args.version_id,args.run_id)) or (args.limit is not None and args.limit<1):p.error("Invalid ID/limit")
     try:queries,graphs,source=load_frozen_dataset(args.version_id)
     except (ValueError,FileNotFoundError,KeyError) as exc:print(str(exc),file=sys.stderr);return 2
-    if args.limit is not None:queries=queries[:args.limit]
     conditions=list(dict.fromkeys(args.condition or CONDITIONS));experiment=read(EXP/"experiment.json");common=read(EXP/"model_config.json")
+    local=common.get("base_url")=="local"
+    if args.limit is not None:
+        queries=queries[:args.limit]
+    elif not args.full and (args.sample_id or local):
+        selected=args.sample_id or DEFAULT_SAMPLES
+        index_by_id={q["sample_id"]:q for q in queries}
+        if len(set(selected))!=len(selected) or set(selected)-set(index_by_id):
+            p.error("Expected distinct sample IDs present in the frozen dataset")
+        queries=[index_by_id[sid] for sid in selected]
     options={**experiment["inference_options"],"max_model_len":common["max_model_len"],"answer_max_tokens":common["answer_max_tokens"]}
-    out=RESULTS/args.run_id;out.mkdir(parents=True,exist_ok=False)
+    out=(QWEN4_RESULTS if local else RESULTS)/args.run_id;out.mkdir(parents=True,exist_ok=False)
     code=[Path(__file__),*[ROOT/"wrj_scripts"/name for name in ("exp8_runtime.py","run_exp8_unified.py","exp8_benchmark_scoring.py","spatial_adaptive_pipeline.py","spatial_query_roles.py","spatial_subgraph_projection.py","spatial_query_roles_v9.py","spatial_locator_v9.py","spatial_projection_v9.py","spatial_answer_v9.py","spatial_adaptive_pipeline_v9.py")],ROOT/"src/rs_agent/spatial_graph.py",ROOT/"src/rs_agent/spatial_downstream.py",EXP/"experiment.json",EXP/"model_config.json"]
-    save(out/"config.json",{"run_id":args.run_id,"source":source,"conditions":conditions,"shared_locator":not args.independent_locators,"options":options,"common":common,"experiment":experiment,"dry_run":args.dry_run,"code_hashes":{str(x.relative_to(ROOT)):sha256(x) for x in code}})
+    if local:
+        if common["model"]!=MODEL:
+            p.error(f"Local Exp9 requires {MODEL}")
+        profile=ROOT/common["profile"]
+        code.extend([profile,ROOT/"configs/react_extraction.yaml",ROOT/"src/rs_agent/qwen4_downstream.py",
+                     ROOT/"wrj_scripts/run_exp9_gt_diagnostic.py",
+                     ROOT/"src/rs_agent/vlm_backend.py",ROOT/"src/rs_agent/ngram_sharding.py"])
+    save(out/"config.json",{"run_id":args.run_id,"source":source,"sample_ids":[q["sample_id"] for q in queries],"conditions":conditions,"shared_locator":not args.independent_locators,"options":options,"common":common,"experiment":experiment,"dry_run":args.dry_run,"code_hashes":{str(x.relative_to(ROOT)):sha256(x) for x in code}})
     summary={"status":"initializing","dry_run":args.dry_run,"model_inference_performed":False,"gold_read":False,"selected_questions":len(queries),"selected_images":len({q["image_id"] for q in queries})}
+    session=ExitStack()
     try:
-        counter=load_token_counter(Path(common["tokenizer_path"]),common["thinking"])
+        if local:
+            if args.dry_run:
+                from rs_agent.qwen4_downstream import load_text_tokenizer
+                tokenizer=load_text_tokenizer(common["tokenizer_path"],profile)
+            else:
+                client=session.enter_context(standalone_client(profile,out/"runtime",options["max_model_len"],common["tokenizer_path"]))
+                tokenizer=client.tokenizer
+            counter=lambda messages:len(text_ids(tokenizer,messages,common["thinking"]))
+        else:
+            counter=load_token_counter(Path(common["tokenizer_path"]),common["thinking"])
         plans={c:[prepare_spatial_plan_v9(q,graphs[q["image_id"]]["TEXT"],c,token_counter=counter,**options) for q in queries] for c in conditions}
         save(out/"plan.json",plans)
         summary["conditions"]={c:{"planned_samples":len(rows),"planned_routes":dict(Counter(r["route"] for r in rows)),"planned_statuses":dict(Counter(r["status"] for r in rows))} for c,rows in plans.items()}
         if args.dry_run:summary["status"]="dry_run_completed"
         else:
-            from openai import OpenAI
-            client=OpenAI(base_url=common["base_url"],api_key="EMPTY",timeout=common["timeout"],max_retries=0)
-            models=client.models.list().model_dump(mode="json");save(out/"service_models.json",models)
-            model=next((m for m in models["data"] if m["id"]==common["model"]),None)
-            if not model or (type(model.get("max_model_len"))is int and model["max_model_len"]<options["max_model_len"]):raise ValueError("Service model/context mismatch")
+            if not local:
+                from openai import OpenAI
+                client=OpenAI(base_url=common["base_url"],api_key="EMPTY",timeout=common["timeout"],max_retries=0)
+                models=client.models.list().model_dump(mode="json");save(out/"service_models.json",models)
+                model=next((m for m in models["data"] if m["id"]==common["model"]),None)
+                if not model or (type(model.get("max_model_len"))is int and model["max_model_len"]<options["max_model_len"]):raise ValueError("Service model/context mismatch")
             all_results={c:[] for c in conditions}
             for index,q in enumerate(queries):
                 cache=None if args.independent_locators else {}
@@ -147,6 +217,8 @@ def main(argv=None):
                     all_results[c].append(result)
                     with (out/c/"outcomes.jsonl").open("a",encoding="utf-8") as f:f.write(json.dumps(result,ensure_ascii=False,allow_nan=False)+"\n")
                     print(f"{index+1}/{len(queries)} {c} {q['sample_id']} {result['route']} {result['status']}",flush=True)
+                    if local and result["status"] in {"api_error","pipeline_error"}:
+                        raise RuntimeError(result.get("error",result["status"]))
             combined=[]
             for c,rows in all_results.items():
                 summary["conditions"][c].update(summarize(rows))
@@ -154,11 +226,13 @@ def main(argv=None):
                 combined.extend(rows)
             summary["session_physical_usage"]=usage([a for r in combined for a in r["actual_completion_attempts"]])
             summary["model_inference_performed"]=summary["session_physical_usage"]["requests"]>0
-            evaluation=score_benchmark_after_all(queries,graphs,all_results,experiment);save(out/"benchmark_evaluation.json",evaluation)
+            evaluation=_score_selected(queries,graphs,all_results,experiment);save(out/"benchmark_evaluation.json",evaluation)
             summary["gold_read"]=True;summary["benchmark_scores"]={k:{kk:vv for kk,vv in v.items() if kk!="rows"} for k,v in evaluation["groups"].items()};summary["status"]="live_completed"
         save(out/"summary.json",summary);print(json.dumps(summary,ensure_ascii=False,indent=2));return 0
     except (Exception,KeyboardInterrupt) as exc:
         summary.update(status="error",error=f"{type(exc).__name__}: {exc}");save(out/"summary.json",summary);print(summary["error"],file=sys.stderr);return 1
+    finally:
+        session.close()
 
 
 if __name__=="__main__":sys.exit(main())

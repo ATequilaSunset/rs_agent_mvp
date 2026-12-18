@@ -108,7 +108,8 @@ def main():
         save_json(output / "downstream_input.json", {"sample_id": sample["sample_id"], **payload})
         stage = "downstream"
         progress(stage, upstream=status)
-        downstream_config = DownstreamConfig(base_url=config["planner"]["base_url"], model=config["planner"]["model"])
+        downstream_config = DownstreamConfig(base_url=config["planner"]["base_url"], model=config["planner"]["model"],
+                                             tokenizer_path="/data/lz/models/Qwen3-32B")
         result = run_query(payload["query"], payload["TEXT"], downstream_config,
                            sample_id=sample["sample_id"], output_dir=output / "downstream")
         report = {"sample_id": sample["sample_id"], "question": sample["question"],

@@ -8,11 +8,19 @@ import os
 from pathlib import Path
 import time
 
-from .lae_dino import JsonLineWorker
+from .lae_dino import JsonLineWorker, hbb_vocabulary
 from .trace import save_json, sha256
 
 
 SAM3_PLANNER_CONTRACT = "categories_only_v1"
+
+
+def sam3_categories(categories):
+    """Use the HBB canonical names at every segmentation boundary."""
+    canonical = list(hbb_vocabulary(categories)["category_mapping"].values())
+    if len(set(canonical)) != len(canonical):
+        raise ValueError("SAM3 categories must be unique after canonicalization")
+    return canonical
 
 
 def latest_hbb_observation(observations):
@@ -57,7 +65,7 @@ def resolve_sam3_arguments(arguments, observations):
             or len(set(arguments["categories"])) != len(arguments["categories"])):
         raise ValueError("SAM3 requires unique categories; only categories and box_prompts are accepted")
     latest = latest_hbb_observation(observations)
-    categories = arguments["categories"]
+    categories = sam3_categories(arguments["categories"])
     boxes = [{"category": d["category"], "bbox": copy.deepcopy(d["bbox"]),
               "source_tool": "hbb_detect", "source_id": d["source_id"]}
              for d in latest["detections"] if d["category"] in categories]
@@ -126,11 +134,7 @@ class Sam3Backend:
         if (not isinstance(arguments, dict) or not {"categories", "box_prompts"}.issubset(arguments)
                 or set(arguments) - {"categories", "box_prompts"}):
             raise ValueError("SAM3 execution requires categories and HBB box_prompts; use hbb_detect first. Thresholds, resolution and model paths are globally fixed")
-        categories = arguments["categories"]
-        if (not isinstance(categories, list) or not categories
-                or any(not isinstance(c, str) or c not in self.prompts for c in categories)
-                or len(categories) != len(set(categories))):
-            raise ValueError("SAM3 categories must be a nonempty unique list from the configured vocabulary")
+        categories = sam3_categories(arguments["categories"])
         result = {"categories": list(categories)}
         if "box_prompts" in arguments:
             boxes = arguments["box_prompts"]
@@ -158,7 +162,10 @@ class Sam3Backend:
 
     def build_prompts(self, parameters, width, height):
         parameters = self.parameters(parameters)
-        prompts = [{"category": category, "text": self.prompts[category]} for category in parameters["categories"]]
+        # The configured vocabulary supplies preferred text for known aliases;
+        # novel HBB categories are grounded by their noun phrase and real boxes.
+        prompts = [{"category": category, "text": self.prompts.get(category, category.replace("_", " "))}
+                   for category in parameters["categories"]]
         for box in parameters.get("box_prompts", []):
             x1, y1, x2, y2 = box["bbox"]
             if x2 > width or y2 > height:
@@ -175,7 +182,8 @@ class Sam3Backend:
                 "backend": "sam3", "task": "segment", "model_path": self.config["checkpoint"],
                 "model_sha256": sha256(self.config["checkpoint"]), "python": self.config["python"],
                 "bpe_path": self.config["bpe_path"], "bpe_sha256": sha256(self.config["bpe_path"]),
-                "vocabulary_mode": "category_text_prompts", "vocabulary_version": self.vocabulary_version,
+                "vocabulary_mode": "category_text_prompts", "open_vocabulary": True,
+                "vocabulary_version": self.vocabulary_version,
                 "vocabulary_file": self.config["vocabulary_file"],
                 "vocabulary_sha256": sha256(self.config["vocabulary_file"]),
                 "category_prompts": self.prompts, "supported_categories": sorted(self.prompts),
@@ -185,9 +193,9 @@ class Sam3Backend:
                 "box_prompt_binding": "executor alone binds all matching detections from the latest successful HBB call on the same unchanged image with full-precision coordinates; do not supply box_prompts",
                 "fixed_parameters": {key: self.config[key] for key in
                                      ("confidence_threshold", "mask_threshold", "resolution", "seed")},
-                "parameter_constraints": {"categories": "unique category names; all matching instances; no spatial/ranking prompts; no text-only fallback"},
+                "parameter_constraints": {"categories": "unique English category names, including novel HBB categories; aliases are canonicalized; all matching HBB instances required; no spatial/ranking prompts; no text-only fallback"},
                 "resize_policy": "SAM3 internal square resize; probabilities restored to original dimensions before binarization",
-                "coverage_note": "Configured category prompts are requestable; correct and complete segmentation is not certified",
+                "coverage_note": "Open-vocabulary HBB-guided segmentation. supported_categories lists known aliases, not an allowlist. Novel categories use their canonical noun phrase and all matching real HBB boxes. Correct and complete segmentation is not certified.",
             }
         return copy.deepcopy(self._capability)
 

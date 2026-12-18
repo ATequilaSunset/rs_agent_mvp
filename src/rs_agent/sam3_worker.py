@@ -40,13 +40,19 @@ def load_detector_weights(model, checkpoint):
 
 def initialize(request):
     import torch
+
+    device = request["device"]
+    if device.startswith("cuda"):
+        if not torch.cuda.is_available():
+            raise RuntimeError("SAM3 CUDA device is unavailable")
+        # SAM3 constructs unregistered coordinate caches on device="cuda".
+        # Bind the worker before construction: model.to() cannot move them.
+        torch.cuda.set_device(device)
+
     import sam3
     from sam3.model_builder import build_sam3_image_model
     from sam3.model.sam3_image_processor import Sam3Processor
 
-    device = request["device"]
-    if device.startswith("cuda") and not torch.cuda.is_available():
-        raise RuntimeError("SAM3 CUDA device is unavailable")
     torch.set_num_threads(4)
     torch.manual_seed(request["seed"])
     model = build_sam3_image_model(bpe_path=request["bpe_path"], device="cpu", load_from_HF=False,
@@ -61,6 +67,7 @@ def initialize(request):
                "sam3_source": str(Path(sam3.__file__).resolve()), "sam3_version": getattr(sam3, "__version__", None),
                "packages": {name: importlib.metadata.version(name) for name in ("torch", "torchvision", "numpy", "Pillow")},
                "device": device, "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
+               "cuda_current_device": torch.cuda.current_device() if device.startswith("cuda") else None,
                "checkpoint_load": "strict", "checkpoint_audit": checkpoint_audit,
                "precision": "float32", "seed": request["seed"],
                "confidence_threshold": request["confidence_threshold"], "mask_threshold": request["mask_threshold"],

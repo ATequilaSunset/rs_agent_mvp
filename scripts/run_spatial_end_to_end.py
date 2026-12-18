@@ -19,7 +19,7 @@ from rs_agent.agent import run_sample
 from rs_agent.cli import ROOT, environment, load_config, tool_registry, write_report
 from rs_agent.data import load_inputs
 from rs_agent.downstream import DownstreamConfig, run_query
-from rs_agent.planner import Planner
+from rs_agent.qwen4_downstream import DEFAULT_PROFILE
 from rs_agent.spatial_graph import SYSTEM_TEMPLATE
 from rs_agent.trace import save_json, save_jsonl, sha256
 from rs_agent.validation import validate_run
@@ -55,9 +55,9 @@ def main(argv=None):
     parser.add_argument("--input-jsonl", type=Path, required=True)
     parser.add_argument("--sample-id", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--config", default=str(ROOT / "configs/spatial_v2.yaml"))
-    parser.add_argument("--downstream-max-tokens", type=int, default=4096)
-    parser.add_argument("--downstream-max-model-len", type=int, default=16384)
+    parser.add_argument("--config", default=str(DEFAULT_PROFILE))
+    parser.add_argument("--downstream-max-tokens", type=int)
+    parser.add_argument("--downstream-max-model-len", type=int)
     parser.add_argument("--no-thinking", action="store_true")
     parser.add_argument("--upstream-only", action="store_true",
                         help="Stop after real upstream inference and graph validation; do not call downstream")
@@ -75,6 +75,15 @@ def main(argv=None):
     stage = "input"
     try:
         config = load_config(args.config)
+        if config.get("upstream", {}).get("mode") == "react_extraction":
+            from rs_agent.extraction_pipeline import run_pipeline
+            row, image_path = public_sample(args.input_jsonl, args.sample_id)
+            stage = "react_extraction_pipeline"
+            return run_pipeline(config, {**row, "image": str(image_path)}, output,
+                                profile=args.config, upstream_only=args.upstream_only,
+                                max_tokens=args.downstream_max_tokens,
+                                max_model_len=args.downstream_max_model_len, no_thinking=args.no_thinking)
+        from rs_agent.planner import Planner
         if config.get("graph_mode") != "spatial_v2":
             raise ValueError("This runner requires graph_mode: spatial_v2")
         if type(config.get("max_tool_calls")) is not int or config["max_tool_calls"] < 1:
@@ -141,8 +150,9 @@ def main(argv=None):
         stage = "downstream"
         progress(stage, upstream=status)
         cfg = DownstreamConfig(base_url=config["planner"]["base_url"], model=config["planner"]["model"],
-                               thinking=not args.no_thinking, max_tokens=args.downstream_max_tokens,
-                               max_model_len=args.downstream_max_model_len)
+                               tokenizer_path="/data/lz/models/Qwen3-32B", thinking=not args.no_thinking,
+                               max_tokens=args.downstream_max_tokens if args.downstream_max_tokens is not None else 4096,
+                               max_model_len=args.downstream_max_model_len if args.downstream_max_model_len is not None else 16384)
         result = run_query(payload["query"], payload["TEXT"], cfg,
                            sample_id=sample["sample_id"], output_dir=output / "downstream")
         report = {"sample_id": sample["sample_id"], "question": sample["question"],

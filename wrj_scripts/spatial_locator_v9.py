@@ -117,15 +117,15 @@ def _graph_entities(graph):
     # Spatial_v2 graph before entering this routine.
     if not isinstance(graph, dict) or not isinstance(graph.get("E"), list):
         _raise("invalid_graph", "missing_entity_list")
-    nodes, unknown = {}, 0
+    nodes, unmapped = {}, []
     for node in graph["E"]:
         if (not isinstance(node, dict) or not isinstance(node.get("id"), str)
                 or not node["id"].strip() or node["id"] in nodes):
             _raise("invalid_graph", "invalid_or_duplicate_entity_id")
         nodes[node["id"]] = node
         if _category(node.get("category")) is None:
-            unknown += 1
-    return nodes, unknown
+            unmapped.append(node)
+    return nodes, unmapped
 
 
 def _rule_schema(role, roles):
@@ -250,7 +250,7 @@ def prepare_locator_v9(graph, task):
     Category filtering does not inspect any coordinates or rank candidates.
     """
     try:
-        nodes, unknown = _graph_entities(graph)
+        nodes, unmapped = _graph_entities(graph)
         roles, pairs = _task_roles(task)
         fields = _role_fields(roles)
         role_specs, groups, coverage = [], {}, {}
@@ -286,9 +286,9 @@ def prepare_locator_v9(graph, task):
             coverage[rid] = {"candidate_count": len(candidates), "required_attributes": fields[rid],
                              "missing_counts": {k: n for k, n in missing_counts.items() if n}}
         body = {"landmark_queries": role_specs, "distinct_pairs": copy.deepcopy(pairs),
-                "role_candidates": groups, "unmapped_category_count": unknown}
+                "role_candidates": groups, "unmapped_category_count": len(unmapped)}
         messages = [{"role": "system", "content": LOCATOR_SYSTEM_V9}, {"role": "user", "content": compact(body)}]
-        return messages, {"status": "ready", "source_node_count": len(nodes), "unmapped_category_count": unknown,
+        return messages, {"status": "ready", "source_node_count": len(nodes), "unmapped_category_count": len(unmapped),
                           "roles": coverage, "target_query_exposed": False, "edges_exposed": False,
                           "selection_mode": "category_only_no_rank_or_direction_filter"}
     except _LocatorIssue as error:
@@ -375,10 +375,12 @@ def validate_locator_v9(response, graph, task):
     audit = {"status": None, "observed_graph_only": True, "binding_corrected": False,
              "validated_roles": [], "raw_landmarks": None}
     try:
-        nodes, unknown = _graph_entities(graph)
+        nodes, unmapped = _graph_entities(graph)
         roles, pairs = _task_roles(task)
         fields = _role_fields(roles)
-        audit["unmapped_category_count"] = unknown
+        audit["unmapped_category_count"] = len(unmapped)
+        audit["unmapped_object_ids"] = [n["id"] for n in unmapped]
+        audit["unmapped_role_checks"] = {}
         try:
             value = _response_content(response)
         except (ValueError, TypeError, KeyError, OverflowError) as error:
@@ -405,11 +407,6 @@ def validate_locator_v9(response, graph, task):
         for a, b in pairs:
             if bindings[a] == bindings[b]:
                 _raise("invalid_binding", "required_distinct_roles_bound_to_same_object", a)
-        if unknown:
-            # Unmapped detections are not dropped as if they were known other
-            # categories. The candidate groups cannot establish a closed
-            # category set for uniqueness or extremum claims in this case.
-            _raise("insufficient_evidence", "unmapped_observed_categories")
         verified = set()
         def visit(rid):
             if rid in verified:
@@ -417,7 +414,21 @@ def validate_locator_v9(response, graph, task):
             role = roles[rid]
             for dep in role["depends_on"]:
                 visit(dep)
-            _verify_rule(nodes[bindings[rid]], _candidates(nodes, role), role, nodes, bindings)
+            selected = nodes[bindings[rid]]
+            candidates = _candidates(nodes, role)
+            _verify_rule(selected, candidates, role, nodes, bindings)
+            if unmapped:
+                # Unknowns cannot supply a missing candidate or a binding. They
+                # can only challenge an already valid claim. For these rules
+                # adding all possible competitors covers ties, missing data,
+                # competing extrema, dependencies and exact-count constraints.
+                try:
+                    _verify_rule(selected, candidates + unmapped, role, nodes, bindings)
+                except _LocatorIssue as issue:
+                    audit["unmapped_role_checks"][rid] = {
+                        "status": "potential_conflict", "reason": issue.reason}
+                    _raise("insufficient_evidence", "unmapped_observed_categories", rid)
+                audit["unmapped_role_checks"][rid] = {"status": "binding_unchanged"}
             audit["validated_roles"].append(rid)
             verified.add(rid)
         for rid in roles:

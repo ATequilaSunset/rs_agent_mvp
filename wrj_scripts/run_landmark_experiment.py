@@ -31,17 +31,12 @@ def read_rows(path: Path) -> list[dict]:
     with path.open(encoding="utf-8") as handle:
         return [json.loads(line) for line in handle if line.strip()]
 
-def load_token_counter(path: Path, thinking: bool):
-    from transformers import AutoTokenizer
+def load_token_counter(path: Path, thinking: bool, *, profile=None):
+    from rs_agent.qwen4_downstream import DEFAULT_PROFILE, load_text_tokenizer, text_ids
 
-    tokenizer = AutoTokenizer.from_pretrained(str(path), local_files_only=True)
-    # A fixed template mode is used across both stages, exactly as in generation.
-    def counter(messages: list[dict]) -> int:
-        return len(tokenizer.apply_chat_template(
-            messages, tokenize=True, add_generation_prompt=True,
-            enable_thinking=thinking,
-        ))
-    return counter
+    tokenizer = load_text_tokenizer(path, profile or DEFAULT_PROFILE)
+    return lambda messages: len(text_ids(tokenizer, messages, thinking))
+
 
 def main(argv=None):
     if __package__:

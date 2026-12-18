@@ -17,8 +17,9 @@ _TOOL_ALIASES = {
     "obb": "obb_detect", "obb_detect": "obb_detect",
     "segment": "segment_objects", "seg": "segment_objects",
     "segment_objects": "segment_objects",
+    "vlm_perception": "vlm_perception",
 }
-_PRIORITY = {"hbb_detect": 0, "obb_detect": 1, "segment_objects": 2}
+_PRIORITY = {"vlm_perception": -1, "hbb_detect": 0, "obb_detect": 1, "segment_objects": 2}
 
 
 def _number(value):
@@ -50,7 +51,7 @@ def _detection_key(detection):
     box = detection["bbox"]
     return (
         detection["category"], *_center(box), *box,
-        -detection["confidence"], str(detection["source_id"]),
+        -detection["confidence"] if detection["confidence"] is not None else 0, str(detection["source_id"]),
         json.dumps(detection, sort_keys=True, ensure_ascii=False, allow_nan=False),
     )
 
@@ -85,7 +86,8 @@ def fuse_observations(observations: list[dict], iou_threshold=0.5, *, prefer_lat
             if not isinstance(detection.get("source_id"), str) or not detection["source_id"]:
                 raise ValueError("detection requires a source_id")
             _bbox(detection.get("bbox"))
-            if not _number(detection.get("confidence")) or not 0 <= detection["confidence"] <= 1:
+            if not ((tool == "vlm_perception" and detection.get("confidence") is None)
+                    or (tool != "vlm_perception" and _number(detection.get("confidence")) and 0 <= detection["confidence"] <= 1)):
                 raise ValueError("detection confidence must be in [0, 1]")
             grouped[tool].append((detection, original_tool))
 

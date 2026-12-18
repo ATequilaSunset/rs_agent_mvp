@@ -20,9 +20,17 @@ from .trace import save_json, save_jsonl, sha256
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def load_config(path):
+def load_config(path, _seen=None):
     path = Path(path).resolve()
+    seen = set() if _seen is None else set(_seen)
+    if path in seen:
+        raise ValueError("Config inheritance cycle: " + str(path))
+    seen.add(path)
     config = yaml.safe_load(path.read_text())
+    if "base_config" in config:
+        base = Path(config.pop("base_config"))
+        base = base if base.is_absolute() else ROOT / base
+        config = {**load_config(base, seen), **config}
     for key in ["dataset_dir", "gold_root", "images_root", "weights_dir", "reference_graph", "skill_path", "planner_prompt", "output_root"]:
         config[key] = str((ROOT / config[key]).resolve())
     if not isinstance(config.get("hbb"), dict):
@@ -32,6 +40,11 @@ def load_config(path):
     if config.get("segmentation") is not None:
         for key in ("python", "checkpoint", "bpe_path", "vocabulary_file"):
             config["segmentation"][key] = str((ROOT / config["segmentation"][key]).resolve())
+    if config.get("obb") is not None:
+        for key in ("python", "repo_dir", "model_config", "checkpoint", "support"):
+            config["obb"][key] = str((ROOT / config["obb"][key]).resolve())
+    if config.get("upstream"):
+        config["upstream"]["prompt_path"] = str((ROOT / config["upstream"]["prompt_path"]).resolve())
     return config
 
 
@@ -66,7 +79,7 @@ def environment(config=None):
 def tool_registry(config):
     from .tools import ToolRegistry
     return ToolRegistry(config["weights_dir"], device=config["tool_device"], hbb=config["hbb"],
-                        segmentation=config.get("segmentation"))
+                        segmentation=config.get("segmentation"), obb=config.get("obb"))
 
 
 def write_report(run_dir, statuses):
@@ -88,6 +101,9 @@ def write_report(run_dir, statuses):
 
 
 def run(config, args):
+    if config.get("upstream", {}).get("mode") == "react_extraction":
+        from .upstream_cli import run_dataset
+        return run_dataset(config, args)
     from .agent import run_sample
     from .planner import Planner
     # Historical records remain verifiable, but new runs emit one graph schema.
@@ -157,7 +173,7 @@ def check_tools(config, args):
         statuses = []
         for name, sample in zip(capabilities, selected):
             arguments = {}
-            if name == "hbb_detect":
+            if "categories" in capabilities[name].get("required_arguments", []):
                 arguments = {"categories": capabilities[name]["supported_categories"]}
             if name == "segment_objects" and capabilities[name].get("backend") == "sam3":
                 hbb = registry.call("hbb_detect", sample["image"],
@@ -196,7 +212,11 @@ def main():
             parser.error("--dataset-dir is only valid for run/validate")
         config["dataset_dir"] = str(Path(args.dataset_dir).expanduser().resolve(strict=True))
     # Bind tools before importing torch or Ultralytics; planner uses its own process.
-    os.environ.setdefault("CUDA_VISIBLE_DEVICES", config["physical_tool_gpu"])
+    if config.get("upstream", {}).get("mode") == "react_extraction":
+        from .upstream_cli import configure_environment
+        configure_environment(config)
+    else:
+        os.environ.setdefault("CUDA_VISIBLE_DEVICES", config["physical_tool_gpu"])
     os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / ".cache/ultralytics"))
     os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".cache/matplotlib"))
     os.environ.setdefault("MPLBACKEND", "Agg")
@@ -205,6 +225,12 @@ def main():
         print(json.dumps({key: value[key] for key in ["sample_count", "group_counts", "image_size_counts", "smoke"]}, ensure_ascii=False, indent=2))
         return 0
     if args.command == "preflight":
+        if config.get("upstream", {}).get("mode") == "react_extraction":
+            from .vlm_backend import Qwen4Backend
+            target = ROOT / "output/upstream_preflight" / datetime.now(ZoneInfo("Asia/Shanghai")).strftime("%Y%m%d_%H%M%S")
+            with Qwen4Backend(config["upstream"]["backend"], target):
+                print(json.dumps({"passed": True, "runtime_dir": str(target)}))
+            return 0
         from .planner import Planner
         import torch
         result = environment(config)
@@ -221,6 +247,11 @@ def main():
         return run(config, args)
     if not args.run_dir:
         parser.error("validate requires --run-dir")
+    if config.get("upstream", {}).get("mode") == "react_extraction":
+        from .upstream_cli import validate_upstream_run
+        value = validate_upstream_run(args.run_dir)
+        print(json.dumps(value, ensure_ascii=False, indent=2))
+        return 0 if value["passed"] else 1
     from .validation import validate_run
     value = validate_run(args.run_dir, config["dataset_dir"], config["reference_graph"])
     print(json.dumps(value, ensure_ascii=False, indent=2))

@@ -21,7 +21,7 @@ class _CharacterTokenizer:
     """A deterministic budget counter for tests unrelated to real tokenization."""
 
     def apply_chat_template(self, messages, **kwargs):
-        if kwargs != {"tokenize": True, "add_generation_prompt": True, "enable_thinking": False}:
+        if kwargs != {"tokenize": True, "return_dict": False, "add_generation_prompt": True, "enable_thinking": False}:
             raise AssertionError("Planner must count the same non-thinking chat template it sends")
         return [0] * sum(len(message["content"]) + 8 for message in messages)
 
@@ -133,7 +133,8 @@ class PlannerProtocolTests(unittest.TestCase):
         budget = 8192 - planner.config["max_tokens"] - 32
 
         def tokens(history):
-            return len(tokenizer.apply_chat_template(history, tokenize=True, add_generation_prompt=True, enable_thinking=False))
+            return len(tokenizer.apply_chat_template(history, tokenize=True, return_dict=False,
+                                                      add_generation_prompt=True, enable_thinking=False))
 
         self.assertGreater(tokens(messages), budget)
         request, _, _, error = planner.next_action(messages)

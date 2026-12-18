@@ -19,12 +19,13 @@ from .geometry import build_edges, fuse_observations
 from .trace import sha256
 
 SCHEMA_VERSION = "spatial_v2"
+SHAPE_VALUES = frozenset({"rectangular", "oval", "circular", "triangular", "irregular", "other"})
 GRAPH_REVISION = "multi_measurement_center_v1"
 DEFAULT_POLICY = {"min_axis_aspect_ratio": 0, "parallel_tolerance_deg": 10.0,
                   "perpendicular_tolerance_deg": 10.0}
 SYSTEM_TEMPLATE = "根据原始问题和完整 spatial_v2 场景图推理；不得编造对象或测量值。"
 AREA_RELATIONS = {"area_greater_than", "area_less_than"}
-TOOL_ORDER = {"hbb_detect": 0, "obb_detect": 1, "segment_objects": 2}
+TOOL_ORDER = {"vlm_perception": -1, "hbb_detect": 0, "obb_detect": 1, "segment_objects": 2}
 CENTER_DIRECTION = "subject center compared strictly to reference center"
 LEGACY_DIRECTION = "subject center strictly outside reference bbox boundary"
 MASK_SYMMETRIC_RELATIONS = {"mask_disjoint", "mask_partial_overlap", "mask_intersects"}
@@ -417,6 +418,14 @@ def validate_spatial_graph(graph, width=None, height=None):
         attrs = node.get("attributes")
         if not isinstance(attrs, dict):
             raise ValueError("Entity requires extensible attributes")
+        if "shape" in attrs and (not isinstance(attrs["shape"], str) or attrs["shape"] not in SHAPE_VALUES):
+            raise ValueError("shape must be a canonical intrinsic shape label; omit it when unknown")
+        if "part_colors" in attrs:
+            colors = attrs["part_colors"]
+            if not isinstance(colors, dict) or not colors or any(
+                    not isinstance(part, str) or not part.isidentifier() or not isinstance(color, str)
+                    or not color.strip() or len(color) > 160 for part, color in colors.items()):
+                raise ValueError("part_colors requires named parts with visible colors; omit unknown parts")
         if sources is not None:
             provenance = node.get("provenance")
             measurements = provenance.get("measurements") if isinstance(provenance, dict) else None
@@ -434,7 +443,8 @@ def validate_spatial_graph(graph, width=None, height=None):
                         or not all(number(v) for v in measured_box)
                         or not 0 <= measured_box[0] < measured_box[2]
                         or not 0 <= measured_box[1] < measured_box[3]
-                        or not number(m["confidence"]) or not 0 <= m["confidence"] <= 1):
+                        or not ((tool == "vlm_perception" and m["confidence"] is None)
+                                or (tool != "vlm_perception" and number(m["confidence"]) and 0 <= m["confidence"] <= 1))):
                     raise ValueError("Invalid measurement geometry/confidence")
                 if width is not None and (measured_box[2] > width or measured_box[3] > height):
                     raise ValueError("Source measurement lies outside image")

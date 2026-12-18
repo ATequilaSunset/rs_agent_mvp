@@ -1,4 +1,4 @@
-"""LAE-DINO HBB, YOLO OBB and selectable SAM3/YOLO instance segmentation."""
+"""LAE-DINO HBB, selectable OpenRSD/YOLO OBB and SAM3/YOLO segmentation."""
 
 from __future__ import annotations
 
@@ -66,10 +66,10 @@ def _bbox(values: Any, width: int, height: int) -> list[float]:
 
 
 class ToolRegistry:
-    """Keep HBB in its own LAE environment; load YOLO metadata on CPU."""
+    """Isolate non-YOLO backends; load any selected YOLO metadata on CPU."""
 
     def __init__(self, weights_dir: str | Path, device: str = "0", hbb: dict | None = None,
-                 segmentation: dict | None = None) -> None:
+                 segmentation: dict | None = None, obb: dict | None = None) -> None:
         self.weights_dir = Path(weights_dir).expanduser().resolve()
         self.device = str(device)
         self._models: dict[str, Any] = {}
@@ -77,10 +77,16 @@ class ToolRegistry:
         self._hbb = LaeDinoBackend(hbb, device=self.device)
         self._hbb_observation = self._hbb_image = self._hbb_image_sha256 = None
         self._segmentation = None
+        self._obb = None
+        if obb is not None:
+            from .openrsd import OpenRSDBackend
+            self._obb = OpenRSDBackend(obb, device=self.device)
         if segmentation is not None:
             from .sam3_backend import Sam3Backend
             self._segmentation = Sam3Backend(segmentation, device=self.device)
         for name, spec in TOOL_SPECS.items():
+            if name == "obb_detect" and self._obb is not None:
+                continue
             if name == "segment_objects" and self._segmentation is not None:
                 continue
             if spec["backend"] != "ultralytics":
@@ -135,12 +141,14 @@ class ToolRegistry:
         return self._models[name]
 
     def capabilities(self) -> dict[str, dict[str, Any]]:
-        """Report the fixed HBB vocabulary and actual YOLO checkpoint tables."""
+        """Report the selected backends' actual category and parameter contracts."""
         import copy
 
         for name in TOOL_SPECS:
             if name == "hbb_detect":
                 self._capabilities[name] = self._hbb.capabilities()
+            elif name == "obb_detect" and self._obb is not None:
+                self._capabilities[name] = self._obb.capabilities()
             elif name == "segment_objects" and self._segmentation is not None:
                 self._capabilities[name] = self._segmentation.capabilities()
             else:
@@ -152,8 +160,12 @@ class ToolRegistry:
         try:
             self._hbb.close()
         finally:
-            if self._segmentation is not None:
-                self._segmentation.close()
+            try:
+                if self._segmentation is not None:
+                    self._segmentation.close()
+            finally:
+                if self._obb is not None:
+                    self._obb.close()
 
     def __enter__(self):
         return self
@@ -170,7 +182,9 @@ class ToolRegistry:
             # A new HBB attempt invalidates older guidance even if it fails.
             self._hbb_observation = self._hbb_image = self._hbb_image_sha256 = None
         sam3 = name == "segment_objects" and self._segmentation is not None
-        params = None if sam3 else _parameters(name, arguments)
+        openrsd = name == "obb_detect" and self._obb is not None
+        params = (self._obb.parameters(arguments) if openrsd else
+                  None if sam3 else _parameters(name, arguments))
         image = Path(image_path).expanduser().resolve()
         if not image.is_file():
             raise FileNotFoundError(f"Input image missing: {image}")
@@ -180,6 +194,8 @@ class ToolRegistry:
             width, height = opened.size
         if width <= 0 or height <= 0:
             raise ValueError(f"Invalid image dimensions: {width} x {height}")
+        if openrsd:
+            return self._obb.call(image, width, height, params, artifact_dir)
         if name == "hbb_detect":
             digest = _sha256(image)
             observation = self._hbb.call(image, width, height, params, artifact_dir)

@@ -40,9 +40,11 @@ ANSWER_KINDS = {"bboxes", "ordered_bboxes", "count", "direction", "boolean",
                 "area_px2", "area_difference_px2", "distance_px"}
 DIRECTIONS = {"左上方", "右上方", "左下方", "右下方", "上方", "下方", "左侧", "右侧"}
 
-ANSWER_SYSTEM = """你是遥感场景图推理助手。只使用当前 query、TEXT 和已经给出的地标绑定，不编造对象或测量值。TEXT 是 Spatial_v2 场景图或明确标记的关系投影视图；E 含对象 ID/类别、bbox、center、attributes 及测量来源，V 中 source 是主体、target 是参照。metadata 定义上游几何语义、单位及阈值，必须遵守。缺失的测量或裁剪掉的关系不等于否定事实。
+ANSWER_REASONING_SYSTEM = """你是遥感场景图推理助手。只使用当前 query、TEXT 和已经给出的地标绑定，不编造对象或测量值。TEXT 是 Spatial_v2 场景图或明确标记的关系投影视图；E 含对象 ID/类别、bbox、center、attributes 及测量来源，V 中 source 是主体、target 是参照。metadata 定义上游几何语义、单位及阈值，必须遵守。缺失的测量或裁剪掉的关系不等于否定事实。
 先按任务类别从 E 确定候选，再依据候选→参照的原始空间事实筛选；不要把地标邻居直接当成目标，也不要把反向边同向读取。图像 x 向右、y 向下，按 metadata 的中心/方向约定；dist_center_px 与 dist_box_px 不是同一种距离。单轴方位不约束另一轴。方向条件满足后才做距离/面积排序，根据 query 决定是否计数、比较、返回全部或排名。
-OBB 的长轴无向、角度按180度取模，使用实际 axis_angle_difference 或有效的轴属性及 metadata.policy 阈值；没有可靠 OBB 不推断方向。分割的 area_px2 是前景像素数，不使用 bbox/OBB 面积代替。intersection_area_px2 是实际掩码交集，mask_inside 要求交集等于 source 面积，mask_contains 要求交集等于 target 面积，mask_coverage_fraction 是交集/source面积且有方向；不能互换。只有相应测量证据可判断包含/重叠/横跨。
+OBB 的长轴无向、角度按180度取模，使用实际 axis_angle_difference 或有效的轴属性及 metadata.policy 阈值；没有可靠 OBB 不推断方向。分割的 area_px2 是前景像素数，不使用 bbox/OBB 面积代替。intersection_area_px2 是实际掩码交集，mask_inside 要求交集等于 source 面积，mask_contains 要求交集等于 target 面积，mask_coverage_fraction 是交集/source面积且有方向；不能互换。只有相应测量证据可判断包含/重叠/横跨。"""
+
+ANSWER_SYSTEM = ANSWER_REASONING_SYSTEM + """
 只输出一个严格 JSON 对象，包含 answer_type、answer、evidence、reason；可提供 reference_ids 和 relation。reason 简要说明依据或证据不足的原因。evidence 是引用本次可见事实的列表，元素为 {"kind":"node","object_id":"实际ID","attribute":"例如 attributes.area_px2","value":实际值} 或 {"kind":"edge","source":"实际ID","relation":"实际关系","target":"实际ID","value":实际值,"unit":"实际单位"}（无值/无单位的原始边省略相应字段；对称边可交换端点，不对称边不可）。对象答案须为每个目标提供支持证据。长轴平行/垂直填 relation=parallel/perpendicular 并引用角差；拓扑判断或筛选填对应 mask_* 关系并引用原始交集及面积证据；横跨引用实际 bridge_spans_corridor 测量。其他筛选 relation 可为 null。不编造引用。证据不足时 answer=null，可保留已知证据或空列表。不要输出 Markdown 或 JSON 之外的解释。"""
 
 KIND_GUIDANCE = {
@@ -178,15 +180,10 @@ def step2_messages(query_row, graph, bindings, task, condition, *, token_counter
         return plain,view,audit
 
 
-def parse_typed_answer(response, kind, graph):
-    value=_response_content(response)
-    required={"answer_type","answer","evidence","reason"}
-    allowed=required|{"reference_ids","relation"}
-    if kind in ("area_px2","area_difference_px2"):required|={"unit","calculation"};allowed|={"unit","calculation"}
-    elif kind=="distance_px":required.add("unit");allowed.add("unit")
-    if (not isinstance(value,dict) or not required<=set(value) or set(value)-allowed or not isinstance(value["evidence"],list)
-            or not isinstance(value["reason"],str) or not value["reason"].strip() or value["answer_type"]!=EXPECTED_TYPES[kind]):
-        raise ValueError("Invalid typed spatial answer envelope")
+def answer_value(value, kind, graph):
+    """Validate the reported value alone, without consulting evidence or gold."""
+    if not isinstance(value, dict) or value.get("answer_type") != EXPECTED_TYPES[kind] or "answer" not in value:
+        raise ValueError("Missing answer or wrong answer type")
     answer=value["answer"]
     if answer is not None:
         if kind in ("bboxes","ordered_bboxes"):
@@ -203,6 +200,23 @@ def parse_typed_answer(response, kind, graph):
             if isinstance(answer,bool) or not isinstance(answer,(int,float)) or not math.isfinite(answer) or answer<0:
                 raise ValueError("Invalid pixel distance")
         else:raise ValueError("Unsupported answer kind")
+        if kind in ("area_px2","area_difference_px2") and value.get("unit") != "pixel^2":
+            raise ValueError("Area unit mismatch")
+        if kind == "distance_px" and value.get("unit") != "pixel":
+            raise ValueError("Distance unit mismatch")
+    return answer
+
+
+def parse_typed_answer(response, kind, graph):
+    value=_response_content(response)
+    required={"answer_type","answer","evidence","reason"}
+    allowed=required|{"reference_ids","relation"}
+    if kind in ("area_px2","area_difference_px2"):required|={"unit","calculation"};allowed|={"unit","calculation"}
+    elif kind=="distance_px":required.add("unit");allowed.add("unit")
+    if (not isinstance(value,dict) or not required<=set(value) or set(value)-allowed or not isinstance(value["evidence"],list)
+            or not isinstance(value["reason"],str) or not value["reason"].strip() or value["answer_type"]!=EXPECTED_TYPES[kind]):
+        raise ValueError("Invalid typed spatial answer envelope")
+    answer=answer_value(value, kind, graph)
     if kind in NATIVE_KINDS:
         # Reuse the current native answer decoder, including topology/axis and
         # arithmetic checks, on the *exposed* original evidence view.

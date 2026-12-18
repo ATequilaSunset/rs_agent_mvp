@@ -15,20 +15,24 @@ if SRC not in sys.path:sys.path.insert(0,SRC)
 from rs_agent.spatial_graph import validate_spatial_graph
 
 if __package__:
-    from .exp8_runtime import compact,_tokens
-    from .spatial_adaptive_pipeline import CONDITIONS,ANSWER_SYSTEM,_query_fields
+    from .exp8_runtime import compact,_tokens,_response_content
+    from .spatial_adaptive_pipeline import CONDITIONS,ANSWER_REASONING_SYSTEM,_query_fields,answer_value
     from .spatial_query_roles_v9 import parse_spatial_query_v9
     from .spatial_locator_v9 import prepare_locator_v9,validate_locator_v9
     from .spatial_projection_v9 import project_attribute_graph_v9,project_landmark_graph_v9
-    from .spatial_answer_v9 import answer_guidance_v9,parse_answer_v9
+    from .spatial_answer_v9 import (INDEXED_EVIDENCE_GUIDANCE, answer_guidance_v9,
+                                    edge_citation_index, inherited_landmark_fields,
+                                    parse_answer_v9, resolve_citations_v9)
     from .spatial_subgraph_projection import encode_spatial_edges,decode_spatial_edges,SPATIAL_EDGE_CODEC_INSTRUCTIONS
 else:
-    from exp8_runtime import compact,_tokens
-    from spatial_adaptive_pipeline import CONDITIONS,ANSWER_SYSTEM,_query_fields
+    from exp8_runtime import compact,_tokens,_response_content
+    from spatial_adaptive_pipeline import CONDITIONS,ANSWER_REASONING_SYSTEM,_query_fields,answer_value
     from spatial_query_roles_v9 import parse_spatial_query_v9
     from spatial_locator_v9 import prepare_locator_v9,validate_locator_v9
     from spatial_projection_v9 import project_attribute_graph_v9,project_landmark_graph_v9
-    from spatial_answer_v9 import answer_guidance_v9,parse_answer_v9
+    from spatial_answer_v9 import (INDEXED_EVIDENCE_GUIDANCE, answer_guidance_v9,
+                                   edge_citation_index, inherited_landmark_fields,
+                                   parse_answer_v9, resolve_citations_v9)
     from spatial_subgraph_projection import encode_spatial_edges,decode_spatial_edges,SPATIAL_EDGE_CODEC_INSTRUCTIONS
 
 
@@ -38,7 +42,9 @@ def _pair(system,body):
 
 def _answer_message(query_row,view,task,*,bindings=None,audit=None,optimized=False,counter=None):
     query,kind=_query_fields(query_row)
-    system=ANSWER_SYSTEM+"\n"+answer_guidance_v9(kind,task)
+    inherited=inherited_landmark_fields(kind,task,bindings)
+    system="\n".join((ANSWER_REASONING_SYSTEM, INDEXED_EVIDENCE_GUIDANCE,
+                       answer_guidance_v9(kind,task,inherited=inherited)))
     body={"query":query,"answer_kind":kind,"TEXT":view}
     if bindings is not None:
         system+="\n当前仅负责最终目标任务，地标角色已经核验绑定。不要重新定位或交换角色；按目标类别、角色对应的方位与关系证据分别筛选，再完成原题要求。"
@@ -51,6 +57,8 @@ def _answer_message(query_row,view,task,*,bindings=None,audit=None,optimized=Fal
     if task.get("error_code")=="directed_heading_not_supported":
         system+="\n本题涉及有向朝向；当前原生 OBB 无向轴只表示模180度的长轴，不能证明船首朝向。缺少实际有向测量必须返回 null。"
     if audit is not None:body["projection_scope"]=audit.get("scope","partial_graph_view")
+    # Display indices outside spatial_v2. The codec below preserves V row order.
+    body["edge_index"]=edge_citation_index(view)
     plain=_pair(system,body)
     if audit is None:return plain,None
     audit=copy.deepcopy(audit);audit["transport"]={"status":"not_requested"}
@@ -127,6 +135,7 @@ def run_spatial_pipeline_v9(query_row,graph,condition,complete,*,token_counter=N
     plan=prepare_spatial_plan_v9(query_row,graph,condition,token_counter=token_counter,**options)
     result={"sample_id":plan["sample_id"],"image_id":plan["image_id"],"source_dataset":query_row.get("source_dataset"),
             "condition":condition,"route":plan["route"],"status":None,"answer_kind":plan["answer_kind"],"answer":None,"evidence":[],
+            "answer_prediction":None,"answer_status":"not_attempted","evidence_status":"not_evaluated",
             "landmarks":{},"locator_input_audit":plan["locator_input_audit"],"locator_validation":None,
             "answer_validation":None,"TEXT_star":plan["answer_view"],"projection_audit":plan["projection_audit"],"steps":[]}
     if plan["status"]!="ready":result.update(status=plan["status"],error=plan.get("error"));return result
@@ -157,10 +166,30 @@ def run_spatial_pipeline_v9(query_row,graph,condition,complete,*,token_counter=N
         result.update(TEXT_star=exposed,projection_audit=audit)
     step=request(messages,answer_budget,"answer")
     if step is None:return result
+    # Score the exact final value separately. The strict answer below remains
+    # unavailable to consumers unless all original Exp9 checks succeed.
     try:
-        parsed,audit=parse_answer_v9(step["response"],plan["answer_kind"],exposed,task=plan["task"],bindings=result["landmarks"] or None)
+        prediction=answer_value(_response_content(step["response"]),plan["answer_kind"],exposed)
+        result.update(answer_prediction=prediction,answer_status="abstained" if prediction is None else "valid")
+    except (ValueError,TypeError,KeyError,OverflowError) as exc:
+        result.update(answer_status="invalid",answer_error=str(exc))
+    citation_audit={"status":"resolving"}
+    result["citation_audit"]=citation_audit
+    try:
+        inherited=inherited_landmark_fields(plan["answer_kind"],plan["task"],result["landmarks"])
+        native,resolved=resolve_citations_v9(step["response"],exposed,inherited,citation_audit)
+        result["resolved_answer"]=resolved
+        citation_audit["status"]="resolved"
+        parsed,audit=parse_answer_v9(native,plan["answer_kind"],exposed,task=plan["task"],
+                                    bindings=result["landmarks"] or None,check_direct_citations=True)
         result.update(status="completed" if parsed["answer"] is not None else "completed_null",answer=parsed["answer"],evidence=parsed["evidence"],answer_validation=audit)
         step.update(status="completed",parsed=parsed)
-    except (ValueError,TypeError,KeyError) as exc:
+    except (ValueError,TypeError,KeyError,OverflowError) as exc:
+        if citation_audit["status"]=="resolving":
+            citation_audit.update(status="failed",error=str(exc))
         step.update(status="invalid_answer_response",error=str(exc));result.update(status=step["status"],error=step["error"])
+    if result["answer_status"] == "valid":
+        result["evidence_status"] = "passed" if result["status"] == "completed" else "failed"
+        if result["evidence_status"] == "failed":
+            result["evidence_error"] = result["error"]
     return result

@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
 import re
 
+from .qwen4_downstream import standalone_client
 from .downstream import (DownstreamConfig, execute_record, _reserve_output, _save,
                          _unique_fields, _reject_constant)
 
@@ -85,11 +87,12 @@ def _parser():
     subparsers = parser.add_subparsers(dest="command", required=True)
     for command in ("prepare", "run", "replay"):
         sub = subparsers.add_parser(command)
-        sub.add_argument("--input", required=True, type=Path, help="Plain/legacy JSON or JSONL")
+        sub.add_argument("--input", required=True, type=Path, help="spatial_v2 JSON or JSONL for live QA, or saved records for replay")
         sub.add_argument("--output-dir", required=True, type=Path, help="New or empty output directory")
         sub.add_argument("--mode", choices=["workflow", "baseline", "knowledge"], default="workflow")
-        sub.add_argument("--base-url", default="http://127.0.0.1:18000/v1")
-        sub.add_argument("--model", default="qwen3-32b")
+        sub.add_argument("--config", default=DownstreamConfig.profile, help="Local Qwen4 deployment profile")
+        sub.add_argument("--base-url", default=DownstreamConfig.base_url, help="local (default) or explicit API endpoint")
+        sub.add_argument("--model", default=DownstreamConfig.model)
         sub.add_argument("--api-key-env", default="OPENAI_API_KEY")
         sub.add_argument("--timeout", type=float, default=1800.0)
         sub.add_argument("--seed", type=int, default=42)
@@ -99,7 +102,7 @@ def _parser():
         sub.add_argument("--min-p", type=float, default=0.0)
         sub.add_argument("--max-tokens", type=int, default=4096)
         sub.add_argument("--max-model-len", type=int, default=40960)
-        sub.add_argument("--tokenizer-path", default="/data/lz/models/Qwen3-32B")
+        sub.add_argument("--tokenizer-path", default=DownstreamConfig.tokenizer_path)
         sub.add_argument("--no-thinking", action="store_true")
         sub.add_argument("--kb-dir", type=Path, default=Path(DownstreamConfig.kb_dir))
         if command == "replay":
@@ -109,6 +112,34 @@ def _parser():
     return parser
 
 
+def run_records(records, responses, operation, config, output, client=None):
+    if not records or len(responses) != len(records):
+        raise ValueError("Expected one response slot per input record")
+    answers, rows = [], []
+    for index, (record, response) in enumerate(zip(records, responses), 1):
+        sid = _sample_id(record, index)
+        folder = output if len(records) == 1 else output / "samples" / _folder_name(sid, index)
+        result = execute_record(record, operation, config, client=client, response=response,
+                                sample_id=sid, output_dir=folder)
+        answers.append(result["answer"])
+        rows.append({"sample_id": result["sample_id"], "status": result["status"],
+                     "target_ids": result["target_ids"], "model_called": result["model_called"],
+                     "model_call_count": result["model_call_count"],
+                     "output_dir": str(folder.relative_to(output))})
+        for key in ("answer_type", "reference_ids", "relation", "value", "object_ids", "angle_difference_deg", "angle_evidence"):
+            if key in result:
+                rows[-1][key] = result[key]
+        (output / "answers.jsonl").write_text("".join(json.dumps(a, ensure_ascii=False, allow_nan=False) + "\n"
+                                                     for a in answers), encoding="utf-8")
+        summary = {"operation": operation, "model": config.model, "replay_only": operation == "replay",
+                   "sample_count": len(records), "processed_count": len(answers),
+                   "status_counts": dict(Counter(a["status"] for a in answers)),
+                   "model_call_count": sum(a["model_call_count"] for a in answers),
+                   "automatic_retries": 0, "upstream_coverage": "unknown", "samples": rows}
+        _save(output / "summary.json", summary)
+    return summary, result
+
+
 def main(argv=None):
     parser = _parser()
     args = parser.parse_args(argv)
@@ -116,37 +147,22 @@ def main(argv=None):
         records = _load_inputs(args.input)
         responses = _responses(args, records)
         output = _reserve_output(args.output_dir)
-        config = DownstreamConfig(mode=args.mode, model=args.model, base_url=args.base_url,
+        config = DownstreamConfig(mode=args.mode, model=args.model, base_url=args.base_url, profile=args.config,
                                   api_key=os.environ.get(args.api_key_env, "EMPTY"), timeout=args.timeout,
                                   thinking=not args.no_thinking, seed=args.seed, temperature=args.temperature,
                                   top_p=args.top_p, top_k=args.top_k, min_p=args.min_p,
                                   max_tokens=args.max_tokens, max_model_len=args.max_model_len,
                                   tokenizer_path=args.tokenizer_path, kb_dir=str(args.kb_dir))
-        answers, rows = [], []
         operation = {"prepare": "prepare", "run": "live", "replay": "replay"}[args.command]
-        for index, (record, response) in enumerate(zip(records, responses), 1):
-            sid = _sample_id(record, index)
-            folder = output if len(records) == 1 else output / "samples" / _folder_name(sid, index)
-            result = execute_record(record, operation, config, response=response,
-                                    sample_id=sid, output_dir=folder)
-            answers.append(result["answer"])
-            rows.append({"sample_id": result["sample_id"], "status": result["status"],
-                         "target_ids": result["target_ids"], "model_called": result["model_called"],
-                         "model_call_count": result["model_call_count"],
-                         "output_dir": str(folder.relative_to(output))})
-            for key in ("answer_type", "reference_ids", "relation", "value", "object_ids", "angle_difference_deg", "angle_evidence"):
-                if key in result:
-                    rows[-1][key] = result[key]
-            (output / "answers.jsonl").write_text("".join(json.dumps(a, ensure_ascii=False, allow_nan=False) + "\n"
-                                                         for a in answers), encoding="utf-8")
-            summary = {"operation": operation, "replay_only": operation == "replay",
-                       "sample_count": len(records), "processed_count": len(answers),
-                       "status_counts": dict(Counter(a["status"] for a in answers)),
-                       "model_call_count": sum(a["model_call_count"] for a in answers),
-                       "automatic_retries": 0, "upstream_coverage": "unknown", "samples": rows}
-            _save(output / "summary.json", summary)
+        with ExitStack() as stack:
+            client = None
+            if operation == "live" and config.base_url == "local" and len(records) > 1:
+                config.validate()
+                client = stack.enter_context(standalone_client(
+                    config.profile, output / "runtime", config.max_model_len, config.tokenizer_path))
+            summary, _ = run_records(records, responses, operation, config, output, client)
         print(json.dumps({"output_dir": str(output), **summary}, ensure_ascii=False, indent=2))
-        return 0 if all(a["status"] in {"ready", "answered", "abstained"} for a in answers) else 1
+        return 0 if set(summary["status_counts"]) <= {"ready", "answered", "needs_evidence", "excluded_ambiguous_axis", "abstained"} else 1
     except (OSError, ValueError) as error:
         parser.error(str(error))
 

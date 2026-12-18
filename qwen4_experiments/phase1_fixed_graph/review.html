@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen4 · 空间问答审核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1b3142;background:#f1f4f6;font:14px/1.55 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+:root{--navy:#112b3d;--teal:#096e68;--gr:#4c6373;--line:#d9e1e5;--red:#ac4234}
+h1,h2,h3,p{margin:0}h1{font-size:20px;letter-spacing:.03em}h2{font-size:19px;line-height:1.5}h3{font-size:15px}
+a{color:var(--teal)} button,select,input,textarea,.btn{font:inherit;color:inherit;padding:6px 10px;border-radius:6px;border:1px solid #c8d3d9;background:white;min-width:0}
+button,select,.btn,summary,label{cursor:pointer}button:hover,.btn:hover{border-color:var(--teal);background:#effaf7}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #4bbfb2}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;background:var(--navy);color:white}
+.top .mini{color:#b4d4dd;letter-spacing:.05em}.mini,small{font-size:12px;color:var(--gr)}.mini b{font-weight:600}.flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.actions button,.actions .btn{color:#f4f9fa;background:transparent;border-color:#668494;font-size:13px}
+.actions .primary{background:#b0f0dd;color:#123d38;border-color:#b0f0dd;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:white;border-bottom:1px solid var(--line)}.stat{padding:10px 22px;border-right:1px solid var(--line)}
+.num{font-size:22px;font-weight:680;letter-spacing:.01em;font-variant-numeric:tabular-nums;margin-right:10px}.teal{color:var(--teal)}
+main{display:grid;grid-template-columns:258px minmax(0,1fr);min-height:500px}
+aside{border-right:1px solid var(--line);background:#fff;display:flex;flex-direction:column;height:calc(100dvh - 149px);min-height:490px;position:sticky;top:0}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:14px 12px 8px}.wide{grid-column:1/-1}.spread{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.filters input,.filters select{font-size:13px;width:100%}#list{overflow:auto;scrollbar-width:thin}.item{text-align:left;display:block;width:100%;background:white;border:0;border-top:1px solid #e6ecee;border-radius:0;padding:11px 13px}
+.item.active{background:#e1f2ef;box-shadow:inset 4px 0 var(--teal)}.item b{font-size:13px}
+.clip{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;color:var(--gr)}
+.badge{display:inline-block;vertical-align:middle;font-size:12px;border-radius:5px;padding:2px 7px;white-space:nowrap;background:#eef1f4;color:#445d6b}
+.good{background:#d9f3e8;color:#086954}.bad{background:#fbe0dc;color:#a63227}.wait{background:#fff0d7;color:#885011}
+#content{padding:14px 18px 24px;min-width:0}.question{margin:8px 0 14px}.question h2{overflow-wrap:anywhere}.qzh{color:var(--gr);margin-top:4px}
+.panel{background:white;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.panes{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:14px;align-items:start}
+.pad{padding:13px 15px}.box+.box{border-top:1px solid var(--line)}.box{padding:12px 14px}
+.soft{color:var(--gr);font-size:13px}.result{font-weight:650;font-size:16px;overflow-wrap:anywhere;margin:5px 0}
+#right{overflow-wrap:anywhere}.why{line-height:1.7;white-space:pre-wrap;max-height:175px;overflow:auto}
+.att{border-left:3px solid #c48524;background:#fff6e4;color:#815017;padding:9px 12px;font-size:13px;margin-top:9px;border-radius:3px}
+.tools{padding:9px 11px;font-size:12px}.sw{display:inline-block;height:11px;width:11px;border-radius:2px;border:2px solid var(--c);vertical-align:-1px;margin-right:3px}
+.tools label{display:inline-flex;align-items:center;white-space:nowrap}.tools input{accent-color:var(--teal);margin:0 4px 0 0}
+#viewport{background:#102331;overflow:auto;height:clamp(380px,55vh,760px);position:relative;display:grid;place-items:safe center}
+#stage{position:relative;flex:none;line-height:0}#photo,#marks{width:100%;height:100%;position:absolute;inset:0}#marks{pointer-events:none;overflow:visible}
+#zoom{width:90px;accent-color:var(--teal);padding:0}#review textarea{display:block;width:100%;min-height:68px;resize:vertical;margin:8px 0}
+#review select{width:100%;margin-top:7px}#review button{font-size:13px;flex:1;padding:6px 5px}
+#review .chosen{background:var(--teal);color:white;border-color:var(--teal)}
+summary{color:var(--teal);font-weight:600}details p{margin-top:6px}pre{font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:#f2f6f7;border-radius:6px;padding:10px}
+.cell{display:inline-flex;align-items:center;border:1px solid var(--line);padding:2px 7px;border-radius:5px;margin:3px 5px 0 0;font-size:12px}
+#notice{color:#fce199;font-size:13px}#methods{margin-top:12px}#methods li{margin-bottom:5px}
+@media(max-width:1180px){main{grid-template-columns:225px minmax(0,1fr)}.panes{grid-template-columns:minmax(0,1fr) minmax(290px,1fr)}.stat{padding:10px 12px}.num{font-size:19px}.top{flex-wrap:wrap}.stat .mini{display:block}}
+@media(max-width:950px){.panes{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}aside{height:100vh}}
+@media(max-width:690px){main{display:block}aside{min-height:0;max-height:288px;position:relative}.stats .stat{padding:6px 10px}#content{padding:10px}.num{font-size:18px}h2{font-size:17px}.top{padding:12px}.item{padding:6px 10px}#viewport{height:410px}.nav{flex-wrap:wrap}}
+@media(max-width:690px){.tools{flex-wrap:wrap}.tools label{white-space:normal}.actions{gap:5px}.stats .stat{min-width:0}.stat b{font-size:13px}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.panes{grid-template-columns:minmax(0,1fr)}}
+</style>
+<body>
+<header class="top">
+ <div><h1>空间问答审核</h1><div class="mini">QWEN4-35B-A3B　/　阶段 01　固定空间图</div></div>
+ <div class="actions flex"><span id="notice"></span><label class="btn">导入审核<input id="import" type="file" accept=".json" hidden></label><button id="json">保存审核 JSON</button><button id="csv" class="primary">导出审核表 CSV</button></div>
+</header>
+<section class="stats" id="stats"></section>
+<main>
+<aside>
+ <div class="filters">
+  <input id="search" class="wide" type="search" placeholder="搜索题号、图像编号或问题" aria-label="搜索">
+  <select id="source" aria-label="数据集"><option value="">全部数据</option><option value="center50">Center50</option><option value="pilot27">Pilot27</option><option value="thinkgeo">ThinkGeo</option></select>
+  <select id="verdict" aria-label="判定"><option value="">全部判定</option><option value="manual">待人工</option><option value="draft">草稿比对</option><option value="wrong">自动判错</option><option value="right">自动判对</option><option value="miss">未作答</option><option value="overflow">超出预算</option></select>
+  <select id="kind" class="wide" aria-label="题型"><option value="">全部题型</option></select>
+  <select id="issue" class="wide" aria-label="诊断"><option value="">全部诊断</option><option value="blocked">原始框匹配但被拦截</option><option value="direction">引用方向相反</option><option value="length">输出截断</option><option value="type">答案类型不符</option><option value="review">初核未通过</option></select>
+  <select id="marked" class="wide" aria-label="审核"><option value="">全部审核状态</option><option value="none">尚未审核</option><option>正确</option><option>错误</option><option>存疑</option><option>无法判定</option></select>
+  <div class="spread wide"><span id="hits" class="soft"></span><button class="mini" id="clear">清空筛选</button></div>
+ </div>
+ <div id="list"></div>
+</aside>
+<div id="content">
+ <div id="empty" class="panel pad" hidden>该筛选条件下没有样本，请调整或清空筛选。</div>
+ <div id="sample">
+  <div class="spread nav"><div id="meta" class="flex"></div><div class="flex"><button id="prev">← 上一题</button><span class="mini" id="pos"></span><button id="next">下一题 →</button></div></div>
+  <div class="question"><h2 id="question"></h2><div class="qzh" id="translation"></div></div>
+  <div class="panes">
+   <div>
+    <div class="panel">
+     <div class="tools flex">
+      <label><input type="checkbox" id="pred" checked><i class="sw" style="--c:#068da8"></i>模型</label>
+      <label id="rawLabel" hidden><input type="checkbox" id="raw" checked><i class="sw" style="--c:#d63c71"></i>被拦截候选</label>
+      <label><input type="checkbox" id="ref" checked><i class="sw" style="--c:#d76d0f"></i>标注 / 草稿</label>
+      <label><input type="checkbox" id="land" checked><i class="sw" style="--c:#9560d5"></i>参照物</label>
+      <label><input type="checkbox" id="all"><i class="sw" style="--c:#738b92"></i>全部节点</label>
+      <label><input type="checkbox" id="ids" checked>编号</label>
+     </div>
+     <div id="viewport"><div id="stage"><img alt="待审核原图" id="photo"><svg id="marks" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+     <div class="tools spread"><div class="flex"><button id="fit">适应</button><input aria-label="图像缩放" id="zoom" type="range" min="100" max="600" step="25" value="100"><span id="scale" class="mini"></span></div><a id="orig" target="_blank" rel="noopener">查看原图 ↗</a><a id="card" target="_blank" rel="noopener" hidden>参考题卡 ↗</a></div>
+    </div>
+    <div class="panel pad" id="methods"><details><summary>评分口径与使用说明</summary>
+     <ul class="soft" id="rules"></ul>
+     <p class="soft">用左右方向键切换题目。模型框为青色实线，参考框为橙色虚线，参照物为紫色。编号 P 为模型输出顺序，G 为标注顺序，R 为参照物。图上未显示的对象可能未被检测或没有可用框。</p>
+     <p class="soft">人工审核与离线自动评分独立。记录暂存于当前浏览器，请在关闭前保存审核 JSON，便于后续继续或跨设备导入。导出 CSV 包含全部样本。</p>
+    </details></div>
+   </div>
+   <div class="panel" id="right">
+    <div id="compare" class="box"></div>
+    <div id="review" class="box">
+     <div class="spread"><h3>我的审核</h3><span id="saved" class="mini"></span></div>
+     <div id="marksManual" class="flex" style="margin-top:8px"><button>正确</button><button>错误</button><button>存疑</button><button>无法判定</button></div>
+     <select id="cause" aria-label="问题归因"><option value="">归因（可选）</option><option>上游漏检或错检</option><option>属性或测量缺失</option><option>参照定位</option><option>条件遗漏或集合不全</option><option>空间关系或计算</option><option>证据不足却作答</option><option>协议或题型不支持</option><option>上下文或输出超限</option><option>标注或题意存疑</option><option>其他</option></select>
+     <textarea id="note" placeholder="记录核对依据、正确答案或待确认的问题…" aria-label="审核备注"></textarea>
+     <div class="spread"><span class="mini">再次点选可取消判定</span><button id="saveNext">保存并继续 →</button></div>
+    </div>
+    <div class="box" id="details"></div>
+   </div>
+  </div>
+ </div>
+</div>
+</main>
+<script id="data" type="application/json">__AUDIT_DATA__</script>
+<script>__AUDIT_SCRIPT__</script>
+</body>
+</html>

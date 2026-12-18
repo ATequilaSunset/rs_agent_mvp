@@ -14,33 +14,37 @@ import signal
 import subprocess
 import time
 
-from .categories import canonical_category
+from .semantic_categories import semantic_category
 from .trace import save_json, sha256
 
 
 DEFAULT_PARAMETERS = {"conf": 0.2, "max_det": 300}
-HBB_PLANNER_CONTRACT = "required_open_vocabulary_categories_v1"
+HBB_PLANNER_CONTRACT = "fixed_full_vocabulary_hbb_v1"
+HBB_QUERY_CATEGORY_ADAPTERS = {"car": "vehicle", "truck": "vehicle", "bus": "vehicle"}
 
 
 def hbb_parameters(arguments):
-    """Validate explicit Planner categories; never supply a default vocabulary."""
+    """Validate full-vocabulary controls; accept legacy category intent for audit."""
     if not isinstance(arguments, dict):
         raise TypeError("Tool arguments must be a JSON object")
     unknown = set(arguments) - {"categories", "conf", "max_det"}
     if unknown:
         raise ValueError(f"Unsupported arguments for hbb_detect: {sorted(unknown)}")
-    categories = arguments.get("categories")
-    if not isinstance(categories, list) or not 1 <= len(categories) <= 64:
-        raise ValueError("hbb_detect requires categories: a nonempty list of up to 64 English category names")
-    normalized = []
-    for category in categories:
-        if (not isinstance(category, str) or not 1 <= len(category) <= 80
-                or re.fullmatch(r"[A-Za-z][A-Za-z0-9 _'-]*", category.strip()) is None
-                or any(ord(c) < 32 for c in category)):
-            raise ValueError("HBB categories must be English noun phrases of 1-80 characters; no prompt delimiters or coordinates")
-        normalized.append(" ".join(category.lower().split()))
-    if len(set(normalized)) != len(normalized):
-        raise ValueError("HBB categories must be unique")
+    categories = {}
+    if "categories" in arguments:
+        values = arguments["categories"]
+        if not isinstance(values, list) or not 1 <= len(values) <= 64:
+            raise ValueError("Legacy categories must be a nonempty list of up to 64 English names")
+        normalized = []
+        for category in values:
+            if (not isinstance(category, str) or not 1 <= len(category) <= 80
+                    or re.fullmatch(r"[A-Za-z][A-Za-z0-9 _'-]*", category.strip()) is None
+                    or any(ord(c) < 32 for c in category)):
+                raise ValueError("HBB category names must be English noun phrases without delimiters")
+            normalized.append(" ".join(category.lower().split()))
+        if len(set(normalized)) != len(normalized):
+            raise ValueError("HBB categories must be unique")
+        categories = {"categories": normalized}
     conf = arguments.get("conf", DEFAULT_PARAMETERS["conf"])
     if (isinstance(conf, bool) or not isinstance(conf, (int, float))
             or not math.isfinite(conf) or not 0 <= conf <= 1):
@@ -48,7 +52,7 @@ def hbb_parameters(arguments):
     max_det = arguments.get("max_det", DEFAULT_PARAMETERS["max_det"])
     if type(max_det) is not int or not 1 <= max_det <= 300:
         raise ValueError("max_det must be an integer in [1, 300]")
-    return {"categories": normalized, "conf": float(conf), "max_det": max_det}
+    return {**categories, "conf": float(conf), "max_det": max_det}
 
 
 def hbb_vocabulary(categories):
@@ -57,13 +61,22 @@ def hbb_vocabulary(categories):
     names = {str(i): name for i, name in enumerate(classes)}
     mapping = {}
     for key, name in names.items():
-        canonical = canonical_category(name)
-        mapping[key] = (re.sub(r"[^a-z0-9]+", "_", name).strip("_")
-                        if canonical.startswith("unmapped:") else canonical)
+        mapping[key] = semantic_category(name)
     return {"raw_names": names, "category_mapping": mapping,
             "text_prompt": " . ".join(classes) + " .", "custom_entities": True,
             "request_vocabulary_sha256": hashlib.sha256(json.dumps(classes, ensure_ascii=False,
                                                                      separators=(",", ":")).encode()).hexdigest()}
+
+
+def resolve_hbb_query(arguments, full_vocabulary):
+    """Always use the complete configured vocabulary, in its original order."""
+    requested = hbb_parameters(arguments)
+    classes = list(hbb_vocabulary(full_vocabulary)["raw_names"].values())
+    mapping = {name: HBB_QUERY_CATEGORY_ADAPTERS.get(semantic_category(name), semantic_category(name))
+               for name in requested.get("categories", [])}
+    resolved = {"categories": classes, "conf": requested["conf"], "max_det": requested["max_det"]}
+    return {"requested_parameters": requested, "resolved_parameters": resolved,
+            "query_category_mapping": mapping}
 
 
 def normalize_predictions(raw, classes, width, height, conf, max_det, category_mapping=None):
@@ -96,7 +109,7 @@ def normalize_predictions(raw, classes, width, height, conf, max_det, category_m
         raw_name = classes[label]
         detections.append({"source_id": f"hbb_detect:{index}", "raw_class_id": label,
                            "raw_class_name": raw_name, "category": (category_mapping[str(label)] if category_mapping is not None
-                                                                       else canonical_category(raw_name)),
+                                                                       else semantic_category(raw_name)),
                            "bbox": bbox, "confidence": float(score)})
     return detections
 
@@ -224,26 +237,27 @@ class LaeDinoBackend:
     def capabilities(self):
         if self._capability is None:
             names = {str(i): name for i, name in enumerate(self.classes)}
-            mapping = {key: canonical_category(name) for key, name in names.items()}
+            mapping = {key: semantic_category(name) for key, name in names.items()}
             self._capability = {
                 "backend": "lae_dino", "task": "detect", "geometry": "hbb",
                 "model_path": self.config["checkpoint"], "model_sha256": sha256(self.config["checkpoint"]),
                 "model_config": self.config["model_config"], "config_sha256": sha256(self.config["model_config"]),
                 "bert_dir": self.config["bert_dir"], "python": self.config["python"],
-                "vocabulary_mode": "open_vocabulary", "open_vocabulary": True,
+                "vocabulary_mode": "fixed_full_vocabulary", "open_vocabulary": False,
                 "vocabulary_version": self.vocabulary_version,
                 "vocabulary_file": self.config["vocabulary_file"],
                 "vocabulary_sha256": sha256(self.config["vocabulary_file"]),
                 "custom_entities": True,
                 "raw_names": names, "category_mapping": mapping,
                 "supported_categories": sorted({v for v in mapping.values() if not v.startswith("unmapped:")}),
-                "unmapped_raw_categories": [name for name in self.classes if canonical_category(name).startswith("unmapped:")],
-                "parameters": dict(DEFAULT_PARAMETERS), "allowed_arguments": ["categories", "conf", "max_det"],
-                "required_arguments": ["categories"],
-                "parameter_constraints": {"categories": "required nonempty unique list of English noun phrases; new categories allowed; only these categories are detected; no spatial/ranking conditions",
-                                          "conf": "finite number in [0,1]; retain score > conf", "max_det": "integer in [1,300]"},
+                "unmapped_raw_categories": [name for key, name in names.items() if mapping[key].startswith("unmapped:")],
+                "parameters": dict(DEFAULT_PARAMETERS), "allowed_arguments": ["conf", "max_det"],
+                "required_arguments": [], "fixed_parameters": {"categories": list(self.classes)},
+                "query_category_adapters": dict(HBB_QUERY_CATEGORY_ADAPTERS),
+                "category_semantics": "Every call detects the entire configured vocabulary, including vehicle. No Planner categories argument is needed. Task labels car/truck/bus and their aliases all normalize to vehicle; no subtype confirmation is requested. Raw detector labels remain available. Appearance is acquired only when required by the question. Legacy category intents are audited only and never restrict or expand the vocabulary. Categories outside the full list can be acquired with VLM detection.",
+                "parameter_constraints": {"conf": "finite number in [0,1]; retain score > conf", "max_det": "integer in [1,300]"},
                 "resize_policy": "model-config pipeline; no imgsz argument; return original-image xyxy",
-                "coverage_note": "Open-vocabulary text-conditioned detection. supported_categories lists known canonical aliases, not an allowlist; novel English categories are accepted. Availability does not certify detection accuracy or completeness. SAM3/OBB retain their own category limits.",
+                "coverage_note": "Fixed full-vocabulary text-conditioned HBB. All configured classes are prompted every time, preserving order and all retained detections. The interface does not accept novel classes for model querying. Extra categories are observations, not new task requirements. Detection accuracy/completeness is not guaranteed. SAM3 binds matching actual HBB boxes.",
             }
         return copy.deepcopy(self._capability)
 
@@ -271,14 +285,16 @@ class LaeDinoBackend:
 
     def call(self, image, width, height, parameters, artifact_dir):
         started = time.monotonic()
-        parameters = hbb_parameters(parameters)
+        resolution = resolve_hbb_query(parameters, self.classes)
+        parameters = resolution["resolved_parameters"]
         vocabulary = hbb_vocabulary(parameters["categories"])
         classes = list(vocabulary["raw_names"].values())
         artifact_dir = Path(artifact_dir).resolve()
         artifact_dir.mkdir(parents=True, exist_ok=True)
         capability = self.capabilities()
         request = {"image": str(image), "image_size": {"width": width, "height": height},
-                   **vocabulary, "parameters": parameters}
+                   **vocabulary, "parameters": parameters,
+                   **{k: resolution[k] for k in ("requested_parameters", "query_category_mapping")}}
         save_json(artifact_dir / "worker_request.json", request)
         try:
             self._start(artifact_dir)
@@ -301,6 +317,8 @@ class LaeDinoBackend:
                 "bert_dir", "vocabulary_mode", "vocabulary_version", "vocabulary_sha256", "resize_policy")},
             **vocabulary, "supported_categories": sorted(set(vocabulary["category_mapping"].values())),
             "hbb_planner_contract": HBB_PLANNER_CONTRACT,
+            "query_category_adapters": dict(HBB_QUERY_CATEGORY_ADAPTERS),
+            **{k: resolution[k] for k in ("requested_parameters", "query_category_mapping")},
             "parameters": parameters, "score_filter": "score > conf", "detections": detections,
             "raw_prediction_count": len(raw["scores"]), "raw_predictions_file": str(artifact_dir / "raw_predictions.json"),
             "worker_runtime": copy.deepcopy(self._runtime), "worker_log": str(self._worker.log_path),

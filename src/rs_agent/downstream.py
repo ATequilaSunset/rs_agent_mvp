@@ -6,6 +6,7 @@ conflicting answers; they never repair IDs or claim upstream scene completeness.
 from __future__ import annotations
 
 import copy
+from contextlib import contextmanager, nullcontext
 from dataclasses import asdict, dataclass, fields
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -14,9 +15,13 @@ import json
 import math
 import os
 from pathlib import Path
+import tempfile
 import time
 import types
 from typing import Any, Mapping
+
+from .qwen4_downstream import (DEFAULT_PROFILE, MODEL, MODEL_PATH, Qwen4TextClient,
+                               load_text_tokenizer, standalone_client, text_ids)
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_KB = ROOT / "knowledge_base/rs_graph_qa/v0.2.0_center"
@@ -44,8 +49,9 @@ def check_answer(ids, prepared):
 @dataclass(frozen=True)
 class DownstreamConfig:
     mode: str = "workflow"
-    model: str = "qwen3-32b"
-    base_url: str = "http://127.0.0.1:18000/v1"
+    model: str = MODEL
+    base_url: str = "local"
+    profile: str = str(DEFAULT_PROFILE)
     api_key: str = "EMPTY"
     timeout: float = 1800.0
     thinking: bool = True
@@ -56,7 +62,7 @@ class DownstreamConfig:
     min_p: float = 0.0
     max_tokens: int = 4096
     max_model_len: int = 40960
-    tokenizer_path: str = "/data/lz/models/Qwen3-32B"
+    tokenizer_path: str = MODEL_PATH
     system_prompt_path: str = str(ROOT / "prompts/downstream_system.txt")
     workflow_prompt_path: str = str(ROOT / "prompts/downstream_workflow.txt")
     spatial_system_prompt_path: str = str(ROOT / "prompts/downstream_spatial_system.txt")
@@ -68,6 +74,8 @@ class DownstreamConfig:
             raise ValueError("mode must be baseline, workflow, or knowledge")
         if not all(isinstance(v, str) and v.strip() for v in (self.model, self.base_url, self.api_key)):
             raise ValueError("model, base_url and api_key must be nonempty strings")
+        if self.base_url == "local" and self.model != MODEL:
+            raise ValueError(f"Local inference requires {MODEL}")
         if type(self.thinking) is not bool:
             raise ValueError("thinking must be boolean")
         for name in ("seed", "top_k", "max_tokens", "max_model_len"):
@@ -350,15 +358,19 @@ def _default_client(config):
 
 
 @lru_cache(maxsize=2)
-def _local_tokenizer(path):
+def _local_tokenizer(path, model, profile):
+    if model == MODEL:
+        return load_text_tokenizer(path, profile)
     from transformers import AutoTokenizer
     return AutoTokenizer.from_pretrained(path, local_files_only=True)
 
 
 def _count_input_tokens(request, config):
-    tokenizer = _local_tokenizer(str(config.tokenizer_path))
+    tokenizer = _local_tokenizer(str(config.tokenizer_path), config.model, config.profile)
+    if config.model == MODEL:
+        return len(text_ids(tokenizer, request["messages"], config.thinking))
     return len(tokenizer.apply_chat_template(request["messages"], tokenize=True,
-                                            add_generation_prompt=True,
+                                            add_generation_prompt=True, return_dict=False,
                                             enable_thinking=config.thinking))
 
 
@@ -373,6 +385,20 @@ def _invoke(client, request):
     if callable(client) and not hasattr(client, "chat"):
         return client(copy.deepcopy(request))
     return client.chat.completions.create(**copy.deepcopy(request))
+
+
+@contextmanager
+def _live_client(client, config, folder):
+    """Enter owned resources only after validation and the context check."""
+    if client is not None:
+        yield client
+    elif config.base_url != "local":
+        yield _default_client(config)
+    else:
+        directory = nullcontext(folder) if folder else tempfile.TemporaryDirectory()
+        with directory as root, standalone_client(config.profile, Path(root) / "runtime",
+                                                 config.max_model_len, config.tokenizer_path) as local:
+            yield local
 
 
 def _execute(query, text, config, *, operation, client=None, response=None,
@@ -411,6 +437,9 @@ def _execute(query, text, config, *, operation, client=None, response=None,
                                                "raw_repr": repr(raw_input),
                                                "serialization_error": str(error)})
             input_error = "Input is not strict JSON: " + str(error)
+    if (operation == "live" and not input_error and (client is None or isinstance(client, Qwen4TextClient))
+            and (not isinstance(text, dict) or text.get("schema_version") != "spatial_v2")):
+        input_error = "Live graph QA requires a spatial_v2 graph"
     if input_error:
         prepared = {"status": "invalid_input", "query": query, "TEXT_star": None,
                     "bindings": None, "audit": {}, "feedback": [
@@ -445,7 +474,7 @@ def _execute(query, text, config, *, operation, client=None, response=None,
                 safe_config = asdict(cfg)
                 safe_config["api_key"] = "EMPTY" if cfg.api_key == "EMPTY" else "[REDACTED]"
                 for name in ("system_prompt_path", "workflow_prompt_path", "spatial_system_prompt_path",
-                             "spatial_workflow_prompt_path", "kb_dir", "tokenizer_path"):
+                             "spatial_workflow_prompt_path", "kb_dir", "tokenizer_path", "profile"):
                     safe_config[name] = str(safe_config[name])
                 _save(folder / "config.json", safe_config)
                 _save(folder / "request.json", request)
@@ -469,7 +498,10 @@ def _execute(query, text, config, *, operation, client=None, response=None,
                         event("response", "replayed", real_inference=False)
                     else:
                         preflight_started = time.monotonic()
-                        tokens = _count_input_tokens(request, cfg)
+                        if isinstance(client, Qwen4TextClient):
+                            tokens = len(text_ids(client.tokenizer, request["messages"], cfg.thinking))
+                        else:
+                            tokens = _count_input_tokens(request, cfg)
                         context_audit = {"input_tokens": tokens, "max_tokens": cfg.max_tokens,
                                          "max_model_len": cfg.max_model_len,
                                          "fits_context": tokens + cfg.max_tokens <= cfg.max_model_len,
@@ -481,19 +513,21 @@ def _execute(query, text, config, *, operation, client=None, response=None,
                             _save(folder / "context_audit.json", context_audit)
                         if not context_audit["fits_context"]:
                             raise _ContextOverflow("Full input plus output budget exceeds the configured context")
-                        actual_client = client if client is not None else _default_client(cfg)
-                        retries = getattr(actual_client, "max_retries", 0)
-                        if isinstance(retries, int) and retries != 0:
-                            raise ValueError("Injected SDK client must have max_retries=0")
-                        trace["model_called"] = True
-                        trace["model_call_count"] = 1
-                        generation["model_called"] = True
-                        started = time.monotonic()
-                        generation["started_at_utc"] = datetime.now(timezone.utc).isoformat()
-                        event("api", "calling", sdk_max_retries=0)
-                        raw_response = _response_dict(_invoke(actual_client, request))
-                        event("api", "completed", elapsed_seconds=round(time.monotonic() - started, 6))
-                        generation["elapsed_seconds"] = round(time.monotonic() - started, 6)
+                        with _live_client(client, cfg, folder) as actual_client:
+                            retries = getattr(actual_client, "max_retries", 0)
+                            if isinstance(retries, int) and retries != 0:
+                                raise ValueError("Injected SDK client must have max_retries=0")
+                            trace["model_called"] = True
+                            trace["model_call_count"] = 1
+                            generation["model_called"] = True
+                            started = time.monotonic()
+                            generation["started_at_utc"] = datetime.now(timezone.utc).isoformat()
+                            transport = "local_qwen4" if isinstance(actual_client, Qwen4TextClient) else "api"
+                            generation["transport"] = transport
+                            event(transport, "calling", sdk_max_retries=0)
+                            raw_response = _response_dict(_invoke(actual_client, request))
+                            event(transport, "completed", elapsed_seconds=round(time.monotonic() - started, 6))
+                            generation["elapsed_seconds"] = round(time.monotonic() - started, 6)
                     generation.update(response_received=True, usage=copy.deepcopy(raw_response.get("usage")),
                                       usage_source="replayed_response" if operation == "replay" else "live_response")
                     choices = raw_response.get("choices") or []
@@ -508,8 +542,18 @@ def _execute(query, text, config, *, operation, client=None, response=None,
                         for name, value in (("llm_final_answer.txt", message.get("content")),
                                             ("llm_thinking.txt", message.get("reasoning_content"))):
                             (folder / name).write_text(value if isinstance(value, str) else "", encoding="utf-8")
-                    answer = decode_response(raw_response, prepared)
-                    feedback.extend(answer.pop("feedback", []))
+                    decoded = decode_response(raw_response, prepared)
+                    # The shared decoder also understands saved historical axis pairs.
+                    # Never promote those outputs to new spatial_answers_v2 results.
+                    if operation == "live" and decoded.get("model_answer_format") == "legacy_axis_pair":
+                        answer.update(status="invalid_response", model_answer_format="legacy_axis_pair",
+                                      raw_answer=decoded["raw_answer"], finish_reason=decoded["finish_reason"],
+                                      strict_json_valid=False)
+                        feedback.append(_feedback("spatial_evidence", "obsolete_answer_format",
+                                                  "实时问答只接受 spatial_answers_v2，旧答案仅供回放。"))
+                    else:
+                        answer = decoded
+                        feedback.extend(answer.pop("feedback", []))
                     event("answer", answer["status"])
                 except _ContextOverflow as error:
                     answer.update(status="context_error", target_ids=None,
@@ -522,10 +566,11 @@ def _execute(query, text, config, *, operation, client=None, response=None,
                     event("context", "context_error")
                 except Exception as error:
                     error_status = ("replay_error" if operation == "replay" else
+                                    "generation_error" if generation.get("transport") == "local_qwen4" else
                                     "api_error" if trace["model_called"] else "configuration_error")
                     answer.update(status=error_status,
                                   target_ids=None, raw_target_ids=None, objects=[])
-                    feedback.append(_feedback("replay" if operation == "replay" else "api",
+                    feedback.append(_feedback("replay" if operation == "replay" else generation.get("transport", "preflight"),
                                               "response_unavailable", "未取得可用的完整响应；不会自动重试。",
                                               error=type(error).__name__ + ": " + str(error)))
                     generation["error"] = type(error).__name__ + ": " + str(error)

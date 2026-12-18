@@ -1,28 +1,63 @@
-# Exp9：Spatial_v2 角色化定位与证据核验迭代
+# Exp9 · Qwen4 分步空间推理
+
+[分步流程图](../../docs/diagrams/qwen4_exp9.svg) · [高清图片](../../docs/diagrams/qwen4_exp9.png) · [可编辑源文件](../../docs/diagrams/qwen4_exp9.dot)
 
 ## 范围
 
-Exp9 独立建立于 Exp8，不重新构图、不改变上游工具配置、不修改已归档的历史 HBB 实验。共同数据仍为 `dataset/DIOR_unified_spatial/benchmark_77/` 的原 Center50 + 最新 Pilot27（77题、55张去重图像）。目前正式三源观测与冻结 Graph 尚未生成。**本轮只构造代码、配置、说明及开发期单元测试；不执行真实上游采集、正式实验预检、LLM 推理或评分。**
+原 Exp9 入口使用 [本地 Qwen4 配置](model_config.json)，读取冻结的 `fixed_20261208_001` 三源预测图和公开题型。[分步流程](../../wrj_scripts/spatial_adaptive_pipeline_v9.py) 沿用原有建图、角色解析、地标定位与投影。最终回答时模型选择可见边的编号，程序取回原边并继承已经核验的地标。新运行单列答案正确率、证据校验通过率与严格联合正确率。
+
+整个进程只加载一次 Qwen4-35B-A3B，每次生成使用独立上下文。实际模型的分词器和思考模板同时用于预算检查、子图压缩判断及生成。按控制 token 分离思考与最终答复，只解析正常结束的最终文本。若完整答复包在一层 JSON 代码围栏内，保留 `original_final_content` 并移除外围标记。不启用其他流程中的方向修正。
 
 ```mermaid
 flowchart TD
-    G[同一冻结 Spatial_v2 Graph + Query] --> S{图规模/上下文}
-    S -->|简单图| A[完整图直答]
-    S -->|复杂图| P[查询角色及证据约束解析]
+    G[原始问题、公开题型、冻结 spatial_v2 图] --> S{实验条件、图规模和上下文}
+    S -->|A 全图或 B/C 简单图| A[完整图直答路径]
+    S -->|B/C 复杂图| P[查询角色及证据约束解析]
     P -->|无地标属性任务| E[保留必要类别节点，不需要V]
     P -->|单/多/依赖式地标| R[按角色组织最小E候选]
     P -->|未知语义/全局关系| U[明确暂不支持]
-    R --> L[Step1仅定位地标]
+    R --> L[Step1 · Qwen4 仅定位地标]
     L --> V{校验模型绑定}
     V -->|通过| B[B: 原始关联边并集]
     V -->|通过| C[C: 角色/目标类别/关系筛选及压缩]
     V -->|不通过| X[明确终止，不更正或重试]
-    E --> T[目标任务推理]
+    E --> T[按当前可见关系建立编号索引]
     B --> T
     C --> T
-    A --> Y[统一答案与证据核验]
-    T --> Y
+    A --> T
+    T --> Y[Qwen4 输出答案并选择关系编号]
+    Y --> I[检查答案类型、可见 ID 及数值单位]
+    Y --> H[继承已核验的绑定并按编号取回原边]
+    H --> J[执行 Exp9 协议、绑定与证据校验]
+    I --> Z[全部推理完成后计算答案正确率]
+    J --> W[汇总证据校验通过率]
+    Z --> K[严格联合正确率]
+    W --> K
 ```
+
+## 关系引用与参照物
+
+在最终回答的请求中，`edge_index[主体ID][参照ID][关系名]` 标明该边在本次可见 `V` 中的位置，从 0 开始。这个索引附在图外，不改动图中的节点、边或压缩编码。B 与 C 子图各自编号。索引计入上下文预算。模型仍负责选择答案及支持它的边，节点属性证据沿用原格式。
+
+模型在 `evidence` 中使用例如 `{"kind":"edge","index":7}` 的引用。[解析器](../../wrj_scripts/spatial_answer_v9.py) 只读取当前视图的第 8 条边，保留原方向、数值、单位和对称性，随后交给原生 `spatial_answers_v2` 校验器。相同合法编号只保留第一次引用，后面的证据继续逐项核验。`citation_audit.json` 中的 `raw_edge_indices`、`edge_indices`、`duplicate_edge_indices` 分别记录原始编号、实际使用的编号和跳过的重复编号。越界、非整数或自行改写边仍会导致校验失败。
+
+[地标校验](../../wrj_scripts/spatial_locator_v9.py) 先用已知同类对象核验模型选择，再把所有未映射对象作为潜在竞争者，逐角色复核同一选择。只有两次都能确认该绑定时才放行。若未知对象可能影响唯一性、极值、数量或依赖条件，仍按证据不足停止。原图类别与对象保持不变，可在 `locator_validation.json` 查看 `unmapped_object_ids` 和 `unmapped_role_checks`。
+
+地标路径从 Step 1 绑定按角色顺序写入去重后的 `reference_ids`。方向或距离题中，若主体或参照角色已明确绑定，也会继承对应的 `subject_id` 或 `reference_id`。模型额外声明冲突的 ID 时校验失败。直答路径由模型选择参照物。对可解析的单地标方向选框题，程序还会按模型声明的唯一参照检查目标所需的方向和距离证据。此项不代选参照，也不验证完整候选排名。
+
+每道题可对照 `*_answer/response.json` 中的原始回复、`citation_audit.json` 中的地标来源与边编号、`resolved_answer.json` 中还原后的声明，以及 `result.json` 中的最终核验结果。还原成功只表示引用可读取。
+
+## 解读评分
+
+启用 [separate_answer_evidence](experiment.json) 时，`result.json` 中的 `answer_prediction` 保留正常结束、类型正确的原始答案。目标 ID 必须互异且出现在模型可见的图中。字段 `answer` 和 `status` 继续表示原有的严格核验结果。因此 `invalid_answer_response` 与 `answer_status=valid` 可以同时出现。程序不从思考文本、证据或标注反推答案。
+
+| 指标 | 计算方式 |
+| --- | --- |
+| `answer_accuracy` | 在有可用标注的题上独立比对 `answer_prediction`。定位失败、无有效答案或弃答仍计错。 |
+| `evidence_pass_rate` | 以有合法、非空答案值的回复为分母，统计原 Exp9 整份回复通过协议和证据检查的比例。无可检查答案记为 `not_evaluated`。此项不读取标准答案，不能证明推理完整。 |
+| `joint_accuracy` | 与答案正确率使用同一分母，仅答案匹配且通过原校验才计对。对应旧版严格分数。 |
+
+在新 Exp9 的 `benchmark_evaluation.json` 与 `summary.json` 中，`correct` 和 `accuracy` 对应答案维度。对照旧版 `accuracy` 时请使用新 `joint_accuracy`。逐题结果中 `answer_correct`、`evidence_passed`、`joint_correct` 各自记录布尔值，无法评估的项为 `null`。Center50 按类别和框 IoU 进行一一匹配，Pilot27 沿用草稿标注与版本检查。
 
 ## 相对于 Exp8 的改动
 
@@ -73,9 +108,9 @@ flowchart TD
 
 仍只保留 A 完整图、B 地标关联或属性视图、C 优化视图。简单图 A/B/C 直接请求相同。共同使用 Exp9 答案格式、原规模阈值15/200和定位预算1024/1536/2048。B/C 同一问题、相同实际 locator 消息/预算/模型参数只执行一次定位并共享原始结果；共享失败也不重试。每组实际物理调用与把共享定位计入各自独立流程的组合 Token/时间明确分开，防止虚报 C 加速。可用 `--independent-locators` 另行选择独立定位控制，不新设额外主实验组。
 
-未来正式运行才读取冻结版本并评估。评分复用 Exp8 规则：Center50 原标注类别+IoU 完全匹配，Pilot 按最新版可评分草稿；10道等待人工分割真值的题不得填造分数，原 HBB GT Graph 的历史分数不转作同输入基线。
+完成所选用例的真实推理后才读取标注并分组评分。小样本结果单列。
 
-## 文件及未来入口
+## 原始实现与当前入口
 
 - `spatial_query_roles_v9.py`：查询角色、定位规则与属性/多目标任务计划。
 - `spatial_locator_v9.py`：最小角色候选及绑定校验。
@@ -84,15 +119,15 @@ flowchart TD
 - `spatial_adaptive_pipeline_v9.py`：三路径流程与专用 Prompt。
 - `run_exp9_spatial.py`：共享定位控制、请求来源审计、分组指标。
 
-正式运行入口（本轮**未执行**）：
+在项目根目录运行。下面的命令只取两题，每次新实验使用新的 `--run-id`。
 
 ```bash
-PY=/data/wgq/anaconda3/envs/rs_agent/bin/python
-# 完成 Exp8 固定三源采集、构图后，再做正式 Exp9 预检/推理
-"$PY" wrj_experiments/exp9_spatial_roles/run.py --version-id fixed_v1 --dry-run --run-id preflight_v9_new
-"$PY" wrj_experiments/exp9_spatial_roles/run.py --version-id fixed_v1 --run-id live_v9_new
+/data/wrj/sr_harness/bin/python -B wrj_experiments/exp9_spatial_roles/run.py \
+  --version-id fixed_20261208_001 --run-id live_exp9_two_samples \
+  --sample-id dior-center-15624 --sample-id dior-center-21589 \
+  --condition B_landmark --condition C_optimized
 ```
 
-结果独立保存 `wrj_results/exp9_spatial_roles/`。没有已冻结 Graph 版本时入口明确拒绝运行，不自动采集或启动模型服务。
+不指定题号时默认选取 7 道代表题。不指定实验条件时仍使用原 A、B、C 三组。每个运行目录保存在 `qwen4_experiments/exp9_spatial_roles/<run-id>/` 下。`config.json` 记录代码和参数，`summary.json` 分开统计实际调用与共享请求，`benchmark_evaluation.json` 保存逐题评分。每个条件的 `samples/<题号>/` 保留各阶段请求、响应和验证记录。B/C 只在本次运行的同一题内共享完全相同的定位请求。
 
-本轮开发期检查：35项代码单元测试通过（9项查询语法/规则、10项定位、10项答案核验、6项合成流程及共享调用）。未运行真实图像、模型或 Gold 评分；核对 Exp8 上次预检的代码哈希均未改变。
+模型配置沿用 40,960 的上下文上限，单地标、多地标、依赖地标分别预留 1,024、1,536、2,048 个输出 token，答案预留 4,096。实际输入 token 数由 Qwen4 模板决定，路由阈值仍为 15 个节点和 200 条边。

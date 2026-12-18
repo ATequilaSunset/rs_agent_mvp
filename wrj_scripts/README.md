@@ -2,7 +2,13 @@
 
 当前统一图协议为上游已经使用的 `spatial_v2`，不另建下游图协议，也不将 V 转为列表/三元组格式。直接读取上游 `graph.jsonl` 的 `messages[1].content`，其 `TEXT` 使用现有 `schema_version`、`E`、`V`、`metadata`。节点属性、来源与单位均保持不变。
 
-## 当前统一链路
+## 当前主线 · Exp9
+
+使用 [Exp9 入口](../wrj_experiments/exp9_spatial_roles/README.md) 运行 Qwen4 分步问答。模型和分词器由该实验的 [model_config.json](../wrj_experiments/exp9_spatial_roles/model_config.json) 指定，任务解析、定位、证据投影、回答和校验由原 `spatial_*_v9.py` 执行。
+
+## 独立 Exp7 链路
+
+[地标实验流程图](../docs/diagrams/qwen4_landmark.svg) · [共享模型与下游校验说明](../docs/qwen4_architecture.md)
 
 - `landmark_pipeline.py`：调用上游共用的 `validate_spatial_graph`。共用现有 `prompts/downstream_spatial_system.txt` 和 `rs_agent.spatial_downstream` 的 `spatial_answers_v2` 答案校验。旧图及旧答案格式不进入新运行。
 - `landmark_roles_query.py`：仅解析可明确判别的独立位置地标角色，不从图中选择答案。
@@ -12,14 +18,16 @@
 
 ## 运行
 
-从项目根目录：
+地标实验默认读取 [公共配置](../wrj_experiments/common_config.json)，直接使用本地 Qwen4-35B-A3B 和六卡分片配置。全图、地标定位与投影后回答共用同一实例。预检仅加载 Qwen4 分词器。Exp8 和 Exp9 的冻结对照实验独立配置模型。
+
+在项目根目录运行以下命令。
 
 ```bash
-PY=/data/wgq/anaconda3/envs/rs_agent/bin/python
+PY=/data/wrj/sr_harness/bin/python
 # 结构、路由和真实 tokenizer 预算检查；不会调用下游 LLM
 "$PY" wrj_experiments/exp7_landmark_roles/run.py \
   --input lz_results/exp1/upstream/graph.jsonl --dry-run --run-id spatial_check
-# 实际下游推理（要求已有本地模型服务，不自动管理 GPU）
+# 实际下游推理，按配置加载一次本地 Qwen4，结束后释放
 "$PY" wrj_experiments/exp7_landmark_roles/run.py \
   --input lz_results/exp4/upstream/graph.jsonl --run-id sr30_live
 # 直接全图对照

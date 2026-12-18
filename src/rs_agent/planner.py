@@ -24,7 +24,8 @@ class Planner:
         result = copy.deepcopy(messages)
         budget = 8192 - self.config.get("max_tokens", 512) - 32
         def count():
-            return len(self.tokenizer.apply_chat_template(result, tokenize=True, add_generation_prompt=True, enable_thinking=False))
+            return len(self.tokenizer.apply_chat_template(result, tokenize=True, return_dict=False,
+                                                          add_generation_prompt=True, enable_thinking=False))
         if count() > budget:
             for message in result:
                 prefix = "真实OBSERVATION（完整观测另存文件）：\n"

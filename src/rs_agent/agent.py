@@ -28,6 +28,12 @@ QUESTION_TERMS = {
 }
 
 
+def run_extraction_sample(sample, planner, registry, output_dir, **kwargs):
+    """New object-only upstream entry; graph construction belongs to the caller."""
+    from .upstream import run_upstream
+    return run_upstream(sample, planner, registry, output_dir, **kwargs)
+
+
 def question_categories(question):
     remaining = question
     found = set()

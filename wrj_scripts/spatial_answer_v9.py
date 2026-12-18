@@ -43,29 +43,119 @@ _TOPOLOGY = {"mask_inside", "mask_contains", "mask_disjoint", "mask_intersects",
 _FACT_DISTANCE_TOLERANCE_PX = .05  # native edge citation tolerance, not the benchmark GT tolerance
 
 
-def answer_guidance_v9(kind, task=None):
+def _single_direction_reference(kind, task):
+    return (kind in {"bboxes", "ordered_bboxes"} and len((task or {}).get("roles", [])) == 1
+            and any(c.get("directions") for c in task.get("constraints", [])))
+
+
+def answer_guidance_v9(kind, task=None, *, inherited=()):
     """Keep the native answer envelope and add only model-produced witnesses."""
     base = KIND_GUIDANCE[kind]
     if kind == "count":
         base += (" 非null答案必须另含 witness_ids（逐个列出自己判断满足条件的对象ID，"
                  "不重复，个数等于answer；0必须给[]）。evidence须支持每个ID，"
                  "并引用与已绑定地标的实际约束证据。不要把未知测量当作不满足。")
-    elif kind == "direction":
-        base += (" 非null答案必须另含 subject_id 和 reference_id（主体和参照的原始ID，"
-                 "互不相同）；引用两者center或能支持完整方向的实际方位边，"
-                 "当某轴坐标相等时须引用两对象center。若给定地标，不能换参照角色。")
-    elif kind == "distance_px":
-        base += (" 非null答案必须另含 subject_id 和 reference_id（测量主体、参照的原始ID，"
-                 "互不相同）；必须引用该实际距离关系及其value/unit，"
-                 "不要以另一对对象或另一种距离代替。")
+    elif kind in {"direction", "distance_px"}:
+        needed = [k for k in ("subject_id", "reference_id") if k not in inherited]
+        if needed:
+            base += " 非null答案还必须填写" + "和".join(needed) + "，使用图中实际实体ID。"
+        if kind == "direction":
+            base += " 引用两者center或支持完整方向的方位边。某轴坐标相等时须引用两对象center。"
+        else:
+            base += " 必须选择该主体相对参照的实际距离边编号，区分中心距离与到框距离。"
     if task and task.get("route_kind") == "attribute_only":
         base += " 本题只需实体属性；面积必须引用attributes.area_px2，类别计数须为每个见证ID引用category。不使用不存在的掩膜面积。"
     if task and task.get("target_groups"):
         base += " 按各目标角色指定的类别/约束分别选择，再返回所有角色目标ID的无序并集；不得将一组的约束套给另一组。"
     if task and (task.get("constraints") or task.get("target_groups")):
         base += " 对每个选中对象引用其所需方位边/两端center、距离、长轴夹角、掩膜交集等任务谓词证据；仅类别证据不足以证明空间约束。"
-    base += " 若已绑定地标，声明的reference_ids只能引用这些绑定；数值计算的操作数必须符合题意中的角色及顺序。证据不足输出null，不编造见证。"
+    if inherited:
+        base += " 程序从已核验的地标自动继承 " + "、".join(inherited) + "，你必须省略这些字段。"
+    elif _single_direction_reference(kind, task):
+        base += " 本题由你确定一个参照物，选出目标后必须在 reference_ids 列表中填写这一个参照物的实体ID。"
+    else:
+        base += " 若题目有参照物，请在reference_ids中列出你选择的参照实体ID，使用图中ID，禁止使用角色名。"
+    base += " 数值计算的操作数必须符合题意中的角色及顺序。证据不足输出null，不编造见证。"
     return base
+
+
+INDEXED_EVIDENCE_GUIDANCE = """只输出一个严格 JSON 对象，包含 answer_type、answer、evidence、reason。reason 简述依据。证据不足时 answer=null。
+evidence 是列表。关系证据只输出 {"kind":"edge","index":整数}。从 edge_index[主体ID][参照ID][关系名] 直接查编号，编号从0开始，对应当前可见 V 的顺序。若同名边有多个编号，按实际测量选择。程序按编号取回完整原边，不要重写关系、端点、数值或单位。节点证据仍写 {"kind":"node","object_id":"实际ID","attribute":"属性路径","value":实际值}。
+每个目标只引用证明任务所需的事实。方位和距离排序题应分别选取每个目标相对参照的所需方位边、对应距离边。最近或最远默认用 dist_center_px，除非题目指定其他距离。证据按目标逐一列出，编号不要重复。
+顶层 relation 仅用于长轴 parallel/perpendicular 或掩膜拓扑及横跨判断。普通方位、距离排序、属性筛选的顶层 relation 必须为 null 或省略。不要输出 Markdown。"""
+
+
+def edge_citation_index(view):
+    """Prompt-only lookup. Plain V and the lossless table have the same order."""
+    index = {}
+    for position, edge in enumerate(view["V"]):
+        pair = index.setdefault(edge["source"], {}).setdefault(edge["target"], {})
+        key = edge["relation"]
+        if key not in pair:
+            pair[key] = position
+        else:
+            if not isinstance(pair[key], list):
+                pair[key] = [pair[key]]
+            pair[key].append(position)
+    return index
+
+
+def inherited_landmark_fields(kind, task, bindings):
+    """Use only verified Step1 assignments, never infer an ID from a target."""
+    if not bindings:
+        return {}
+    ordered = [bindings[role["role_id"]] for role in task["roles"]]
+    fields = {"reference_ids": list(dict.fromkeys(ordered))}
+    if kind in {"direction", "distance_px"}:
+        for field, role in zip(("subject_id", "reference_id"), _semantic_pair(task, kind)):
+            if role in bindings:
+                fields[field] = bindings[role]
+    return fields
+
+
+def resolve_citations_v9(response, view, inherited, audit):
+    """Expand model-selected indices into native evidence on a private copy.
+
+    No search for a better edge, inferred inverse, or fallback to the full
+    graph. Keep the original model message and the independent answer intact.
+    """
+    raw = _response_content(response)
+    if not isinstance(raw, dict) or not isinstance(raw.get("evidence"), list):
+        raise ValueError("Expected a spatial answer with an evidence list")
+    audit.update(visible_edges=len(view["V"]), inherited_fields=copy.deepcopy(inherited),
+                 raw_edge_indices=[], edge_indices=[], duplicate_edge_indices=[],
+                 reference_source="verified_step1" if inherited else "model")
+    for key, value in inherited.items():
+        if key in raw and raw[key] != value:
+            raise ValueError(f"Model supplied {key} conflicting with the verified Step1 binding")
+        raw[key] = value
+    evidence = []
+    seen = set()
+    for item in raw["evidence"]:
+        if not isinstance(item, dict):
+            raise ValueError("Expected an evidence object")
+        if item.get("kind") == "node":
+            evidence.append(item)
+            continue
+        if set(item) != {"kind", "index"} or item["kind"] != "edge":
+            raise ValueError("Edge citation must select one visible index without rewriting the edge")
+        position = item["index"]
+        if type(position) is not int or not 0 <= position < len(view["V"]):
+            raise ValueError(f"Invalid visible edge index: {position!r}")
+        # Deduplicate only validated, identical references within this view.
+        # Preserve first-use order and validate every subsequent item as usual.
+        audit["raw_edge_indices"].append(position)
+        if position in seen:
+            audit["duplicate_edge_indices"].append(position)
+            continue
+        seen.add(position)
+        audit["edge_indices"].append(position)
+        evidence.append({"kind": "edge", **copy.deepcopy(view["V"][position])})
+    raw["evidence"] = evidence
+    # The native parser handles all ID, attribute, measurement and role checks.
+    choice = response["choices"][0]
+    message = {**choice["message"], "content": compact(raw)}
+    return {**response, "choices": [{**choice, "message": message}]}, raw
 
 
 def _role(task, role_id):
@@ -412,7 +502,7 @@ def _native_pair_consistency(value, kind, view, task, bindings):
     return False
 
 
-def parse_answer_v9(response, kind, view, task=None, bindings=None):
+def parse_answer_v9(response, kind, view, task=None, bindings=None, *, check_direct_citations=False):
     """Return exact model JSON and audit. Raise ValueError on invalid claims.
 
     `view` is the validated, decoded evidence actually sent to the LLM, never
@@ -506,10 +596,20 @@ def parse_answer_v9(response, kind, view, task=None, bindings=None):
             audit.update(witness_consistency="distance_matches_cited_pair", measured_distance_relation=relation,
                          measurement_tolerance_px=_FACT_DISTANCE_TOLERANCE_PX, bound_pair_checked=s_bound or r_bound)
     elif kind in {"bboxes", "ordered_bboxes"}:
+        # With no locator, check the model's own single-reference declaration.
+        # Never infer a reference from a selected edge or from image geometry.
+        witness_refs = bindings
+        if check_direct_citations and answer and not bindings and _single_direction_reference(kind, task):
+            if len(refs) != 1:
+                raise ValueError("Direct single-landmark selection requires one declared reference ID")
+            role = task["roles"][0]["role_id"]
+            _require_role(task, bindings, nodes, role, refs[0], "reference")
+            witness_refs = {role: refs[0]}
+            audit["model_declared_reference"] = refs[0]
         for oid in answer:
             groups = _category_scope(task, nodes[oid])
             _attribute_evidence(task, nodes, evidence, oid)
-            _target_witness_constraints(nodes, view, bindings, evidence, oid, groups)
+            _target_witness_constraints(nodes, view, witness_refs, evidence, oid, groups)
         rule = (task or {}).get("attribute_rule") or {}
         if rule.get("kind") == "area_extreme" and len(answer) > rule.get("top_k", 1):
             raise ValueError("Area attribute task returned more targets than requested")
