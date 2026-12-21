@@ -38,7 +38,8 @@ class MultimodalPlanner:
         try:
             decision = self.backend.generate(self.system_prompt, json.dumps(prompt_context, ensure_ascii=False),
                 context["extraction_results"]["image"]["path"], output_dir,
-                purpose="decision", max_tokens=self.decision_tokens, output_schema=schema)
+                purpose="decision", max_tokens=self.decision_tokens, output_schema=schema,
+                **({"zoom_view": context["zoom_view"]} if context.get("zoom_view") else {}))
         except (ValueError, KeyError, TypeError) as error:
             path = Path(output_dir) / "response.json"
             raw = json.loads(path.read_text()).get("content") if path.exists() else None
@@ -143,7 +144,8 @@ class MultimodalPlanner:
         elif arguments["mode"] == "detect":
             categories = sorted({category_name(c) for c in arguments["categories"]})
             schema = detection_response_schema(categories)
-            key = (state.image["sha256"], tuple(categories))
+            source = state.zoom_view or state.image
+            key = (source["sha256"], tuple(categories))
             prompt = ("Inspect the image and locate EVERY visible instance of these requested categories: " +
                 json.dumps(categories) + ". Return one JSON object, not a top-level list or markdown. "
                 "The detections array contains every candidate. For each candidate, write bbox_1000 first, "
@@ -165,7 +167,7 @@ class MultimodalPlanner:
             counters["vision_generation_requests"] += 1
             counters["processed_images"] += 1
             try:
-                response = self.backend.generate("You extract object locations as JSON.", prompt, state.image["path"],
+                response = self.backend.generate("You extract object locations as JSON.", prompt, source["path"],
                     output / "generation", purpose="perceive_detection", max_tokens=self.perception_tokens,
                     output_schema=schema)
                 result = self._ingest_detection_response(state, categories, response, output)
@@ -188,6 +190,7 @@ class MultimodalPlanner:
         if not isinstance(response["visual_evidence"], str) or not response["visual_evidence"].strip():
             raise ValueError("Detection perception requires nonempty visual_evidence")
         requested = {category_name(c) for c in categories}
+        source = state.zoom_view or state.image
         detections = []
         for i, det in enumerate(response["detections"]):
             if not isinstance(det, dict) or set(det) != {"category", "bbox_1000"}:
@@ -196,13 +199,21 @@ class MultimodalPlanner:
             if category not in requested:
                 raise ValueError("Unexpected VLM detection category")
             normalized = checked_bbox(det["bbox_1000"], {"width": 1000, "height": 1000})
-            box = [v*state.image["width" if j%2 == 0 else "height"]/1000 for j, v in enumerate(normalized)]
+            box = [v*source["width" if j%2 == 0 else "height"]/1000 for j, v in enumerate(normalized)]
             detections.append({"source_id": f"vlm:{i}", "category": category, "bbox": box, "confidence": None})
-        observation = {"tool": "vlm_perception", "status": "ok", "image_sha256": state.image["sha256"],
-            "image_size": {k: state.image[k] for k in ("width", "height")}, "detections": detections,
-            "visual_evidence": response["visual_evidence"], "coordinate_conversion": "bbox_1000 to original-image pixels",
+        observation = {"tool": "vlm_perception", "status": "ok", "image_sha256": source["sha256"],
+            "image_size": {k: source[k] for k in ("width", "height")}, "detections": detections,
+            "visual_evidence": response["visual_evidence"], "coordinate_conversion": "bbox_1000 to input-image pixels",
             "model_request": str(output / "generation/request.json"),
             **self._generation_audit(output / "generation")}
+        if state.zoom_view:
+            from .zoom import bind_local
+            local = output / "local_observation.json"
+            save_json(local, observation)
+            observation = bind_local(observation, source, state.image, local)
         save_json(output / "observation.json", observation)
         state.ingest_detections(f"vlm_{len(state.observations)+1:03d}", observation, output / "observation.json", categories)
-        return {"detections": len(detections)}
+        summary = {"detections": len(detections)}
+        if state.zoom_enabled:
+            summary["visual_evidence"] = response["visual_evidence"]
+        return summary

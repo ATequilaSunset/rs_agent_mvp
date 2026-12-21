@@ -22,13 +22,16 @@ if SRC not in sys.path:
 from rs_agent.categories import canonical_category
 from rs_agent.spatial_graph import CENTER_DIRECTION, mask_relation_values
 from rs_agent.spatial_downstream import _verify_evidence
+from rs_agent.spatial_operators import DISTANCE_TOLERANCE_PX, operator_guidance, verify_operator_claim, verify_bound_selection
 
 if __package__:
     from .exp8_runtime import compact, _response_content
     from .spatial_adaptive_pipeline import KIND_GUIDANCE, parse_typed_answer
+    from .spatial_locator_v9 import _candidates, _verify_rule
 else:
     from exp8_runtime import compact, _response_content
     from spatial_adaptive_pipeline import KIND_GUIDANCE, parse_typed_answer
+    from spatial_locator_v9 import _candidates, _verify_rule
 
 
 _WITNESSES = {"count": {"witness_ids"},
@@ -40,7 +43,7 @@ _DIR_LABELS = {(True, True): "左上方", (True, False): "左下方",
 _AREA_RELATIONS = {"area_greater_than", "area_less_than"}
 _TOPOLOGY = {"mask_inside", "mask_contains", "mask_disjoint", "mask_intersects",
              "mask_partial_overlap", "bridge_spans_corridor"}
-_FACT_DISTANCE_TOLERANCE_PX = .05  # native edge citation tolerance, not the benchmark GT tolerance
+_FACT_DISTANCE_TOLERANCE_PX = DISTANCE_TOLERANCE_PX  # measured fact tolerance; benchmark scoring has its own threshold
 
 
 def _single_direction_reference(kind, task):
@@ -62,17 +65,19 @@ def answer_guidance_v9(kind, task=None, *, inherited=()):
         if kind == "direction":
             base += " 引用两者center或支持完整方向的方位边。某轴坐标相等时须引用两对象center。"
         else:
-            base += " 必须选择该主体相对参照的实际距离边编号，区分中心距离与到框距离。"
+            base += " 必须选择该主体与参照的实际 dist_center_px 边编号。所有距离统一为 HBB 中心距离。"
     if task and task.get("route_kind") == "attribute_only":
         base += " 本题只需实体属性；面积必须引用attributes.area_px2，类别计数须为每个见证ID引用category。不使用不存在的掩膜面积。"
+    if task and task.get("operator"):
+        base += " " + operator_guidance(task["operator"])
     if task and task.get("target_groups"):
         base += " 按各目标角色指定的类别/约束分别选择，再返回所有角色目标ID的无序并集；不得将一组的约束套给另一组。"
     if task and (task.get("constraints") or task.get("target_groups")):
         base += " 对每个选中对象引用其所需方位边/两端center、距离、长轴夹角、掩膜交集等任务谓词证据；仅类别证据不足以证明空间约束。"
     if inherited:
         base += " 程序从已核验的地标自动继承 " + "、".join(inherited) + "，你必须省略这些字段。"
-    elif _single_direction_reference(kind, task):
-        base += " 本题由你确定一个参照物，选出目标后必须在 reference_ids 列表中填写这一个参照物的实体ID。"
+    elif task and task.get("roles"):
+        base += " 本题由你定位地标。非null答案须在 reference_ids 中按 task_scope.roles 顺序填写每个角色对应的实际实体ID。"
     else:
         base += " 若题目有参照物，请在reference_ids中列出你选择的参照实体ID，使用图中ID，禁止使用角色名。"
     base += " 数值计算的操作数必须符合题意中的角色及顺序。证据不足输出null，不编造见证。"
@@ -81,7 +86,7 @@ def answer_guidance_v9(kind, task=None, *, inherited=()):
 
 INDEXED_EVIDENCE_GUIDANCE = """只输出一个严格 JSON 对象，包含 answer_type、answer、evidence、reason。reason 简述依据。证据不足时 answer=null。
 evidence 是列表。关系证据只输出 {"kind":"edge","index":整数}。从 edge_index[主体ID][参照ID][关系名] 直接查编号，编号从0开始，对应当前可见 V 的顺序。若同名边有多个编号，按实际测量选择。程序按编号取回完整原边，不要重写关系、端点、数值或单位。节点证据仍写 {"kind":"node","object_id":"实际ID","attribute":"属性路径","value":实际值}。
-每个目标只引用证明任务所需的事实。方位和距离排序题应分别选取每个目标相对参照的所需方位边、对应距离边。最近或最远默认用 dist_center_px，除非题目指定其他距离。证据按目标逐一列出，编号不要重复。
+每个目标只引用证明任务所需的事实。方位和距离排序题应分别选取每个目标相对参照的所需方位边、对应距离边。所有距离、最近或最远及邻接计算统一使用 HBB 中心欧氏距离 dist_center_px。证据按目标逐一列出，编号不要重复。
 顶层 relation 仅用于长轴 parallel/perpendicular 或掩膜拓扑及横跨判断。普通方位、距离排序、属性筛选的顶层 relation 必须为 null 或省略。不要输出 Markdown。"""
 
 
@@ -268,9 +273,9 @@ def _require_directions(nodes, view, evidence, subject, reference, directions):
 
 def _measured_distance(view, evidence, subject, reference, relation):
     """Find a cited observed edge for the model's declared pair, not a closest pair."""
-    if relation not in {"dist_center_px", "dist_box_px"}:
-        raise ValueError("Unsupported distance relation")
-    reverse = relation if relation == "dist_center_px" else None
+    if relation != "dist_center_px":
+        raise ValueError("Only HBB center-to-center distance is supported")
+    reverse = relation
     matching = _pair_citations(evidence, subject, reference, relation, reverse_relation=reverse)
     if not matching:
         raise ValueError("Distance answer lacks its declared pair's measured edge citation")
@@ -315,7 +320,7 @@ def _semantic_pair(task, kind):
         pairs = task.get("reference_pairs", [])
         if len(pairs) == 1:
             return _pair_roles(pairs[0])
-    rels = set(_INVERSE) if kind == "direction" else {"dist_center_px", "dist_box_px"}
+    rels = set(_INVERSE) if kind == "direction" else {"dist_center_px"}
     return None, _one_role(task, rels)
 
 
@@ -395,7 +400,7 @@ def _target_witness_constraints(nodes, view, bindings, evidence, oid, groups):
                     raise ValueError("Selected witness equals its own reference")
                 dirs = constraint.get("directions") or []
                 _require_directions(nodes, view, evidence, oid, ref, dirs)
-                for relation in set(constraint.get("relations", [])) & {"dist_center_px", "dist_box_px"}:
+                for relation in set(constraint.get("relations", [])) & {"dist_center_px"}:
                     _measured_distance(view, evidence, oid, ref, relation)
                 predicate = constraint.get("predicate")
                 axis = constraint.get("axis_relation") or constraint.get("axis_predicate") or predicate
@@ -547,6 +552,47 @@ def parse_answer_v9(response, kind, view, task=None, bindings=None, *, check_dir
     if extras and not extras <= set(raw):
         raise ValueError("Non-null typed answer lacks mandatory model witnesses")
 
+    if (task or {}).get("operator"):
+        spec = task["operator"]
+        if kind == "count":
+            selected = raw["witness_ids"]
+            if (not isinstance(selected, list) or any(not isinstance(i, str) or i not in nodes for i in selected)
+                    or len(set(selected)) != len(selected) or len(selected) != answer):
+                raise ValueError("Count/unique witness mismatch")
+        elif kind == "distance_px":
+            selected = [_known_id(raw["subject_id"], nodes, "subject"), _known_id(raw["reference_id"], nodes, "reference")]
+        else:
+            selected = answer
+        calculation = verify_operator_claim(view, spec, selected_ids=selected, value=answer, evidence=evidence,
+                                            reference_ids=refs)
+        audit.update(witness_consistency="operator_recomputed_from_observed_facts",
+                     selection_completeness="complete_observed_candidates", ranking_correctness="checked_by_operator",
+                     operator_calculation=calculation)
+        return raw, audit
+
+    # Direct inference must ground its declared landmarks using the same rules
+    # as Step1. The IDs and ordering come from the actual model response.
+    roles = (task or {}).get("roles", [])
+    if not bindings and roles and all(role.get("locator_rule") for role in roles):
+        declared = refs
+        if not declared and len(roles) == 1 and kind in {"direction", "distance_px"}:
+            declared = [raw["reference_id"]]
+        if len(declared) != len(roles):
+            raise ValueError("Direct answer must declare every landmark in role order")
+        unknown = [n for n in nodes.values() if canonical_category(n["category"]).startswith("unmapped:")]
+        for role, reference in zip(roles, declared):
+            reference = _known_id(reference, nodes, "direct reference")
+            candidates = _candidates(nodes, role)
+            if nodes[reference] not in candidates:
+                raise ValueError("Direct reference category disagrees with role")
+            _verify_rule(nodes[reference], candidates, role, nodes, bindings)
+            if unknown:
+                _verify_rule(nodes[reference], candidates + unknown, role, nodes, bindings)
+            bindings[role["role_id"]] = reference
+        if any(bindings[a] == bindings[b] for a, b in task.get("distinct_pairs", [])):
+            raise ValueError("Direct landmark bindings violate distinct roles")
+        audit["model_declared_reference_bindings"] = copy.deepcopy(bindings)
+
     if kind == "count":
         witnesses = raw["witness_ids"]
         if (not isinstance(witnesses, list) or any(not isinstance(i, str) or i not in nodes for i in witnesses)
@@ -618,4 +664,10 @@ def parse_answer_v9(response, kind, view, task=None, bindings=None, *, check_dir
         audit["bound_pair_checked"] = _native_pair_consistency(value, kind, view, task, bindings)
         audit["witness_consistency"] = "native_fact_and_calculation_checks"
     _attribute_only_consistency(task, nodes, raw, audit)
+    if bindings and kind in {"count", "bboxes", "ordered_bboxes", "direction", "distance_px"}:
+        selected = raw["witness_ids"] if kind == "count" else [raw["subject_id"]] if kind in {"direction", "distance_px"} else answer
+        checked = verify_bound_selection(view, task, bindings, selected)
+        if checked is not None:
+            audit.update(selection_completeness="complete_observed_candidates", ranking_correctness="checked_by_operator",
+                         bound_selection_calculation=checked)
     return raw, audit

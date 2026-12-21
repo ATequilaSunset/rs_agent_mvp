@@ -20,12 +20,24 @@ from .trace import sha256
 
 SCHEMA_VERSION = "spatial_v2"
 SHAPE_VALUES = frozenset({"rectangular", "oval", "circular", "triangular", "irregular", "other"})
-GRAPH_REVISION = "multi_measurement_center_v1"
+PREVIOUS_GRAPH_REVISION = "multi_measurement_center_v1"
+BOUNDARY_GRAPH_REVISION = "multi_measurement_hbb_center_v2"
+CENTER_ONLY_GRAPH_REVISION = "multi_measurement_hbb_center_only_v3"
+GRAPH_REVISION = "multi_measurement_hbb_obb_center_v4"
+CENTER_GRAPH_REVISIONS = {BOUNDARY_GRAPH_REVISION, CENTER_ONLY_GRAPH_REVISION, GRAPH_REVISION}
+CENTER_ONLY_GRAPH_REVISIONS = {CENTER_ONLY_GRAPH_REVISION, GRAPH_REVISION}
+CENTER_CONVENTION = "HBB midpoint when observed; otherwise primary measured bbox midpoint"
+BOX_CENTER_CONVENTION = "HBB midpoint > OBB envelope midpoint > visual HBB midpoint > derived mask bbox midpoint"
+LOCALIZATION_BBOX_PRIORITY = "hbb > obb_envelope > vlm_bbox > derived_mask_extent"
+DISTANCE_CONVENTION = "original-image Euclidean distance between HBB-based object centers only"
+MASK_DISTANCE_CONVENTION = "minimum Euclidean distance between foreground pixel centers"
+CENTER_IN_MASK_CONVENTION = "floor original-image center coordinates; foreground pixel membership"
 DEFAULT_POLICY = {"min_axis_aspect_ratio": 0, "parallel_tolerance_deg": 10.0,
                   "perpendicular_tolerance_deg": 10.0}
 SYSTEM_TEMPLATE = "根据原始问题和完整 spatial_v2 场景图推理；不得编造对象或测量值。"
 AREA_RELATIONS = {"area_greater_than", "area_less_than"}
 TOOL_ORDER = {"vlm_perception": -1, "hbb_detect": 0, "obb_detect": 1, "segment_objects": 2}
+LOCALIZATION_TOOL_ORDER = ("hbb_detect", "obb_detect", "vlm_perception", "segment_objects")
 CENTER_DIRECTION = "subject center compared strictly to reference center"
 LEGACY_DIRECTION = "subject center strictly outside reference bbox boundary"
 MASK_SYMMETRIC_RELATIONS = {"mask_disjoint", "mask_partial_overlap", "mask_intersects"}
@@ -35,6 +47,15 @@ MASK_METRICS = {"intersection_area_px2", "mask_iou", "mask_coverage_fraction"}
 
 def number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def noncenter_distance_relation(relation):
+    return relation.startswith("dist_") and relation != "dist_center_px"
+
+
+def localization_tool(by_tool):
+    """Use observed box geometry for placement; masks supply their own area."""
+    return next(tool for tool in LOCALIZATION_TOOL_ORDER if tool in by_tool)
 
 
 def policy_values(policy=None):
@@ -216,17 +237,37 @@ def bridge_span_value(bridge, corridor, angle):
     return spans
 
 
-def mask_edges(entities, masks):
+def mask_edges(entities, masks, *, extended=True, historical_mask_distance=False):
     """Measure all pairs of actual instance masks, including cross-category pairs."""
     import numpy as np
 
     edges = []
     measured = sorted((n for n in entities if n["id"] in masks), key=lambda n: n["id"])
+    if extended:
+        for index, a in enumerate(measured):
+            aid = a["id"]
+            for subject in entities:
+                if subject["id"] == aid:
+                    continue
+                x, y = map(math.floor, subject["center"])
+                inside = 0 <= y < masks[aid].shape[0] and 0 <= x < masks[aid].shape[1] and bool(masks[aid][y, x])
+                edges.append({"source": subject["id"], "relation": "center_in_mask", "target": aid,
+                              "value": inside})
+            if not historical_mask_distance or index + 1 == len(measured):
+                continue
+            from scipy.ndimage import distance_transform_edt
+            distances = distance_transform_edt(~masks[aid])
+            for b in measured[index + 1:]:
+                x1, y1, x2, y2 = b["bbox"]
+                gap = float(distances[y1:y2, x1:x2][masks[b["id"]][y1:y2, x1:x2]].min())
+                edges.append({"source": aid, "relation": "dist_mask_px", "target": b["id"],
+                              "value": round(gap, 6), "unit": "pixel", "symmetric": True})
     for a, b in itertools.combinations(measured, 2):
         aid, bid = a["id"], b["id"]
         aa, ba = a["attributes"]["area_px2"], b["attributes"]["area_px2"]
-        x1, y1 = max(a["bbox"][0], b["bbox"][0]), max(a["bbox"][1], b["bbox"][1])
-        x2, y2 = min(a["bbox"][2], b["bbox"][2]), min(a["bbox"][3], b["bbox"][3])
+        abox, bbox = a["attributes"].get("mask_bbox", a["bbox"]), b["attributes"].get("mask_bbox", b["bbox"])
+        x1, y1 = max(abox[0], bbox[0]), max(abox[1], bbox[1])
+        x2, y2 = min(abox[2], bbox[2]), min(abox[3], bbox[3])
         intersection = (int(np.count_nonzero(masks[aid][y1:y2, x1:x2] & masks[bid][y1:y2, x1:x2]))
                         if x1 < x2 and y1 < y2 else 0)
         edges.extend([
@@ -260,7 +301,12 @@ def mask_edges(entities, masks):
 
 
 def build_spatial_graph(nodes, *, policy=None, measurement_source=None, measurement_sources=None,
-                        image_size=None, iou_threshold=0.5):
+                        image_size=None, iou_threshold=0.5, graph_revision=GRAPH_REVISION):
+    if graph_revision not in CENTER_GRAPH_REVISIONS | {PREVIOUS_GRAPH_REVISION}:
+        raise ValueError("Unknown graph revision")
+    extended = graph_revision in CENTER_GRAPH_REVISIONS
+    center_only = graph_revision in CENTER_ONLY_GRAPH_REVISIONS
+    box_geometry = graph_revision == GRAPH_REVISION
     policy = policy_values(policy)
     observed_tools = {m["tool"] for n in nodes for m in n.get("measurements", [])}
     if not observed_tools <= set(TOOL_ORDER) or measurement_source not in (None, "fused", *TOOL_ORDER):
@@ -285,27 +331,39 @@ def build_spatial_graph(nodes, *, policy=None, measurement_source=None, measurem
         by_tool = {m["tool"]: m["detection"] for m in measurements}
         if not measurements or len(by_tool) != len(measurements) or not set(by_tool) <= set(measurement_sources):
             raise ValueError("Each spatial node requires at most one measurement per source tool")
-        primary = max(by_tool, key=TOOL_ORDER.__getitem__)
+        association_primary = max(by_tool, key=TOOL_ORDER.__getitem__)
+        primary = localization_tool(by_tool) if box_geometry else association_primary
         detection = by_tool[primary]
-        if node["bbox"] != detection["bbox"] or any(node["category"] != d["category"] for d in by_tool.values()):
-            raise ValueError("Object geometry/category disagrees with its source measurement")
-        box = copy.deepcopy(node["bbox"])
+        if any(node["category"] != d["category"] for d in by_tool.values()):
+            raise ValueError("Object category disagrees with its source measurement")
+        if not box_geometry and node["bbox"] != by_tool[association_primary]["bbox"]:
+            raise ValueError("Object geometry disagrees with its historical association measurement")
+        box = copy.deepcopy(detection["bbox"] if box_geometry else node["bbox"])
         # Only actual OBB corners supply rotation; HBB aspect ratio is not an axis.
         attrs = axis_attributes(by_tool.get("obb_detect", {}), policy["min_axis_aspect_ratio"])
         if "segment_objects" in by_tool:
-            box, area_attrs, mask = mask_geometry(by_tool["segment_objects"], image_size, return_mask=True)
+            mask_box, area_attrs, mask = mask_geometry(by_tool["segment_objects"], image_size, return_mask=True)
             attrs.update(area_attrs)
             masks[node["id"]] = mask
+            if box_geometry:
+                attrs["mask_bbox"] = mask_box
+                if primary == "segment_objects":
+                    box = mask_box
+            else:
+                box = mask_box
+        if box_geometry and node["bbox"] not in (by_tool[association_primary]["bbox"], box):
+            raise ValueError("Object geometry disagrees with its association or localization measurement")
         attrs["confidence"] = detection["confidence"]
+        center_box = by_tool["hbb_detect"]["bbox"] if extended and not box_geometry and "hbb_detect" in by_tool else box
         entities.append({"id": node["id"], "category": node["category"], "bbox": box,
-                         "center": [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2],
+                         "center": [(center_box[0] + center_box[2]) / 2, (center_box[1] + center_box[3]) / 2],
                          "attributes": attrs,
                          "provenance": {"tool": primary, "source_id": detection["source_id"],
                                         "measurements": [{"tool": t, "source_id": d["source_id"],
                                                           "bbox": copy.deepcopy(d["bbox"]), "confidence": d["confidence"]}
                                                          for t, d in sorted(by_tool.items(), key=lambda item: TOOL_ORDER[item[0]])]}})
     edges = []
-    for edge in build_edges(entities, direction_mode="center"):
+    for edge in build_edges(entities, direction_mode="center", use_node_centers=extended, historical_box_distance=not center_only):
         item = {"source": edge[0], "relation": edge[1], "target": edge[2]}
         if len(edge) == 4:
             item.update(value=edge[3], unit="pixel")
@@ -317,24 +375,30 @@ def build_spatial_graph(nodes, *, policy=None, measurement_source=None, measurem
                       "unit": "degree", "symmetric": True})
     edges.extend(area_edges(entities))
     if masks:
-        edges.extend(mask_edges(entities, masks))
+        edges.extend(mask_edges(entities, masks, extended=extended, historical_mask_distance=graph_revision == BOUNDARY_GRAPH_REVISION))
     graph = {"schema_version": SCHEMA_VERSION, "E": entities, "V": edges,
              "metadata": {"measurement_source": source, "measurement_sources": measurement_sources,
-                          "graph_revision": GRAPH_REVISION,
+                          "graph_revision": graph_revision,
                           "association": {"method": "same_category_one_to_one_bbox_iou", "iou_threshold": iou_threshold,
                                           "unmatched": "retained_without_missing_measurements"},
-                          "bbox_priority": "segment_mask_extent > obb_envelope > hbb",
+                          "bbox_priority": LOCALIZATION_BBOX_PRIORITY if box_geometry else "segment_mask_extent > obb_envelope > hbb",
                           "scope": "all_detected_objects",
                           "axis_convention": "image x-right y-down; undirected modulo 180 degrees",
                           "direction_convention": CENTER_DIRECTION,
-                          "distance_convention": "original-image pixels; dist_box_px is center-to-box",
+                          "distance_convention": DISTANCE_CONVENTION if center_only else "original-image pixels; dist_box_px is center-to-box",
                           "policy": policy, "upstream_coverage": "unknown"}}
+    if extended:
+        graph["metadata"]["center_convention"] = BOX_CENTER_CONVENTION if box_geometry else CENTER_CONVENTION
     if "segment_objects" in measurement_sources:
         graph["metadata"].update(image_size=copy.deepcopy(image_size),
                                  area_definition="visible foreground pixels; holes preserved; no occlusion completion",
                                  topology_definition="predicted foreground pixel sets only; intersection includes zero; IoU is intersection/union; coverage is intersection/source area",
                                  area_comparison={"scope": "all_measured_objects", "comparison": "strict",
                                                   "equal_areas": "no_edge"})
+        if extended:
+            graph["metadata"]["center_in_mask_convention"] = CENTER_IN_MASK_CONVENTION
+        if graph_revision == BOUNDARY_GRAPH_REVISION:
+            graph["metadata"]["mask_distance_convention"] = MASK_DISTANCE_CONVENTION
     validate_spatial_graph(graph)
     return graph
 
@@ -345,9 +409,10 @@ def rebuild_historical_spatial_graph(nodes, *, policy=None, measurement_source="
     Only the run validator uses this. New inference always uses the full graph.
     """
     historical_policy = {"min_axis_aspect_ratio": 1.5, **(policy or {})}
-    graph = build_spatial_graph(nodes, policy=historical_policy, measurement_source=measurement_source, image_size=image_size)
+    graph = build_spatial_graph(nodes, policy=historical_policy, measurement_source=measurement_source,
+                                image_size=image_size, graph_revision=PREVIOUS_GRAPH_REVISION)
     old_edges = []
-    for edge in build_edges(graph["E"]):
+    for edge in build_edges(graph["E"], historical_box_distance=True):
         item = {"source": edge[0], "relation": edge[1], "target": edge[2]}
         if len(edge) == 4:
             item.update(value=edge[3], unit="pixel")
@@ -390,6 +455,16 @@ def validate_spatial_graph(graph, width=None, height=None):
     if convention not in {CENTER_DIRECTION, LEGACY_DIRECTION}:
         raise ValueError("Unknown direction convention")
     sources = metadata.get("measurement_sources")
+    extended = metadata.get("graph_revision") in CENTER_GRAPH_REVISIONS
+    center_only = metadata.get("graph_revision") in CENTER_ONLY_GRAPH_REVISIONS
+    box_geometry = metadata.get("graph_revision") == GRAPH_REVISION
+    expected_center = BOX_CENTER_CONVENTION if box_geometry else CENTER_CONVENTION
+    if extended and (sources is None or metadata.get("center_convention") != expected_center):
+        raise ValueError("Missing HBB center measurement convention")
+    if box_geometry and metadata.get("bbox_priority") != LOCALIZATION_BBOX_PRIORITY:
+        raise ValueError("Current localization geometry must prioritize HBB and OBB")
+    if center_only and (metadata.get("distance_convention") != DISTANCE_CONVENTION or "mask_distance_convention" in metadata):
+        raise ValueError("Current graph requires the center-only distance convention")
     if sources is not None:
         if (not isinstance(sources, list) or any(t not in TOOL_ORDER for t in sources)
                 or len(set(sources)) != len(sources)
@@ -412,9 +487,9 @@ def validate_spatial_graph(graph, width=None, height=None):
         if width is not None and (box[2] > width or box[3] > height):
             raise ValueError("bbox lies outside the image")
         center = node.get("center")
-        if (not isinstance(center, list) or len(center) != 2 or not all(number(v) for v in center)
-                or any(not math.isclose(v, e, abs_tol=1e-6) for v, e in zip(center, [(box[0] + box[2])/2, (box[1] + box[3])/2]))):
-            raise ValueError("center disagrees with bbox midpoint")
+        if not isinstance(center, list) or len(center) != 2 or not all(number(v) for v in center):
+            raise ValueError("Invalid node center")
+        center_box = box
         attrs = node.get("attributes")
         if not isinstance(attrs, dict):
             raise ValueError("Entity requires extensible attributes")
@@ -450,7 +525,7 @@ def validate_spatial_graph(graph, width=None, height=None):
                     raise ValueError("Source measurement lies outside image")
                 consumed.add((tool, sid))
                 by_tool[tool] = m
-            primary = max(by_tool, key=TOOL_ORDER.__getitem__)
+            primary = localization_tool(by_tool) if box_geometry else max(by_tool, key=TOOL_ORDER.__getitem__)
             if (provenance.get("tool") != primary or provenance.get("source_id") != by_tool[primary]["source_id"]
                     or attrs.get("confidence") != by_tool[primary]["confidence"]
                     or (primary != "segment_objects" and box != by_tool[primary]["bbox"])):
@@ -459,11 +534,23 @@ def validate_spatial_graph(graph, width=None, height=None):
                 raise ValueError("Area requires an actual Segment measurement")
             if "obb_detect" not in by_tool and "obb_corners" in attrs:
                 raise ValueError("Axis requires an actual OBB measurement")
+            if extended and not box_geometry and "hbb_detect" in by_tool:
+                center_box = by_tool["hbb_detect"]["bbox"]
+        if any(not math.isclose(v, (center_box[i] + center_box[i + 2]) / 2, abs_tol=1e-6)
+               for i, v in enumerate(center)):
+            raise ValueError("center disagrees with measured reference bbox midpoint")
         if "area_px2" in attrs:
             area = attrs["area_px2"]
             if type(area) is not int or area <= 0 or attrs.get("area_unit") != "pixel^2":
                 raise ValueError("Mask area must be a positive integer foreground-pixel count in pixel^2")
-            if area > (box[2] - box[0]) * (box[3] - box[1]):
+            mask_box = attrs.get("mask_bbox") if box_geometry else box
+            if (not isinstance(mask_box, list) or len(mask_box) != 4 or not all(number(v) for v in mask_box)
+                    or not 0 <= mask_box[0] < mask_box[2] or not 0 <= mask_box[1] < mask_box[3]
+                    or (width is not None and (mask_box[2] > width or mask_box[3] > height))):
+                raise ValueError("Mask area requires its measured mask extent")
+            if box_geometry and primary == "segment_objects" and box != mask_box:
+                raise ValueError("Derived localization bbox disagrees with mask extent")
+            if area > (mask_box[2] - mask_box[0]) * (mask_box[3] - mask_box[1]):
                 raise ValueError("Mask area exceeds its bounding-box extent")
             if not isinstance(attrs.get("mask_path"), str) or not attrs["mask_path"].strip():
                 raise ValueError("Mask area requires its artifact path")
@@ -479,7 +566,7 @@ def validate_spatial_graph(graph, width=None, height=None):
             elif value != expected:
                 raise ValueError("Axis attribute disagrees with OBB: " + key)
         by_id[identifier] = node
-    geometry = {(e[0], e[1], e[2]): e for e in build_edges(graph["E"], direction_mode="center" if convention == CENTER_DIRECTION else "box")}
+    geometry = {(e[0], e[1], e[2]): e for e in build_edges(graph["E"], direction_mode="center" if convention == CENTER_DIRECTION else "box", use_node_centers=extended, historical_box_distance=not center_only)}
     intersections = {}
     for edge in graph["V"]:
         if isinstance(edge, dict) and edge.get("relation") == "intersection_area_px2":
@@ -496,8 +583,10 @@ def validate_spatial_graph(graph, width=None, height=None):
             raise ValueError("Relation requires string source/relation/target")
         if source not in by_id or target not in by_id or source == target:
             raise ValueError("Relation endpoints must exist and differ")
+        if center_only and noncenter_distance_relation(relation):
+            raise ValueError("Current graph supports only center-to-center distance measurements")
         key = (source, relation, target)
-        if relation in {"axis_angle_difference", "intersection_area_px2", "mask_iou"} | MASK_SYMMETRIC_RELATIONS:
+        if relation in {"axis_angle_difference", "intersection_area_px2", "mask_iou", "dist_mask_px"} | MASK_SYMMETRIC_RELATIONS:
             key = (*sorted((source, target)), relation)
         if key in seen:
             raise ValueError("Duplicate relation")
@@ -534,6 +623,34 @@ def validate_spatial_graph(graph, width=None, height=None):
                 if (set(edge) != keys or (symmetric and edge.get("symmetric") is not True)
                         or not mask_relation_values(intersection, a, b)[relation]):
                     raise ValueError("Mask topology contradicts intersection and areas")
+        elif relation == "dist_mask_px":
+            intersection = intersections.get(tuple(sorted((source, target))))
+            value = edge.get("value")
+            if (metadata.get("mask_distance_convention") != MASK_DISTANCE_CONVENTION
+                    or any("area_px2" not in by_id[i]["attributes"] for i in (source, target))
+                    or type(intersection) is not int or intersection < 0
+                    or set(edge) != {"source", "relation", "target", "value", "unit", "symmetric"}
+                    or edge.get("unit") != "pixel" or edge.get("symmetric") is not True
+                    or not number(value) or value < 0 or (value == 0) != (intersection > 0)
+                    or (intersection == 0 and value < 1)):
+                raise ValueError("Invalid measured mask gap")
+        elif relation == "center_in_mask":
+            x, y = map(math.floor, by_id[source]["center"])
+            x1, y1, x2, y2 = by_id[target]["attributes"].get("mask_bbox", by_id[target]["bbox"])
+            if ("area_px2" not in by_id[target]["attributes"] or not extended
+                    or metadata.get("center_in_mask_convention") != CENTER_IN_MASK_CONVENTION
+                    or set(edge) != {"source", "relation", "target", "value"}
+                    or type(edge.get("value")) is not bool
+                    or (edge["value"] and not (x1 <= x < x2 and y1 <= y < y2))):
+                raise ValueError("Invalid measured center-in-mask membership")
+        elif relation == "berthed_at":
+            provenance = edge.get("provenance")
+            if (set(edge) != {"source", "relation", "target", "value", "provenance"}
+                    or by_id[source]["category"] != "ship" or by_id[target]["category"] != "harbor"
+                    or type(edge.get("value")) is not bool or not isinstance(provenance, dict)
+                    or provenance.get("tool") != "vlm_perception"
+                    or not isinstance(provenance.get("source_id"), str) or not provenance["source_id"]):
+                raise ValueError("Berth attribution requires an actual visual ship-to-harbor observation")
         elif relation == "bridge_spans_corridor":
             bridge, corridor = by_id[source], by_id[target]
             intersection = intersections.get(tuple(sorted((source, target))))
@@ -558,4 +675,23 @@ def validate_spatial_graph(graph, width=None, height=None):
             if len(expected) == 4 and (edge.get("unit") != "pixel" or not number(edge.get("value"))
                                        or not math.isclose(edge["value"], expected[3], abs_tol=1e-5)):
                 raise ValueError("Distance relation contradicts bbox geometry")
+
+
+def center_distance_view(graph):
+    """Expose only center-distance facts for new inference on validated graphs.
+
+    Historical graphs retain their original metadata, nodes and edge dicts.
+    When historical localization differs from observed box geometry, the caller
+    needs a fresh graph from the original measurements before performing inference.
+    """
+    validate_spatial_graph(graph)
+    for n in graph["E"]:
+        measurements = {m["tool"]: m for m in n.get("provenance", {}).get("measurements", [])}
+        if measurements:
+            source = localization_tool(measurements)
+            box = measurements[source]["bbox"] if source != "segment_objects" else n["attributes"].get("mask_bbox", n["bbox"])
+            if n["bbox"] != box or any(not math.isclose(n["center"][i], (box[i]+box[i+2])/2, abs_tol=1e-6) for i in range(2)):
+                raise ValueError(f"Historical localization differs from HBB/OBB geometry for {n['id']}; rebuild the graph")
+    retained = [e for e in graph["V"] if not noncenter_distance_relation(e["relation"])]
+    return graph if len(retained) == len(graph["V"]) else {**graph, "V": retained}
 

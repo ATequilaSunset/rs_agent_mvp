@@ -5,10 +5,10 @@ import copy
 
 from .extraction import APPEARANCE, PART_COLOR_FIELDS, validate_extractions
 from .semantic_categories import vehicle_category_policy
-from .spatial_graph import TOOL_ORDER, build_spatial_graph, validate_spatial_graph
+from .spatial_graph import GRAPH_REVISION, TOOL_ORDER, build_spatial_graph, validate_spatial_graph
 
 
-def extractions_to_graph(results, *, policy=None, iou_threshold=.5):
+def extractions_to_graph(results, *, policy=None, iou_threshold=.5, graph_revision=GRAPH_REVISION):
     validate_extractions(results, policy=policy)
     if any(status == "conflict" for obj in results["objects"] for status in obj["attribute_status"].values()):
         raise ValueError("Unresolved extraction conflicts cannot enter the graph")
@@ -24,7 +24,7 @@ def extractions_to_graph(results, *, policy=None, iou_threshold=.5):
     sources = sorted({m["tool"] for o in results["objects"] for m in o["measurements"]}, key=TOOL_ORDER.__getitem__)
     size = {k: results["image"][k] for k in ("width", "height")}
     graph = build_spatial_graph(nodes, policy=policy, measurement_sources=sources,
-                                image_size=size, iou_threshold=iou_threshold)
+                                image_size=size, iou_threshold=iou_threshold, graph_revision=graph_revision)
     by_id = {obj["id"]: obj for obj in results["objects"]}
     for entity in graph["E"]:
         obj = by_id[entity["id"]]
@@ -40,7 +40,7 @@ def extractions_to_graph(results, *, policy=None, iou_threshold=.5):
     graph["metadata"]["extraction_observations"] = copy.deepcopy(results["observations"])
     graph["metadata"]["image_sha256"] = results["image"]["sha256"]
     graph["metadata"]["category_normalization"] = vehicle_category_policy()
-    if "vlm_perception" in sources:
+    if "vlm_perception" in sources and graph_revision != GRAPH_REVISION:
         graph["metadata"]["bbox_priority"] = "segment_mask_extent > obb_envelope > hbb > vlm_bbox"
     validate_spatial_graph(graph, size["width"], size["height"])
     return graph

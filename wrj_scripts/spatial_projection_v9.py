@@ -33,6 +33,26 @@ def _category(raw):
 def _fingerprint(graph):return hashlib.sha256(compact(graph).encode()).hexdigest()
 
 
+def project_operator_graph_v9(graph, task):
+    """Retain every operator candidate and the original required pair facts."""
+    from rs_agent.spatial_operators import operator_categories, operator_relations
+
+    spec = task["operator"]
+    categories = operator_categories(spec)
+    relations = operator_relations(spec)
+    # Preserve unknown-category entities, so projection cannot make uncertain
+    # detections disappear or claim complete category grounding.
+    nodes = [n for n in graph["E"] if _category(n["category"]) in categories or _category(n["category"]) is None]
+    ids = {n["id"] for n in nodes}
+    indices = [i for i, e in enumerate(graph["V"]) if e["source"] in ids and e["target"] in ids and e["relation"] in relations]
+    view = copy.deepcopy({**graph, "E": nodes, "V": [graph["V"][i] for i in indices]})
+    validate_spatial_graph(view)
+    return view, {"mode": "spatial_operator", "scope": "all_observed_operator_candidates", "status": "applied",
+                  "source_nodes": len(graph["E"]), "kept_nodes": len(nodes), "source_edges": len(graph["V"]),
+                  "kept_edges": len(indices), "retained_edge_indices": indices, "source_graph_sha256": _fingerprint(graph),
+                  "original_nodes_only": True, "original_edges_only": True, "metadata_preserved": True}
+
+
 def project_attribute_graph_v9(graph,task,*,optimized=False):
     """Only category/real node attributes are needed; no target is selected.
 

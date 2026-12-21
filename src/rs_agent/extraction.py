@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .geometry import _iou
 from .lae_dino import HBB_QUERY_CATEGORY_ADAPTERS, hbb_vocabulary, resolve_hbb_query
-from .spatial_graph import SHAPE_VALUES, TOOL_ORDER, axis_attributes, mask_geometry, number, policy_values
+from .spatial_graph import LOCALIZATION_BBOX_PRIORITY, SHAPE_VALUES, TOOL_ORDER, axis_attributes, localization_tool, mask_geometry, number, policy_values
 from .trace import sha256
 from .task_evidence import OCCUPANCY_VALUES, is_occupancy_host
 from .vehicle_refinement import validate_refinement_body
@@ -62,19 +62,23 @@ def normalize_requirements(value):
     return [{"category": k, "attributes": v} for k, v in sorted(result.items())]
 
 
-def normalized_geometry(measurements, image_size, policy=None):
+def normalized_geometry(measurements, image_size, policy=None, *, localization_first=True):
     """Recompute intrinsic attributes from actual measurements, using shared math."""
     by_tool = {m["tool"]: m for m in measurements}
     if not by_tool or len(by_tool) != len(measurements):
         raise ValueError("One active measurement per source is required")
-    primary = max(by_tool, key=TOOL_ORDER.__getitem__)
+    primary = localization_tool(by_tool) if localization_first else max(by_tool, key=TOOL_ORDER.__getitem__)
     attrs = axis_attributes(by_tool.get("obb_detect", {}).get("detection", {}),
                             policy_values(policy)["min_axis_aspect_ratio"])
     box = by_tool[primary]["bbox"]
     if "segment_objects" in by_tool:
-        box, area = mask_geometry(by_tool["segment_objects"]["detection"],
-                                  {k: image_size[k] for k in ("width", "height")})
+        mask_box, area = mask_geometry(by_tool["segment_objects"]["detection"],
+                                       {k: image_size[k] for k in ("width", "height")})
         attrs.update(area)
+        if localization_first:
+            attrs["mask_bbox"] = mask_box
+        if not localization_first or primary == "segment_objects":
+            box = mask_box
     attrs["confidence"] = by_tool[primary]["confidence"]
     return checked_bbox(box, image_size), attrs, primary
 
@@ -88,8 +92,11 @@ class ExtractionState:
         if not number(iou_threshold) or not 0 < iou_threshold <= 1:
             raise ValueError("Invalid association threshold")
         self.image = copy.deepcopy(image)
+        self.zoom_enabled = False
+        self.zoom_view = None
         self.iou_threshold = iou_threshold
         self.policy = policy_values(policy)
+        self.localization_first = True
         self.task_policy = {}
         self.objects = []
         self.requirements = []
@@ -208,7 +215,8 @@ class ExtractionState:
                            "raw_source_id": det["source_id"], "bbox": det["bbox"],
                            "confidence": det["confidence"], "detection": det}
             obj["measurements"] = [m for m in obj["measurements"] if m["tool"] != tool] + [measurement]
-            box, attrs, primary = normalized_geometry(obj["measurements"], self.image, self.policy)
+            box, attrs, primary = normalized_geometry(obj["measurements"], self.image, self.policy,
+                                                       localization_first=self.localization_first)
             obj["bbox"], obj["center"] = box, [(box[0]+box[2])/2, (box[1]+box[3])/2]
             obj["attributes"].update(attrs)
             for name in ("category", "bbox", "center", "mask", "area_px2", "axis_orientation_deg", "axis_length_px"):
@@ -290,7 +298,10 @@ class ExtractionState:
         return problems
 
     def export(self):
-        return copy.deepcopy({"image": self.image, "objects": self.objects, "observations": self.observations})
+        result = {"image": self.image, "objects": self.objects, "observations": self.observations}
+        if self.localization_first:
+            result["geometry_convention"] = LOCALIZATION_BBOX_PRIORITY
+        return copy.deepcopy(result)
 
     def context(self):
         return {"image": copy.deepcopy(self.image), "objects": [
@@ -303,8 +314,12 @@ class ExtractionState:
 
 def validate_extractions(results, *, policy=None):
     """Validate intrinsic facts against immutable observations, without building V."""
-    if not isinstance(results, dict) or set(results) != {"image", "objects", "observations"}:
+    if not isinstance(results, dict) or set(results) not in ({"image", "objects", "observations"},
+                                                               {"image", "objects", "observations", "geometry_convention"}):
         raise ValueError("Expected object-only extraction results")
+    localization_first = "geometry_convention" in results
+    if localization_first and results["geometry_convention"] != LOCALIZATION_BBOX_PRIORITY:
+        raise ValueError("Invalid extraction localization convention")
     image = results["image"]
     ExtractionState(image, policy=policy)
     if sha256(image["path"]) != image["sha256"]:
@@ -317,6 +332,11 @@ def validate_extractions(results, *, policy=None):
         body = json.loads(Path(ref["path"]).read_text())
         if body.get("image_sha256") != image["sha256"] or body.get("tool") != ref["source"]:
             raise ValueError("Observation identity disagrees")
+        source, local = image, body
+        if "zoom_view" in body:
+            from .zoom import validate_view
+            source = body["zoom_view"]
+            local = validate_view(body, image)
         if "generation_audit" in body:
             audit = body["generation_audit"]
             for file in ("request", "response"):
@@ -341,10 +361,10 @@ def validate_extractions(results, *, policy=None):
                     if crop.size != expected_crop.size or crop.convert("RGB").tobytes() != expected_crop.tobytes():
                         raise ValueError("VLM crop does not come from the original image")
             else:
-                if request["image_sha256"] != image["sha256"] or len(decoded["detections"]) != len(body["detections"]):
+                if request["image_sha256"] != source["sha256"] or len(decoded["detections"]) != len(local["detections"]):
                     raise ValueError("VLM detection input or candidate count differs")
-                for predicted, normalized in zip(decoded["detections"], body["detections"]):
-                    box = [x*image["width" if i%2 == 0 else "height"]/1000 for i, x in enumerate(predicted["bbox_1000"])]
+                for predicted, normalized in zip(decoded["detections"], local["detections"]):
+                    box = [x*source["width" if i%2 == 0 else "height"]/1000 for i, x in enumerate(predicted["bbox_1000"])]
                     if box != normalized["bbox"] or category_name(predicted["category"]) != normalized["category"]:
                         raise ValueError("VLM bbox differs from its raw generation")
         raw[oid] = body
@@ -381,7 +401,7 @@ def validate_extractions(results, *, policy=None):
                     raise ValueError("VLM detections cannot have fabricated confidence")
             elif m["tool"] not in EXTERNAL_TOOLS or not number(m["confidence"]) or not 0 <= m["confidence"] <= 1:
                 raise ValueError("Invalid tool measurement")
-        box, expected, _ = normalized_geometry(obj["measurements"], image, policy)
+        box, expected, _ = normalized_geometry(obj["measurements"], image, policy, localization_first=localization_first)
         if obj["bbox"] != box or obj["center"] != [(box[0]+box[2])/2, (box[1]+box[3])/2]:
             raise ValueError("Object geometry differs from measurements")
         if set(obj["attributes"]) - set(expected) - appearance_attributes(obj["category"]):

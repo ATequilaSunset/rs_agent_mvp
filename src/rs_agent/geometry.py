@@ -132,29 +132,34 @@ def fuse_observations(observations: list[dict], iou_threshold=0.5, *, prefer_lat
     ]
 
 
-def build_edges(nodes: list[dict], *, direction_mode="box") -> list[list]:
+def build_edges(nodes: list[dict], *, direction_mode="box", use_node_centers=False, historical_box_distance=False) -> list[list]:
     """Compute all ordered-pair directional and distance facts; no semantics.
 
     Legacy direction compares the subject center to the reference boundary;
-    center mode compares both centers. Center-to-box distance is directed and may be zero.
+    center mode compares both centers. Only historical graph reconstruction
+    requests the former center-to-box measurements.
     No inside, heading, or implicit inverse-direction facts are manufactured.
     """
     if direction_mode not in {"box", "center"}:
         raise ValueError("Unknown direction geometry")
-    boxes = {}
+    boxes, centers = {}, {}
     for node in nodes:
         node_id = node.get("id")
         if not isinstance(node_id, str) or not node_id or node_id in boxes:
             raise ValueError("nodes require unique nonempty string IDs")
         boxes[node_id] = _bbox(node.get("bbox"))
+        center = node.get("center") if use_node_centers else _center(boxes[node_id])
+        if not isinstance(center, (list, tuple)) or len(center) != 2 or not all(_number(v) for v in center):
+            raise ValueError("nodes require finite center coordinates")
+        centers[node_id] = center
     edges = []
     for subject in sorted(boxes):
-        cx, cy = _center(boxes[subject])
+        cx, cy = centers[subject]
         for reference in sorted(boxes):
             if subject == reference:
                 continue
             box = boxes[reference]
-            rx, ry = _center(box)
+            rx, ry = centers[reference]
             left, top, right, bottom = (rx, ry, rx, ry) if direction_mode == "center" else box
             for relation, applies in (
                 ("left", cx < left), ("right", cx > right),
@@ -163,7 +168,8 @@ def build_edges(nodes: list[dict], *, direction_mode="box") -> list[list]:
                 if applies:
                     edges.append([subject, relation, reference])
             edges.append([subject, "dist_center_px", reference, round(math.hypot(cx - rx, cy - ry), 6)])
-            dx = max(box[0] - cx, 0, cx - box[2])
-            dy = max(box[1] - cy, 0, cy - box[3])
-            edges.append([subject, "dist_box_px", reference, round(math.hypot(dx, dy), 6)])
+            if historical_box_distance:
+                dx = max(box[0] - cx, 0, cx - box[2])
+                dy = max(box[1] - cy, 0, cy - box[3])
+                edges.append([subject, "dist_box_px", reference, round(math.hypot(dx, dy), 6)])
     return edges

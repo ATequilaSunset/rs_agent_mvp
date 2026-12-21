@@ -87,6 +87,7 @@ def run_samples(config, samples, output_dir, *, backend=None):
             planner = MultimodalPlanner(backend, config["upstream"]["prompt_path"],
                 decision_tokens=config["upstream"].get("decision_tokens", 1024),
                 perception_tokens=config["upstream"].get("perception_tokens", 384))
+            planner.zoom_enabled = config["upstream"].get("zoom_in") is True
             for sample in samples:
                 folder = output / "samples" / sample["sample_id"]
                 folder.mkdir(parents=True)
@@ -137,16 +138,23 @@ def validate_upstream_run(output_dir):
             if status.get("downstream_called") is not False:
                 raise ValueError("Upstream validation cannot include a downstream model call")
             c = status["counters"]
-            if not 0 <= c["acquisition_slots_used"] <= 3 or not 1 <= c["main_decision_requests"] <= 4:
+            zoom_limit = 2 if config["upstream"].get("zoom_in") is True else 0
+            if not 0 <= c["acquisition_slots_used"] <= 3 or not 1 <= c["main_decision_requests"] <= 4 + zoom_limit:
                 raise ValueError("Acquisition/decision budget exceeded")
             trace = json.loads((root / "upstream/trace.json").read_text())
             if len(trace["rounds"]) != c["main_decision_requests"] or trace["counters"] != c:
                 raise ValueError("Missing decision trace")
-            slots = 0
+            slots = zooms = 0
             for index, entry in enumerate(trace["rounds"]):
                 if entry["round"] != index+1 or entry["read_only"] != (slots >= 3):
                     raise ValueError("Decision trace has inconsistent round/budget state")
-                if entry.get("slot_consumed"):
+                if entry.get("zoom_slot_consumed"):
+                    zooms += 1
+                    if (zooms > zoom_limit or entry["read_only"] or entry.get("slot_consumed")
+                            or entry["decision"].get("name") != "zoom_in"
+                            or (index and trace["rounds"][index-1].get("zoom_slot_consumed"))):
+                        raise ValueError("Invalid ZoomIn budget or consecutive ZoomIn")
+                elif entry.get("slot_consumed"):
                     if slots >= 3 or entry.get("finish_accepted") or entry.get("failed_finish_accepted"):
                         raise ValueError("Read-only/accepted finish consumed an acquisition slot")
                     slots += 1
@@ -156,7 +164,7 @@ def validate_upstream_run(output_dir):
                     raise ValueError("Decisions continued after accepted finish")
                 if entry.get("failed_finish_accepted") and (not entry["read_only"] or entry.get("error")):
                     raise ValueError("Normal failed finish must be read-only and have no validation error")
-            if slots != c["acquisition_slots_used"]:
+            if slots != c["acquisition_slots_used"] or zooms != c.get("zoom_slots_used", 0):
                 raise ValueError("Acquisition counter differs from its trace")
             file = "extraction_results.json" if status["status"] == "completed" else "extraction_results.partial.json"
             extraction = json.loads((root / "upstream" / file).read_text())
@@ -165,7 +173,9 @@ def validate_upstream_run(output_dir):
             if status["requirements"] != requirements or (requirements and normalize_requirements(requirements) != requirements):
                 raise ValueError("Requirement audit disagrees with final status")
             state = ExtractionState(extraction["image"], policy=config.get("spatial_policy"))
-            state.task_policy = question_evidence_policy(json.loads((root / "upstream/request.json").read_text())["question"])
+            state.localization_first = "geometry_convention" in extraction
+            state.task_policy = question_evidence_policy(json.loads((root / "upstream/request.json").read_text())["question"],
+                                                         partitioned_geometry=state.localization_first)
             state.requirements, state.objects, state.observations = requirements, extraction["objects"], extraction["observations"]
             if status["status"] == "completed":
                 if not trace["rounds"][-1].get("finish_accepted"):
@@ -177,7 +187,8 @@ def validate_upstream_run(output_dir):
                     raise ValueError("Completed status disagrees with final object evidence")
                 actual = json.loads((root / "transition/graph.json").read_text())
                 expected = extractions_to_graph(extraction, policy=config.get("spatial_policy"),
-                                               iou_threshold=config.get("fusion_iou_threshold", .5))
+                                               iou_threshold=config.get("fusion_iou_threshold", .5),
+                                               graph_revision=actual["metadata"]["graph_revision"])
                 if actual != expected:
                     raise ValueError("Graph differs from its extraction results")
             else:

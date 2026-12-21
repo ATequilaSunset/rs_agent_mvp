@@ -17,7 +17,8 @@ SRC = str(Path(__file__).resolve().parents[1] / "src")
 if SRC not in sys.path:
     sys.path.insert(0, SRC)
 
-from rs_agent.spatial_graph import validate_spatial_graph
+from rs_agent.spatial_graph import center_distance_view, validate_spatial_graph
+from rs_agent.spatial_operators import boundary_distance_requested
 from rs_agent.spatial_downstream import _verify_evidence, decode_spatial_response
 
 if __package__:
@@ -37,11 +38,11 @@ else:
 
 CONDITIONS = ("A_full", "B_landmark", "C_optimized")
 ANSWER_KINDS = {"bboxes", "ordered_bboxes", "count", "direction", "boolean",
-                "area_px2", "area_difference_px2", "distance_px"}
+                "area_px2", "area_difference_px2", "distance_px", "category"}
 DIRECTIONS = {"左上方", "右上方", "左下方", "右下方", "上方", "下方", "左侧", "右侧"}
 
 ANSWER_REASONING_SYSTEM = """你是遥感场景图推理助手。只使用当前 query、TEXT 和已经给出的地标绑定，不编造对象或测量值。TEXT 是 Spatial_v2 场景图或明确标记的关系投影视图；E 含对象 ID/类别、bbox、center、attributes 及测量来源，V 中 source 是主体、target 是参照。metadata 定义上游几何语义、单位及阈值，必须遵守。缺失的测量或裁剪掉的关系不等于否定事实。
-先按任务类别从 E 确定候选，再依据候选→参照的原始空间事实筛选；不要把地标邻居直接当成目标，也不要把反向边同向读取。图像 x 向右、y 向下，按 metadata 的中心/方向约定；dist_center_px 与 dist_box_px 不是同一种距离。单轴方位不约束另一轴。方向条件满足后才做距离/面积排序，根据 query 决定是否计数、比较、返回全部或排名。
+先按任务类别从 E 确定候选，再依据候选→参照的原始空间事实筛选；不要把地标邻居直接当成目标，也不要把反向边同向读取。图像 x 向右、y 向下，按 metadata 的中心/方向约定；位置、方位、定位框和距离使用 HBB/OBB 几何，长轴使用 OBB。所有距离数值、排名和邻接统一引用原图 HBB 中心欧氏距离 dist_center_px。掩码面积选出目标后，在同一对象的 bbox、center 或 OBB 测量上执行后续关系。单轴方位不约束另一轴。方向条件满足后才做距离/面积排序，根据 query 决定是否计数、比较、返回全部或排名。
 OBB 的长轴无向、角度按180度取模，使用实际 axis_angle_difference 或有效的轴属性及 metadata.policy 阈值；没有可靠 OBB 不推断方向。分割的 area_px2 是前景像素数，不使用 bbox/OBB 面积代替。intersection_area_px2 是实际掩码交集，mask_inside 要求交集等于 source 面积，mask_contains 要求交集等于 target 面积，mask_coverage_fraction 是交集/source面积且有方向；不能互换。只有相应测量证据可判断包含/重叠/横跨。"""
 
 ANSWER_SYSTEM = ANSWER_REASONING_SYSTEM + """
@@ -56,12 +57,13 @@ KIND_GUIDANCE = {
     "area_px2": "answer_type=number；answer 为非负整数平方像素，unit=pixel^2，calculation={\"operation\":\"intersection\",\"operand_ids\":[两个实际ID]}，引用真实交集边，证据不足可令 answer/calculation 为 null。",
     "area_difference_px2": "answer_type=number；answer 为题目指定顺序的两个面积之差（整数平方像素），unit=pixel^2，calculation={\"operation\":\"subtract\",\"operand_ids\":[被减面积对象ID,减面积对象ID]}，引用两对象真实掩膜面积，证据不足可令 answer/calculation 为 null。",
     "distance_px": "answer_type=distance；answer 为有限非负数，unit=pixel；使用原题要求的距离定义。",
+    "category": "answer_type=objects；answer 为唯一选中实体的ID列表，程序从其观测category读取类别。引用该实体category及题目所需测量。",
 }
 
 EXPECTED_TYPES={"bboxes":"objects","ordered_bboxes":"objects","boolean":"boolean",
                 "area_px2":"number","area_difference_px2":"number","count":"count",
-                "direction":"direction","distance_px":"distance"}
-NATIVE_KINDS={"bboxes","ordered_bboxes","boolean","area_px2","area_difference_px2"}
+                "direction":"direction","distance_px":"distance","category":"objects"}
+NATIVE_KINDS={"bboxes","ordered_bboxes","boolean","area_px2","area_difference_px2","category"}
 
 LOCATOR_SYSTEM = """你是地标实体定位助手，本步骤只负责 landmark_queries 中的参照物定位。每个 role_id 有独立参照描述及类别，必须先在 TEXT.E 核对该角色类别，再按描述选择对象；相同类别的不同角色不要混淆。左上为原点，x 向右、y 向下，中心极值按 center；面积必须来自真实 attributes.area_px2，OBB 长轴必须来自有效轴属性，不能用框面积或猜测替代。若有 depends_on，先定位所依赖角色，再仅执行定位当前参照所需的中心方位或距离比较；不要解答原始任务。
 所有角色均明确定位时立刻输出严格 JSON {"status":"found","landmarks":{"L1":"实际ID"}}，landmarks 必须逐一包含本次输入的全部 role_id，ID 来自 E。任何角色无法定位或缺少必要证据返回 {"status":"ambiguous","landmarks":{}}。没有最终目标类别、最终查询条件或 V，不要推测并回答后续任务。"""
@@ -98,7 +100,7 @@ def prepare_spatial_plan(query_row, graph, condition, *, token_counter=None,
                          max_nodes=15, max_edges=200, max_model_len=40960,
                          answer_max_tokens=4096, landmark_max_tokens=1024,
                          multi_landmark_max_tokens=1536, dependent_landmark_max_tokens=2048):
-    validate_spatial_graph(graph)
+    graph = center_distance_view(graph)
     if condition not in CONDITIONS:
         raise ValueError("Unknown Exp8 condition")
     query, kind = _query_fields(query_row)
@@ -110,6 +112,9 @@ def prepare_spatial_plan(query_row, graph, condition, *, token_counter=None,
             "answer_kind":kind,"route":"direct","status":"ready","nodes":len(graph["E"]),"edges":len(graph["V"]),
             "full_prompt_tokens":count,"first_prompt_tokens":count,"first_max_tokens":answer_max_tokens,
             "complex_graph":complex_graph,"messages":full,"task":None}
+    if boundary_distance_requested(query):
+        result.update(route="unsupported",status="unsupported_query",messages=None,first_prompt_tokens=None,error="所有距离统一采用 HBB 中心距离")
+        return result
     if condition=="A_full" or not complex_graph:
         if not full_fits:
             result.update(status="context_overflow", error="full request exceeds context")
@@ -186,10 +191,13 @@ def answer_value(value, kind, graph):
         raise ValueError("Missing answer or wrong answer type")
     answer=value["answer"]
     if answer is not None:
-        if kind in ("bboxes","ordered_bboxes"):
+        if kind in ("bboxes","ordered_bboxes","category"):
             ids={n["id"] for n in graph["E"]}
             if (not isinstance(answer,list) or any(not isinstance(i,str) or i not in ids for i in answer)
                     or len(answer)!=len(set(answer))):raise ValueError("Invalid target ID list")
+            if kind == "category":
+                if len(answer) != 1:raise ValueError("Category answer requires one observed object ID")
+                return next(n["category"] for n in graph["E"] if n["id"] == answer[0])
         elif kind=="boolean":
             if type(answer) is not bool:raise ValueError("Boolean required")
         elif kind=="direction":
@@ -246,6 +254,7 @@ def parse_typed_answer(response, kind, graph):
 
 
 def run_spatial_pipeline(query_row, graph, condition, complete, *, token_counter=None, **options):
+    graph = center_distance_view(graph)
     plan=prepare_spatial_plan(query_row,graph,condition,token_counter=token_counter,**options)
     result={"sample_id":plan["sample_id"],"image_id":plan["image_id"],"condition":condition,"route":plan["route"],
             "status":None,"answer_kind":plan["answer_kind"],"answer":None,"evidence":[],"landmarks":{},"TEXT_star":None,"projection_audit":None,"steps":[]}

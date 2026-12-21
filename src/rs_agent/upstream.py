@@ -149,7 +149,7 @@ def check_perception(arguments, state, capabilities):
             raise ValueError("Undeclared detection category")
         hbb = capabilities.get("hbb_detect", {})
         for category in cats:
-            if any(o["category"] == category for o in state.objects):
+            if not state.zoom_view and any(o["category"] == category for o in state.objects):
                 raise ValueError("Detection fallback is for missing categories; use attribute mode for existing objects")
             supported = (hbb.get("open_vocabulary") or category in hbb.get("supported_categories", [])
                          or hbb.get("query_category_adapters", {}).get(category) in hbb.get("supported_categories", []))
@@ -172,10 +172,17 @@ def run_upstream(sample, planner, registry, output_dir, *, policy=None, iou_thre
         raise ValueError("Sample size disagrees with image")
     state = ExtractionState({"path": str(image), "sha256": sha256(image), **size}, policy=policy, iou_threshold=iou_threshold)
     state.task_policy = question_evidence_policy(sample["question"])
+    state.zoom_enabled = getattr(planner, "zoom_enabled", False)
+    zoom_limit = 2 if state.zoom_enabled else 0
     if hasattr(planner, "start_sample"):
         planner.start_sample()
     capabilities = registry.capabilities()
     capabilities = copy.deepcopy(capabilities)
+    if state.zoom_enabled:
+        capabilities["zoom_in"] = {"task": "crop original image, auto resize",
+            "allowed_arguments": ["mode","roi","object_id","padding_ratio"],
+            "parameter_constraints": {"region": "roi [left,top,right,bottom] in original image 0..1000",
+                                      "object": "object_id and optional padding_ratio per side in [0,2]"}}
     supplied = {"hbb_detect": ["category", "bbox", "center"],
                 "obb_detect": ["category", "bbox", "center", "axis_orientation_deg", "axis_length_px"],
                 "segment_objects": ["category", "bbox", "center", "mask", "area_px2"]}
@@ -191,11 +198,24 @@ def run_upstream(sample, planner, registry, output_dir, *, policy=None, iou_thre
     save_json(output / "category_policy.json", vehicle_category_policy())
     save_json(output / "tool_capabilities.json", capabilities)
     from .agent import time_limit
-    for index in range(4):
+    if state.zoom_enabled:
+        counters["zoom_slots_used"] = 0
+    for index in range(4 + zoom_limit):
         read_only = used >= 3
         folder = output / f"round_{index+1:02d}"
         folder.mkdir()
         context = build_context(sample, state, capabilities, used, history)
+        if state.zoom_enabled:
+            remaining = zoom_limit - counters["zoom_slots_used"]
+            context["budget"]["zoom_remaining"] = remaining
+            context["zoom_allowed"] = remaining > 0 and not read_only and not (
+                history and history[-1].get("zoom_slot_consumed"))
+            if not context["zoom_allowed"]:
+                context["tools"].pop("zoom_in")
+            if state.zoom_view:
+                context["zoom_view"] = state.zoom_view
+                context["tools"].pop("segment_objects", None)
+                context["self_perception"]["mode_capabilities"]["detect"]["input"] = "current zoom crop"
         save_json(folder / "context.json", context)
         entry = {"round": index+1, "read_only": read_only}
         stage = "decision_generation"
@@ -203,7 +223,7 @@ def run_upstream(sample, planner, registry, output_dir, *, policy=None, iou_thre
             if sha256(image) != state.image["sha256"]:
                 raise RuntimeError("Image changed during execution")
             counters["main_decision_requests"] += 1
-            counters["processed_images"] += 1
+            counters["processed_images"] += 1 + int(bool(state.zoom_view))
             with time_limit(step_timeout_seconds):
                 decision = planner.decide(context, folder / "decision")
             entry["decision"] = copy.deepcopy(decision)
@@ -221,19 +241,38 @@ def run_upstream(sample, planner, registry, output_dir, *, policy=None, iou_thre
                 decisions.append(entry)
                 save_json(folder / "audit.json", entry)
                 break
-            # The slot is consumed even if parameter validation or execution fails.
-            used += 1
-            counters["action_attempts"] += 1
-            entry["slot_consumed"] = True
+            zoom = action == "call_tool" and decision.get("name") == "zoom_in"
+            if zoom:
+                if not context.get("zoom_allowed"):
+                    raise ValueError("ZoomIn unavailable or consecutive")
+                counters["zoom_slots_used"] += 1
+                entry["zoom_slot_consumed"] = True
+            else:
+                used += 1
+                counters["action_attempts"] += 1
+                entry["slot_consumed"] = True
             arguments = decision.get("arguments")
             with time_limit(step_timeout_seconds):
-                if action == "call_tool":
+                if zoom:
+                    from .zoom import zoom_in
+                    stage = "zoom_in"
+                    view = zoom_in(state, arguments, folder)
+                    state.zoom_view = view
+                    entry["view"] = view
+                elif action == "call_tool":
                     stage = "tool_execution"
                     name = decision.get("name")
                     if name not in EXTERNAL_TOOLS or name not in capabilities or not isinstance(arguments, dict):
                         raise ValueError("Unknown tool or invalid arguments")
-                    observation, categories = _call_tool(name, arguments, image, registry, state, folder, counters)
-                    bound = copy.deepcopy(observation)
+                    if state.zoom_view and name == "segment_objects":
+                        raise ValueError("SAM3 requires original image HBB guidance")
+                    source = state.zoom_view or state.image
+                    observation, categories = _call_tool(name, arguments, Path(source["path"]), registry, state, folder, counters)
+                    if state.zoom_view:
+                        from .zoom import bind_local
+                        bound = bind_local(observation, source, state.image, folder / "raw_tool_observation.json")
+                    else:
+                        bound = copy.deepcopy(observation)
                     bound.update(image_sha256=state.image["sha256"], image_size=size)
                     save_json(folder / "observation.json", bound)
                     state.ingest_detections(f"obs_{index+1:02d}", bound, folder / "observation.json", categories)
@@ -251,7 +290,7 @@ def run_upstream(sample, planner, registry, output_dir, *, policy=None, iou_thre
             entry["error_code"] = _error_code(error, stage)
             entry["error_stage"] = stage
             failure = entry["error"]
-            if not read_only and not entry.get("slot_consumed"):
+            if not read_only and not entry.get("slot_consumed") and not entry.get("zoom_slot_consumed"):
                 used += 1
                 entry["slot_consumed"] = True
             if isinstance(error, (MemoryError, RuntimeError)) and not isinstance(error, ValueError):
@@ -311,6 +350,9 @@ def _call_tool(name, arguments, image, registry, state, folder, counters):
         categories = resolved["categories"]
         if not {category_name(c) for c in categories} <= searchable:
             raise ValueError("Undeclared SAM3 category")
+        mask_categories = {r["category"] for r in state.requirements if set(r["attributes"]) & {"mask", "area_px2"}}
+        if not {category_name(c) for c in categories} <= mask_categories:
+            raise ValueError("SAM3 is reserved for categories with actual mask or area evidence requirements")
         # Registry validates and binds the same original HBB guidance again.
         arguments = {"categories": categories}
         save_json(folder / "resolved_arguments.json", resolved)
@@ -340,9 +382,10 @@ def _call_tool(name, arguments, image, registry, state, folder, counters):
     save_json(folder / "raw_tool_observation.json", observation)
     if observation.get("status") != "ok":
         raise ValueError("Tool did not return a successful observation")
-    if observation.get("image_size") != {k: state.image[k] for k in ("width", "height")}:
+    source = state.zoom_view or state.image
+    if observation.get("image_size") != {k: source[k] for k in ("width", "height")}:
         raise ValueError("Tool returned a different image size")
-    if observation.get("image_sha256", state.image["sha256"]) != state.image["sha256"]:
+    if observation.get("image_sha256", source["sha256"]) != source["sha256"] or sha256(image) != source["sha256"]:
         raise ValueError("Tool returned a different image hash")
     if observation.get("image") and Path(observation["image"]).resolve() != image:
         raise ValueError("Tool returned a different image path")

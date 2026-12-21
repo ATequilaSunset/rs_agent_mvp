@@ -19,6 +19,7 @@ if SRC not in sys.path:
 
 from rs_agent.categories import canonical_category
 from rs_agent.query_graph import ALIASES
+from rs_agent.spatial_operators import boundary_distance_requested, operator_for_query
 
 if __package__:
     from . import spatial_query_roles as base
@@ -345,6 +346,12 @@ def _explicit_union(query, answer_kind):
 def parse_spatial_query_v9(query, answer_kind=None):
     """Query-only plan, with no graph access or answer computation."""
     try:
+        if boundary_distance_requested(query):
+            return _unsupported(query, answer_kind, "本项目距离统一采用 HBB 中心距离。", "boundary_distance_not_supported")
+        operator = operator_for_query(query, answer_kind)
+        if operator is not None:
+            return {"status": "ready", "route_kind": "spatial_operator", "answer_kind": operator["answer_kind"],
+                    "operator": operator, "roles": [], "constraints": []}
         attribute = _parse_attribute_only(query, answer_kind)
         if attribute is not None:
             return attribute

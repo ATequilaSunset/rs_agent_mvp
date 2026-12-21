@@ -26,7 +26,7 @@ SOURCES = ("center50", "pilot27")
 TERMINAL = {
     "completed", "completed_null", "context_overflow", "unsupported_query",
     "invalid_landmark_response", "deferred_ambiguous", "deferred_no_landmark",
-    "projection_error", "api_error", "invalid_answer_response", "pipeline_error",
+    "projection_error", "api_error", "invalid_answer_response", "pipeline_error", "needs_evidence",
 }
 
 
@@ -164,7 +164,7 @@ def _base_row(query, result, condition, separate):
     if separate:
         valid = result.get("answer_status") == "valid"
         passed = result["status"] == "completed"
-        if valid and (result["status"] not in {"completed", "invalid_answer_response"}
+        if valid and (result["status"] not in {"completed", "invalid_answer_response", "needs_evidence"}
                       or result.get("answer_prediction") is None
                       or result.get("evidence_status") != ("passed" if passed else "failed")):
             raise ValueError("Inconsistent answer and evidence audit")

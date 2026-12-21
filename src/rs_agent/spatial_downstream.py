@@ -13,12 +13,14 @@ import math
 import re
 
 from .query_graph import QueryGraphError, center_bindings, check_answer
-from .spatial_graph import CENTER_DIRECTION, SCHEMA_VERSION, MASK_RELATIONS, MASK_SYMMETRIC_RELATIONS, mask_relation_values, number, validate_spatial_graph
+from .spatial_graph import CENTER_DIRECTION, SCHEMA_VERSION, MASK_RELATIONS, MASK_SYMMETRIC_RELATIONS, center_distance_view, mask_relation_values, noncenter_distance_relation, number
+from .spatial_operators import DISTANCE_TOLERANCE_PX, OperatorEvidenceError, boundary_distance_requested, operator_for_query, verify_operator_claim
 
 ANSWER_VERSION = "spatial_answers_v2"
 AXIS_RELATIONS = {"parallel", "perpendicular"}
 TOPOLOGY_RELATIONS = MASK_RELATIONS | {"bridge_spans_corridor"}
 MASK_OPERATIONS = {"intersection": "intersection_area_px2", "iou": "mask_iou", "coverage": "mask_coverage_fraction"}
+DISTANCE_OPERATIONS = {"dist_center_px"}
 OPPOSITE = {"left": "right", "right": "left", "above": "below", "below": "above"}
 
 
@@ -37,14 +39,23 @@ def prepare_full_graph(query, graph):
     try:
         if not isinstance(query, str) or not query.strip():
             raise ValueError("Question must be a nonempty string")
-        validate_spatial_graph(graph)
+        view = center_distance_view(graph)
     except (ValueError, TypeError, KeyError, OverflowError) as error:
         result["feedback"].append(_feedback("invalid_spatial_graph", str(error)))
         return result
-    result.update(status="ready", TEXT_star=copy.deepcopy(graph))
-    result["audit"].update(graph_unchanged=True, input_node_count=len(graph["E"]),
+    if boundary_distance_requested(query):
+        result.update(status="unsupported_query")
+        result["feedback"].append(_feedback("center_distance_required", "本项目所有距离题统一采用 HBB 中心距离，请使用中心距离题目。"))
+        return result
+    result.update(status="ready", TEXT_star=copy.deepcopy(view))
+    operator = operator_for_query(query)
+    if operator is not None:
+        result["operator"] = operator
+    result["audit"].update(graph_unchanged=view is graph, input_node_count=len(graph["E"]),
                            input_edge_count=len(graph["V"]), output_node_count=len(graph["E"]),
-                           output_edge_count=len(graph["V"]))
+                           output_edge_count=len(view["V"]), historical_distance_edges_removed=len(graph["V"])-len(view["V"]))
+    if view is not graph:
+        result["audit"]["projection"] = "center_distance_only"
     return result
 
 
@@ -97,15 +108,15 @@ def _parse_answer(parsed, known):
         elif answer["answer_type"] == "boolean" and value is not None and type(value) is not bool:
             raise ValueError("Boolean answer must be true, false or null")
         elif answer["answer_type"] == "number":
-            if answer["unit"] not in {"pixel^2", "fraction", "meter"} or answer["relation"] is not None:
-                raise ValueError("Numerical answers require pixel^2/fraction/meter and relation null")
+            if answer["unit"] not in {"pixel^2", "fraction", "pixel", "meter"} or answer["relation"] is not None:
+                raise ValueError("Numerical answers require pixel^2/fraction/pixel/meter and relation null")
             if value is not None:
                 if answer["unit"] == "pixel^2" and type(value) is not int:
                     raise ValueError("Pixel area answers must be integers or null")
                 if answer["unit"] == "fraction" and (not number(value) or not 0 <= value <= 1):
                     raise ValueError("Mask ratios must be fractions in [0,1]")
-                if answer["unit"] == "meter" and (not number(value) or value < 0):
-                    raise ValueError("Meter distances must be finite nonnegative numbers or null")
+                if answer["unit"] in {"pixel", "meter"} and (not number(value) or value < 0):
+                    raise ValueError("Distances must be finite nonnegative numbers or null")
             calculation = answer["calculation"]
             if calculation is None:
                 if value is not None:
@@ -114,14 +125,14 @@ def _parse_answer(parsed, known):
                 required_calc = {"operation", "operand_ids"}
                 if (not isinstance(calculation, dict) or not required_calc <= set(calculation)
                         or set(calculation) - (required_calc | {"gsd_m_per_pixel"})
-                        or calculation["operation"] not in {"subtract", "dist_center_px", *MASK_OPERATIONS}):
+                        or calculation["operation"] not in {"subtract", *DISTANCE_OPERATIONS, *MASK_OPERATIONS}):
                     raise ValueError("Invalid numerical calculation operation")
-                distance = calculation["operation"] == "dist_center_px"
-                if "gsd_m_per_pixel" in calculation and (not distance or not number(calculation["gsd_m_per_pixel"])
+                distance = calculation["operation"] in DISTANCE_OPERATIONS
+                if "gsd_m_per_pixel" in calculation and (not distance or answer["unit"] != "meter" or not number(calculation["gsd_m_per_pixel"])
                                                          or calculation["gsd_m_per_pixel"] <= 0):
                     raise ValueError("gsd_m_per_pixel must be a positive finite scale for a distance calculation")
-                expected_unit = "meter" if distance else "fraction" if calculation["operation"] in {"iou", "coverage"} else "pixel^2"
-                if answer["unit"] != expected_unit:
+                expected_units = {"pixel", "meter"} if distance else {"fraction"} if calculation["operation"] in {"iou", "coverage"} else {"pixel^2"}
+                if answer["unit"] not in expected_units:
                     raise ValueError("Calculation unit disagrees with operation")
                 operands = _ids(calculation["operand_ids"], known, "operand_ids")
                 if len(operands) != 2:
@@ -194,12 +205,14 @@ def _verify_evidence(items, graph):
             verified.append(copy.deepcopy(item))
         elif kind == "edge":
             required = {"kind", "source", "relation", "target"}
-            if not required <= set(item) or set(item) - (required | {"value", "unit", "symmetric"}):
+            if not required <= set(item) or set(item) - (required | {"value", "unit", "symmetric", "provenance"}):
                 raise ValueError("Edge evidence needs kind/source/relation/target and optional value/unit")
             source, target, relation = item["source"], item["target"], item["relation"]
             _ids([source, target], set(nodes), "evidence endpoints")
             if not isinstance(relation, str) or not relation:
                 raise ValueError("Evidence relation must be a nonempty string")
+            if noncenter_distance_relation(relation):
+                raise EvidenceIssue("answer_conflict", "center_distance_required", "距离证据仅接受 HBB 中心距离。")
             if relation == "axis_angle_difference":
                 _axis_quality([source, target], nodes)
             actual = next((e for e in graph["V"] if e["relation"] == relation and
@@ -219,6 +232,8 @@ def _verify_evidence(items, graph):
                     raise EvidenceIssue("answer_conflict", "invented_relation_value", "模型为图中关系添加了没有记录的值。")
             if "symmetric" in item and item["symmetric"] != actual.get("symmetric", False):
                 raise EvidenceIssue("answer_conflict", "relation_symmetry_conflict", "关系对称性与图中记录不一致。")
+            if "provenance" in item and item["provenance"] != actual.get("provenance"):
+                raise EvidenceIssue("answer_conflict", "relation_provenance_conflict", "关系观察来源与图中记录不一致。")
             covered.update([source, target])
             verified.append(copy.deepcopy(item))
         else:
@@ -323,11 +338,21 @@ def _check_area_calculation(answer, evidence, graph):
 def _check_distance_calculation(answer, evidence, graph, query):
     """Validate the selected pair and explicit query scale, without repairing output."""
     operands = answer["calculation"]["operand_ids"]
-    edge = next((e for e in graph["V"] if e["relation"] == "dist_center_px"
-                 and [e["source"], e["target"]] == operands), None)
-    if edge is None or not any(e["kind"] == "edge" and e["relation"] == "dist_center_px"
-                              and [e["source"], e["target"]] == operands for e in evidence):
-        raise EvidenceIssue("needs_evidence", "center_distance_evidence_missing", "须引用所选两对象的实际 dist_center_px 像素距离边。")
+    relation = answer["calculation"]["operation"]
+    if relation != "dist_center_px":
+        raise EvidenceIssue("answer_conflict", "distance_definition_conflict", "距离定义与原题要求不一致。")
+    def matches(e):
+        return e.get("relation") == relation and ([e["source"], e["target"]] == operands
+            or (relation == "dist_center_px" and [e["target"], e["source"]] == operands))
+    edge = next((e for e in graph["V"] if matches(e)), None)
+    if edge is None or not any(e["kind"] == "edge" and matches(e) for e in evidence):
+        raise EvidenceIssue("needs_evidence", "distance_evidence_missing", "须引用所选两对象的实际距离测量边。")
+    if edge.get("unit") != "pixel":
+        raise EvidenceIssue("needs_evidence", "distance_unit_missing", "距离边必须以原图像素计量。")
+    if answer["unit"] == "pixel":
+        if not math.isclose(answer["answer"], edge["value"], rel_tol=0, abs_tol=DISTANCE_TOLERANCE_PX):
+            raise EvidenceIssue("answer_conflict", "distance_arithmetic_conflict", "像素距离与实际测量不一致。")
+        return {"operation": relation, "operand_ids": copy.deepcopy(operands), "distance_px": edge["value"]}
     # Match an explicit length-per-pixel quantity, never a bare GSD number or
     # a reciprocal pixels-per-meter value. Multiple differing scales are ambiguous.
     numeric = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?"
@@ -349,7 +374,7 @@ def _check_distance_calculation(answer, evidence, graph, query):
     tolerance = .500000001 if whole else .005000001
     if not math.isfinite(expected) or not math.isclose(answer["answer"], expected, rel_tol=0, abs_tol=tolerance):
         raise EvidenceIssue("answer_conflict", "distance_arithmetic_conflict", "米制距离与所引用像素距离乘题目 GSD 不一致；保留模型原答案。")
-    return {"operation": "dist_center_px", "operand_ids": copy.deepcopy(operands),
+    return {"operation": relation, "operand_ids": copy.deepcopy(operands),
             "distance_px": edge["value"], "gsd_m_per_pixel": gsd, "gsd_source": "query",
             "expected_distance_m": expected, "rounding_tolerance_m": tolerance}
 
@@ -505,13 +530,48 @@ def decode_spatial_response(response, prepared):
         if answer["answer_type"] == "objects" and not set(answer["answer"]) <= covered:
             raise EvidenceIssue("needs_evidence", "target_evidence_missing", "返回的目标缺少可核验的实体属性或关系证据。")
         if answer["answer_type"] == "number":
-            if answer["unit"] == "meter":
-                result["distance_conversion_audit"] = _check_distance_calculation(answer, evidence, graph, prepared["query"])
+            if answer["unit"] in {"pixel", "meter"}:
+                result["distance_conversion_audit"] = _check_distance_calculation(answer, evidence, graph, prepared.get("query", ""))
             else:
                 _check_area_calculation(answer, evidence, graph)
             angles = []
         else:
             angles = _check_axis_claim(answer, evidence, graph)
+        operator = prepared.get("operator") or operator_for_query(prepared.get("query"))
+        if operator is not None:
+            expected_type = "number" if operator["answer_kind"] == "distance_px" else "objects"
+            if answer["answer_type"] != expected_type or (expected_type == "number" and answer["unit"] != "pixel"):
+                raise EvidenceIssue("answer_conflict", "operator_answer_type_conflict", "答案类型或单位与通用空间算子不一致。")
+            try:
+                calculation = verify_operator_claim(graph, operator, selected_ids=participants,
+                                                    value=len(participants) if operator["answer_kind"] == "count" else answer["answer"],
+                                                    evidence=evidence, reference_ids=refs)
+            except OperatorEvidenceError as exc:
+                raise EvidenceIssue("needs_evidence", "operator_evidence_missing", str(exc)) from exc
+            except ValueError as exc:
+                raise EvidenceIssue("answer_conflict", "operator_answer_conflict", str(exc)) from exc
+            result["operator_calculation"] = calculation
+        elif (answer["answer_type"] == "objects" and answer["relation"] is None
+              and graph["metadata"].get("direction_convention") == CENTER_DIRECTION and prepared.get("query")):
+            # Reuse the established center-query checker for recognized
+            # single-landmark direction/ranking forms after model inference.
+            try:
+                bindings = center_bindings(prepared["query"], graph["E"])
+            except QueryGraphError as exc:
+                if exc.status == "needs_evidence":
+                    raise EvidenceIssue("needs_evidence", exc.code, str(exc)) from exc
+            else:
+                if refs and refs != bindings["reference_ids"]:
+                    raise EvidenceIssue("answer_conflict", "center_reference_conflict", "模型参照物与题目的中心定位规则不一致。")
+                ids = participants
+                if bindings["all"]:
+                    # This native object list is unordered; only the legacy
+                    # center_v1 checker requires the original entity order.
+                    ids = [n["id"] for n in graph["E"] if n["id"] in participants]
+                checked = check_answer(ids, {**prepared, "bindings": bindings})
+                if checked["status"] != "consistent":
+                    raise EvidenceIssue("answer_conflict", "center_selection_conflict", str(checked["feedback"]))
+                result["center_selection_audit"] = checked["checks"]
         result.update(status="answered", relation=answer["relation"], evidence_consistency="consistent",
                       angle_evidence=copy.deepcopy(angles),
                       checks={"ids_exist": True, "evidence_matches_graph": True, "declared_relation_consistent": True})
@@ -535,6 +595,16 @@ def decode_spatial_response(response, prepared):
                           selection_completeness="not_applicable")
         if len(angles) == 1:
             result["angle_difference_deg"] = angles[0]["value"]
+        if "center_selection_audit" in result:
+            result["selection_completeness"] = "complete_observed_candidates"
+            result["checks"]["center_selection_recomputed"] = True
+        if operator is not None:
+            result["checks"]["operator_recomputed"] = True
+            result["selection_completeness"] = "complete_observed_candidates"
+            if operator["answer_kind"] == "count":
+                result["count"] = len(participants)
+            elif operator["answer_kind"] == "category":
+                result["category"] = nodes[participants[0]]["category"]
     except EvidenceIssue as issue:
         result.update(status=issue.status, evidence_consistency="conflicting" if issue.status == "answer_conflict" else "insufficient")
         result["feedback"].append(_feedback(issue.code, str(issue)))

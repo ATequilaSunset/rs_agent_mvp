@@ -202,6 +202,14 @@ def _build_request_parts(prepared, config):
         system += context + "\n</retrieved_task_rules>"
         audit.update(knowledge_audit)
     payload = {"query": prepared["query"], "TEXT": copy.deepcopy(prepared["TEXT_star"])}
+    if spatial and prepared.get("operator"):
+        from .spatial_operators import operator_guidance
+
+        operator = prepared["operator"]
+        payload["task_scope"] = copy.deepcopy(operator)
+        system += "\n" + operator_guidance(operator)
+        if operator["answer_kind"] in {"count", "category"}:
+            system += "\nanswer_type=objects，answer 为符合要求的实体 ID 列表；计数由列表长度得到，类别由唯一选中实体的 category 得到。"
     request = {
         "model": cfg.model,
         "messages": [{"role": "system", "content": system},

@@ -117,11 +117,31 @@ def qwen4_placement(config, torch, model_class, *, ngram_gpu_count=1):
         "ngram_staging_device": mapping[ngram], "backbone_gpu_count": devices}
 
 
+class _AfterThinking:
+    """Start a fresh JSON matcher only after Qwen4's native closing token."""
+    def __init__(self, constraint, close_id, prompt_length):
+        self.constraint = constraint
+        self.close_id = close_id
+        self.prompt_length = prompt_length
+        self.started = False
+
+    def __call__(self, input_ids, scores):
+        if not self.started:
+            if input_ids.shape[0] != 1:
+                raise ValueError("Planner thinking requires a single request")
+            if input_ids.shape[1] <= self.prompt_length or input_ids[0, -1].item() != self.close_id:
+                return scores
+            self.started = True
+        return self.constraint(input_ids, scores)
+
+
 class Qwen4Backend:
     audit_files_required = True
 
     def __init__(self, config, runtime_dir):
         self.config = config
+        if type(config.get("planner_thinking", False)) is not bool:
+            raise ValueError("planner_thinking must be a boolean")
         limit = config.get("decision_image_longest_edge")
         if limit is not None and (type(limit) is not int or not 32 <= limit <= 8192):
             raise ValueError("decision_image_longest_edge must be an integer in [32,8192] or null")
@@ -198,7 +218,8 @@ class Qwen4Backend:
         save_json(self.runtime_dir / "runtime.json", runtime)
         print("QWEN4_READY", flush=True)
 
-    def generate(self, system, prompt, image_path, output_dir, *, purpose, max_tokens, output_schema=None):
+    def generate(self, system, prompt, image_path, output_dir, *, purpose, max_tokens, output_schema=None,
+                 zoom_view=None):
         from PIL import Image
         from transformers.generation.streamers import BaseStreamer
         output = Path(output_dir)
@@ -210,17 +231,30 @@ class Qwen4Backend:
             preview_path = output / "planner_preview.png"
             image.save(preview_path)
             preprocessing.update(preview_file=str(preview_path), preview_sha256=sha256(preview_path))
-        messages = [{"role": "system", "content": system}, {"role": "user", "content": [
-            {"type": "image", "image": image}, {"type": "text", "text": prompt}]}]
+        content = [{"type": "image", "image": image}]
+        if zoom_view:
+            if purpose != "decision" or sha256(zoom_view["path"]) != zoom_view["sha256"]:
+                raise ValueError("Invalid secondary planner image")
+            with Image.open(zoom_view["path"]) as zoom:
+                content.append({"type": "image", "image": zoom.convert("RGB")})
+        content.append({"type": "text", "text": prompt})
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": content}]
+        thinking = purpose == "decision" and self.config.get("planner_thinking", False)
+        effort = "high" if thinking else "off"
+        if thinking:
+            close_id, = self.processor.tokenizer.tokenize_segment("</think>", allow_special=True)
         inputs = self.processor.apply_chat_template(messages, tokenize=True, add_generation_prompt=True,
-            return_dict=True, return_tensors="pt", enable_thinking=False, reasoning_effort="off")
+            return_dict=True, return_tensors="pt", enable_thinking=thinking, reasoning_effort=effort)
         tokens = inputs["input_ids"].shape[1]
         request_audit = {"system_prompt": system, "user_prompt": prompt,
             "purpose": purpose, "image_path": str(image_path), "image_sha256": sha256(image_path),
             "image_size": list(image.size), "image_preprocessing": preprocessing,
             "input_token_ids": inputs["input_ids"].tolist(),
             "tensor_shapes": {k: list(v.shape) for k, v in inputs.items() if hasattr(v, "shape")},
-            "enable_thinking": False, "do_sample": False, "max_new_tokens": max_tokens}
+            "enable_thinking": thinking, "reasoning_effort": effort,
+            "do_sample": False, "max_new_tokens": max_tokens}
+        if zoom_view:
+            request_audit["zoom_view"] = zoom_view
         if output_schema is not None:
             if purpose not in {"decision", "perceive_detection", "perceive_vehicle_refinement"}:
                 raise ValueError("Upstream schema constraints require a planning, detection or bound refinement purpose")
@@ -260,18 +294,27 @@ class Qwen4Backend:
                         self.model.get_output_embeddings().weight.shape[0], generation.eos_token_id)
                 constraint, constraint_audit = self._schema_decoder.processor(output_schema, purpose=purpose)
                 save_json(output / "structured_output.json", constraint_audit)
-                generation_args["logits_processor"] = [constraint]
+                generation_args["logits_processor"] = [
+                    _AfterThinking(constraint, close_id, tokens) if thinking else constraint]
             with self.torch.inference_mode():
                 generated = self.model.generate(**inputs.to("cuda:0"), generation_config=generation,
                                                 streamer=streamer, **generation_args)
             ids = generated[0, tokens:].cpu().tolist()
             raw = self.processor.tokenizer.decode(ids, skip_special_tokens=False)
-            clean = self.processor.tokenizer.decode(ids, skip_special_tokens=True)
+            answer_ids = ids
+            metadata = {}
+            if thinking:
+                if close_id not in ids:
+                    raise ValueError("Planner did not terminate thinking before the generation limit or EOS")
+                boundary = ids.index(close_id)
+                metadata = {"thinking_tokens": boundary, "thinking_closed": True}
+                answer_ids = ids[boundary + 1:]
+            clean = self.processor.tokenizer.decode(answer_ids, skip_special_tokens=True)
             eos = generation.eos_token_id
             eos = [eos] if isinstance(eos, int) else eos
             complete = bool(ids and ids[-1] in eos)
             save_json(output / "response.json", {"raw_response": raw, "content": clean,
-                "output_token_ids": ids, "complete": complete, "elapsed_seconds": time.monotonic()-started})
+                "output_token_ids": ids, "complete": complete, **metadata, "elapsed_seconds": time.monotonic()-started})
             if not complete:
                 raise ValueError("Model response was truncated or did not stop normally")
             if constraint is not None:

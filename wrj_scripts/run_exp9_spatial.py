@@ -20,7 +20,7 @@ import time
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/"src"))
-from wrj_scripts.exp8_runtime import load_token_counter,message_fingerprint,save,sha256,now
+from wrj_scripts.exp8_runtime import load_token_counter,message_fingerprint,save,sha256,now,read_rows
 from wrj_scripts.run_exp8_unified import load_frozen_dataset
 from wrj_scripts.exp8_benchmark_scoring import score_benchmark_after_all
 from wrj_scripts.spatial_adaptive_pipeline_v9 import CONDITIONS,prepare_spatial_plan_v9,run_spatial_pipeline_v9
@@ -34,6 +34,26 @@ DEFAULT_SAMPLES=tuple("dior-center-"+i for i in ("15624","11896","21589","12223"
 
 
 def read(path):return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def load_reviewed_inputs(path):
+    from rs_agent.spatial_graph import validate_spatial_graph
+
+    queries, graphs, seen = [], {}, set()
+    for row in read_rows(path):
+        query = {k: row[k] for k in ("sample_id", "image_id", "source_dataset", "query", "answer_kind")}
+        if query["sample_id"] in seen:
+            raise ValueError("Duplicate reviewed sample ID")
+        seen.add(query["sample_id"])
+        graph = row["TEXT"]
+        validate_spatial_graph(graph)
+        if query["image_id"] in graphs and graphs[query["image_id"]]["TEXT"] != graph:
+            raise ValueError("Reviewed graph differs across questions on the same image")
+        graphs[query["image_id"]] = {"TEXT": graph}
+        queries.append(query)
+    if not queries:
+        raise ValueError("Reviewed input is empty")
+    return queries, graphs, {"kind": "reviewed_annotation_inputs", "path": str(path.resolve()), "sha256": sha256(path)}
 
 
 def _fingerprint_request(request):return message_fingerprint([request])
@@ -151,7 +171,9 @@ def summarize(rows):
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--version-id",required=True)
+    source_group = p.add_mutually_exclusive_group(required=True)
+    source_group.add_argument("--version-id")
+    source_group.add_argument("--reviewed-input",type=Path,help="Public spatial_v2 JSONL from build_reviewed_bench_graphs.py; evidence-only live run")
     p.add_argument("--run-id",required=True)
     p.add_argument("--dry-run",action="store_true")
     p.add_argument("--condition",choices=CONDITIONS,action="append")
@@ -161,15 +183,15 @@ def main(argv=None):
     scope.add_argument("--full",action="store_true",help="Explicitly select the full benchmark")
     p.add_argument("--independent-locators",action="store_true",help="Issue separate B/C locator requests")
     args=p.parse_args(argv)
-    if any(not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*",v) for v in (args.version_id,args.run_id)) or (args.limit is not None and args.limit<1):p.error("Invalid ID/limit")
-    try:queries,graphs,source=load_frozen_dataset(args.version_id)
+    if any(not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*",v) for v in (args.version_id,args.run_id) if v is not None) or (args.limit is not None and args.limit<1):p.error("Invalid ID/limit")
+    try:queries,graphs,source=load_reviewed_inputs(args.reviewed_input) if args.reviewed_input else load_frozen_dataset(args.version_id)
     except (ValueError,FileNotFoundError,KeyError) as exc:print(str(exc),file=sys.stderr);return 2
     conditions=list(dict.fromkeys(args.condition or CONDITIONS));experiment=read(EXP/"experiment.json");common=read(EXP/"model_config.json")
     local=common.get("base_url")=="local"
     if args.limit is not None:
         queries=queries[:args.limit]
-    elif not args.full and (args.sample_id or local):
-        selected=args.sample_id or DEFAULT_SAMPLES
+    elif not args.full and (args.sample_id or local or args.reviewed_input):
+        selected=args.sample_id or ([q["sample_id"] for q in queries[:7]] if args.reviewed_input else DEFAULT_SAMPLES)
         index_by_id={q["sample_id"]:q for q in queries}
         if len(set(selected))!=len(selected) or set(selected)-set(index_by_id):
             p.error("Expected distinct sample IDs present in the frozen dataset")
@@ -177,6 +199,7 @@ def main(argv=None):
     options={**experiment["inference_options"],"max_model_len":common["max_model_len"],"answer_max_tokens":common["answer_max_tokens"]}
     out=(QWEN4_RESULTS if local else RESULTS)/args.run_id;out.mkdir(parents=True,exist_ok=False)
     code=[Path(__file__),*[ROOT/"wrj_scripts"/name for name in ("exp8_runtime.py","run_exp8_unified.py","exp8_benchmark_scoring.py","spatial_adaptive_pipeline.py","spatial_query_roles.py","spatial_subgraph_projection.py","spatial_query_roles_v9.py","spatial_locator_v9.py","spatial_projection_v9.py","spatial_answer_v9.py","spatial_adaptive_pipeline_v9.py")],ROOT/"src/rs_agent/spatial_graph.py",ROOT/"src/rs_agent/spatial_downstream.py",EXP/"experiment.json",EXP/"model_config.json"]
+    code.extend(ROOT/"src/rs_agent"/name for name in ("spatial_operators.py", "geometry.py", "categories.py"))
     if local:
         if common["model"]!=MODEL:
             p.error(f"Local Exp9 requires {MODEL}")
@@ -226,8 +249,12 @@ def main(argv=None):
                 combined.extend(rows)
             summary["session_physical_usage"]=usage([a for r in combined for a in r["actual_completion_attempts"]])
             summary["model_inference_performed"]=summary["session_physical_usage"]["requests"]>0
-            evaluation=_score_selected(queries,graphs,all_results,experiment);save(out/"benchmark_evaluation.json",evaluation)
-            summary["gold_read"]=True;summary["benchmark_scores"]={k:{kk:vv for kk,vv in v.items() if kk!="rows"} for k,v in evaluation["groups"].items()};summary["status"]="live_completed"
+            if args.reviewed_input:
+                summary["evidence_only"] = True
+            else:
+                evaluation=_score_selected(queries,graphs,all_results,experiment);save(out/"benchmark_evaluation.json",evaluation)
+                summary["gold_read"]=True;summary["benchmark_scores"]={k:{kk:vv for kk,vv in v.items() if kk!="rows"} for k,v in evaluation["groups"].items()}
+            summary["status"]="live_completed"
         save(out/"summary.json",summary);print(json.dumps(summary,ensure_ascii=False,indent=2));return 0
     except (Exception,KeyboardInterrupt) as exc:
         summary.update(status="error",error=f"{type(exc).__name__}: {exc}");save(out/"summary.json",summary);print(summary["error"],file=sys.stderr);return 1

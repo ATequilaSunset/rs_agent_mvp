@@ -84,7 +84,21 @@ def planner_decision_schema(context):
         branches.append(branch("finish", {}, sufficient=True,
                                requirement_schema={"const": context["requirements"]}))
     if policy["acquisition_allowed"]:
+        if context.get("zoom_allowed"):
+            def zoom_branch(properties):
+                return branch("call_tool", {"name": {"const": "zoom_in"}, "arguments": {
+                    "type": "object", "properties": properties, "additionalProperties": False,
+                    "required": [k for k in properties if k != "padding_ratio"]}})
+            coord = {"type": "integer", "minimum": 0, "maximum": 1000}
+            branches.append(zoom_branch({"mode": {"const": "region"}, "roi": {
+                "type": "array", "prefixItems": [coord]*4, "items": False}}))
+            ids = [obj["id"] for obj in context["extraction_results"]["objects"]]
+            if ids:
+                branches.append(zoom_branch({"mode": {"const": "object"},
+                    "object_id": {"type": "string", "enum": ids}, "padding_ratio": {"type": "number"}}))
         for name, capability in context["tools"].items():
+            if name == "segment_objects" and context.get("zoom_view"):
+                continue
             if name not in EXTERNAL_TOOLS:
                 continue
             argument_types = {

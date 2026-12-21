@@ -32,14 +32,14 @@ INVERSE_RELATIONS = {
     "mask_inside": "mask_contains", "mask_contains": "mask_inside",
 }
 SYMMETRIC_RELATIONS = frozenset({
-    "dist_center_px", "axis_angle_difference", "intersection_area_px2", "mask_iou",
+    "dist_center_px", "dist_mask_px", "axis_angle_difference", "intersection_area_px2", "mask_iou",
     "mask_disjoint", "mask_intersects", "mask_partial_overlap",
 })
-ASYMMETRIC_RELATIONS = frozenset({"dist_box_px", "mask_coverage_fraction", "bridge_spans_corridor"})
+ASYMMETRIC_RELATIONS = frozenset({"dist_box_px", "mask_coverage_fraction", "bridge_spans_corridor", "center_in_mask", "berthed_at"})
 KNOWN_RELATIONS = frozenset(INVERSE_RELATIONS) | SYMMETRIC_RELATIONS | ASYMMETRIC_RELATIONS
 MASK_RELATIONS = frozenset({
     "mask_inside", "mask_contains", "mask_disjoint", "mask_intersects", "mask_partial_overlap",
-    "mask_iou", "mask_coverage_fraction", "intersection_area_px2", "bridge_spans_corridor",
+    "mask_iou", "mask_coverage_fraction", "intersection_area_px2", "bridge_spans_corridor", "dist_mask_px",
 })
 SIGN_FAMILIES = (
     frozenset({"left", "right"}), frozenset({"above", "below"}),
@@ -242,7 +242,7 @@ def project_spatial_graph(graph, bindings, plan, *, optimized: bool):
                                          "relations": sorted(relations)})
                 # Record only explicitly expected numerical/measurement facts,
                 # never label absent logical topology/direction edges as false.
-                metrics = relations & {"dist_center_px", "dist_box_px", "axis_angle_difference", "intersection_area_px2",
+                metrics = relations & {"dist_center_px", "dist_box_px", "dist_mask_px", "center_in_mask", "axis_angle_difference", "intersection_area_px2",
                                        "mask_coverage_fraction", "mask_iou", "bridge_spans_corridor"}
                 triples = {(graph["V"][i]["source"], graph["V"][i]["relation"], graph["V"][i]["target"]) for i in selected}
                 for source in sorted(sources):

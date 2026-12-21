@@ -427,7 +427,7 @@ def validate_run(run_dir, dataset_dir, reference_path) -> dict[str, Any]:
                 if node.get("bbox") != primary["detection"]["bbox"]:
                     raise ValueError("node bbox differs from its priority source measurement")
             if spatial:
-                from .spatial_graph import (GRAPH_REVISION, spatial_nodes, spatial_observations, build_spatial_graph,
+                from .spatial_graph import (CENTER_GRAPH_REVISIONS, PREVIOUS_GRAPH_REVISION, spatial_nodes, spatial_observations, build_spatial_graph,
                                             rebuild_historical_spatial_graph)
                 observations = [_read_json(_observation_path(run_dir, ref), errors)
                                 for ref in trace.get("observations", [])]
@@ -445,20 +445,22 @@ def validate_run(run_dir, dataset_dir, reference_path) -> dict[str, Any]:
                         measurement_source=selected["tool"] if selected else "obb_detect",
                         image_size=sample["image_size"])
                 else:
-                    if graph["metadata"].get("graph_revision") != GRAPH_REVISION:
+                    revision = graph["metadata"].get("graph_revision")
+                    if revision not in CENTER_GRAPH_REVISIONS | {PREVIOUS_GRAPH_REVISION}:
                         raise ValueError("Unexpected spatial graph revision")
                     selected = spatial_observations(observations)
                     threshold = config.get("fusion_iou_threshold", 0.5)
                     expected_nodes = spatial_nodes(selected, threshold)
                     expected_graph = build_spatial_graph(expected_nodes, policy=config.get("spatial_policy"),
                                                          measurement_sources=[o["tool"] for o in selected],
-                                                         image_size=sample["image_size"], iou_threshold=threshold)
+                                                         image_size=sample["image_size"], iou_threshold=threshold,
+                                                         graph_revision=revision)
                 if nodes != expected_nodes:
                     raise ValueError("spatial_v2 must retain every required source detection in deterministic associations")
                 if graph != expected_graph:
                     raise ValueError("spatial_v2 graph differs from full deterministic observation recomputation")
             else:
-                expected_edges = build_edges(nodes)
+                expected_edges = build_edges(nodes, historical_box_distance=any(e[1] == "dist_box_px" for e in graph["V"]))
                 if graph["V"] != expected_edges:
                     raise ValueError("edges differ from the complete deterministic geometry recomputation")
                 expected_payload = _decode(make_record(sample_id, sample["question"], nodes, expected_edges,
