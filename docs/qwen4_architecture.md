@@ -1,157 +1,66 @@
-# RS Agent 上下游共享 Qwen4
+# downstream 架构与运行说明
 
-端到端入口只加载一次 Qwen4-35B-A3B。上游完成图像规划和视觉取证，Python 构图并独立复核。检查通过后，下游用同一份权重开启纯文本会话，只接收原始问题和完整的 `spatial_v2` 图。上游的图像、历史消息和生成缓存不进入答案请求。
+[项目入口](../README.md) · [空间测量规则](spatial_operator_rules.md) · [执行器](../src/rs_agent/downstream.py) · [策略与定位](../src/rs_agent/downstream_core/)
 
-## Exp9 分步问答
-
-![Exp9 分步推理](diagrams/qwen4_exp9.png)
-
-[SVG 矢量图](diagrams/qwen4_exp9.svg) · [可编辑源文件](diagrams/qwen4_exp9.dot)
-
-[原 Exp9 架构图与运行入口](../wrj_experiments/exp9_spatial_roles/README.md) 对应固定图下游实验。简单图直接作答。复杂图根据原任务解析结果选择单地标、多地标、依赖地标或属性任务分支。定位和回答使用同一个 Qwen4 实例，分别校验角色绑定与最终证据。该入口保留原来的 B/C 投影和共享定位规则。
-
-## 通用端到端入口的全图问答
-
-![Qwen4 下游问答](diagrams/qwen4_downstream.png)
-
-[SVG 矢量图](diagrams/qwen4_downstream.svg) · [PNG 图片](diagrams/qwen4_downstream.png) · [可编辑 Graphviz 源文件](diagrams/qwen4_downstream.dot)
-
-下游默认启用思考。分词器先按本地 Qwen4 模板计算输入长度，预留的输出额度同时包含思考和最终答案。模板已填入思考起始标记，解析器按结束标记的控制 token 分离两部分。关闭思考时模板已填入空思考区，直接读取答案。生成被截断或思考区没有闭合时，即使文本中含有 JSON 也不能作为有效答案。
-
-| 阶段 | 模型输入 | 默认上下文上限 | 默认单次输出上限 | 思考 |
-| --- | --- | ---: | ---: | --- |
-| 规划与视觉取证 | 图像和当前任务 | 16,384 | 1,024 | 关闭 |
-| 全图问答 | 原问题和完整图 | 40,960 | 4,096 | 开启 |
-
-超过 4,096 tokens 的纯文本输入按块预填充，同一请求内的缓存延续到下一块，完整的图仍参与推理。正常结束的答案由 `spatial_answers_v2` 校验器核对。模型选择的对象、参照物和测量必须来自输入图。完整图放不下时返回 `context_error`，保留原始证据并跳过生成。答案通过校验仅表示与图内声明的证据一致。
-
-默认工作流将计数题作为对象筛选处理。答案给出满足条件的对象 ID，数量取列表长度。若题目还限定了位置等条件，而图中缺少相应证据，模型应返回 `answer=null` 并说明原因。此时状态为 `needs_evidence`，不能按零个对象处理。
-
-对单参照物的中心方位对象筛选题，若模型把方向边的主客体写反，校验器先根据题目和可见节点独立核对唯一参照物、目标类别、方位和完整集合或距离排名。核对一致且图中双向事实齐全时，从当前可见的原始边重新取证，所有引用再次经过同一个校验器。原始答案和目标 ID 保留，`direction_evidence_audit` 记录变化。参见[小样本回归记录](../qwen4_experiments/phase1_fixed_graph/README.md)。
-
-**读结果时还要检查题目条件。** `answered` 表示引用的图内事实和已声明的关系通过检查，`question_semantics_certified=false` 表示题意仍需复核。实测中，`q0329` 询问路上的车辆数。模型列出了 16 个车辆 ID，证据仅为车辆类别。图中没有道路实体或车辆与道路的关系，无法据此确认有多少辆车在路上。
-
-## 系统框架
-
-![系统框架图](diagrams/qwen4_architecture.png)
-
-[SVG 矢量图](diagrams/qwen4_architecture.svg) · [PNG 图片](diagrams/qwen4_architecture.png) · [Graphviz 可编辑源文件](diagrams/qwen4_architecture.dot)
-
-## Mermaid 可编辑版本
+上游提供原题和已校验的 `spatial_v2` 图。下游只读取文本，不调用感知工具。独立运行时由 CLI 加载本地 Qwen4 并负责释放。端到端运行时借用上游的实例，模型生命周期由外层管理。
 
 ```mermaid
-flowchart TB
-    I["输入：遥感原图 + 自然语言问题"]
-
-    subgraph UP["① 上游：Qwen4 多模态 ReAct 取证"]
-        P["Qwen4-35B-A3B 规划器<br/>读取图像、需求、当前证据、工具能力与预算"]
-        A{"选择动作"}
-        H["hbb_detect · LAE-DINO<br/>开放词汇水平框 / 中心"]
-        O["obb_detect · OpenRSD<br/>缓存类别旋转框 / 无向轴"]
-        S["segment_objects · SAM3<br/>HBB 框引导的掩膜 / 面积"]
-        V["perceive · 同一个 Qwen4 实例<br/>对象裁剪属性取证 / 整图补检"]
-        E["证据状态 ExtractionState<br/>全部候选、稳定对象 ID、逐属性来源、未知与冲突"]
-        F{"finish 检查<br/>模型确认 + 程序证据校验"}
-        R["extraction_results.json<br/>规范化对象事实"]
-        X["上游失败<br/>保存部分证据与审计"]
-
-        P --> A
-        A -->|call_tool| H
-        A -->|call_tool| O
-        A -->|call_tool| S
-        H -.->|SAM3 前置：真实 HBB 观测| S
-        A -->|perceive| V
-        H --> E
-        O --> E
-        S --> E
-        V --> E
-        E -->|观测与缺失证据反馈| P
-        A -->|finish| F
-        E -.->|校验对象事实| F
-        F -->|通过| R
-        F -->|未通过且有剩余预算| P
-        F -->|预算耗尽仍未通过| X
-    end
-
-    subgraph TRANS["② 独立 Python 构图层"]
-        T["extractions_to_graph<br/>确定性计算几何与空间关系"]
-        G["完整 spatial_v2 图<br/>E：对象、测量、外观属性与来源<br/>V：方位、距离、轴关系及可用的掩膜关系"]
-        T --> G
-    end
-
-    subgraph DOWN["③ 下游空间问答"]
-        D["Qwen4-35B-A3B · 复用上游实例<br/>问题 + 完整空间图 → 参照绑定与答案推理"]
-        C["答案与图内证据校验"]
-        Y["spatial_answers_v2<br/>对象集合 / 布尔值 / 数值<br/>或证据不足、弃答状态"]
-        D --> C --> Y
-    end
-
-    I --> P
-    R --> T
-    G --> D
-    I -.->|原问题| D
-
-    classDef model fill:#e8edff,stroke:#4f62c0,color:#172554;
-    classDef tool fill:#e5f5f0,stroke:#2c8c78,color:#134e4a;
-    classDef data fill:#f1f5f9,stroke:#64748b,color:#0f172a;
-    classDef gate fill:#fff4d9,stroke:#b68b32,color:#713f12;
-    classDef failure fill:#fff0f0,stroke:#bd6262,color:#7f1d1d;
-    class P,V,D model;
-    class H,O,S tool;
-    class I,E,R,T,G,C,Y data;
-    class A,F gate;
-    class X failure;
+flowchart TD
+    I["query + TEXT"] --> V["spatial_v2 校验与中心距离检查"]
+    V --> P["解析角色、约束、算子和答案类型"]
+    P --> R{"按策略和上下文预算选择路径"}
+    R -->|全图| F["保留原图"]
+    R -->|需要参照| L["模型从完整节点定位地标"]
+    L --> K{"绑定是否唯一且符合题意"}
+    K -->|通过| S["按地标或任务筛选原始 V"]
+    R -->|全局或属性问题| S
+    S --> C{"核对候选、关系和测量依赖"}
+    C -->|漏筛| H["补回原始关系并复核"]
+    H --> C
+    C -->|原图缺测| N["记录证据不足"]
+    K -->|未通过| N
+    F --> M["模型回答原题"]
+    C -->|通过| M
+    M --> A["spatial_answers_v2 证据与题意复核"]
+    A --> O["逐题记录与批次汇总"]
+    N --> O
 ```
 
-## 读图说明
+## 同一入口的三种策略
 
-- 取证动作 `call_tool` 与 `perceive` 共用最多 3 次的预算。第三次取证后，只允许再做一次只读决策检查；一次批量取证可能包含多次模型生成。
-- `perceive` 与规划复用 `Qwen4Backend`。工具可提供的证据优先由工具获取；有效 HBB 未检出后，可按约束回退到整图视觉补检。对象属性取证使用执行器绑定的裁剪图。
-- 已声明类别有候选时，Planner 可在同一轮把遗漏的外观属性追加到 `requirements`，并用 `perceive` 的 `attributes` 模式对这些 ID 取证。执行器按更新后的需求校验每个对象和属性。只读轮不能追加或取证。
-- 部件颜色按类别在 `extraction.PART_COLOR_REGIONS` 注册。目前支持飞机机尾。取证时以 `part_colors.tail` 为单个属性名，按飞机 ID 保存颜色、可见依据和来源。构图后可引用 `attributes.part_colors.tail`。机身仍用 `fuselage_color`。部件不可辨时保留未知，不能用主体颜色补值。
-- SAM3 需要真实 HBB 观测。Qwen4 补检框不冒充 HBB 来源；模型不能凭视觉观测编造掩膜面积或长轴。
-- 上游保留全部候选和对象事实。空间关系由独立 Python 层生成；关系是否可用取决于实际测量证据。图协议与答案协议沿用 `spatial_v2`、`spatial_answers_v2`。
-- 当前新端到端入口将完整图交给下游，`TEXT_star` 保留完整 `spatial_v2`。图中未加入独立地标实验的路由或子图投影。
-- 图中的失败分支概括预算耗尽后的阻断；后端运行错误等异常也可能使上游提前失败。失败样本不进入构图与下游。
+| 参数 | 参照定位 | 答题图 |
+| --- | --- | --- |
+| `A_full` | 在答题时同时完成 | 原始全图 |
+| `B_landmark` | 有参照时单独定位 | 保留与任一已核验地标相连的全部边。无地标时保留全图 |
+| `C_optimized`，默认 | 与 B 相同 | 按候选类别、角色、算子和测量依赖筛边。只读属性时 V 可以为空 |
 
-## 与代码的对应
+默认 B/C 在节点超过 15、边超过 200、全图加输出预算超限或包含排序、多角色、多约束、候选两两比较等任务时启动筛选。可用 `--max-nodes` 和 `--max-edges` 调整。简单小图可以直接回答。`--force-subgraph` 强制 B/C 对小图也执行筛选，A 始终保留全图。无法解析的普通问题自动走全图或标明 `full_fallback`，强制模式逐题返回 `unsupported_query`。不得以截断上下文或换一种距离定义代替所需证据。
 
-| 模块 | 当前实现 |
-| --- | --- |
-| 新端到端入口 | [`scripts/run_spatial_end_to_end.py`](../scripts/run_spatial_end_to_end.py) |
-| Qwen4 上游配置 | [`configs/react_extraction.yaml`](../configs/react_extraction.yaml) |
-| Qwen4 加载与生成 | [`src/rs_agent/vlm_backend.py`](../src/rs_agent/vlm_backend.py) |
-| 多模态规划与视觉取证 | [`src/rs_agent/multimodal_planner.py`](../src/rs_agent/multimodal_planner.py) |
-| 取证循环、预算与 finish 校验 | [`src/rs_agent/upstream.py`](../src/rs_agent/upstream.py) |
-| 候选实例及属性证据状态 | [`src/rs_agent/extraction.py`](../src/rs_agent/extraction.py) |
-| 独立构图与共享空间关系实现 | [`src/rs_agent/extraction_graph.py`](../src/rs_agent/extraction_graph.py)、[`src/rs_agent/spatial_graph.py`](../src/rs_agent/spatial_graph.py) |
-| 下游纯文本生成与控制 token 解析 | [`src/rs_agent/qwen4_downstream.py`](../src/rs_agent/qwen4_downstream.py) |
-| 模型生命周期与阶段交接 | [`src/rs_agent/extraction_pipeline.py`](../src/rs_agent/extraction_pipeline.py) |
-| 下游推理与答案校验 | [`src/rs_agent/downstream.py`](../src/rs_agent/downstream.py)、[`src/rs_agent/spatial_downstream.py`](../src/rs_agent/spatial_downstream.py) |
+同题的 B 和 C 只有在完整定位请求相同时才共享本轮定位调用。每种策略单独向模型请求最终答案。定位失败将终止该题对应策略，其他题继续执行。定位输入不含原问题、最终任务或答案，只给角色规则、各类候选 ID 和 V 为空的完整节点图。缺失或冲突的绑定不会被程序改为另一个 ID。
 
-## 独立地标实验
+## 证据如何保留
 
-[`run_landmark_experiment.py`](../wrj_scripts/run_landmark_experiment.py) 委托 [地标实验入口](../wrj_scripts/run_landmark_roles_experiment.py) 读取已生成的图。独立进程按需加载一个本地实例供同一批样本使用。全图路径只做答案推理，地标路径先定位参照物，再用保留完整节点和原始关系字典的投影图作答，两个阶段共用同一实例。具体命令见 [地标实验说明](../wrj_scripts/README.md)。
+- [问题解析](../src/rs_agent/downstream_core/planner.py) 与[英文语法](../src/rs_agent/downstream_core/english.py) 只读取题面和可选的答案类型。支持有限的中文模板、英文方向排序、区域计数、属性选对后换算距离、上下目标面积差和双参照阈值等问法。自由表述可能需要全图直答。
+- [定位校验](../src/rs_agent/downstream_core/locator.py) 先应用显式半幅坐标条件，再计算指定方向的极值。角落描述要求两轴指向同一唯一对象。相互依赖的角色按依赖次序核验。
+- [子图筛选](../src/rs_agent/downstream_core/projection.py) 保留所有 E、属性、来源、schema 和 metadata。只取原 V 中的字典，索引基于中心距离检查后的输入，按源顺序排列。按角色排除参照自身，不预选胜出者。方向保留候选的真实符号，距离只用 `dist_center_px`。包含和重叠需要实测交集和面积，服务区计数使用目标到区域的 `center_in_mask`，停靠只用实测 `berthed_at`。
+- [共享校验](../src/rs_agent/spatial_downstream.py) 检查 ID、引用值、单位和算术。[题意校验](../src/rs_agent/downstream_core/claims.py) 再按已识别计划核对参照、操作数、筛选、阈值和排序。面积使用真实掩码像素，按面积选出的对象用同一 ID 的 HBB 中心继续求距或定位。计数从模型给出的对象 ID 列表长度得到。观测缺失与空集合有不同含义。
 
-![独立地标实验的三条推理路径](diagrams/qwen4_landmark.png)
+## 如何复查一次运行
 
-[SVG 矢量图](diagrams/qwen4_landmark.svg) · [PNG 图片](diagrams/qwen4_landmark.png) · [可编辑 Graphviz 源文件](diagrams/qwen4_landmark.dot)
-
-## 部署和输出
-
-端到端和独立下游默认使用 [六卡配置](../configs/react_extraction_ngram_sharded.yaml)。GPU `3,6,2,1` 承载视觉编码器和解码器，GPU `7,4` 承载 n-gram 表的两个行分片。可通过 `--config configs/react_extraction.yaml` 选择原四卡配置。两种配置均使用本地 `/data/Qwen4-35B-A3B` 和 Transformers BF16。独立上游命令的默认部署配置不变。
-
-端到端记录位于输出根目录下的 `runtime/`、`acquisition/` 和 `downstream/`。主报告的 `downstream_model_calls` 统计问答次数。取证报告中的 `downstream_called=false` 只描述取证阶段。可用 `downstream/context_audit.json` 核对预算，用 `downstream/answer.json` 查看结果和证据。
-
-## 重新生成图片
+输入是单个 JSON、数组或 JSONL。每项包含 `query` 和 `TEXT`，可加 `sample_id` 及 `answer_kind`。也支持现有上游 `graph.jsonl` 的单条用户消息封装。可以重复传入 `--sample-id` 选择少量题目，按输入文件中的顺序执行。指定的题号不存在或重复出现时，会在加载权重前报错。输出目录须为空。预留答案 4096、定位 1536、总上下文 40960 token。每次请求独立预算。
 
 ```bash
-neato -n2 -Tsvg docs/diagrams/qwen4_exp9.dot -o docs/diagrams/qwen4_exp9.svg
-neato -n2 -Tpng -Gdpi=128 docs/diagrams/qwen4_exp9.dot -o docs/diagrams/qwen4_exp9.png
-neato -n2 -Tsvg docs/diagrams/qwen4_downstream.dot -o docs/diagrams/qwen4_downstream.svg
-neato -n2 -Tpng -Gdpi=160 docs/diagrams/qwen4_downstream.dot -o docs/diagrams/qwen4_downstream.png
-neato -n2 -Tsvg docs/diagrams/qwen4_landmark.dot -o docs/diagrams/qwen4_landmark.svg
-neato -n2 -Tpng -Gdpi=160 docs/diagrams/qwen4_landmark.dot -o docs/diagrams/qwen4_landmark.png
-dot -Tsvg docs/diagrams/qwen4_architecture.dot -o docs/diagrams/qwen4_architecture.svg
-dot -Tpng -Gdpi=160 docs/diagrams/qwen4_architecture.dot -o docs/diagrams/qwen4_architecture.png
+./rs-downstream run --input path/to/selected.jsonl --output-dir output/downstream_001 \
+  --condition A_full --condition B_landmark --condition C_optimized --force-subgraph
 ```
+
+| 文件 | 重点字段 |
+| --- | --- |
+| `summary.json` | 各题路径、状态、实际调用数、各策略独立计算的提示 token 总数 |
+| `answers.jsonl` | 各题各策略的答案，按输入顺序追加 |
+| `prepared.json` | 题面计划、定位审计、答题图 TEXT_star、保留边索引、补回记录、源图缺测 |
+| `steps.json` | 按调用次序保存请求、原始响应、耗时、token 与共享来源 |
+| `answer.json` | 模型原始答案、证据、校验状态及错误反馈 |
+| `config.json` | 本次策略、模型与生成参数，排除 API 密钥 |
+
+对照时从 `summary.json` 的 `output_dir` 进入各题目录。只有 `answered` 提供通过当前检查的结果。统计准确率时再与参考答案比较。原始回答正确但证据错误应单列。真实调用的成本请按 `steps[].model_called` 汇总，策略间比较则计入每组完整的定位和答题成本。

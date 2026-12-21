@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from rs_agent.agent import run_sample
-from rs_agent.downstream import build_request, decode_response, prepare_query_graph, run_query
+from rs_agent.downstream import build_request, decode_response, prepare_query_graph
 from rs_agent.graph_io import validate_record
 from rs_agent.spatial_graph import (SYSTEM_TEMPLATE, axis_difference, build_spatial_graph,
                                     make_spatial_record, obb_nodes, validate_spatial_graph)
@@ -43,10 +43,12 @@ def graph(detections=None):
 
 
 def response(value=True, angle=2, ids=None, relation="parallel", finish="stop"):
-    return {"id": "synthetic-test-response", "choices": [{"finish_reason": finish,
-            "message": {"content": json.dumps({"relation": relation, "value": value,
-            "object_ids": ["o001", "o002"] if ids is None else ids,
-            "angle_difference_deg": angle, "reason": "合成单元测试。"}, ensure_ascii=False)}}]}
+    refs = ["o001", "o002"] if ids is None else ids
+    evidence = [] if angle is None else [{"kind": "edge", "relation": "axis_angle_difference",
+                                         "source": refs[0], "target": refs[1], "value": angle, "unit": "degree"}]
+    content = dict(answer_type="boolean", answer=value, reference_ids=refs, relation=relation,
+                   evidence=evidence, reason="合成单元测试。")
+    return {"choices": [{"finish_reason": finish, "message": {"content": json.dumps(content)}}]}
 
 
 class SpatialGeometryTests(unittest.TestCase):
@@ -201,15 +203,6 @@ class SpatialAnswerTests(unittest.TestCase):
             result = decode_response(raw, prepared)
             self.assertEqual(result["status"], "invalid_response")
             self.assertIsNone(result["value"])
-
-    def test_saved_replay_is_explicit_and_preserves_raw_boolean(self):
-        with tempfile.TemporaryDirectory() as root:
-            result = run_query(QUERY, graph(), replay=True, response=response(False), output_dir=root)
-            self.assertFalse(result["model_called"])
-            self.assertTrue(result["replay_only"])
-            self.assertEqual(result["status"], "answer_conflict")
-            self.assertFalse(json.loads((Path(root)/"answer.json").read_text())["raw_answer"]["value"])
-
 
 class PlannerExecutorTests(unittest.TestCase):
     def test_executor_runs_llm_action_and_retains_all_obb_objects_with_provenance(self):

@@ -1,24 +1,8 @@
-"""Text-only reference-role decomposition for the three-path experiment.
-
-The original center_v1 parser remains frozen. Its single-reference grammar is
-reused verbatim. Multi-reference support is deliberately a bounded extension:
-an explicit conjunction of independently locatable references, each with a
-center-relative direction and one shared target category (all matching targets).
-No observed IDs, coordinates, labels, edges, or final answers enter this parser.
-Unsupported grammar fails closed, never silently dropping a reference or clause.
-"""
+"""Parse one or more independent direction clauses with a common target."""
 from __future__ import annotations
 
 import re
-import sys
-from pathlib import Path
-
-SRC = str(Path(__file__).resolve().parents[1] / "src")
-if SRC not in sys.path:
-    sys.path.insert(0, SRC)
-
-from rs_agent.query_graph import ALIASES, QueryGraphError, parse_query
-
+from ..query_graph import ALIASES, QueryGraphError, parse_query
 
 TIE_LABELS = {"leftmost": "左", "rightmost": "右", "top": "上", "bottom": "下"}
 _NOUNS = re.compile("|".join(re.escape(a) for a in sorted(
@@ -54,7 +38,7 @@ def _role_from_spec(spec, index):
     expression = spec["reference_expression"]
     tie = spec["reference_tie_break"]
     if tie is not None:
-        # Exact v3 behavior: restore an explicit tie-break stripped by the
+        # Restore an explicit tie-break stripped by the
         # existing parser, not a target-side condition or an inferred value.
         expression += f"（以{TIE_LABELS[tie]}边为先）"
     role = {

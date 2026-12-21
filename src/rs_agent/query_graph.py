@@ -1,17 +1,9 @@
-"""Build a query-conditioned center graph without selecting the answer.
-
-The public geometry contract is center_v1. Direction and distance facts in the
-new graph are derived from observed E.bbox/center, rather than assuming that an
-unversioned input V uses this contract. No dataset, task labels or gold is read.
-"""
+"""Shared query grammar and post-inference checks on observed node centers."""
 from __future__ import annotations
 
-import copy
 import math
 import re
 
-
-GEOMETRY_SEMANTICS = "center_v1"
 ALIASES = {
     "airplane": ("飞机", "airplane", "plane"),
     "airport": ("机场", "airport"),
@@ -68,86 +60,10 @@ def _fail(status, code, message, **details):
     raise QueryGraphError(status, code, message, **details)
 
 
-def _finite(value):
-    try:
-        return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
-    except (OverflowError, TypeError):
-        return False
-
-
 def canonical_category(value):
     if not isinstance(value, str):
         return None
     return _ALIAS.get(value.strip().casefold())
-
-
-def _normalize_text(text):
-    if not isinstance(text, dict) or not isinstance(text.get("E"), list) or not isinstance(text.get("V"), list):
-        _fail("invalid_input", "invalid_text_schema", "TEXT 必须包含列表 E 和 V。")
-    nodes, by_id, derived, dropped_fields, normalized_centers = [], {}, [], {}, []
-    for position, raw in enumerate(text["E"]):
-        if not isinstance(raw, dict):
-            _fail("invalid_input", "invalid_node", "E 中对象必须是 JSON 对象。", position=position)
-        node_id, category, bbox = raw.get("id"), raw.get("category"), raw.get("bbox")
-        if not isinstance(node_id, str) or not node_id.strip() or node_id in by_id:
-            _fail("invalid_input", "invalid_node_id", "对象 ID 必须非空且唯一。", position=position)
-        if not isinstance(category, str) or not category.strip():
-            _fail("invalid_input", "invalid_category", "对象类别必须非空。", object_id=node_id)
-        if not isinstance(bbox, list) or len(bbox) != 4 or not all(_finite(v) for v in bbox):
-            _fail("invalid_input", "missing_bbox", "需要原图像素 bbox=[xmin,ymin,xmax,ymax]。", object_id=node_id)
-        if not (0 <= bbox[0] < bbox[2] and 0 <= bbox[1] < bbox[3]):
-            _fail("invalid_input", "invalid_bbox", "bbox 必须非负、有序且具有正面积。", object_id=node_id)
-        center = [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2]
-        if not all(_finite(v) for v in center):
-            _fail("invalid_input", "invalid_center", "bbox 无法产生有限中心坐标。", object_id=node_id)
-        if "center" in raw:
-            c = raw["center"]
-            if not isinstance(c, list) or len(c) != 2 or not all(_finite(v) for v in c) or not all(math.isclose(a, b, rel_tol=1e-10, abs_tol=1e-6) for a, b in zip(c, center)):
-                _fail("invalid_input", "center_bbox_conflict", "center 与 bbox 中心不一致。", object_id=node_id)
-            if c != center:
-                normalized_centers.append(node_id)
-            # Tolerance permits rounded input, but strict directional boundaries
-            # always use the canonical bbox midpoint, never the rounded side.
-        else:
-            derived.append(node_id)
-        node = {"id": node_id, "category": category, "bbox": copy.deepcopy(bbox), "center": center}
-        extras = sorted(set(raw) - set(node))
-        if extras:
-            dropped_fields[node_id] = extras
-        nodes.append(node)
-        by_id[node_id] = node
-    seen, ignored = set(), []
-    for index, edge in enumerate(text["V"]):
-        if not isinstance(edge, list) or len(edge) not in (3, 4) or not all(isinstance(v, str) for v in edge[:3]):
-            _fail("invalid_input", "invalid_edge", "V 边必须具有字符串主体、关系和参照。", edge_index=index)
-        a, relation, b = edge[:3]
-        if a not in by_id or b not in by_id or a == b:
-            _fail("invalid_input", "invalid_edge_endpoint", "V 的端点必须是两个不同的 E 对象。", edge_index=index)
-        key = (a, relation, b)
-        if key in seen:
-            _fail("invalid_input", "duplicate_edge", "V 中存在重复关系。", edge_index=index)
-        seen.add(key)
-        if relation in _ATOMIC:
-            if len(edge) != 3:
-                _fail("invalid_input", "invalid_edge_arity", "方位边应有三个元素。", edge_index=index)
-            axis, sign = _ATOMIC[relation]
-            difference = by_id[a]["center"][axis] - by_id[b]["center"][axis]
-            if difference * sign <= 0:
-                _fail("invalid_input", "direction_evidence_conflict", "输入方位边与对象中心矛盾。", edge_index=index)
-        elif relation == "dist_center_px":
-            expected = math.dist(by_id[a]["center"], by_id[b]["center"])
-            if len(edge) != 4 or not _finite(edge[3]) or edge[3] < 0 or not math.isclose(edge[3], expected, rel_tol=1e-9, abs_tol=1e-5):
-                _fail("invalid_input", "distance_evidence_conflict", "输入中心距离与 E 中心矛盾。", edge_index=index)
-        else:
-            # Other semantics never silently become center geometry.
-            if relation == "dist_box_px" and len(edge) != 4:
-                _fail("invalid_input", "invalid_edge_arity", "旧框距离边也必须包含数值。", edge_index=index)
-            if len(edge) == 4 and (not _finite(edge[3]) or edge[3] < 0):
-                _fail("invalid_input", "invalid_edge_value", "关系数值必须有限且非负。", edge_index=index)
-            ignored.append(index)
-    return nodes, {"centers_derived_from_bbox": derived, "centers_normalized_to_bbox": normalized_centers,
-                   "omitted_node_fields": dropped_fields,
-                   "ignored_source_V_indices": ignored, "input_edge_count": len(text["V"])}
 
 
 def parse_query(query):
@@ -262,39 +178,6 @@ def center_bindings(query, nodes):
         _fail("needs_evidence", "missing_target_category", "当前 E 没有所需目标候选，未检出不等于不存在。", category=spec["target_category"])
     return {**spec, "reference_id": ref["id"], "reference_ids": [ref["id"]],
             "candidate_ids": [n["id"] for n in candidates]}
-
-
-def prepare_query_graph(query, text):
-    """Normalize observed geometry, bind roles, and emit all candidate-to-ref facts."""
-    base = {"status": "invalid_input", "query": query, "TEXT_star": None, "bindings": None,
-            "geometry_semantics": GEOMETRY_SEMANTICS, "audit": {}, "feedback": []}
-    try:
-        nodes, audit = _normalize_text(text)
-        bindings = center_bindings(query, nodes)
-        by_id = {n["id"]: n for n in nodes}
-        ref = by_id[bindings["reference_id"]]
-        candidates = [by_id[i] for i in bindings["candidate_ids"]]
-        edges = []
-        for node in candidates:
-            for relation, (axis, sign) in _ATOMIC.items():
-                if (node["center"][axis] - ref["center"][axis]) * sign > 0:
-                    edges.append([node["id"], relation, ref["id"]])
-            edges.append([node["id"], "dist_center_px", ref["id"], math.dist(node["center"], ref["center"])])
-        source_keys = {tuple(e[:3]) for e in text["V"]}
-        audit.update(input_node_count=len(nodes), output_node_count=len(nodes), output_edge_count=len(edges),
-                     E_order_preserved=True, node_ids_categories_bboxes_preserved=True,
-                     geometry_policy="derive_center_v1_from_observed_E_bbox_or_consistent_center",
-                     source_V_semantics_assumed=False, output_V_provenance="TEXT.E bbox/center; deterministic center_v1 geometry",
-                     derived_relation_count=sum(tuple(e[:3]) not in source_keys for e in edges),
-                     candidate_filter="category only; exclude reference; no direction or distance or top-k filtering",
-                     labels_or_gold_read=False, observation_coverage="unknown; consistency does not certify detection completeness",
-                     truncated=False)
-        base.update(status="ready", TEXT_star={"E": nodes, "V": edges}, bindings=bindings, audit=audit)
-        return base
-    except QueryGraphError as error:
-        base.update(status=error.status, feedback=[{"stage": "prepare", "code": error.code,
-                                                  "message": str(error), "details": error.details}])
-        return base
 
 
 def check_answer(ids, prepared):

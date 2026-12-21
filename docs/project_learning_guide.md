@@ -1,10 +1,6 @@
 # 遥感智能体项目学习指南
 
-> 更新日期：2026 年 11 月 30 日。面向“兼顾基础与代码、按层次跳读”的学习方式。
->
-> 项目根目录：`/data/lz/pythonProjects/RS_Agent_MVP`。当前代码基线：`2414792`。
->
-> 本指南解释现有代码、保存的实验及明确的迁移规划。它是学习材料，不是下游知识库条目，也不会作为一整段提示注入模型。
+> 下游章节于 2026 年 12 月 21 日更新。使用方法见 [downstream 架构与运行说明](qwen4_architecture.md)。早期评测保留原始条件和结论。
 
 ## 阅读目录
 
@@ -15,14 +11,14 @@
 - [五 感知工具究竟提供什么](#五-感知工具究竟提供什么)
 - [六 上游 Agent 如何选择工具](#六-上游-agent-如何选择工具)
 - [七 坐标 方位 距离和场景图](#七-坐标-方位-距离和场景图)
-- [八 中心点分支如何完成推理](#八-中心点分支如何完成推理)
-- [九 完整空间图分支如何完成推理](#九-完整空间图分支如何完成推理)
+- [八 downstream 如何筛选关系](#八-downstream-如何筛选关系)
+- [九 空间图与答案校验](#九-空间图与答案校验)
 - [十 答案和反馈能证明什么](#十-答案和反馈能证明什么)
 - [十一 固定流程 知识库 技能和训练](#十一-固定流程-知识库-技能和训练)
 - [十二 Hermes 在整体项目中的位置](#十二-hermes-在整体项目中的位置)
 - [十三 如何理解数据集 实验和指标](#十三-如何理解数据集-实验和指标)
 - [十四 从哪些代码和产物开始读](#十四-从哪些代码和产物开始读)
-- [十五 不启动模型的动手练习](#十五-不启动模型的动手练习)
+- [十五 查阅运行记录](#十五-查阅运行记录)
 - [十六 分阶段学习计划](#十六-分阶段学习计划)
 - [十七 自测题与参考答案](#十七-自测题与参考答案)
 - [十八 术语速查与进一步阅读](#十八-术语速查与进一步阅读)
@@ -53,17 +49,13 @@ flowchart TD
     T --> P
     T --> O["真实 observation"]
     O --> G["确定性构图和来源校验"]
-    G --> C["中心分支 从 query 和 E 绑定角色并生成 TEXT*"]
-    G --> S["spatial_v2 分支 保留完整检测图"]
-    C --> L["独立下游 Qwen"]
-    S --> L
+    G --> D["downstream 解析问题并选择证据"]
+    D --> L["Qwen4 回答原题"]
     L --> V["输出协议和证据校验"]
-    V --> A["有效答案 或结构化反馈"]
+    V --> A["有效答案或结构化反馈"]
 ```
 
-这两条下游分支是按输入图协议分流，不是同一题必定执行两次，也不是已经进行了“双视图训练”。
-
-当前直接调用 Qwen 的上游 Planner 是纯文本规划器：它读问题、图片路径或句柄、工具能力和观测摘要；实际像素由工具读取。下游也主要读取 `query + TEXT*`。因此，“传过图片路径”不等于这次 Qwen 请求已经看见图像。
+下游只读取原题和已经构建的图。需要定位参照时，先调用模型读取完整节点，再核验绑定并筛选关系。端到端运行可共用模型，两个阶段的输入与审计记录彼此独立。
 
 ### 1.3 谁提供事实 谁作判断
 
@@ -72,8 +64,7 @@ flowchart TD
 | Planner | 问题、工具能力、既有观测和执行反馈 | 工具动作或 finish | 选择下一步感知动作 |
 | 感知工具 | 原图、合法检测参数 | 类别、框、分数、OBB 或 mask | 产生真实模型观测 |
 | 构图程序 | 保存的 observation | E、V、来源与质量信息 | 计算和编码测量，不编造对象 |
-| 中心分支预处理 | query、当前 E 和 V | 参照绑定、全部类别候选、TEXT* | 按有限语法组织相关证据 |
-| spatial 分支预处理 | query、完整 spatial 图 | 未裁剪的完整图 | 校验协议，保持图内容 |
+| downstream | query 和 spatial_v2 | 已核验的绑定和 TEXT* | 按任务选择可见关系并检查完整性 |
 | 下游 LLM | query、TEXT*、任务规范与流程 | 对象选择或关系判断 | 在当前证据上解释问题并生成答案 |
 | 答案校验器 | 模型原输出、当前图与适用规则 | 接受、拒绝或证据不足 | 核对其支持范围内的约束，不偷偷改答案 |
 | 离线评分器 | 预测及独立 gold | 准确率、P/R/F1 等 | 衡量表现，不把 gold 传回推理输入 |
@@ -84,7 +75,7 @@ flowchart TD
 
 | 状态 | 内容 |
 |---|---|
-| 已有实现和运行记录 | 原 Planner 工具循环；LAE-DINO HBB、YOLO OBB/实例分割；确定性构图；中心与 spatial 两条下游；真实端到端入口；原始请求、响应、反馈和产物审计 |
+| 已有实现和运行记录 | 原 Planner 工具循环；LAE-DINO HBB、YOLO OBB/实例分割；确定性构图；统一的 downstream；真实端到端入口；原始请求、响应、反馈和产物审计 |
 | 已有基础验证 | Hermes 本地部署、原生工具调用协议和客户端联通 |
 | 迁移方案待完成 | Hermes 实际接管 RS 工具选择、接收上游反馈、原生复盘修改运行技能、下一题加载新技能 |
 | 研究设想或需要额外定义 | 双视图训练；任意多参照关系的统一校验；“之间”“附近”等关系的任务口径；面积比较所需的测量与评测材料 |
@@ -391,69 +382,19 @@ height = ymax - ymin
 
 本项目将 E 用作实体列表，V 用作关系列表。它与某些图论教材用 V 表示顶点、E 表示边的习惯不同，应以接口为准。
 
-中心接口的最小输入示例：
+完整图包含 schema_version、metadata、E 和 V。实际输入来自上游的 `graph.jsonl` 或已审核的标注图。关系使用原始字典，例如以下中心距离测量片段。
 
 ```json
-{
-  "query": "标出那架飞机左下方的所有车。",
-  "TEXT": {
-    "E": [
-      {"id":"ref","category":"飞机","bbox":[80,80,120,120]},
-      {"id":"target_a","category":"车","bbox":[90,100,100,110]}
-    ],
-    "V": []
-  }
-}
+{"source":"o001","relation":"dist_center_px","target":"o002","value":152.082215,"unit":"pixel"}
 ```
 
-`V=[]` 在这个中心接口里允许存在，因为已观察对象的方位和中心距离可以按明确的 `center_v1` 规范从 E 推导。它不允许补出没有被观察到的对象或未定义语义关系。
+### 7.3 中心方位
 
-关系：
+在原图坐标中，x 增大表示向右，y 增大表示向下。左上方同时要求中心 x、y 均小于参照中心。与目标框是否越过参照框边界无关。
 
-```json
-["target_a","left","ref"]
-```
+### 7.4 中心距离
 
-含义是“target_a 在 ref 左侧”，不是反过来。距离关系有第四个数值：
-
-```json
-["target_a","dist_center_px","ref",7.0710678118654755]
-```
-
-### 7.3 两种方位定义必须分别理解
-
-参照框为 `[80,80,120,120]`，中心为 `(100,100)`；候选中心为 `(95,105)`。
-
-| 规则 | 判断方式 | 这个例子的结果 |
-|---|---|---|
-| 中心左侧 | `95 < 100` | 成立 |
-| 中心下方 | `105 > 100` | 成立 |
-| 旧框边界左侧 | `95 < 80` | 不成立 |
-| 旧框边界下方 | `105 > 120` | 不成立 |
-
-因此，它按中心规则在左下方，但没有越过参照框的左边和下边。差异来自定义，不能通过换一个字段名消除。
-
-当前 [geometry.build_edges](../src/rs_agent/geometry.py) 与 spatial 图中的方向边仍使用框边界规则；中心分支另外从 E 构建中心方位。
-
-此外，中心规则的 `left(a,b)` 可推出 `right(b,a)`；框边界规则受双方框大小影响，不能无条件这么反推。
-
-### 7.4 两种距离
-
-中心欧氏距离：
-
-$$
-d_{\mathrm{center}}=\sqrt{(cx_a-cx_b)^2+(cy_a-cy_b)^2}
-$$
-
-主体中心到参照框的最短距离：
-
-```text
-dx = max(ref_xmin - cx_a, 0, cx_a - ref_xmax)
-dy = max(ref_ymin - cy_a, 0, cy_a - ref_ymax)
-d_box = sqrt(dx*dx + dy*dy)
-```
-
-上例 `d_center≈7.071`，但主体中心在参照框内部，所以 `d_box=0`。`dist_box_px` 不是两个框之间的最短距离，而且一般具有方向性。
+距离统一为原图 HBB 中心间的欧氏距离。没有 HBB 时优先取 OBB 外接框或已观测水平框。米制题还需要题目明确给出米/像素比例。面积取自实际掩码，按面积选定对象后仍以其定位框中点计算距离。
 
 ### 7.5 先筛方位 再排序
 
@@ -477,51 +418,13 @@ legacy 融合按同类对象、跨工具 IoU 关联，保留来源测量；不�
 
 **本节自检：** 同一个候选为何可以满足中心左下方，却没有对应的上游旧方向边？
 
-## 八 中心点分支如何完成推理
+## 八 downstream 如何筛选关系
 
-### 8.1 输入和协议路由
+先读 [路由](../src/rs_agent/downstream_core/routing.py)，看该题是否触发分步推理。再查看 [定位](../src/rs_agent/downstream_core/locator.py) 与 [筛选](../src/rs_agent/downstream_core/projection.py)。模型给出定位 ID，程序核验后才筛边。所有节点、测量值、来源和元数据始终可见。
 
-没有显式 `schema_version` 的原 E/V 输入继续进入中心分支；`schema_version="spatial_v2"` 进入完整图分支。未知的显式版本会被拒绝，不会自动降级。
+例如要求找出距两个参照物各不超过 350 像素的其他船，筛选图应保留每个候选到两个参照的距离，包括大于 350 的观测。模型据此判断每个目标是否同时满足两个约束。核验覆盖范围是图中已观测的对象。
 
-`center_v1` 是这条下游采用的几何契约，不意味着给旧输入随便加 `schema_version="center_v1"` 就符合当前路由。当前路由见 [downstream.prepare_query_graph](../src/rs_agent/downstream.py)。
-
-### 8.2 程序预处理做了哪些事
-
-1. 验证 ID、类别、bbox 和给定中心，使用规范的 bbox 中点。
-2. 从 query 解析参照类别、参照极值或唯一性、目标类别、方向、所有/近远和 k。
-3. 仅从当前 E 绑定参照，不读取 `task.reference_id` 或答案。
-4. 保留全部 E；候选只按目标类别枚举并排除参照自身。
-5. 为全部候选生成到参照的中心方向和中心距离，并记录推导来源。
-
-此时还没有按方位、距离或 top-k 预选最终答案。相关实现见 [query_graph.py](../src/rs_agent/query_graph.py)。
-
-### 8.3 TEXT* 为什么能减少干扰
-
-假设图中有 n 个对象，全量两两关系的规模约随 `n(n-1)` 增长。一个参照、m 个候选的相关关系只需覆盖这 m 个对象对。
-
-TEXT* 保留全部实体，但将关系集中到当前问题需要的候选—参照对。它降低了关系阅读负担，同时依赖程序正确理解参照。参照绑定是否正确应单独验证。
-
-对于当前支持的有限语法，未知条件、歧义参照、“附近”“之间”等未定义关系会明确拒绝，而不是删掉难懂部分继续回答。
-
-### 8.4 模型生成与后验检查
-
-模型返回：
-
-```json
-{"target_ids":["target_a","target_b"]}
-```
-
-程序随后检查：ID、类别候选、方位、所有集合、所需数量、近远顺序、全局 top-k 和截断位置的距离并列。
-
-这里的时间顺序很重要：投影阶段不选答案；模型回答之后，校验器才重算适用条件，检查模型选择。发生冲突时保留原始选择并拒绝，不把计算出的正确集合悄悄替换为模型答案。
-
-这也意味着，当前简单几何题存在确定性程序解法。保留 LLM 的实验价值在于研究语言理解、组合推理与未来更丰富的任务；应把“LLM 原始正确率”和“系统拦截错误后的输出状态”分别报告。
-
-### 8.5 中心分支的保证范围
-
-在程序已正确解析的有限题型内，可以检查完整的已观察候选集合和排序。即使检查通过，也不能发现图外漏检对象，或证明检测类别与真实图像一致。
-
-## 九 完整空间图分支如何完成推理
+## 九 空间图与答案校验
 
 ### 9.1 新增哪些信息
 
@@ -545,7 +448,7 @@ V 使用结构化关系对象，例如以下**手算示意**：
 
 这是关系片段，不是可直接提交验证器的完整图。完整结构还要求 schema、E 和 metadata。实际构造见 [spatial_graph.py](../src/rs_agent/spatial_graph.py)。
 
-metadata 明确记录方向规则、距离规则、轴约定和容差。**该分支保留的方位边仍采用框边界语义，不因为节点带 center 就自动变成中心规则。**
+metadata 记录方向规则、距离规则、轴约定和容差。新问题统一使用原图中心坐标。
 
 ### 9.2 无向长轴如何理解
 
@@ -568,13 +471,9 @@ axis_angle = min(delta, 180 - delta)  # 范围 [0,90]
 
 轴状态 `ambiguous` 表示轴不明确；`missing` 表示缺少必要测量；二者都不能直接当作“不平行”。只应检查与本题实际比较有关的对象，不能因无关对象轴不明确就放弃整题。
 
-### 9.3 TEXT* 在这里为何等于原图
+### 9.3 答题图
 
-当前 [prepare_full_graph](../src/rs_agent/spatial_downstream.py) 校验后复制完整图，不预绑定参照，不按问题裁剪节点、属性或关系。
-
-LLM 读取原始问题和完整图，自行完成定位、候选筛选和关系判断。这扩大了可表达的问题范围，也增加了模型阅读负担和出错空间。
-
-接口不再强制只有一个参照，但这不表示已经实现了任意多参照语义解析器，或“之间”等关系的完备校验。
+`prepared.json` 中的 `TEXT_star` 保存答题阶段使用的图。可对照 `projection_audit` 查看保留和补回的关系索引，查看 `steps.json` 核对每次实际发送的内容。
 
 ### 9.4 输出不只有目标 ID
 
@@ -602,20 +501,6 @@ selection_completeness = not_certified
 因此，一份选择可能引用了真实坐标和夹角，仍然定位错参照或遗漏候选。
 
 构造一个反例：问题指定“最左侧船”，模型却选择右侧船作为参照，再引用右侧船与某目标的真实平行角差。引用事实可以完全真实，问题仍可能答错。这是解释校验范围的人工反例，不对应某张评测图片。
-
-### 9.6 两分支差异小结
-
-| 项目 | 中心分支 | spatial 分支 |
-|---|---|---|
-| 参照绑定 | 有限语法下由程序绑定 | LLM 自行定位 |
-| 图关系处理 | 从 E 构建相关中心关系 | 完整图保持 |
-| 主要测量 | 中心方位、中心距离 | 原有几何、OBB 长轴、夹角 |
-| 模型格式 | `target_ids` | 对象/布尔、证据、解释 |
-| 完整性和排名硬检查 | 对支持题型可做 | 一般题意与选择完备性未认证 |
-| 现有中心知识库 | 可选 | 不允许直接复用 |
-| JSON 围栏 | 严格中心输出不做围栏修复 | 当前可剥单个整体 JSON 围栏作为传输包装 |
-
-spatial 的围栏处理不修补内容、ID或证据数值；原始响应仍应保存。具体兼容行为以 [decoder](../src/rs_agent/spatial_downstream.py) 为准。
 
 ## 十 答案和反馈能证明什么
 
@@ -649,7 +534,7 @@ spatial 的围栏处理不修补内容、ID或证据数值；原始响应仍应�
 | `excluded_ambiguous_axis` | 本题必要对象长轴不明确 | OBB、长宽比、axis_status |
 | `context_error / api_error` | 预算或服务问题 | request、generation、trace |
 
-中心 null 还可能记录为 `abstained`；spatial null 通常进入 `needs_evidence`。不同分支状态应结合具体记录解释。
+模型报告证据不足时返回 `needs_evidence`。原始答复不覆盖校验结论。
 
 ### 10.4 当前反馈还没有自动变成重检
 
@@ -659,32 +544,13 @@ spatial 的围栏处理不修补内容、ID或证据数值；原始响应仍应�
 
 ### 10.5 看日志的顺序
 
-1. `raw_input.json`：当时实际输入是什么。
-2. `prepare.json / TEXT_star.json`：下游收到的证据怎样组织。
-3. `request.json`：实际给模型的提示和参数。
-4. `response.json / llm_thinking.txt / llm_final_answer.txt`：模型实际返回什么。
-5. `answer.json / feedback.json`：程序接受或拒绝了什么。
-6. `summary/report/validation`：这次运行的范围与结论。
-
-“实际发生了调用”要看执行模式、调用计数和原始响应。`replay_only=true` 表示回放，不是新生成。
+从 `summary.json` 定位题目，先检查 `prepared.json` 的路由与绑定，再查 `steps.json` 每次请求和原始响应，最后核对 `answer.json` 中的校验结果。
 
 ## 十一 固定流程 知识库 技能和训练
 
 ### 11.1 A B C 具体是什么
 
-| 实验条件 | 模型接收什么 | 改变的部分 |
-|---|---|---|
-| A baseline | 基础任务规范＋query＋TEXT | 无额外流程或规则包 |
-| B workflow | 基础规范＋固定流程＋query＋TEXT | 增强操作顺序与检查提醒 |
-| C knowledge | 基础规范＋检索规则＋query＋TEXT | 按 query 选择通用判定规则 |
-
-A 本身已有几何、候选和输出规范，不能叫“没有规则的 LLM”。
-
-中心 B 固定流程原文：
-
-> 确定参照物；检查当前图中所有目标类别候选，排除参照自身；逐一核验全部条件并区分未知；按任务规定的距离指标比较完整合格集合后选择所需数量。任何可能改变答案的未知证据不得当作不满足。输出前检查目标 ID 和答案格式。
-
-它被追加到 system 的 `<fixed_workflow>` 中，是给模型的提示，不是 Python 强制执行的逐步算法。当前空间分支有另一份适用的[空间流程](../prompts/downstream_spatial_workflow.txt)。
+当前三组控制可见关系的范围，分别是完整图、地标邻接边、任务相关边。三组共用[空间流程](../prompts/downstream_spatial_workflow.txt)。下文早期知识库对照曾使用相同字母，不能把两组实验混在一起计分。
 
 ### 11.2 知识库保存规则 不保存当前答案
 
@@ -863,14 +729,14 @@ API 失败、截断、格式非法、null、答案冲突不能被悄悄移出测
 
 | 顺序 | 文件与入口 | 阅读目标 |
 |---|---|---|
-| 1 | [run_end_to_end.py](../scripts/run_end_to_end.py)、[run_spatial_end_to_end.py](../scripts/run_spatial_end_to_end.py) | 一张图和问题如何串起上游、图校验、下游与报告 |
+| 1 | [run_spatial_end_to_end.py](../scripts/run_spatial_end_to_end.py) | 一张图和问题如何串起上游、图校验、下游与报告 |
 | 2 | [cli.py](../src/rs_agent/cli.py) 的 `run` | 配置、环境、批量输入与落盘 |
 | 3 | [planner.py](../src/rs_agent/planner.py) 的 `next_action` | 模型动作、参数与上下文预算 |
 | 4 | [agent.py](../src/rs_agent/agent.py) 的 `run_sample/export_observations` | 工具循环、错误反馈、图协议选择 |
 | 5 | [tools.py](../src/rs_agent/tools.py) 的 `ToolRegistry` | 真实工具能力、调用与观测 |
 | 6 | [geometry.py](../src/rs_agent/geometry.py)、[graph_io.py](../src/rs_agent/graph_io.py) | legacy 融合、ID、方向距离、消息封装 |
 | 7 | [spatial_graph.py](../src/rs_agent/spatial_graph.py) | OBB 来源、属性、夹角和 metadata |
-| 8 | [downstream.py](../src/rs_agent/downstream.py) 的 `run_query/_execute` | 协议分流、提示构造、单次调用、结果保存 |
+| 8 | [downstream.py](../src/rs_agent/downstream.py) 的 `run_query/execute_record` | 路由、提示构造、分步调用和结果保存 |
 | 9 | [query_graph.py](../src/rs_agent/query_graph.py) | 中心绑定、相关图、完整集合和排序后验检查 |
 | 10 | [spatial_downstream.py](../src/rs_agent/spatial_downstream.py) | 完整图、typed 答案、证据真实性和轴关系校验 |
 | 11 | [evaluation.py](../src/rs_agent/evaluation.py)、[中心50分析脚本](../scripts/analyze_center50_experiment.py) | 不同任务采用什么评分规则 |
@@ -897,97 +763,11 @@ API 失败、截断、格式非法、null、答案冲突不能被悄悄移出测
 
 ### 14.3 推荐先查看的产物
 
-先看[下游交付图文入口](../results/downstream_pipeline/step3_20261127/index.html)，再打开其中的 prepare、request、response 和 answer。随后对照[中心50对照入口](../results/exp_downstream/kb_center50_001/index.html)。
+优先阅读小样本真实推理的 `summary.json` 和逐题记录。历史实验的配置和报告保留在原目录。
 
-spatial 示例可读 [SR10 检测链路报告](../results/spatial_pipeline/sr10_spatial_v2_001/report.json) 与 [SR10 GT OBB 对照](../results/spatial_pipeline/sr10_gt_obb_spatial_v2_001/report.json)。二者的感知来源不同，不能只看最终状态混为同一实验。
+## 十五 查阅运行记录
 
-## 十五 不启动模型的动手练习
-
-以下步骤是离线学习路径，不会因为执行 prepare 就发模型请求。需要在项目根运行，使用项目现有 Python 环境。
-
-### 15.1 查看接口
-
-```bash
-cd /data/lz/pythonProjects/RS_Agent_MVP
-PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python -B \
-  -m rs_agent.downstream_cli --help
-```
-
-先认清 `prepare / run / replay`：准备请求、真实调用、回放保存响应。后两者不能互相冒充。
-
-### 15.2 亲手构建一个中心问题
-
-```bash
-PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python -B - <<'PY'
-from rs_agent.query_graph import prepare_query_graph, check_answer
-
-TEXT = {
-    "E": [
-        {"id":"ref", "category":"飞机", "bbox":[80,80,120,120]},
-        {"id":"a", "category":"车", "bbox":[90,100,100,110]},
-        {"id":"b", "category":"车", "bbox":[65,125,75,135]},
-        {"id":"c", "category":"车", "bbox":[115,125,125,135]}
-    ],
-    "V": []
-}
-p = prepare_query_graph("找到那架飞机左下方最近的两辆车。", TEXT)
-print(p["status"])
-print(p["bindings"])
-print(p["TEXT_star"]["V"])
-print(check_answer(["a", "b"], p)["status"])
-print(check_answer(["a", "c"], p)["status"])
-PY
-```
-
-预期：准备为 `ready`，候选仍有 a、b、c；后两行分别为 `consistent` 和 `answer_conflict`。这个练习没有调用 LLM；手动提供的 ID 只用于理解校验。
-
-### 15.3 查看一次真实准备结果
-
-```bash
-study_run_dir=$(mktemp -d /tmp/rs-study.XXXXXX)
-PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python -B \
-  -m rs_agent.downstream_cli prepare \
-  --input examples/downstream/query.json \
-  --output-dir "$study_run_dir/prepare"
-```
-
-打开生成的 `bindings.json、TEXT_star.json、request.json`。说明参照由谁绑定、V 保留了哪些候选、模型是否已被调用。新目录可避免覆盖已有实验。
-
-### 15.4 查看一个被拒绝的问题
-
-```bash
-study_between_dir=$(mktemp -d /tmp/rs-between.XXXXXX)
-PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python -B \
-  -m rs_agent.downstream_cli prepare \
-  --input examples/downstream/unsupported_between.json \
-  --output-dir "$study_between_dir/result"
-```
-
-预期状态是 `unsupported_query`，退出码非 0，同时有反馈记录。这里没有将未定义的“之间”偷偷转换成一条普通左/右关系。
-
-该例走中心接口；spatial 将更自由的语义交给 LLM，也仍不意味着拥有通用“之间”规则与完备校验。
-
-### 15.5 运行定向的离线测试
-
-```bash
-PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python -B \
-  -m unittest discover -s tests -p test_query_graph.py -v
-```
-
-读一个测试的输入、期望和失败条件。测试用于发现实现是否遵守契约，并非在计算模型准确率。
-
-### 15.6 验证 50 题接口
-
-```bash
-study_contract_dir=$(mktemp -d /tmp/rs-contract.XXXXXX)
-PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python -B \
-  scripts/check_downstream_contract.py \
-  --output "$study_contract_dir/report.json"
-```
-
-这是 query/TEXT 的绑定与几何接口回归，不读取 gold 来构造请求、不发模型请求。它通过，也不等于已经重新生成了 50 份模型答案。
-
-真正运行模型时，另按 [README](../README.md) 的服务和调用说明执行；本指南不把启动服务作为理解接口的前提。
+比较同一题 A/B/C 的 `prepared.json`，核对 E 与 metadata 是否完全一致。对照每组 `steps.json`，将定位开销计入该组总成本。查看原始回答、是否通过证据校验以及是否命中参考答案。
 
 ## 十六 分阶段学习计划
 
@@ -1099,7 +879,7 @@ spatial_v2任务只完成HBB调用，返回很多对象；能否认定已获得�
 | observation | 一次真实工具执行产生的观测 |
 | grounding | 把语言中的对象描述绑定到当前图实例 |
 | E / V | 本项目实体列表 / 关系列表 |
-| TEXT / TEXT* | 输入场景图 / 下游实际使用的图；spatial中两者内容相同 |
+| TEXT / TEXT* | 输入场景图 / 下游实际使用的图；E 完整保留，V 按策略选择 |
 | HBB / OBB | 水平框 / 旋转框 |
 | mask | 像素级掩码 |
 | provenance | 测量或对象的来源记录 |

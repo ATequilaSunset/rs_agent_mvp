@@ -1,32 +1,17 @@
-"""Exp9 E-only role-localized input and conservative landmark verification.
-
-The locator receives only the observed candidates of each reference category
-and the attributes needed by that reference's query-only rule. It never sees
-the downstream target, original question or V. Verification checks a claimed
-binding against observed E and never supplies a corrected binding or answer.
-"""
+"""Verify model bindings on observed candidates without correcting IDs."""
 from __future__ import annotations
 
 import copy
+import json
 import math
-from pathlib import Path
-import sys
 
-SRC = str(Path(__file__).resolve().parents[1] / "src")
-if SRC not in sys.path:
-    sys.path.insert(0, SRC)
+from ..categories import canonical_category
+from ..spatial_graph import validate_spatial_graph
+from .transport import parse_content
 
-from rs_agent.categories import canonical_category
-
-if __package__:
-    from .exp8_runtime import compact, _response_content
-else:
-    from exp8_runtime import compact, _response_content
-
-
-LOCATOR_SYSTEM_V9 = """你是地标实体定位助手，只处理下面每个 role_id 的参照定位描述、定位规则及该类别的观测候选。候选仅按类别筛选，未替你判断极值或方位。role_candidates 是从原图 E 提取的最小观测视图，不是完整图；候选顺序不代表空间或距离顺序。没有最终目标、原问题或 V，不回答任何后续任务。
+LOCATOR_SYSTEM = """你是地标实体定位助手，只处理下面每个 role_id 的参照定位描述、定位规则及该类别的观测候选。候选仅按类别筛选，未替你判断极值或方位。role_candidates 给出候选 ID，请在 TEXT.E 读取属性；候选顺序不代表空间或距离顺序。没有最终目标、原问题或 V，不回答任何后续任务。
 先核对角色类别及定位规则；图像 x 向右、y 向下，center.0 是中心 x，center.1 是中心 y。min/max 表示最小/最大，category_count 若提供则要求该类别候选数恰好相等；tie_break 仅在主极值并列时使用。真实 attributes.area_px2 是掩膜前景像素面积，缺失不可用框面积猜测。id_order 仅用于对明确要求两座同类物体的对称关系角色命名。若规则依赖另一角色，先定位依赖角色，再按指定的中心相对方向及欧氏距离定位当前角色，other_of 指同类中的另一座。distinct_pairs 的角色必须不同。
-候选属性缺失会明确列于 missing_attributes，未映射类别数也有单独标记；无法从观测确证唯一绑定、类别集合不确定、并列无有效判据或缺少依赖证据时不要补造属性或猜测 ID。所有已要求角色均唯一确定时立刻输出严格 JSON：{"status":"found","landmarks":{"角色ID":"候选对象ID"}}；任一角色不明确输出 {"status":"ambiguous","landmarks":{}}。不得输出最终目标、推理过程或 Markdown。"""
+filter 是取极值前必须满足的坐标条件，also_extreme 必须同时在全部同类中满足另一轴的唯一极值。未映射类别数也有单独标记；无法从观测确证唯一绑定、类别集合不确定、并列无有效判据或缺少依赖证据时不要补造属性或猜测 ID。所有已要求角色均唯一确定时立刻输出严格 JSON：{"status":"found","landmarks":{"角色ID":"候选对象ID"}}；任一角色不明确输出 {"status":"ambiguous","landmarks":{}}。不得输出最终目标、推理过程或 Markdown。"""
 
 _EXTREME_FIELDS = {"center.0", "center.1", "attributes.area_px2"}
 _DIRECTIONS = {"left", "right", "above", "below"}
@@ -104,17 +89,8 @@ def _available(node, path):
     return False
 
 
-def _copy_field(dst, path, value):
-    keys = path.split(".")
-    for key in keys[:-1]:
-        dst = dst.setdefault(key, {})
-    dst[keys[-1]] = copy.deepcopy(value)
-
-
 def _graph_entities(graph):
-    # Do not invoke the whole-graph validator here: by design the locator's
-    # evidence domain is E alone. The downstream pipeline validates the source
-    # Spatial_v2 graph before entering this routine.
+    # The caller has validated the source graph. Binding checks only inspect E.
     if not isinstance(graph, dict) or not isinstance(graph.get("E"), list):
         _raise("invalid_graph", "missing_entity_list")
     nodes, unmapped = {}, []
@@ -139,7 +115,16 @@ def _rule_schema(role, roles):
     if kind == "unique" and rule.get("category_count", 1) != 1:
         _raise("unsupported_rule", "unique_requires_one_candidate", rid)
     if kind == "extreme":
-        allowed |= {"attribute", "order", "tie_break"}
+        allowed |= {"attribute", "order", "tie_break", "filter", "also_extreme"}
+        if "filter" in rule:
+            f = rule["filter"]
+            if (f.get("attribute") not in {"center.0", "center.1"} or f.get("op") not in {"<", ">"}
+                    or not _finite(f.get("value"))):
+                _raise("unsupported_rule", "invalid_center_filter", rid)
+        if "also_extreme" in rule:
+            other = rule["also_extreme"]
+            if other.get("attribute") not in {"center.0", "center.1"} or other.get("order") not in {"min", "max"}:
+                _raise("unsupported_rule", "invalid_second_extreme", rid)
         if rule.get("attribute") not in _EXTREME_FIELDS or rule.get("order") not in {"min", "max"}:
             _raise("unsupported_rule", "invalid_extremum_rule", rid)
         if "tie_break" in rule:
@@ -231,6 +216,8 @@ def _role_fields(roles):
         rule = role["locator_rule"]
         if rule["kind"] == "extreme":
             add(rid, rule["attribute"])
+            if "filter" in rule or "also_extreme" in rule:
+                add(rid, "center")
             if "tie_break" in rule:
                 add(rid, rule["tie_break"]["attribute"])
         if rule["kind"] in {"dependent_unique_direction", "dependent_nearest_direction"}:
@@ -243,12 +230,8 @@ def _candidates(nodes, role):
     return [node for node in nodes.values() if _category(node.get("category")) == _category(role["category"])]
 
 
-def prepare_locator_v9(graph, task):
-    """Prepare a minimal role-grouped E-only request, or explicit failure.
-
-    Missing fields are listed, and available raw fields are copied unchanged.
-    Category filtering does not inspect any coordinates or rank candidates.
-    """
+def prepare_locator(graph, task):
+    """Expose a native edge-free view and all candidate IDs for each role."""
     try:
         nodes, unmapped = _graph_entities(graph)
         roles, pairs = _task_roles(task)
@@ -259,35 +242,16 @@ def prepare_locator_v9(graph, task):
                                "category": _category(role["category"]), "depends_on": copy.deepcopy(role["depends_on"]),
                                "locator_rule": copy.deepcopy(role["locator_rule"]),
                                "required_attributes": list(fields[rid])})
-            candidates = []
-            missing_counts = {field: 0 for field in fields[rid]}
-            for node in _candidates(nodes, role):
-                candidate = {}; missing = []
-                for field in fields[rid]:
-                    raw = _value(node, field)
-                    if not _available(node, field):
-                        missing.append(field)
-                        missing_counts[field] += 1
-                    # Keep literal observed fields even if marked unreliable;
-                    # never insert a fabricated coordinate or measured value.
-                    if raw is not _MISSING:
-                        _copy_field(candidate, field, raw)
-                    if field == "attributes.area_px2":
-                        unit = _value(node, "attributes.area_unit")
-                        if unit is not _MISSING:
-                            _copy_field(candidate, "attributes.area_unit", unit)
-                    if field == "attributes.axis_orientation_deg":
-                        status = _value(node, "attributes.axis_status")
-                        if status is not _MISSING:
-                            _copy_field(candidate, "attributes.axis_status", status)
-                candidate["missing_attributes"] = missing
-                candidates.append(candidate)
-            groups[rid] = candidates
+            candidates = _candidates(nodes, role)
+            groups[rid] = [n["id"] for n in candidates]
+            missing_counts = {f: sum(not _available(n, f) for n in candidates) for f in fields[rid]}
             coverage[rid] = {"candidate_count": len(candidates), "required_attributes": fields[rid],
                              "missing_counts": {k: n for k, n in missing_counts.items() if n}}
-        body = {"landmark_queries": role_specs, "distinct_pairs": copy.deepcopy(pairs),
+        view = {**graph, "V": []}
+        validate_spatial_graph(view)
+        body = {"TEXT": view, "landmark_queries": role_specs, "distinct_pairs": copy.deepcopy(pairs),
                 "role_candidates": groups, "unmapped_category_count": len(unmapped)}
-        messages = [{"role": "system", "content": LOCATOR_SYSTEM_V9}, {"role": "user", "content": compact(body)}]
+        messages = [{"role": "system", "content": LOCATOR_SYSTEM}, {"role": "user", "content": json.dumps(body, ensure_ascii=False, separators=(",", ":"), allow_nan=False)}]
         return messages, {"status": "ready", "source_node_count": len(nodes), "unmapped_category_count": len(unmapped),
                           "roles": coverage, "target_query_exposed": False, "edges_exposed": False,
                           "selection_mode": "category_only_no_rank_or_direction_filter"}
@@ -340,6 +304,17 @@ def _verify_rule(node, candidates, role, nodes, bindings):
     if kind == "unique":
         _unique_binding(candidates, node, rid, reason="unique_category")
     elif kind == "extreme":
+        if "filter" in rule:
+            f = rule["filter"]
+            _all_fields(candidates, "center", rid)
+            candidates = [n for n in candidates if (_value(n, f["attribute"]) < f["value"]
+                          if f["op"] == "<" else _value(n, f["attribute"]) > f["value"])]
+            if not candidates:
+                _raise("insufficient_evidence", "empty_coordinate_filter", rid)
+        if "also_extreme" in rule:
+            other = rule["also_extreme"]
+            _unique_binding(_extrema(candidates, other["attribute"], other["order"], rid),
+                            node, rid, reason="second_extreme")
         matching = _extrema(candidates, rule["attribute"], rule["order"], rid)
         if len(matching) > 1 and "tie_break" in rule:
             tie = rule["tie_break"]
@@ -365,7 +340,17 @@ def _verify_rule(node, candidates, role, nodes, bindings):
             _unique_binding(matching, node, rid, reason=kind)
 
 
-def validate_locator_v9(response, graph, task):
+def validate_locator(response, graph, task):
+    try:
+        value, _ = parse_content(response)
+        if response["choices"][0].get("finish_reason") != "stop":
+            raise ValueError("Incomplete locator generation")
+    except (ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError) as error:
+        return "invalid_response", {}, {"reason": str(error)}
+    return validate_binding(value, graph, task)
+
+
+def validate_binding(value, graph, task):
     """Validate a model's claimed binding; never return a substitute binding.
 
     Extrema/comparison rules are evaluated solely to test the claim on the
@@ -381,10 +366,6 @@ def validate_locator_v9(response, graph, task):
         audit["unmapped_category_count"] = len(unmapped)
         audit["unmapped_object_ids"] = [n["id"] for n in unmapped]
         audit["unmapped_role_checks"] = {}
-        try:
-            value = _response_content(response)
-        except (ValueError, TypeError, KeyError, OverflowError) as error:
-            _raise("invalid_response", str(error))
         if not isinstance(value, dict) or set(value) != {"status", "landmarks"}:
             _raise("invalid_response", "invalid_landmark_response_envelope")
         status, bindings = value["status"], value["landmarks"]

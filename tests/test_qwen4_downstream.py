@@ -116,21 +116,22 @@ class SharedInferenceTests(unittest.TestCase):
                     continue
                 backend.model.generate.assert_called_once()
                 self.assertEqual(report["answer"]["target_ids"], ["o001"])
-                request = json.loads((out / "downstream/request.json").read_text())
+                step = json.loads((out / "downstream/steps.json").read_text())[-1]
+                request = step["request"]
                 self.assertEqual(request["model"], MODEL)
                 payload = json.loads(request["messages"][1]["content"])
                 self.assertEqual(set(payload), {"query", "TEXT"})
                 self.assertEqual(payload["TEXT"], json.loads(
                     (out / "acquisition/samples/test/transition/graph.json").read_text()))
-                self.assertEqual((out / "downstream/llm_final_answer.txt").read_text(), ANSWER)
+                self.assertEqual(step["response"]["choices"][0]["message"]["content"], ANSWER)
                 self.assertEqual(backend.processor.tokenizer.options["reasoning_effort"], "high")
-                self.assertEqual(json.loads((out / "downstream/context_audit.json").read_text())["max_model_len"], 40960)
+                self.assertEqual(json.loads((out / "downstream/config.json").read_text())["max_model_len"], 40960)
 
     def test_no_thinking_and_exact_context_boundary(self):
         backend = Backend()
         client = Qwen4TextClient(backend, 4099)
         result = run_query("plane", graph(), DownstreamConfig(thinking=False, max_model_len=4098), client=client)
-        self.assertEqual(result["status"], "context_error")
+        self.assertEqual(result["status"], "context_overflow")
         backend.model.generate.assert_not_called()
         result = run_query("plane", graph(), DownstreamConfig(thinking=False, max_model_len=4099), client=client)
         self.assertEqual(result["status"], "answered")
@@ -143,7 +144,7 @@ class SharedInferenceTests(unittest.TestCase):
         long_prompt = [1] * (PREFILL_CHUNK + 1)
         short_prompt = [1, 2]
         backend.processor.tokenizer.apply_chat_template = Mock(
-            side_effect=[long_prompt, long_prompt, short_prompt, short_prompt])
+            side_effect=[long_prompt] * 3 + [short_prompt] * 3)
         with TemporaryDirectory() as root, patch.dict(os.environ), \
                 patch("rs_agent.vlm_backend.Qwen4Backend", return_value=backend) as load:
             source, out = Path(root) / "records.jsonl", Path(root) / "answers"
@@ -159,7 +160,7 @@ class SharedInferenceTests(unittest.TestCase):
         self.assertIsNone(getattr(second.kwargs["generation_config"], "prefill_chunk_size", None))
         self.assertFalse(hasattr(backend.model.generation_config, "prefill_chunk_size"))
 
-    def test_legacy_axis_response_is_replay_only(self):
+    def test_legacy_axis_response_rejected(self):
         backend = Backend()
         legacy = json.dumps({"relation": "parallel", "value": None, "object_ids": [],
                              "angle_difference_deg": None, "reason": "missing axes"})
@@ -167,10 +168,7 @@ class SharedInferenceTests(unittest.TestCase):
         backend.model.generate.return_value = torch.tensor([[1, 2, END_THINK, *legacy.encode(), EOS]])
         result = run_query("parallel?", graph(), client=Qwen4TextClient(backend, 40960))
         self.assertEqual(result["status"], "invalid_response")
-        self.assertEqual(result["feedback"][-1]["code"], "obsolete_answer_format")
-        replay = run_query("parallel?", graph(), replay=True, response=result["response"])
-        self.assertEqual(replay["status"], "needs_evidence")
-        self.assertEqual(replay["model_call_count"], 0)
+        self.assertEqual(result["feedback"][-1]["code"], "invalid_final_JSON")
 
     def test_incomplete_thinking_or_truncated_answer_cannot_be_used(self):
         for ending in ([], [EOS]):

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Source-checkout entry point matching the installed console script.
+set -euo pipefail
+root="$(cd -- "$(dirname -- "$0")" && pwd)"
+export PYTHONPATH="$root/src${PYTHONPATH:+:$PYTHONPATH}"
+python="${RS_AGENT_PYTHON:-/data/wrj/sr_harness/bin/python}"
+if [[ ! -x "$python" && -z "${RS_AGENT_PYTHON:-}" ]]; then python=python3; fi
+exec "$python" -B -m rs_agent.downstream_cli "$@"

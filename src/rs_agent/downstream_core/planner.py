@@ -1,33 +1,14 @@
-"""Exp9 query-only plans with executable, auditable landmark requirements.
-
-Exp8's public-question templates and validated legacy direction grammar remain
-unchanged. This adapter attaches structured localization rules and task-side
-semantics. It also admits a bounded attribute-only branch and explicit unions
-of independent target clauses. It neither reads scenes/labels nor binds IDs,
-chooses target objects, generates new geometry, or repairs model predictions.
-"""
+"""Bind text-only templates to executable localization and selection rules."""
 from __future__ import annotations
 
 import copy
 import re
-import sys
-from pathlib import Path
-
-SRC = str(Path(__file__).resolve().parents[1] / "src")
-if SRC not in sys.path:
-    sys.path.insert(0, SRC)
-
-from rs_agent.categories import canonical_category
-from rs_agent.query_graph import ALIASES
-from rs_agent.spatial_operators import boundary_distance_requested, operator_for_query
-
-if __package__:
-    from . import spatial_query_roles as base
-    from .landmark_roles_query import parse_landmark_roles
-else:
-    import spatial_query_roles as base
-    from landmark_roles_query import parse_landmark_roles
-
+from ..categories import canonical_category
+from ..query_graph import ALIASES
+from ..spatial_operators import boundary_distance_requested, operator_for_query
+from . import templates as base
+from .directions import parse_landmark_roles
+from .english import parse_english
 
 def _norm(query):
     return base._normalize(query)
@@ -55,10 +36,10 @@ def _direction(reference_role, directions, nearest=False):
             "reference_role": reference_role, "directions": list(directions)}
 
 
-# Exact role-description forms emitted by Exp8's reviewed public templates.
+# Exact role-description forms emitted by the reviewed public templates.
 # Mapping full descriptions instead of parsing a phrase by a substring keeps
 # the new validator aligned with the original plan, incl. exact two-object
-# cardinality constraints. If Exp8 changes templates, new forms fail closed.
+# cardinality constraints. If the template parser changes templates, new forms fail closed.
 _PILOT_LOCATORS = {
     "仅在恰有两座储罐且中心纵坐标不相同时，定位纵坐标较大（下方）者": _extreme("center.1", "max", 2),
     "仅在恰有两座储罐且中心纵坐标不相同时，定位纵坐标较小（上方）者": _extreme("center.1", "min", 2),
@@ -95,17 +76,17 @@ _MODES = {
 }
 
 
-def _legacy_locator(role):
+def _direction_locator(role):
     mode, tie = role.get("reference_mode"), role.get("reference_tie_break")
     if mode == "unique" and tie is None:
         return _unique()
     if mode == "unique" and tie in _MODES:
-        # Legacy parser's exact semantics for an otherwise non-extremal role:
+        # Direction grammar semantics for an otherwise non-extremal role:
         # the explicit tie rule is only applied if several candidates exist.
         # An extremum over one or more candidates is equivalent in that case.
         return _extreme(*_MODES[tie])
     if mode not in _MODES or (tie is not None and tie not in _MODES):
-        raise ValueError("unsupported_legacy_locator_mode")
+        raise ValueError("unsupported_direction_locator_mode")
     attr, order = _MODES[mode]
     tie_break = None if tie is None else {"attribute": _MODES[tie][0], "order": _MODES[tie][1]}
     return _extreme(attr, order, tie_break=tie_break)
@@ -125,7 +106,7 @@ def _minimal_attrs(rule):
 
 
 # Each item: exact public text, role-specific target direction signs, optional
-# required non-directional predicate. Exp8 relations are intentionally broad
+# required non-directional predicate. Template relations are intentionally broad
 # (both signs for evidence selection), while `directions` carries desired signs
 # for checking *claimed* witnesses; it does not remove candidates.
 _PILOT_CONSTRAINTS = {}
@@ -157,7 +138,7 @@ _constraint_form("位于下方服务区之外的车辆中，面积较大的一�
 _constraint_form("中心距离最左侧风力发电机最近的另一台风力发电机，中心位于最右侧风力发电机的哪个方向？", {"L1": {}, "L2": {}})
 
 
-def _unsupported(query, kind, reason, code="unsupported_v9_plan"):
+def _unsupported(query, kind, reason, code="unsupported_plan"):
     p = base._unsupported(kind, reason, code)
     p.update(route_kind="unsupported", distinct_pairs=[], target_groups=[], semantic_intent=None)
     return p
@@ -167,7 +148,7 @@ def _attribute_plan(kind, category, rule):
     rank = None if rule["kind"] == "count" else "largest_area" if rule["order"] == "max" else "smallest_area"
     plan = base._plan(kind, [], category, [], target_attrs=() if rule["kind"] == "count" else ("area_px2", "bbox"),
                       rank=rank, top_k=rule.get("top_k"), selection="all_matching" if rank is None else "top_k",
-                      source="v9_attribute_only_grammar")
+                      source="attribute_only_grammar")
     plan.update(route_kind="attribute_only", attribute_rule=rule, distinct_pairs=[], target_groups=[],
                 semantic_intent={"kind": "count", "scope": "attribute_only"} if kind == "count" else None)
     return plan
@@ -251,19 +232,19 @@ def _semantic_intent(plan):
 
 def _attach_rules(query, original):
     plan = copy.deepcopy(original)
-    legacy = original.get("parser_source") == "validated_legacy_direction_grammar"
-    if legacy:
+    directional = original.get("parser_source") == "direction_grammar"
+    if directional:
         source = parse_landmark_roles(query)
         if source.get("status") != "ready" or len(source["roles"]) != len(plan["roles"]):
-            raise ValueError("legacy_rule_plan_mismatch")
+            raise ValueError("direction_rule_plan_mismatch")
         by_id = {r["role_id"]: r for r in source["roles"]}
         desired = {c["role_id"]: {"directions": c["direction"].split("_")} for c in source["constraints"]}
     else:
         by_id = None
         desired = _PILOT_CONSTRAINTS.get(_norm(query), {})
     for role in plan["roles"]:
-        if legacy:
-            rule = _legacy_locator(by_id[role["role_id"]])
+        if directional:
+            rule = _direction_locator(by_id[role["role_id"]])
         else:
             rule = copy.deepcopy(_PILOT_LOCATORS.get(role["description"]))
             if not rule:
@@ -316,7 +297,7 @@ def _explicit_union(query, answer_kind):
         if not re.match(r"^(?:请)?(?:找到|找出|标出|标记|圈出|寻找)", clause):
             return _unsupported(query, "bboxes", "每个合并子句必须是独立目标选择指令。")
         raw = base.parse_spatial_query(clause, "bboxes")
-        if raw.get("status") != "ready" or raw.get("parser_source") != "validated_legacy_direction_grammar" or raw["rank"] is not None or not raw.get("target_category"):
+        if raw.get("status") != "ready" or raw.get("parser_source") != "direction_grammar" or raw["rank"] is not None or not raw.get("target_category"):
             return _unsupported(query, "bboxes", "仅支持完整独立、无排名的中心方位子句。")
         if raw["target_category"] in seen_cats:
             return _unsupported(query, "bboxes", "显式合并暂限不同目标类别，以免歧义合并。")
@@ -338,16 +319,24 @@ def _explicit_union(query, answer_kind):
         groups.append({"target_role_id": f"T{i}", "category": part["target_category"],
                        "constraints": constraints, "target_required_attributes": part["target_required_attributes"],
                        "selection": "all_matching", "rank": None, "top_k": None})
-    p = base._plan("bboxes", roles, selection="explicit_target_union", source="v9_explicit_independent_union")
+    p = base._plan("bboxes", roles, selection="explicit_target_union", source="explicit_independent_union")
     p.update(route_kind="landmarks", distinct_pairs=pairs, target_groups=groups, semantic_intent=None)
     return p
 
 
-def parse_spatial_query_v9(query, answer_kind=None):
+def parse_spatial_query(query, answer_kind=None):
     """Query-only plan, with no graph access or answer computation."""
     try:
-        if boundary_distance_requested(query):
+        if boundary_distance_requested(query) or re.search(
+            r"dist_(?:mask|box)_px|(?:mask|box|boundary|edge)[ -]to[ -](?:mask|box|boundary|edge)"
+            r"|distance between (?:the )?(?:mask |box )?(?:edges|boundaries)|mask centroid", query, re.I
+        ):
             return _unsupported(query, answer_kind, "本项目距离统一采用 HBB 中心距离。", "boundary_distance_not_supported")
+        english = parse_english(query)
+        if english is not None:
+            if answer_kind and english["answer_kind"] != answer_kind:
+                return _unsupported(query, answer_kind, "Question and answer kind disagree", "answer_kind_mismatch")
+            return english
         operator = operator_for_query(query, answer_kind)
         if operator is not None:
             return {"status": "ready", "route_kind": "spatial_operator", "answer_kind": operator["answer_kind"],

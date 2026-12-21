@@ -384,7 +384,7 @@ def verify_bound_selection(graph, task, bindings, selected_ids):
     if graph["metadata"].get("direction_convention") != CENTER_DIRECTION:
         return None
     supported_ranks = {None, "nearest", "farthest", "largest_area", "smallest_area"}
-    supported_predicates = {None, "parallel", "perpendicular", "mask_inside", "mask_disjoint", "mask_contains", "mask_partial_overlap", "mask_intersects"}
+    supported_predicates = {None, "center_in_mask", "parallel", "perpendicular", "mask_inside", "mask_disjoint", "mask_contains", "mask_partial_overlap", "mask_intersects"}
     if any(g.get("rank") not in supported_ranks or any(c.get("predicate") not in supported_predicates for c in g.get("constraints", [])) for g in groups):
         return None
     facts = OperatorFacts(graph)
@@ -409,7 +409,14 @@ def verify_bound_selection(graph, task, bindings, selected_ids):
             for constraint in constraints:
                 ref = bindings[constraint["role_id"]]
                 predicate = constraint.get("predicate")
-                if predicate in {"parallel", "perpendicular"}:
+                if "max_distance_px" in constraint or "min_distance_px" in constraint:
+                    distance = facts.edge(oid, "dist_center_px", ref)
+                    if not constraint.get("min_distance_px", 0) <= distance <= constraint.get("max_distance_px", math.inf):
+                        applicable = False
+                        break
+                if predicate == "center_in_mask":
+                    applicable = facts.edge(oid, predicate, ref) is True
+                elif predicate in {"parallel", "perpendicular"}:
                     angle = facts.edge(oid, "axis_angle_difference", ref)
                     limit = graph["metadata"]["policy"][predicate + "_tolerance_deg"]
                     applicable = (angle if predicate == "parallel" else 90-angle) <= limit

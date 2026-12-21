@@ -39,9 +39,8 @@
 ## 下游证据校验
 
 - 原生文本下游在 `spatial_downstream.py` 核验现有答案协议、ID、属性、关系、单位、操作数、计数和排序，再对已识别题型调用共享算子。
-- Exp9 在 `spatial_query_roles_v9.py` 识别全局算子任务。B/C 子图保留每个所需类别的全部原始实体和必要的候选间关系，包括掩码交集等依赖事实。节点、测量、边、单位和元数据均继承原图。
-- Exp9 在 `spatial_answer_v9.py` 验证模型引用的索引所对应的原边、见证 ID 集合、参照绑定、数值及排名。旧的已解析地标任务也可独立核算完整候选集合。
-- 校验结果记录 `operator_calculation` 或 `bound_selection_calculation`。缺测、并列无法唯一决策、错误引用、漏选或数量不一致均保留原始模型答复供审核。完整性范围限于图中已观测候选，检测覆盖仍待验证。
+- [downstream](qwen4_architecture.md) 在任务规划后按策略保留原始关系。所有实体与测量不变，掩码覆盖率保留交集依赖。证据不足时不以零代替。
+- 在 `operator_calculation` 或 `task_audit` 中记录复核结果。原始答复和校验失败原因独立保留。覆盖只针对图中已观测候选。
 
 ## 已审核标注图输入
 
@@ -55,16 +54,4 @@ python scripts/build_reviewed_bench_graphs.py \
   --output-dir /data/lz/Bench/DIOR_Spatial77_20261217/graphs/reviewed_hbb_obb_geometry_v4_new
 ```
 
-新 `inputs.jsonl` 可直接用于原生 `rs-downstream live --input ... --output-dir ...`。Exp9 支持使用同一公开输入进行证据校验，默认取少量题，也可以直接指定代表用例。
-
-```bash
-python wrj_scripts/run_exp9_spatial.py \
-  --reviewed-input /data/lz/Bench/DIOR_Spatial77_20261217/graphs/reviewed_hbb_obb_geometry_v4/inputs.jsonl \
-  --run-id reviewed_operator_v2 \
-  --condition C_optimized \
-  --sample-id dior-spatial-SR36 \
-  --sample-id dior-spatial-SR37 \
-  --sample-id dior-spatial-SR42
-```
-
-`--reviewed-input` 运行记录真实模型的预测及证据校验，历史 benchmark77 评分器仍使用其原有冻结题目和标签。本次导出的所有图通过构建器内置校验。当前执行环境 NVIDIA 驱动无法通信，本地 Qwen4 依赖 CUDA，尚未进行真实模型推理，也没有生成模型得分。
+从导出的 `inputs.jsonl` 选取少量代表题后，使用 [rs-downstream](qwen4_architecture.md) 运行真实模型。推理阶段只输入公开问题和图。

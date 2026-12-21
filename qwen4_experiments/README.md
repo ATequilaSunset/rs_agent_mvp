@@ -1,6 +1,8 @@
-# Qwen4 下游实验
+# Qwen4 下游实验归档
 
-## 当前主线 · 原 Exp9 分步推理
+> 当前问答入口为 [rs-downstream](../docs/qwen4_architecture.md)。以下内容按实验时间保留，文中旧命令对应[改造前源码](https://github.com/ATequilaSunset/rs_agent_mvp/tree/7bf167bf3aadd81feff5adcd09ae16f585556c9d)。
+
+## 历史主线 · 原 Exp9 分步推理
 
 [第一阶段第 3 步重跑 · Qwen4 Planner 按题取证](exp9_spatial_roles/phase1_step3_planner_002/index.html) · [结果报告](exp9_spatial_roles/phase1_step3_planner_002/结果报告.md) · [工具调用](exp9_spatial_roles/phase1_step3_planner_002/工具调用.csv) · [三轮逐题对照](exp9_spatial_roles/phase1_step3_planner_002/comparison.json)
 

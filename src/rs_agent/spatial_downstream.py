@@ -1,14 +1,7 @@
-"""Full graph -> LLM -> typed answer, with graph-local evidence checks.
-
-Question interpretation, reference grounding and candidate selection belong to
-LLM inference. No reference is preselected. A reversed center-direction
-citation can be grounded after independent checks of the returned IDs.
-Checks do not certify interpretation or detection completeness.
-"""
+"""Validate spatial_answers_v2 claims against the exact graph visible to the model."""
 from __future__ import annotations
 
 import copy
-import json
 import math
 import re
 
@@ -36,6 +29,9 @@ def prepare_full_graph(query, graph):
               "bindings": None, "schema_version": SCHEMA_VERSION, "feedback": [],
               "audit": {"projection": "none", "attribute_filtering": "none", "graph_unchanged": False,
                         "answer_schema_version": ANSWER_VERSION, "reference_prebinding": False}}
+    if not isinstance(graph, dict) or graph.get("schema_version") != SCHEMA_VERSION:
+        result["feedback"].append(_feedback("unsupported_graph_version", "Expected spatial_v2"))
+        return result
     try:
         if not isinstance(query, str) or not query.strip():
             raise ValueError("Question must be a nonempty string")
@@ -67,84 +63,65 @@ def _ids(value, known, name):
 
 
 def _parse_answer(parsed, known):
-    """Accept the new typed contract and explicitly translate old saved outputs."""
+    """Only spatial_answers_v2 is accepted for live inference."""
     if not isinstance(parsed, dict):
         raise ValueError("Final answer must be an object")
-    legacy = {"relation", "value", "object_ids", "angle_difference_deg", "reason"}
-    if set(parsed) == legacy:
-        ids = _ids(parsed["object_ids"], known, "object_ids")
-        value, angle = parsed["value"], parsed["angle_difference_deg"]
-        if parsed["relation"] not in AXIS_RELATIONS or (value is not None and type(value) is not bool):
-            raise ValueError("Invalid legacy boolean relation answer")
-        if angle is not None and (not number(angle) or not 0 <= angle <= 90):
-            raise ValueError("angle_difference_deg must be null or in [0,90]")
-        if value is not None and (len(ids) != 2 or angle is None):
-            raise ValueError("Legacy boolean answer needs two IDs and an angle")
-        evidence = []
-        if len(ids) == 2 and angle is not None:
-            evidence.append({"kind": "edge", "source": ids[0], "target": ids[1],
-                             "relation": "axis_angle_difference", "value": angle, "unit": "degree"})
-        answer = {"answer_type": "boolean", "answer": value, "reference_ids": [],
-                  "relation": parsed["relation"], "evidence": evidence, "reason": parsed["reason"]}
-        participants = ids
-        model_format = "legacy_axis_pair"
-    else:
-        required = {"answer_type", "answer", "evidence", "reason"}
-        allowed = required | {"reference_ids", "relation"}
-        if parsed.get("answer_type") == "number":
-            required |= {"unit", "calculation"}
-            allowed |= {"unit", "calculation"}
-        if not required <= set(parsed) or set(parsed) - allowed:
-            raise ValueError("Expected answer_type/answer/evidence/reason, optional reference_ids/relation")
-        answer = copy.deepcopy(parsed)
-        answer.setdefault("reference_ids", [])
-        answer.setdefault("relation", None)
-        if answer["answer_type"] not in {"objects", "boolean", "number"}:
-            raise ValueError("Supported answer types: objects, boolean, number")
-        value = answer["answer"]
-        if answer["answer_type"] == "objects":
+    required = {"answer_type", "answer", "evidence", "reason"}
+    allowed = required | {"reference_ids", "relation"}
+    if parsed.get("answer_type") == "number":
+        required |= {"unit", "calculation"}
+        allowed |= {"unit", "calculation"}
+    if not required <= set(parsed) or set(parsed) - allowed:
+        raise ValueError("Expected answer_type/answer/evidence/reason, optional reference_ids/relation")
+    answer = copy.deepcopy(parsed)
+    answer.setdefault("reference_ids", [])
+    answer.setdefault("relation", None)
+    if answer["answer_type"] not in {"objects", "boolean", "number"}:
+        raise ValueError("Supported answer types: objects, boolean, number")
+    value = answer["answer"]
+    if answer["answer_type"] == "objects":
+        if value is not None:
+            _ids(value, known, "answer")
+    elif answer["answer_type"] == "boolean" and value is not None and type(value) is not bool:
+        raise ValueError("Boolean answer must be true, false or null")
+    elif answer["answer_type"] == "number":
+        if answer["unit"] not in {"pixel^2", "fraction", "pixel", "meter"} or answer["relation"] is not None:
+            raise ValueError("Numerical answers require pixel^2/fraction/pixel/meter and relation null")
+        if value is not None:
+            if answer["unit"] == "pixel^2" and type(value) is not int:
+                raise ValueError("Pixel area answers must be integers or null")
+            if answer["unit"] == "fraction" and (not number(value) or not 0 <= value <= 1):
+                raise ValueError("Mask ratios must be fractions in [0,1]")
+            if answer["unit"] in {"pixel", "meter"} and (not number(value) or value < 0):
+                raise ValueError("Distances must be finite nonnegative numbers or null")
+        calculation = answer["calculation"]
+        if calculation is None:
             if value is not None:
-                _ids(value, known, "answer")
-        elif answer["answer_type"] == "boolean" and value is not None and type(value) is not bool:
-            raise ValueError("Boolean answer must be true, false or null")
-        elif answer["answer_type"] == "number":
-            if answer["unit"] not in {"pixel^2", "fraction", "pixel", "meter"} or answer["relation"] is not None:
-                raise ValueError("Numerical answers require pixel^2/fraction/pixel/meter and relation null")
-            if value is not None:
-                if answer["unit"] == "pixel^2" and type(value) is not int:
-                    raise ValueError("Pixel area answers must be integers or null")
-                if answer["unit"] == "fraction" and (not number(value) or not 0 <= value <= 1):
-                    raise ValueError("Mask ratios must be fractions in [0,1]")
-                if answer["unit"] in {"pixel", "meter"} and (not number(value) or value < 0):
-                    raise ValueError("Distances must be finite nonnegative numbers or null")
-            calculation = answer["calculation"]
-            if calculation is None:
-                if value is not None:
-                    raise ValueError("A numerical answer requires calculation evidence")
-            else:
-                required_calc = {"operation", "operand_ids"}
-                if (not isinstance(calculation, dict) or not required_calc <= set(calculation)
-                        or set(calculation) - (required_calc | {"gsd_m_per_pixel"})
-                        or calculation["operation"] not in {"subtract", *DISTANCE_OPERATIONS, *MASK_OPERATIONS}):
-                    raise ValueError("Invalid numerical calculation operation")
-                distance = calculation["operation"] in DISTANCE_OPERATIONS
-                if "gsd_m_per_pixel" in calculation and (not distance or answer["unit"] != "meter" or not number(calculation["gsd_m_per_pixel"])
-                                                         or calculation["gsd_m_per_pixel"] <= 0):
-                    raise ValueError("gsd_m_per_pixel must be a positive finite scale for a distance calculation")
-                expected_units = {"pixel", "meter"} if distance else {"fraction"} if calculation["operation"] in {"iou", "coverage"} else {"pixel^2"}
-                if answer["unit"] not in expected_units:
-                    raise ValueError("Calculation unit disagrees with operation")
-                operands = _ids(calculation["operand_ids"], known, "operand_ids")
-                if len(operands) != 2:
-                    raise ValueError("Numerical calculation requires two different object IDs")
-        _ids(answer["reference_ids"], known, "reference_ids")
-        relation = answer["relation"]
-        if relation is not None and (not isinstance(relation, str) or not relation.strip()):
-            raise ValueError("relation must be null or a nonempty string")
-        participants = (value or []) if answer["answer_type"] == "objects" else []
-        if answer["answer_type"] == "number" and answer["calculation"] is not None:
-            participants = answer["calculation"]["operand_ids"]
-        model_format = ANSWER_VERSION
+                raise ValueError("A numerical answer requires calculation evidence")
+        else:
+            required_calc = {"operation", "operand_ids"}
+            if (not isinstance(calculation, dict) or not required_calc <= set(calculation)
+                    or set(calculation) - (required_calc | {"gsd_m_per_pixel"})
+                    or calculation["operation"] not in {"subtract", *DISTANCE_OPERATIONS, *MASK_OPERATIONS}):
+                raise ValueError("Invalid numerical calculation operation")
+            distance = calculation["operation"] in DISTANCE_OPERATIONS
+            if "gsd_m_per_pixel" in calculation and (not distance or answer["unit"] != "meter" or not number(calculation["gsd_m_per_pixel"])
+                                                     or calculation["gsd_m_per_pixel"] <= 0):
+                raise ValueError("gsd_m_per_pixel must be a positive finite scale for a distance calculation")
+            expected_units = {"pixel", "meter"} if distance else {"fraction"} if calculation["operation"] in {"iou", "coverage"} else {"pixel^2"}
+            if answer["unit"] not in expected_units:
+                raise ValueError("Calculation unit disagrees with operation")
+            operands = _ids(calculation["operand_ids"], known, "operand_ids")
+            if len(operands) != 2:
+                raise ValueError("Numerical calculation requires two different object IDs")
+    _ids(answer["reference_ids"], known, "reference_ids")
+    relation = answer["relation"]
+    if relation is not None and (not isinstance(relation, str) or not relation.strip()):
+        raise ValueError("relation must be null or a nonempty string")
+    participants = (value or []) if answer["answer_type"] == "objects" else []
+    if answer["answer_type"] == "number" and answer["calculation"] is not None:
+        participants = answer["calculation"]["operand_ids"]
+    model_format = ANSWER_VERSION
     if not isinstance(answer["reason"], str) or not answer["reason"].strip():
         raise ValueError("reason must be a nonempty string")
     if not isinstance(answer["evidence"], list):
@@ -463,7 +440,7 @@ def _check_axis_claim(answer, evidence, graph):
 
 
 def decode_spatial_response(response, prepared):
-    from .downstream import _response_dict, _unique_fields, _reject_constant, _finite_json
+    from .downstream_core.transport import _response_dict, parse_content
     result = {"status": "invalid_response", "answer_schema_version": ANSWER_VERSION,
               "answer_type": None, "target_ids": None, "raw_target_ids": None,
               "reference_ids": [], "reference_objects": [], "relation": None, "value": None,
@@ -483,20 +460,10 @@ def decode_spatial_response(response, prepared):
         raw = _response_dict(response)
         choice = raw["choices"][0]
         result["finish_reason"] = choice.get("finish_reason")
-        content = choice["message"].get("content")
-        if not isinstance(content, str):
-            raise ValueError("Final content must be text")
-        # Accept a single whole-response JSON fence as a transport wrapper only.
-        # Embedded JSON, prose, multiple blocks and altered values are rejected.
-        stripped = content.strip()
-        fenced = re.fullmatch(r"```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```", stripped, flags=re.IGNORECASE)
+        parsed, fenced = parse_content(raw)
         result["transport_format"] = "json_code_fence" if fenced else "json"
-        result["transport_wrapper_removed"] = fenced is not None
-        parsed = json.loads(fenced.group(1) if fenced else content,
-                            object_pairs_hook=_unique_fields, parse_constant=_reject_constant)
-        result["raw_answer"] = copy.deepcopy(parsed) if _finite_json(parsed) else None
-        if not _finite_json(parsed):
-            raise ValueError("Nonfinite answer value")
+        result["transport_wrapper_removed"] = fenced
+        result["raw_answer"] = copy.deepcopy(parsed)
         answer, participants, model_format = _parse_answer(parsed, set(nodes))
         result.update(strict_json_valid=True, model_answer_format=model_format, answer_type=answer["answer_type"])
         if answer["answer_type"] == "objects":
@@ -512,9 +479,9 @@ def decode_spatial_response(response, prepared):
         try:
             evidence, covered = _verify_evidence(answer["evidence"], graph)
         except EvidenceIssue as issue:
-            # Exp9 passes a graph-only validation context. Its original citations
-            # must stand on their own, without the phase-1 query-based correction.
-            if issue.code != "relation_missing" or not prepared.get("query"):
+            # The standalone direction checker can audit reversed endpoints.
+            # Planned A/B/C requests always require the original citations.
+            if issue.code != "relation_missing" or not prepared.get("query") or prepared.get("task"):
                 raise
             grounded = _ground_reversed_directions(answer, prepared)
             if grounded is None:
@@ -552,7 +519,7 @@ def decode_spatial_response(response, prepared):
                 raise EvidenceIssue("answer_conflict", "operator_answer_conflict", str(exc)) from exc
             result["operator_calculation"] = calculation
         elif (answer["answer_type"] == "objects" and answer["relation"] is None
-              and graph["metadata"].get("direction_convention") == CENTER_DIRECTION and prepared.get("query")):
+              and graph["metadata"].get("direction_convention") == CENTER_DIRECTION and prepared.get("query") and not prepared.get("task", {}).get("roles")):
             # Reuse the established center-query checker for recognized
             # single-landmark direction/ranking forms after model inference.
             try:
@@ -565,13 +532,25 @@ def decode_spatial_response(response, prepared):
                     raise EvidenceIssue("answer_conflict", "center_reference_conflict", "模型参照物与题目的中心定位规则不一致。")
                 ids = participants
                 if bindings["all"]:
-                    # This native object list is unordered; only the legacy
-                    # center_v1 checker requires the original entity order.
+                    # Compare unordered IDs in observed entity order.
                     ids = [n["id"] for n in graph["E"] if n["id"] in participants]
                 checked = check_answer(ids, {**prepared, "bindings": bindings})
                 if checked["status"] != "consistent":
                     raise EvidenceIssue("answer_conflict", "center_selection_conflict", str(checked["feedback"]))
                 result["center_selection_audit"] = checked["checks"]
+        task = prepared.get("task", {})
+        if task.get("status") == "ready" and not operator:
+            from .downstream_core.claims import check_task
+            try:
+                result["task_audit"] = check_task(answer, prepared)
+            except OperatorEvidenceError as exc:
+                raise EvidenceIssue("needs_evidence", "task_evidence_missing", str(exc)) from exc
+            except ValueError as exc:
+                raise EvidenceIssue("answer_conflict", "task_claim_conflict", str(exc)) from exc
+            result["selection_completeness"] = "complete_observed_candidates"
+            for field in ("count", "direction"):
+                if field in result["task_audit"]:
+                    result[field] = result["task_audit"][field]
         result.update(status="answered", relation=answer["relation"], evidence_consistency="consistent",
                       angle_evidence=copy.deepcopy(angles),
                       checks={"ids_exist": True, "evidence_matches_graph": True, "declared_relation_consistent": True})

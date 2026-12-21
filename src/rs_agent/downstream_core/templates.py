@@ -1,36 +1,10 @@
-"""Conservative query-only role/constraint planner for Exp8 Spatial_v2.
-
-Pilot support is an explicitly enumerated set of *public question text forms*;
-this is not a learned or general natural-language parser. The exact public forms
-contain no object IDs, coordinates, image identifiers, private plans or answer
-values. Matching only normalizes whitespace and terminal punctuation. Unknown
-forms fail closed, except the existing strict legacy single/multi-direction
-parser is accepted for compatible object-selection queries. In particular, an
-axis is not a directed heading, and bbox areas/overlap are not mask evidence.
-
-The plan says which evidence to retain, never which candidate satisfies a
-constraint. Stage1 sees only independent/dependent reference descriptions and
-E; Stage2 sees the original query and projected evidence. The candidate-pair
-flag is deliberately false for these supported star/multi-star tasks; queries
-requiring other pairs must not silently be treated as star queries.
-"""
+"""Shared query plans and reviewed Chinese question forms."""
 from __future__ import annotations
 
 import copy
 import re
-import sys
-from pathlib import Path
-
-_SRC = str(Path(__file__).resolve().parents[1] / "src")
-if _SRC not in sys.path:
-    sys.path.insert(0, _SRC)
-
-from rs_agent.categories import canonical_category
-
-if __package__:
-    from .landmark_roles_query import parse_landmark_roles
-else:
-    from landmark_roles_query import parse_landmark_roles
+from ..categories import canonical_category
+from .directions import parse_landmark_roles
 
 # Preserve both signs of every requested axis. The downstream model, not
 # Python, determines which direction/sign actually satisfies the question.
@@ -42,12 +16,12 @@ AXIS = ("axis_angle_difference",)
 AREA = ("area_greater_than", "area_less_than")
 # Mask topology claims require observed areas and intersection evidence; a
 # missing positive edge is not a negative/topological observation.
-INSIDE = ("mask_inside", "mask_contains", "intersection_area_px2", "mask_coverage_fraction")
-OUTSIDE = ("mask_disjoint", "intersection_area_px2", "mask_coverage_fraction")
-OVERLAP = ("mask_partial_overlap", "mask_intersects", "mask_disjoint", "intersection_area_px2", "mask_coverage_fraction")
+INSIDE = ("mask_inside", "mask_contains", "intersection_area_px2")
+OUTSIDE = ("mask_disjoint", "intersection_area_px2")
+OVERLAP = ("mask_partial_overlap", "mask_intersects", "mask_disjoint", "intersection_area_px2")
 SUPPORTED_ANSWER_KINDS = {
     "bboxes", "ordered_bboxes", "count", "direction", "distance_px",
-    "area_px2", "area_difference_px2", "boolean",
+    "area_px2", "area_difference_px2", "boolean", "distance_m", "category",
 }
 
 
@@ -83,7 +57,7 @@ def _pair(source_role, target_role, relations):
 
 def _plan(answer_kind, roles, target=None, constraints=(), pairs=(), *,
           target_attrs=(), rank=None, top_k=None, selection="all_matching",
-          candidate_pair_required=False, source="pilot_public_template_v1"):
+          candidate_pair_required=False, source="public_template"):
     if answer_kind not in SUPPORTED_ANSWER_KINDS:
         raise ValueError(f"Unsupported answer kind {answer_kind!r}")
     label = canonical_category(target) if target is not None else None
@@ -255,8 +229,8 @@ _register("中心距离最左侧风力发电机最近的另一台风力发电机
     rank="nearest", top_k=1, selection="top_k_then_direction"))
 
 
-def _legacy_plan(query, answer_kind):
-    """Reuse the validated legacy grammar only for compatible bbox outputs."""
+def _direction_plan(query, answer_kind):
+    """Reuse the direction grammar only for compatible bbox outputs."""
     if answer_kind not in (None, "bboxes", "ordered_bboxes"):
         return _unsupported(answer_kind, "该公开题型尚无可验证的任务角色分解。")
     old = parse_landmark_roles(query)
@@ -281,7 +255,7 @@ def _legacy_plan(query, answer_kind):
     return _plan(inferred_kind, roles, old["target_category"], constraints,
                  target_attrs=("bbox", "center"), rank=rank, top_k=k,
                  selection="ordered_top_k" if inferred_kind == "ordered_bboxes" else "top_k" if rank else "all_matching",
-                 source="validated_legacy_direction_grammar")
+                 source="direction_grammar")
 
 
 def parse_spatial_query(query, answer_kind=None):
@@ -301,4 +275,4 @@ def parse_spatial_query(query, answer_kind=None):
         if answer_kind is not None and plan["answer_kind"] != answer_kind:
             return _unsupported(answer_kind, "已知问句与公开答案类型不一致。", "answer_kind_mismatch")
         return plan
-    return _legacy_plan(query, answer_kind)
+    return _direction_plan(query, answer_kind)

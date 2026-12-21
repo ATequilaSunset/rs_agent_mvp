@@ -1,12 +1,23 @@
 # RS Agent MVP
 
-当前分步下游实验使用 [Exp9 原流程与 Qwen4 模型配置](wrj_experiments/exp9_spatial_roles/README.md)。[小样本实验目录](qwen4_experiments/README.md) 单独保存真实推理结果。
+项目使用 **downstream** 统一处理空间图问答。安装项目后使用 `rs-downstream run`，在当前工作区可直接使用 `./rs-downstream run`。默认策略为 `C_optimized`。
 
-## 12/14 上下游共享本地 Qwen4
+[流程图、参数和审计字段](docs/qwen4_architecture.md) · [空间测量与算子](docs/spatial_operator_rules.md) · [上游和下游迭代约束](AGENTS.md)
+
+## 使用固定图
+
+```bash
+./rs-downstream run \
+  --input /data/lz/Bench/DIOR_Spatial_each_class/graphs/inputs.jsonl \
+  --sample-id dior-center-15624 --sample-id dior-spatial-SR31 \
+  --output-dir output/downstream_001
+```
+
+使用 `--sample-id` 选取少量代表题。省略该参数会读取文件内全部问题。输入可以是题目的 `query` 和 `TEXT`，或上游导出的 `graph.jsonl`。只接受 `spatial_v2` 图和 `spatial_answers_v2` 答案。需要对照时追加 `--condition A_full --condition B_landmark --condition C_optimized --force-subgraph`。这三项分别比较全图、地标邻接边和按问题筛边的效果。所有路径保留原始完整节点和测量来源。
+
+## 端到端运行
 
 默认端到端入口在一个进程中加载一次 `Qwen4-35B-A3B`。上游完成规划、取证和构图复核后，下游复用该实例做纯文本问答。只传原问题和完整的 `spatial_v2`，最后由现有 `spatial_answers_v2` 校验器检查答案。无需启动 Qwen3 服务。
-
-[下游流程图](docs/diagrams/qwen4_downstream.svg) · [系统框架与参数](docs/qwen4_architecture.md) · [独立地标实验](wrj_scripts/README.md) · [当前主线与最终对比实验](wrj_experiments/README.md#当前主线与最终对比实验)
 
 使用 `sr_harness` 环境，从项目根目录执行。以下两条命令分别适用于从图像开始推理和直接使用已保存的图。
 
@@ -16,13 +27,13 @@ export PYTHONPATH=src
   --input-jsonl output/upstream_migration/20261211_001/public_inputs/inputs.jsonl \
   --sample-id thinkgeo_q0087 --output-dir output/my_qwen4_run
 
-/data/wrj/sr_harness/bin/python -m rs_agent.downstream_cli run \
+./rs-downstream run \
   --input output/my_qwen4_run/acquisition/graph.jsonl --output-dir output/my_qwen4_qa
 ```
 
-两个入口默认选用 [六卡配置](configs/react_extraction_ngram_sharded.yaml)。也可用 `--config configs/react_extraction.yaml` 选择四卡配置。端到端运行中，`--upstream-only` 在构图复核后结束，`--no-thinking` 仅关闭下游思考。下游预留 4,096 个输出 token，上下文预算为 40,960。端到端用 `--downstream-max-tokens` 和 `--downstream-max-model-len` 调整，独立问答用 `--max-tokens` 和 `--max-model-len`。超限会保留完整证据并返回 `context_error`。
+两个入口默认选用 [六卡配置](configs/react_extraction_ngram_sharded.yaml)。也可用 `--config configs/react_extraction.yaml` 选择四卡配置。端到端运行中，`--upstream-only` 在构图复核后结束，`--no-thinking` 仅关闭下游思考。下游预留 4,096 个输出 token，上下文预算为 40,960。端到端用 `--downstream-max-tokens` 和 `--downstream-max-model-len` 调整，独立问答用 `--max-tokens` 和 `--max-model-len`。超限会保留完整证据并返回 `context_overflow`。
 
-独立下游支持 `prepare` 和 `replay`，两者都不加载模型权重。单题端到端结果见 `downstream/answer.json` 和根目录的 `report.json`。下文按日期保留的模型服务配置供历史实验查阅。
+单题端到端结果见 `downstream/answer.json` 和根目录的 `report.json`。每轮原始请求与响应位于 `downstream/steps.json`。下文保留上游部署和历史配置说明。
 
 ## 12/14：六卡 n-gram 行分片部署
 
@@ -142,126 +153,7 @@ HBB 由执行器输入 `configs/lae_dino_dior20.json` 的固定、带版本 DIOR
 模型常驻独立 worker，运行结束或调用失败时清理进程。启动失败不会退回旧 HBB 模型。
 服务区和收费站统一为 `expressway-service-area`、`expressway-toll-station`。
 
-无需 Planner 的真实检测/构图检查，以及单样本完整链路（后者需要先启动 Qwen 服务）：
-
-```bash
-PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python scripts/check_lae_hbb.py \
-  --output-dir output/tool_checks/my_lae_hbb
-
-# thinking 下游使用 40960 上下文；仅在目标 GPU 空闲时启动。
-python scripts/start_planner.py --gpus 0,1 --max-model-len 40960 \
-  --gpu-memory-utilization 0.95 --reasoning-parser deepseek_r1
-PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python scripts/run_end_to_end.py \
-  --sample-dir dataset/DIOR_center_relative_50/samples/dior-center-11896 \
-  --output-dir results/end_to_end/my_11896
-```
-
-完整链路仅从所选目录读取 `question.json` 和 `original.jpg`，重新执行 Planner→真实工具→图→TEXT*→LLM，
-不使用样本自带的 TEXT、XML、task 或答案。产物包括来源哈希、两套环境、上游完整轨迹、原始预测、
-图校验和下游请求/响应/答案。下游使用独立中心协议 `center_v1`；上游图仍沿用框边界方位协议。
-配置词表与图内一致性不证明检测正确或完整。历史 YOLO 实验数据保留其原模型含义。
-启用 reasoning parser 的服务通过本地 middleware 按请求的 `enable_thinking` 决定是否拆分思考，
-兼容 vLLM 0.8.5 下同一服务的非 thinking Planner 和 thinking 下游；原始模型输出不改写。
-
-## 11/27：独立下游入口（query + TEXT → TEXT* → LLM → answer）
-
-新增下游模块与历史39题、center50实验并存。第3步接收已观察对象与问题，不读取GT答案、task、制作阶段的参照ID，也不调用检测工具。默认使用Qwen3-32B thinking与B固定流程；知识库可选。
-
-输入见 [examples/downstream/query.json](examples/downstream/query.json)：顶层为`query`、`TEXT`及可选`sample_id`。`TEXT.E`每个对象要求唯一`id`、`category`、原图像素`bbox=[xmin,ymin,xmax,ymax]`；可带一致的`center`。`TEXT.V`是关系列表，可以为空。也接受旧graph JSONL的`id/messages`封装，但不会沿用旧system提示或读取额外标签。
-
-本入口明确采用`center_v1`：从E的bbox/一致center确定性生成所需中心方位和中心欧氏距离；原始V保存在输入记录中，不假定其语义。原V的方位或中心距离与E矛盾会阻断；旧框距离及其他关系只记入审计，不转称中心关系。缺失几何事实可以从完整E按该契约推导，检测漏失对象不能补造。
-
-从query+E绑定参照，保留全部E，仅将全部目标类别候选到参照的几何关系送入TEXT*。预处理不按方位或top-k挑答案。当前支持单参照、八种中心方位、“所有”及最近/最远k个、极值参照与同一参照的距离复指。无法唯一绑定、缺失类别、未解析条件及未定义的“之间/附近”等关系返回结构化反馈，不静默删条件。双参照示例见[unsupported_between.json](examples/downstream/unsupported_between.json)，本版本明确阻断，待任务先定义几何口径及输出格式。
-
-无需模型服务的准备，以及连接已启动服务的真实推理：
-
-```bash
-PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python -m rs_agent.downstream_cli prepare \
-  --input examples/downstream/query.json --output-dir output/downstream/demo_prepare
-
-PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python -m rs_agent.downstream_cli run \
-  --input examples/downstream/query.json --output-dir output/downstream/demo_run
-```
-
-输出目录拒绝覆盖已有非空产物。每题保留准备结果、TEXT*、绑定与裁图审计、实际请求/响应、思考和最终原文、有效答案及反馈。准备失败不调用LLM；API失败、非stop、非法/未知/重复ID均不产生有效答案。模型返回后独立核对已观察证据中的方位、完整集合、数量和排序；冲突只报告、保留原输出，不自动改成代码答案或重试。图内一致性不能证明检测完备或真实场景答案正确。
-
-每题主要文件为`TEXT_star.json`、`bindings.json`、`projection_audit.json`、`request.json`、`response.json`、`llm_thinking.txt`、`llm_final_answer.txt`、`generation.json`、`answer.json`、`feedback.json`与`trace.json`。未调用模型的分支不制造response或思考文本。live在调用前用本地tokenizer检查完整输入加输出预算，超限返回`context_error`且不调用、不截断。默认上下文40960、输出4096；可用`--max-model-len`与`--tokenizer-path`显式调整。
-
-上游程序也可直接调用：
-
-```python
-from rs_agent.downstream import run_query
-
-result = run_query(query, TEXT, output_dir="output/downstream/request_001")
-answer = result["answer"]
-# answer["status"] == "answered" 时使用 target_ids 和 objects。
-# 其他状态保留反馈；answer_conflict 中有效 target_ids 为 None，
-# 原始模型选择保存在 raw_target_ids，服务不会自动修复或重试。
-```
-
-状态约定：`ready`为离线准备成功；`answered`为真实调用或明确回放中通过校验的答案；`abstained`为模型null；`needs_evidence`为缺失/歧义；`unsupported_query`为未定义关系或未解析条件；`invalid_input`为图证据冲突或结构错误；`invalid_response`为模型输出不合约；`answer_conflict`为返回选择违反当前证据；`context_error`、`configuration_error`、`api_error`分别记录预算、配置和服务失败。所有结果都声明上游观察完备性未知。反馈包含`stage/code/message/details`，调用方可据此选择核对问题、补充观测或处理服务错误。
-
-`replay`使用`--response`或`--responses-dir`读取保存响应，始终标记`replay_only=true`、模型调用数0。它用于校验已有输出，不代表模型在新提示下重新答题。查看单题TEXT*与反馈可执行：
-
-```bash
-python scripts/visualize_downstream.py --run-dir output/downstream/demo_run
-# 有原图时附加 --image /absolute/path/to/original.jpg
-```
-
-该命令输出`review.html`及`TEXT_star.svg`，不调用模型或修改目标ID。
-
-本步骤提供反馈记录供调用方决定下一动作，不自动调用上游重检。默认B流程文本在[prompts/downstream_workflow.txt](prompts/downstream_workflow.txt)，中心协议在[prompts/downstream_system.txt](prompts/downstream_system.txt)。历史冻结数据与实验不修改。
-
-离线接口回归（仅query/TEXT，不读答案、不调用模型）：
-
-```bash
-PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python scripts/check_downstream_contract.py \
-  --output /tmp/downstream_contract_check.json
-```
-
-以下为既有生产链路及历史实验记录。
-
-遥感图像 agent 的最小实现项目。已实现39样本数据整理、Qwen工具规划循环、三个真实YOLO工具、对象融合、确定性几何构图及轨迹校验。agent阶段以图文本为终点；另提供独立的图文本LLM问答与gold评估。GT独立保存，不进入planner、工具或图问答的模型请求。设计与验收范围见 [plan.md](plan.md)。
-
-## 图文本问答与 gold 比对
-
-已将全量 `dior39_001/graph.jsonl` 的39条原始messages完整输入Qwen3-32B，未裁剪节点或边、未改写system/user内容。5条输入超过8192 tokens，最长28710；本次服务使用30720上下文、单并发、BF16双卡，输出上限512，关闭thinking、temperature=0、seed=42并约束JSON对象输出。
-
-从真实回复严格提取 `target_ids`，映射到该图的节点类别与bbox，得到目标对象集合及数量。GT没有节点ID，因此采用同类别、连续坐标IoU≥0.5的最大一对一匹配，优先匹配数量、再优化总IoU。39题均按无序答案集合评分；null、空答案、解析或请求失败均保留在全量分母中。
-
-结果目录：[output/qa/dior39_qwen3_001](output/qa/dior39_qwen3_001)。
-
-| 指标 | 结果 |
-| --- | --- |
-| 样本/模型真实回复 | 39 / 39 |
-| 返回目标列表 / null | 20 / 19 |
-| 非法回复、服务或上下文失败 | 0 |
-| 答案集合完全正确 | 5/39，12.82% |
-| 数量正确 | 20/39，51.28% |
-| 目标级micro Precision / Recall / F1 | 21.88% / 10.45% / 14.14% |
-| TP / FP / FN | 7 / 25 / 60 |
-
-这些是端到端结果，不是单独的LLM推理准确率。输入图中只有35/67个gold答案目标具备同类IoU≥0.5匹配，完整答案节点覆盖19/39题；这个覆盖上界也不保证参照物或推理证据齐全。
-
-- `comparisons.csv`：逐题问题、预测ID/类别/框/数量、gold、匹配IoU和正确性，UTF-8 BOM便于表格软件打开。
-- `comparisons.jsonl`：完整逐题评分与输入图的答案节点覆盖统计。
-- `predictions.jsonl`：模型原始回复文本与提取变量，null与[]区分保存。
-- `summary.json`：全39题的准确率、micro/macro指标及覆盖上界。
-- `traces/`：每题真实请求和完整API响应；`input_integrity.json`校验39条原消息及prompt token数量一致。
-
-复现推理或只重新计分：
-
-```bash
-conda activate rs_agent
-python scripts/start_planner.py --gpus 0,1 --max-model-len 30720
-bash scripts/evaluate_graph.sh --output-dir output/qa/my_graph_qa
-
-# 不重复请求模型，仅重算已有输出的比对指标。
-bash scripts/evaluate_graph.sh --output-dir output/qa/my_graph_qa --score-only
-python scripts/stop_planner.py
-```
-
-新增的变量提取及匹配评分检查连同既有回归检查，共32项测试通过。
+单样本链路使用本文开头的端到端命令。
 
 ## 已完成的冒烟结果
 
@@ -298,7 +190,7 @@ bash scripts/run_agent.sh validate --run-dir output/runs/my_dior39
 - HBB与Segment的当前权重可可信映射到DIOR的飞机、船、车辆；OBB覆盖更多DOTA兼容类别。实际类别表与映射保存在每次运行的 `tool_capabilities.json`，不按class ID跨模型对齐。
 - 不支持的体育场、水坝、风力发电机等类别不会通过GT或常识补齐。通用预训练权重也可能出现漏检和误分类；工程测试通过不代表检测准确率通过。
 - mask与OBB长轴测量另存sidecar。几何包含不产生语义inside；OBB长轴不产生有向same_heading/different_heading。
-- 原E/V协议没有完整的逐对unknown表示。因此导出是观测到的部分图，缺少语义边不能解释为关系不存在；当前不做下游问答。
+- 原E/V协议没有完整的逐对unknown表示。因此导出是观测到的部分图，缺少语义边不能解释为关系不存在。
 - planner每题按需选择工具，不强制每题调用三种工具；独立tool checks分别验证三种真实权重的推理接口。
 
 关键语义及协议测试：
@@ -379,15 +271,15 @@ API key 为本地客户端占位值；服务只绑定本机回环地址。
 
 ## 可扩展完整空间图与问答（spatial_v2）
 
-**统一协议约束：** 新上游运行（含默认配置）与 WRJ 下游统一使用当前 `spatial_v2` 图及已有 `spatial_answers_v2` 输出，不再新增图协议或将关系边降级为列表。WRJ 直接读取实际 `graph.jsonl`，与原生下游共享图和答案校验；地标子图保留图版本、元数据、完整节点及原始关系字典。旧 WRJ 运行入口已归档，历史数据及结果不改动，主项目保留历史回放兼容函数。详见 [WRJ 运行说明](wrj_scripts/README.md)。
+下游按问题与图规模决定是否筛选关系，参见[运行说明](docs/qwen4_architecture.md)。
 
 `configs/spatial_v2.yaml` 启用原始问题/原图 → LLM Planner → 真实感知工具 → Python 完整空间图 → 下游 LLM 的链路。Planner 自主选择工具，程序不按问题关键词代替它选择。最多三次工具调用：纯中心位置/方位/距离用 HBB；长轴题用 OBB；面积/掩码拓扑题先 HBB 再 SAM3；联合面积与长轴题调用 HBB、SAM3、OBB（SAM3 必须在 HBB 之后）。只有取得题意所需证据才 finish；不自动补检。
 
-新版图在 `TEXT.schema_version` 标记为 `spatial_v2`，并在 metadata.graph_revision 标记为 multi_measurement_center_v1。保留每个已调用工具最新成功观测的全部对象，不按 Planner 的 scope 裁剪。相同类别检测基于原图 xyxy bbox IoU（`fusion_iou_threshold`，默认 0.5）按降序一对一关联，依 HBB → OBB → Segment 的顺序处理；每个节点最多保留每种工具一个测量，未匹配检测保留独立节点，不伪造缺失属性。多工具关联是几何估计，未匹配不意味着确定是不同真实对象。节点 bbox 采用 Segment 掩码外包框 > OBB 外包框 > HBB 的顺序；center 为该 bbox 中点。`provenance.measurements` 记录每个原始 source ID、bbox、confidence 和工具名，`metadata.measurement_sources` 记录全部工具。原始观测不修改，验证器按同一阈值重算关联、全部节点与关系。
+新版图在 `TEXT.schema_version` 标记为 `spatial_v2`，并在 metadata.graph_revision 标记为 multi_measurement_center_v1。保留每个已调用工具最新成功观测的全部对象，不按 Planner 的 scope 裁剪。相同类别检测基于原图 xyxy bbox IoU（`fusion_iou_threshold`，默认 0.5）按降序一对一关联，依 HBB → OBB → Segment 的顺序处理；每个节点最多保留每种工具一个测量，未匹配检测保留独立节点，不伪造缺失属性。多工具关联是几何估计，未匹配不意味着确定是不同真实对象。定位优先采用 HBB，缺失时取 OBB 外接框或已观测水平框。center 为定位框中点。掩码范围单独保存在 attributes.mask_bbox。`provenance.measurements` 记录每个原始 source ID、bbox、confidence 和工具名，`metadata.measurement_sources` 记录全部工具。原始观测不修改，验证器按同一阈值重算关联、全部节点与关系。
 
 实体 E 保留 `id/category/bbox/center`，属性可同时拥有 OBB 四角、无向长轴角、长短轴长度、长宽比、可靠性与 SAM3 面积。仅 HBB 时长轴和面积均未知，不用框宽高推断旋转或面积。可靠长轴间 `axis_angle_difference = min(|a-b|,180-|a-b|)`，在 0° 至 90°；不预写平行、垂直结论。
 
-新版方位边 `left/right/above/below` 严格比较两个中心坐标，斜向由两个半平面关系组合；距离排序使用 `dist_center_px`，另保留 `dist_box_px`。这与 DIOR_center_relative_50 和 spatial_reasoning_pilot 的中心口径一致。旧版 legacy 构图/center_v1 下游不改；此前 spatial_v2 图记录的框边界方向口径仍可被下游按其 metadata 解析，并按原版规则审计旧实验；新图不能与旧图混用方向定义。原始问题和完整图直接进入下游，不经过角色正则解析和 TEXT* 候选边投影。
+方位边比较 HBB 中心坐标。距离计算统一使用原图中心欧氏距离 `dist_center_px`。
 
 面积从 Segment 每个独立 NPZ 二值掩码重数前景像素（bool 或 uint8 0/1，原图尺寸）；保留孔洞及不连通部分，不补全遮挡、也不拆实例。`area_px2`、`area_unit="pixel^2"`、`mask_path` 和文件哈希保存在节点，最大 bbox 边界 exclusive。面积不等的节点（含跨类别）生成 `area_greater_than` 和反向 `area_less_than`，相等不连面积比较边；不使用检测框面积替代缺失掩码。
 
@@ -440,7 +332,7 @@ PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python scripts/check_lae_sa
   --output-dir results/spatial_pipeline/sr01_lae_sam3_boxtext_20261201_001
 ```
 
-SR01 按“上游 → 下游 → 完整端到端”的顺序分阶段验收。先给下方命令增加 `--upstream-only`，只运行真实 Planner、HBB → SAM3 感知及构图验证，不发下游请求。检查掩码、面积、完整候选和图来源无误后，再用 `python -m rs_agent.downstream_cli run --input <upstream/graph.jsonl> --output-dir <新目录>` 单独测试下游；两阶段通过后，再运行不带 `--upstream-only` 的完整入口。spatial 配置启用 `stop_on_error: true`，首次动作或工具错误即停止，保留请求、观测和错误；不得用重试调参掩盖问题。
+SR01 按“上游 → 下游 → 完整端到端”的顺序分阶段验收。先给下方命令增加 `--upstream-only`，只运行真实 Planner、HBB → SAM3 感知及构图验证，不发下游请求。检查掩码、面积、完整候选和图来源无误后，再用 `./rs-downstream run --input <upstream/graph.jsonl> --output-dir <新目录>` 单独测试下游；两阶段通过后，再运行不带 `--upstream-only` 的完整入口。spatial 配置启用 `stop_on_error: true`，首次动作或工具错误即停止，保留请求、观测和错误；不得用重试调参掩盖问题。
 
 `evidence` 引用节点属性（`kind=node, object_id, attribute, value`）或关系边（`kind=edge, source, relation, target, value/unit`）。程序核对 ID、实际属性和关系值，并按配置容差检查声明的平行/垂直结论。涉及比较的对象长轴不明确时记为 `excluded_ambiguous_axis`，缺少必要证据时为 `needs_evidence`；无关对象不会触发整题剔除。原始模型答案、选择和错误均保留，程序不会修正目标列表。旧版 SR10 五字段答案仍可显式解析，以便回放历史响应。
 
@@ -468,4 +360,4 @@ PYTHONPATH=src /data/wgq/anaconda3/envs/rs_agent/bin/python scripts/run_spatial_
 
 仅批量构图可使用 `python -m rs_agent.cli run --config configs/spatial_v2.yaml --dataset-dir dataset/DIOR_center_relative_50 --split all --run-id <新目录名>`（不执行下游问答）。SR07–09 同样使用统一的 spatial_v2 配置；缺少真实 HBB 河道框时 SAM3 依然拒绝分割，不回退。旧的 `default.yaml` 保留 legacy 链路和原始 DIOR20 词表。
 
-该命令仅读取公共 `inputs.jsonl` 中的题目和原图；不读取对象标注、准备好的图或参考答案。`upstream/` 保存 Planner 请求与响应、原始检测、测量来源、完整图及重算验证；`downstream/` 保存完整输入、实际请求与响应、思考文本、答案和检查反馈。`report.json` 同时返回目标、参照物和夹角证据，区分工程执行完成、证据不足和取得有效回答；它不宣称检测准确率已通过。单独测试新版图的下游时，可直接使用 `python -m rs_agent.downstream_cli run --input <graph.json> --output-dir <new-dir> --max-model-len <服务实际上下文长度>`。服务长度必须足够容纳完整图与输出预算；框架不自动删减图以适应上下文。端到端入口默认预算为 16,384 token；更大的图需启动并显式配置更长上下文服务。
+该命令仅读取公共 `inputs.jsonl` 中的题目和原图；不读取对象标注、准备好的图或参考答案。`upstream/` 保存 Planner 请求与响应、原始检测、测量来源、完整图及重算验证；`downstream/` 保存完整输入、实际请求与响应、思考文本、答案和检查反馈。`report.json` 同时返回目标、参照物和夹角证据，区分工程执行完成、证据不足和取得有效回答；它不宣称检测准确率已通过。单独测试新版图的下游时，可直接使用 `./rs-downstream run --input <graph.json> --output-dir <new-dir> --max-model-len <服务实际上下文长度>`。服务长度必须足够容纳完整图与输出预算；超限时按策略选择证据，仍超限则记录失败。端到端入口默认预算为 16,384 token；更大的图需启动并显式配置更长上下文服务。
