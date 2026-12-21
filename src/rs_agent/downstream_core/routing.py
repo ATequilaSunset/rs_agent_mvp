@@ -12,7 +12,12 @@ def choose_route(graph, task, config, full_tokens):
         reasons.append("edges")
     if full_tokens + config.max_tokens > config.max_model_len:
         reasons.append("context")
-    if len(task.get("roles", [])) > 1 or task.get("target_groups"):
+    roles = task.get("roles", [])
+    # A measurement between two independent references has no second set of
+    # targets to filter. Avoid sending the complete nodes twice on small graphs.
+    simple_pair = (len(roles) == 2 and task.get("selection") == "reference_pair_measurement"
+                   and not task.get("constraints") and not any(r["depends_on"] for r in roles))
+    if (len(roles) > 1 and not simple_pair) or task.get("target_groups"):
         reasons.append("multiple_roles")
     if task.get("candidate_pair_required") or task.get("rank") or len(task.get("constraints", [])) > 1:
         reasons.append("compound_selection")

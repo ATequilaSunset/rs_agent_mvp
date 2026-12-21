@@ -200,7 +200,13 @@ def build_request(prepared, config=None):
     elif task.get("status") == "ready":
         body["task_scope"] = {k: task[k] for k in (
             "answer_kind", "roles", "constraints", "target_category", "rank", "top_k",
-            "reference_pairs", "selection", "required_flags", "target_groups", "semantic_intent") if task.get(k)}
+            "reference_pairs", "selection", "target_groups", "semantic_intent") if task.get(k)}
+        if task.get("required_flags"):
+            # The planner uses attribute keys internally. Citations, by contrast,
+            # resolve from the root of a node in spatial_answers_v2.
+            body["task_scope"]["required_flags"] = ["attributes." + key for key in task["required_flags"]]
+            system += ("\n属性筛选题请原样复制 required_flags 的完整路径到节点证据的 attribute 字段，"
+                       "保留 attributes. 前缀。引用两个操作数的布尔属性和它们之间的实测距离边。")
         system += """
 按 task_scope 中 L1、L2、L3 的顺序填写 reference_ids。若给出 landmarks，直接使用已核验的定位结果。
 bboxes、ordered_bboxes、count、direction 都输出 objects 类型的 ID 列表。direction 选出主体并引用双方中心。
