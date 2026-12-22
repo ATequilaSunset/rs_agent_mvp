@@ -1,14 +1,15 @@
-"""Question-scoped node tools. Neither tool writes to E, V or the source graph."""
+"""Question-scoped tools that preserve the original nodes and relations."""
 from __future__ import annotations
 
 import math
 import re
 
 from ..spatial_graph import number
-from . import board_selectors
+from . import board_aggregates, board_selectors
 
 READ_PATHS = {"category", "center", "bbox", "attributes.heading", "attributes.color",
-              "attributes.axis_length_px", "attributes.axis_orientation_deg", "attributes.area_px2"}
+              "attributes.axis_length_px", "attributes.axis_orientation_deg", "attributes.area_px2",
+              "attributes.infield_shape", "attributes.green_infield_visible", "attributes.bridge_side"}
 LENGTH = "attributes.axis_length_px"
 SHIFTS = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
 POSITIONS = {"leftmost", "rightmost", "topmost", "bottommost"}
@@ -21,6 +22,8 @@ def semantic_plan(call):
     if not isinstance(category, str) or not category.strip():
         raise ValueError("Missing tool category")
     target = dict(category=category, description="全部同类候选", operator="all")
+    if call["tool"] == "aggregate":
+        return board_aggregates.semantic_plan(call, target)
     relations = []
     if call["tool"] == "read":
         if (set(call) != {"tool", "category", "attribute", "mode"}
@@ -109,12 +112,16 @@ def execute(call, query, graph, gates):
         raise ValueError(str(resolution["errors"]))
     ids = set(resolution["target"]["ids"])
     nodes = [n for n in graph["E"] if n["id"] in ids]
+    if call["tool"] == "aggregate":
+        return board_aggregates.execute(call, query, graph, gates, nodes, resolution)
     if call["tool"] == "read":
         return _read(call, nodes)
     return _edit(call, query, nodes, gates)
 
 
 def answer_instructions(call):
+    if call["tool"] == "aggregate":
+        return board_aggregates.answer_instructions(call)
     if call["tool"] == "edit":
         return """工具已在本题临时视图内完成一次平移。E 中保留原始观测，原图距离不用于平移后判定。
 nearest_dist_center_px 是每个候选到最近其他对象的平移后 HBB 中心欧氏距离。按题目半径逐行比较，每个合格对象只选一次，包括移动对象。

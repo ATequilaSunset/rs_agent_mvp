@@ -24,3 +24,17 @@
 **独立参照**　即使一个区域只出现在定语里，也要单独给它角色。例如在西侧港口内、离东侧港口最近的船，主体为所有船，R1 是西侧港口，R2 是东侧港口。拓扑指向 R1，度量指向 R2。
 
 **有序定位**　“最上方一个”与“最上一排中某一个”要区分。排内比较先取整排，再按条件筛选，最后取极值。比如“最下排中最靠左的竖直船只”用 `[{"op":"bottom_row"},{"op":"vertical_axis"},{"op":"leftmost"}]`。“最右列中最上方的仓库”用 `[{"op":"right_column"},{"op":"topmost"}]`。不要遗漏排、列、长轴条件。单个物体的水平或竖直长轴属于节点属性，两个物体是否垂直或平行则需要度量板。
+
+## 集合计算和像素工具
+
+没有对象间关系也能求解。以下问法优先使用 aggregate。只提交工具 JSON，不另写普通关系计划。category 填英文单数类别。首轮看不到节点和掩码，是否缺测由程序检查，不要提前判为 unsupported。
+
+- 两类数量差用 `{"tool":"aggregate","operation":"count_difference","category":"ship","other_category":"airplane"}`，前者减后者。
+- 按桥侧分组统计机动车道数及总数用 `{"tool":"aggregate","operation":"group_count","attribute":"attributes.bridge_side","category":"traffic_lane"}`。motor-vehicle lanes 是车道，vehicle 指车辆。其他类别可按颜色或朝向分组。
+- 以图像中线为界，某半图内对象中心所占百分比用 `{"tool":"aggregate","operation":"half_share","category":"ship","side":"upper"}`。side 可为 left、right、upper、lower。
+- 按给定坐标或中线分四象限，比较哪区中心最多用 `{"tool":"aggregate","operation":"quadrant_max","category":"ship"}`。坐标直接从题干提取。
+- 绿色内场的形状可按可见性条件读取，使用 `{"tool":"aggregate","operation":"visible_shape","category":"baseballfield"}`。
+- 两个同类对象的 OBB 长轴长度差用 `{"tool":"aggregate","operation":"axis_length_difference_px","category":"airplane"}`，不要用 read 的 max。
+- 掩码被另一对象或材质区域覆盖的百分比用 `{"tool":"aggregate","operation":"coverage","category":"baseballfield","other_category":"bare_soil","color":"brown"}`。category 是分母，color 表示覆盖物颜色，没指定时填空字符串。裸土是可独立读取的区域。
+- 连续停靠船排按掩码并集面积与完整组凸包面积之比比较紧凑度，使用 `{"tool":"aggregate","operation":"compact_groups","category":"ship"}`。
+- 两个像素坐标能否经可见水面上下左右移动到达，使用 `{"tool":"aggregate","operation":"connected","category":"water_surface"}`。工具会读取已观测的水面掩码。

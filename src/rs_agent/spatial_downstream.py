@@ -62,7 +62,7 @@ def _ids(value, known, name):
     return value
 
 
-def _parse_answer(parsed, known):
+def _parse_answer(parsed, known, *, aggregate=None):
     """Only spatial_answers_v2 is accepted for live inference."""
     if not isinstance(parsed, dict):
         raise ValueError("Final answer must be an object")
@@ -85,13 +85,15 @@ def _parse_answer(parsed, known):
     elif answer["answer_type"] == "boolean" and value is not None and type(value) is not bool:
         raise ValueError("Boolean answer must be true, false or null")
     elif answer["answer_type"] == "number":
-        if answer["unit"] not in {"pixel^2", "fraction", "pixel", "meter", "degree"} or answer["relation"] is not None:
-            raise ValueError("Numerical answers require pixel^2/fraction/pixel/meter/degree and relation null")
+        if answer["unit"] not in {"pixel^2", "fraction", "pixel", "meter", "degree", "count"} or answer["relation"] is not None:
+            raise ValueError("Numerical answers require an allowed unit and relation null")
         if value is not None:
             if answer["unit"] == "degree" and (not number(value) or not 0 <= value <= 90):
                 raise ValueError("Undirected long-axis angles must be in [0,90] degrees")
             if answer["unit"] == "pixel^2" and type(value) is not int:
                 raise ValueError("Pixel area answers must be integers or null")
+            if answer["unit"] == "count" and (type(value) is not int or aggregate != "count_difference"):
+                raise ValueError("Count differences require a signed integer and a count plan")
             if answer["unit"] == "fraction" and (not number(value) or not 0 <= value <= 1):
                 raise ValueError("Mask ratios must be fractions in [0,1]")
             if answer["unit"] in {"pixel", "meter"} and (not number(value) or value < 0):
@@ -102,16 +104,20 @@ def _parse_answer(parsed, known):
                 raise ValueError("A numerical answer requires calculation evidence")
         else:
             required_calc = {"operation", "operand_ids"}
+            from .downstream_core.board_aggregates import UNITS
+            scoped = {aggregate} if aggregate in UNITS else set()
             if (not isinstance(calculation, dict) or not required_calc <= set(calculation)
                     or set(calculation) - (required_calc | {"gsd_m_per_pixel"})
                     or calculation["operation"] not in {"subtract", "axis_angle_difference", "axis_length_px",
-                                                         *DISTANCE_OPERATIONS, *MASK_OPERATIONS}):
+                                                         *DISTANCE_OPERATIONS, *MASK_OPERATIONS, *scoped}):
                 raise ValueError("Invalid numerical calculation operation")
             distance = calculation["operation"] in DISTANCE_OPERATIONS
             if "gsd_m_per_pixel" in calculation and (not distance or answer["unit"] != "meter" or not number(calculation["gsd_m_per_pixel"])
                                                      or calculation["gsd_m_per_pixel"] <= 0):
                 raise ValueError("gsd_m_per_pixel must be a positive finite scale for a distance calculation")
-            if calculation["operation"] == "axis_angle_difference":
+            if calculation["operation"] in scoped:
+                expected_units = {UNITS[aggregate]}
+            elif calculation["operation"] == "axis_angle_difference":
                 expected_units = {"degree"}
             elif calculation["operation"] == "axis_length_px":
                 expected_units = {"pixel"}
@@ -123,7 +129,10 @@ def _parse_answer(parsed, known):
                 raise ValueError("Calculation unit disagrees with operation")
             operands = _ids(calculation["operand_ids"], known, "operand_ids")
             arity = 1 if calculation["operation"] == "axis_length_px" else 2
-            if len(operands) != arity:
+            if calculation["operation"] in {"count_difference", "half_share"}:
+                if not operands:
+                    raise ValueError("Set calculations require all observed operand IDs")
+            elif len(operands) != arity:
                 raise ValueError(f"Numerical calculation requires {arity} distinct object ID(s)")
     _ids(answer["reference_ids"], known, "reference_ids")
     relation = answer["relation"]
@@ -506,7 +515,13 @@ def _check_tool_claim(prepared, answer, evidence, participants, result):
     obs = board_tools.execute(call, prepared["query"], prepared["TEXT_star"], plan["gates"])
     if obs != prepared.get("tool_result"):
         raise EvidenceIssue("answer_conflict", "tool_result_conflict", "工具输出与当前图不一致。")
-    if call["tool"] == "edit":
+    if call["tool"] == "aggregate":
+        from .downstream_core import board_aggregates
+        try:
+            result.update(board_aggregates.verify(call, obs, answer, participants, evidence, prepared["query"]))
+        except ValueError as exc:
+            raise EvidenceIssue("answer_conflict", "aggregate_conflict", str(exc)) from exc
+    elif call["tool"] == "edit":
         centers = {e["object_id"] for e in evidence if e["kind"] == "node" and e["attribute"] == "center"}
         distances = obs["nearest_dist_center_px"]
         if not centers.issuperset(distances):
@@ -554,7 +569,9 @@ def decode_spatial_response(response, prepared):
         result["transport_format"] = "json_code_fence" if fenced else "json"
         result["transport_wrapper_removed"] = fenced
         result["raw_answer"] = copy.deepcopy(parsed)
-        answer, participants, model_format = _parse_answer(parsed, set(nodes))
+        call = prepared.get("board_plan", {}).get("tool_call", {})
+        aggregate = call.get("operation") if call.get("tool") == "aggregate" else None
+        answer, participants, model_format = _parse_answer(parsed, set(nodes), aggregate=aggregate)
         result.update(strict_json_valid=True, model_answer_format=model_format, answer_type=answer["answer_type"])
         if answer["answer_type"] == "objects":
             result["raw_target_ids"] = copy.deepcopy(answer["answer"])
@@ -589,7 +606,12 @@ def decode_spatial_response(response, prepared):
             return result
         if answer["answer_type"] == "objects" and not set(answer["answer"]) <= covered:
             raise EvidenceIssue("needs_evidence", "target_evidence_missing", "返回的目标缺少可核验的实体属性或关系证据。")
-        if answer["answer_type"] == "number":
+        if aggregate:
+            # The tool rechecks the complete scope and all witnesses below.
+            angles = []
+            if aggregate == "coverage" and answer["answer_type"] == "number" and answer["calculation"]["operation"] == "coverage":
+                _check_area_calculation(answer, evidence, graph)
+        elif answer["answer_type"] == "number":
             angles = []
             if answer["calculation"]["operation"] == "axis_length_px":
                 result["axis_length_audit"] = _check_axis_length(answer, evidence, nodes, prepared.get("query", ""))
@@ -617,7 +639,7 @@ def decode_spatial_response(response, prepared):
             except ValueError as exc:
                 raise EvidenceIssue("answer_conflict", "operator_answer_conflict", str(exc)) from exc
             result["operator_calculation"] = calculation
-        elif (result.get("tool_audit", {}).get("call", {}).get("tool") != "edit"
+        elif (not aggregate and result.get("tool_audit", {}).get("call", {}).get("tool") != "edit"
               and answer["answer_type"] == "objects" and answer["relation"] is None
               and graph["metadata"].get("direction_convention") == CENTER_DIRECTION and prepared.get("query") and not prepared.get("task", {}).get("roles")):
             # Reuse the established center-query checker for recognized
@@ -682,7 +704,7 @@ def decode_spatial_response(response, prepared):
         if "tool_audit" in result:
             result["checks"]["tool_recomputed"] = True
             result["validation_scope"] += "_and_node_tool"
-            if result["tool_audit"]["call"].get("mode") in {"min", "max"}:
+            if aggregate or result["tool_audit"]["call"].get("mode") in {"min", "max"}:
                 result["selection_completeness"] = "complete_observed_candidates"
         if operator is not None:
             result["checks"]["operator_recomputed"] = True

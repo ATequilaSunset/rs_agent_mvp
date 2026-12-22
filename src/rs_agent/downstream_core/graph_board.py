@@ -8,7 +8,7 @@ from pathlib import Path
 from ..geometry import _iou
 from ..spatial_graph import validate_spatial_graph
 from ..spatial_operators import operator_guidance
-from . import board_selectors, board_tools
+from . import board_aggregates, board_selectors, board_tools
 from .transport import parse_planning_object
 
 
@@ -16,7 +16,7 @@ KB = Path(__file__).resolve().parents[3] / "knowledge_base" / "downstream"
 LAYERS = {
     "metric": ("dist_center_px", "axis_angle_difference"),
     "direction": ("horizontal", "vertical"),
-    "topology": ("center_in_mask", "mask_inside", "mask_intersects", "berthed_at"),
+    "topology": ("center_in_mask", "mask_inside", "mask_intersects", "mask_coverage_fraction", "berthed_at"),
 }
 AXES = {"horizontal": ("left", "right"), "vertical": ("above", "below")}
 INTERSECTION = "intersection_area_px2"
@@ -30,7 +30,7 @@ filters 只允许 subtype、color、part_colors.top 等值筛选。卡车用 veh
 主体可用 all 取全部，或 exclude 排除参照。关系决定的排名留给答题阶段。参照按出现顺序编号 R1、R2 等。"""
 
 SELECT = SELECTORS + """
-仅返回 JSON，字段为 target、references、relations。以第一对象为主体。每项关系的 subject 固定为 target，reference 是角色名，同集合配对填 target。纯属性两个数组为空。分布等不支持的问题只返回 {"unsupported":"原因"}。不输出对象 ID 或答案。
+普通关系计划只返回 JSON，字段为 target、references、relations。以第一对象为主体。每项关系的 subject 固定为 target，reference 是角色名，同集合配对填 target。纯属性两个数组为空。先检查所有工具和集合运算，仅当全部不适用时返回 {"unsupported":"原因"}。不输出对象 ID 或答案。
 例如“与最右侧码头距离最近的船”：
 {"target":{"category":"ship","description":"全部船","operators":[{"op":"all"}]},"references":[{"role_id":"R1","category":"harbor","description":"最右码头","operators":[{"op":"rightmost"}]}],"relations":[{"board":"metric","subject":"target","reference":"R1","description":"中心距离最近"}]}"""
 
@@ -69,6 +69,7 @@ def select_messages(query):
 假设平移一个对象后统计同类中有邻居的对象数（含半径边界）必须调用 edit。移动对象不用 R1。示例：最左的车辆向上平移 80 像素，计数半径 100 像素，输出 {"tool":"edit","category":"vehicle","selector":"leftmost","direction":"up","pixels":80,"radius_px":100}。
 selector 取 leftmost/rightmost/topmost/bottommost，direction 取 left/right/up/down。严格按原题提取两个像素量。其他关系题继续用原计划。"""
     tools += """\n实际停靠归属涉及船集合与码头集合，优先返回一个操作。问哪个码头停靠船最多只返回 {"operation":"berth_rank"}。问全部码头共停靠几艘船只返回 {"operation":"berth_count"}。不要将一个集合写成 unique。船组紧凑度不使用停靠归属。"""
+    tools += "\n集合统计、覆盖率、分组、两对象长轴差、四邻域、内场形状优先使用上文 aggregate，无需关系板也可以调用工具。"
     return _messages(guide + "\n" + SELECT + tools, compact({"query": query, "summaries": summaries}))
 
 
@@ -79,6 +80,14 @@ def gate_messages(query, nodes, plan):
     if plan.get("tool_call", {}).get("tool") == "edit":
         docs.append('edit 平移后需要整组比较。revision=null，使用一个 metric 的 dist_center_px 层，'
                     'mode 为 candidate_pair，rows 为 target，columns 为 ["target"]。不新增参照。')
+    if plan.get("tool_call", {}).get("tool") == "aggregate":
+        op = plan["tool_call"]["operation"]
+        if op == "coverage":
+            docs.append('覆盖率只用 topology，唯一一层 mask_coverage_fraction，single_reference，'
+                        'rows 为 target，columns 为 ["R1"]，revision=null。分母对象在行。')
+        elif op == "compact_groups":
+            docs.append('完整排分组只需一个 metric Gate。layers 同时包含 dist_center_px 和 axis_angle_difference，'
+                        'mode 为 candidate_pair，rows 为 target，columns 为 ["target"]，revision=null。')
     if "operator" in plan:
         docs.append('实际泊位观测在 V 中，本轮只能看到 E。按拓扑知识库提交集合 Gate，'
                     '由程序在投影时检查 V。revision 必须为 null。')
@@ -303,7 +312,11 @@ def _berth_candidates(rows, columns, nodes, lookup, edges):
             ambiguous.append(ship)
         else:
             missing.append(ship)
+    # A diagnostic ranking, never a substitute for measured berth assignments.
+    ranking = sorted(columns, key=lambda k: -unique_counts[k])
     return dict(rule="HBB IoU > 0", candidates_by_ship=candidates,
+                candidate_leaders=[k for k in ranking if unique_counts[k] and unique_counts[k] == unique_counts[ranking[0]]],
+                unobserved_pairs=len(rows) * len(columns) - observed,
                 total_pairs=len(rows) * len(columns), candidate_pairs=sum(map(len, candidates.values())),
                 unique_candidate_counts=unique_counts, unmatched_ships=missing, ambiguous_ships=ambiguous,
                 observed_pairs=observed, observed_positive_outside_candidates=outside)
@@ -355,11 +368,12 @@ def project(graph, gates, *, target_ids=None):
             tables.append("\n".join(lines))
         pair = gate["mode"] in {"candidate_pair", "global"}
         layers = list(gate["layers"])
-        if MASK_LABELS.intersection(layers):
+        if MASK_LABELS.intersection(layers) or "mask_coverage_fraction" in layers:
+            # The shared spatial_v2 validator verifies ratios against the original intersection.
             layers.append(INTERSECTION)
         for layer in layers:
             unit = {"dist_center_px": "pixel", "axis_angle_difference": "degree",
-                    INTERSECTION: "pixel^2"}.get(layer)
+                    INTERSECTION: "pixel^2", "mask_coverage_fraction": "fraction"}.get(layer)
             title = f"### {gate['board']} / {layer}" + (f" ({unit})" if unit else "")
             lines = [title, "", "| 主体 / 参照 | " + " | ".join(map(_header, cols)) + " |",
                      "|" + "---|" * (len(cols) + 1)]
@@ -438,7 +452,7 @@ def planning_schema(stage):
                            mode=choices(board_tools.READ_MODES)))
         edit = record(dict(tool=choices(["edit"]), category=text, selector=choices(board_tools.POSITIONS),
                            direction=choices(board_tools.SHIFTS), pixels={"type": "number"}, radius_px={"type": "number"}))
-        return {"anyOf": [plan, read, edit, record({"operation": choices(BERTH_OPERATIONS)}),
+        return {"anyOf": [plan, *board_aggregates.schemas(record, choices), read, edit, record({"operation": choices(BERTH_OPERATIONS)}),
                           record({"unsupported": text})]}
     if stage != "board_gating":
         raise ValueError("Expected a board planning stage")

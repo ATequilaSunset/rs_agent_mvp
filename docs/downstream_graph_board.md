@@ -72,6 +72,7 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上�
 | 拓扑 | 中心落入 | `center_in_mask`，目标中心相对区域掩码的有向布尔测量 |
 | 拓扑 | 整体包含 | `mask_inside` 及对应原始交集面积，行是被包含对象 |
 | 拓扑 | 相交 | `mask_intersects` 及对应原始交集面积，支持对称查询 |
+| 拓扑 | 覆盖率 | `mask_coverage_fraction`，行对象为分母，列对象为覆盖物 |
 | 拓扑 | 船与码头归属 | `berthed_at`，由船指向码头的原始布尔观测，保留视觉来源 |
 
 面积和长轴长度属于节点属性。掩码面积筛选后使用同一对象的 HBB 判断位置和距离，使用 OBB 处理旋转几何。仅涉及位置或距离时不要求掩码。包含、相交保留 `intersection_area_px2` 和双方的 `attributes.area_px2`。交集为 0 是测量结果，缺失交集不是 0。对仅记录成立关系的图，不能把缺少关系标签当作否定。
@@ -99,7 +100,7 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上�
 ```
 
 1. 在集合范围内，按原图水平框 IoU 大于零筛出候选。仅有一个候选的船计入对应码头的几何候选数。零候选与多候选的船分别保留，均不强制分配。查看 `prepared.json` 的 `projection_audit.berth_candidates` 和 `board_markdown`。
-2. 对照完整的船和码头集合检查原始 `berthed_at` 观测。保留真值、假值以及几何候选范围外的实测边。缺测与实测为假分别显示，缺测时返回 `needs_evidence`。几何候选不写入 V，也不作为正式停靠数量。
+2. 对照完整的船和码头集合检查原始 `berthed_at` 观测。保留真值、假值以及几何候选范围外的实测边。缺测与实测为假分别显示，缺测时返回 `needs_evidence`。诊断中的 `candidate_leaders` 列出唯一几何候选数最多的码头，`unobserved_pairs` 记录缺测对数。几何候选不写入 V，也不作为正式停靠数量。
 3. 观测齐全时，由模型提交对象 ID，复用已有空间算子核对每艘船的唯一归属、去重计数或排名和证据引用。多个冲突的正观测不能用于确认归属。
 
 ### 运行时数据边界
@@ -202,7 +203,7 @@ columns 使用角色名数组。单参照 single_reference 和多参照 multi_re
 |---|---|
 | `metric` | `dist_center_px`、`axis_angle_difference` |
 | `direction` | `horizontal`、`vertical` |
-| `topology` | `center_in_mask`、`mask_inside`、`mask_intersects` |
+| `topology` | `center_in_mask`、`mask_inside`、`mask_intersects`、`mask_coverage_fraction`、`berthed_at` |
 
 **组合示例**　“在完全位于上方服务区的车辆中，哪辆离下方服务区最近？”两个板共用候选车辆行，拓扑板的列为上方服务区，度量板的列为下方服务区。各自的行列独立生效。最终模型先根据交集和车辆掩码面积判断完整包含，再比较符合条件的车辆到下方服务区的中心距离。
 
@@ -220,9 +221,9 @@ columns 使用角色名数组。单参照 single_reference 和多参照 multi_re
 
 **角度答案**　共用 spatial_answers_v2 数值校验支持 unit=degree 与 calculation.operation=axis_angle_difference。引用所选两对象间的原始 OBB 无向夹角边，按 [0, 90] 度检查，允许与原值相差至多 0.005°。夹角最小的车辆仍用 objects 提交。校验角度数值不等于证明提交对象在全体候选中排名正确。
 
-## 7. 单题节点工具
+## 7. 单题工具
 
-首轮可选择一次 [read 或 edit](../src/rs_agent/downstream_core/board_tools.py)。模型指定类别和参数，程序沿用节点算子解析 ID。参数见 `prepared.json` 中的 `board_plan.tool_call`，工具结果见 `tool_result`。这两个字段仅供下游运行记录使用。答案校验从原始节点重新计算并核对，记录 `answer.json` 的 `tool_audit`。工具不接收文件路径，不修改节点或关系。
+首轮可选择一次 [read、edit 或 aggregate](../src/rs_agent/downstream_core/board_tools.py)。模型指定类别和参数，程序沿用节点算子解析 ID。参数见 `prepared.json` 中的 `board_plan.tool_call`，工具结果见 `tool_result`。这两个字段仅供下游运行记录使用。答案校验从本题子图重新计算并核对，记录 `answer.json` 的 `tool_audit`。工具不接收模型指定的文件路径，不修改节点或关系。
 
 ### read
 
@@ -230,7 +231,7 @@ columns 使用角色名数组。单参照 single_reference 和多参照 multi_re
 {"tool":"read","category":"airplane","attribute":"attributes.axis_length_px","mode":"max"}
 ```
 
-按类别返回全部候选 ID 和原始属性值，跳过关系 Gate。可读 `category`、`center`、`bbox` 以及 `attributes` 下的 `heading`、`color`、`axis_length_px`、`axis_orientation_deg`、`area_px2`。缺测或长轴不可靠时停止。一般属性使用 `values`。长轴长度还支持 `min` 和 `max`，模型从完整列表选择操作数，校验器检查它是否为实际极值。
+按类别返回全部候选 ID 和原始属性值，跳过关系 Gate。可读 `category`、`center`、`bbox` 以及 `attributes` 下的 `heading`、`color`、`axis_length_px`、`axis_orientation_deg`、`area_px2`、`bridge_side`、`green_infield_visible`、`infield_shape`。缺测或长轴不可靠时停止。一般属性使用 `values`。长轴长度还支持 `min` 和 `max`，模型从完整列表选择操作数，校验器检查它是否为实际极值。
 
 长轴长度通过已有数值答案的 `unit="pixel"` 与 `calculation={"operation":"axis_length_px","operand_ids":["对象ID"]}` 提交。该操作只接受一个对象，要求引用实际长轴测量。题目要求两位小数时按两位小数核对。
 
@@ -247,6 +248,24 @@ columns 使用角色名数组。单参照 single_reference 和多参照 multi_re
 单题临时映射只替换一个 HBB 中心。对打开的行列去除自身，使用欧氏距离计算每行最近邻，交给模型比较半径。原图子图和 `board_markdown` 保留移动前的原始测量供审计，答题轮只提供原始节点、元数据和临时计算结果。临时距离不写回 V。模型提交 `objects` ID 列表并引用各候选的原始中心。校验器核对集合后按唯一 ID 计数。
 
 该版本不移动掩码或 OBB，不支持连续编辑。程序核验工具参数和计算的一致性，题意与工具选择仍需单独复核。
+
+### aggregate
+
+首轮可按[选板说明](../knowledge_base/downstream/selection.md)调用[集合算子](../src/rs_agent/downstream_core/board_aggregates.py)。模型指定类别和操作，程序在原始节点上解析完整候选集合。只有依赖成对测量的操作需要关系板。工具结果单独交给答题模型，校验器从本题子图重新执行操作并核对证据。图和答案继续使用 `spatial_v2` 与 `spatial_answers_v2`。
+
+| 操作 | 输入范围与边界 | 答案及校验 |
+|---|---|---|
+| `count_difference` | 两个不相交的已观测类别 | 第一类数量减第二类，单位 count，引用两类全部节点的 category |
+| `group_count` | 按桥侧、颜色或朝向分组 | 提交全部成员及分组属性，在 counts 记录每组和总数 |
+| `half_share` | 原图中线划分 HBB 中心，线上归右或下 | 指定半图数量除以总数，单位 fraction |
+| `quadrant_max` | 按显式坐标或原图中心分四区，边界同上 | 提交获胜区所有对象，记录 quadrant 与 counts。并列时停止 |
+| `visible_shape` | 恰有一个绿色内场可见 | 引用可见标记和内场形状，记录 attribute |
+| `axis_length_difference_px` | 恰有两个同类对象且均有可靠 OBB | 对原始长轴长度求绝对差，再按题设精度舍入，单位 pixel |
+| `coverage` | 拓扑板单参照，保留原始有向覆盖率及其交集面积边 | 操作数依次为分母对象、覆盖物，单位 fraction。提交原始小数，换算成百分数后核对到小数点后两位 |
+| `compact_groups` | 度量板同类配对，保留中心距与长轴夹角 | 按题设百分点容差返回所有符合条件的完整组 |
+| `connected` | 单一区域掩码及原图两个整数坐标 | 两点必须落在同一非零四连通分量才返回 true |
+
+[掩码工具](../src/rs_agent/downstream_core/board_masks.py)只读取节点记录的原分辨率掩码，核对哈希、面积和范围。船排分组目前采用几何启发式。两个对象需满足图中平行角容差，HBB 中心距不超过较大短轴长度的两倍，中心位移在各自长轴上的投影均不超过各自长轴的一半。对相邻关系取至少两个成员的连通组。紧凑度取组内掩码并集像素面积除以其凸包面积，每个像素视为单位方格。船排错位、尺度差异大或不同船排靠得很近时可能出现误分组。该计算不产生实际停靠归属。
 
 ## 8. 验证建议
 

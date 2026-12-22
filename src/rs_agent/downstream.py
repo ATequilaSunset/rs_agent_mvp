@@ -289,8 +289,10 @@ def _plan_boards(prepared, cfg, client, steps):
         prepared["operator"] = plan["operator"]
     if audit["missing_in_source"]:
         if "berth_candidates" in audit:
+            diagnostic = audit["berth_candidates"]
             return _failure("needs_evidence", "Missing visual berthed_at observations; HBB overlap is candidate-only",
-                            stage_name="projection", missing=audit["missing_in_source"])
+                            stage_name="projection", missing=audit["missing_in_source"],
+                            candidate_leaders=diagnostic["candidate_leaders"], unobserved_pairs=diagnostic["unobserved_pairs"])
         return _failure("needs_evidence", "Missing source measurements", missing=audit["missing_in_source"])
     if "tool_call" in plan:
         try:
