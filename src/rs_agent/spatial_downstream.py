@@ -569,6 +569,12 @@ def decode_spatial_response(response, prepared):
         result["transport_format"] = "json_code_fence" if fenced else "json"
         result["transport_wrapper_removed"] = fenced
         result["raw_answer"] = copy.deepcopy(parsed)
+        if raw.get("answer_decoder") == "xgrammar":
+            # Check the actual wire order, without reordering or repairing the model output.
+            if fenced or not isinstance(parsed, dict) or list(parsed)[:3] != ["answer_type", "reason", "answer"]:
+                raise ValueError("Expected a single JSON object starting with answer_type, reason, answer")
+            result["answer_decoder"] = "xgrammar"
+            result["reason_before_answer"] = True
         call = prepared.get("board_plan", {}).get("tool_call", {})
         aggregate = call.get("operation") if call.get("tool") == "aggregate" else None
         answer, participants, model_format = _parse_answer(parsed, set(nodes), aggregate=aggregate)

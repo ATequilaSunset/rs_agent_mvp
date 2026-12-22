@@ -62,7 +62,7 @@ class Qwen4TextClient:
         self.max_model_len = max_model_len
         self._grammar_compiler = None
 
-    def _planning_processor(self, schema, eos):
+    def _grammar_processor(self, schema, eos):
         import xgrammar as xgr
 
         if self._grammar_compiler is None:
@@ -102,9 +102,15 @@ class Qwen4TextClient:
         eos = generation.eos_token_id
         eos = [eos] if isinstance(eos, int) else eos
         options, audit = {}, {}
-        if not thinking and "planning_schema" in extra:
+        if "answer_schema" in extra:
+            if thinking or "planning_schema" in extra:
+                raise ValueError("Answer grammar requires a non-thinking answer request")
+            # Answer order is mandatory. Never silently switch to prompt-only generation.
+            options["logits_processor"] = [self._grammar_processor(extra["answer_schema"], eos)]
+            audit["answer_decoder"] = "xgrammar"
+        elif not thinking and "planning_schema" in extra:
             try:
-                options["logits_processor"] = [self._planning_processor(extra["planning_schema"], eos)]
+                options["logits_processor"] = [self._grammar_processor(extra["planning_schema"], eos)]
                 audit["planning_decoder"] = "xgrammar"
             except (ImportError, AttributeError, ValueError, RuntimeError, OSError) as exc:
                 # Only setup may fall back. Never regenerate a failed response.

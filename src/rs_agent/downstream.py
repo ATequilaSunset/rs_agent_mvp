@@ -331,7 +331,10 @@ def _infer(prepared, cfg, client, steps, shared):
                                  output_edge_count=len(view["V"]))
         if audit["missing_in_source"]:
             return _failure("needs_evidence", "Missing source measurements", missing=audit["missing_in_source"])
-    response = _call(build_request(prepared, cfg), "answer", cfg, client, steps, shared)
+    request = build_request(prepared, cfg)
+    if cfg.condition == BOARD_CONDITION and isinstance(client, Qwen4TextClient) and not cfg.thinking:
+        request["extra_body"]["answer_schema"] = graph_board.answer_schema()
+    response = _call(request, "answer", cfg, client, steps, shared)
     answer = decode_response(response, prepared)
     steps[-1]["status"] = answer["status"]
     return answer

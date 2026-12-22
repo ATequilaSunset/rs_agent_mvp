@@ -422,6 +422,38 @@ def answer_messages(system, prepared):
     return _messages(instructions, content + "\n\n" + context)
 
 
+def answer_schema():
+    """Ordered generation for spatial_answers_v2. Keep graph validation in the shared decoder."""
+    text = {"type": "string"}
+    ids = {"type": "array", "items": text}
+    null = {"type": "null"}
+
+    def record(fields, optional=()):
+        return {"type": "object", "properties": fields,
+                "required": [key for key in fields if key not in optional], "additionalProperties": False}
+
+    node = record(dict(kind={"const": "node"}, object_id=text, attribute=text, value={}))
+    edge = record(dict(kind={"const": "edge"}, source=text, relation=text, target=text,
+                       value={}, unit=text, symmetric={"type": "boolean"}, provenance={}),
+                  ("value", "unit", "symmetric", "provenance"))
+    evidence = {"type": "array", "items": {"anyOf": [node, edge]}}
+    calculation = record(dict(operation=text, operand_ids=ids, gsd_m_per_pixel={"type": "number"}),
+                         ("gsd_m_per_pixel",))
+
+    def branch(kind, value):
+        # XGrammar compiles properties in insertion order. Both keys are
+        # required in every branch, even for an empty selection or a null claim.
+        fields = dict(answer_type={"const": kind}, reason={"type": "string", "minLength": 1},
+                      answer={"anyOf": [value, null]})
+        if kind == "number":
+            fields.update(unit=text, calculation={"anyOf": [calculation, null]})
+        fields.update(reference_ids=ids, relation={"anyOf": [text, null]}, evidence=evidence)
+        return record(fields, ("reference_ids", "relation"))
+
+    return {"anyOf": [branch("objects", ids), branch("boolean", {"type": "boolean"}),
+                      branch("number", {"type": "number"})]}
+
+
 def planning_schema(stage):
     """Constrain the local decoder's syntax. Runtime validation still checks graph semantics."""
     def record(required, optional=None):

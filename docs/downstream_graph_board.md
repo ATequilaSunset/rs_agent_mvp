@@ -215,7 +215,11 @@ columns 使用角色名数组。单参照 single_reference 和多参照 multi_re
 
 原始语义计划结构错误记为 invalid_semantic_plan，非法修订记为 invalid_revision 或 invalid_semantic_plan，Gate 表达式错误记为 invalid_gates，角色或必要行不匹配记为 invalid_bindings。无法解除并列或缺少必要测量时记为 needs_evidence。没有自动重试或全图回退。
 
-**规划输出**　下游本地 Qwen4 在 D 策略、关闭思考时，对选板与 Gate 分别应用 XGrammar 的 JSON Schema。使用分词器提供的原始词表，编译器按客户端缓存，每次调用重建匹配器。约束只限定可生成的结构和算子名，仍需执行角色与证据校验。解码器状态见 steps.json 的 response.planning_decoder。约束初始化不可用时记录 prompt_only 和 grammar_error，按提示词生成，不自动重试。思考模式、远端客户端和最终回答不走该约束。
+**规划输出**　下游本地 Qwen4 在 D 策略、关闭思考时，对选板与 Gate 分别应用 XGrammar 的 JSON Schema。使用分词器提供的原始词表，编译器按客户端缓存，每次调用重建匹配器。约束只限定可生成的结构和算子名，仍需执行角色与证据校验。解码器状态见 steps.json 的 response.planning_decoder。规划约束初始化不可用时记录 prompt_only 和 grammar_error，按提示词生成，不自动重试。
+
+**答题输出**　同一配置下，答题轮用独立的 XGrammar 约束生成一个 `spatial_answers_v2` 对象。三种答案类型均按 `answer_type`、`reason`、`answer` 的顺序开头，后接对应的计算、参照及证据字段。XGrammar 按属性插入顺序编译，构造请求时须保留该顺序。共享校验器核对原始 JSON 字段顺序、非空说明及原有证据规则。空集合与证据不足仍分别用 `[]` 和 `null` 表达。强制顺序不能保证集合完整或结论正确。答题约束初始化失败会记录该次调用失败，不降级或重试。思考模式、远端客户端及其他策略保持原有路径。
+
+检查 `steps.json` 答题轮的 `request.extra_body.answer_schema`、`response.answer_decoder` 和原始 `message.content`。通过顺序检查的记录在 `answer.json` 中标明 `reason_before_answer`。原始输出未被重排。
 
 **响应包装**　选板和 Gate 共用严格提取器。允许纯 JSON、单个代码块，或普通说明后唯一的末尾 JSON 对象（可带代码围栏）。若前缀包含其他对象、数组、反引号，或有重复字段、未消费的后缀、截断和非有限数值，则拒绝。接受说明前缀时记录 selection_transport_warning 或 transport_warning，完整原文保留在 steps.json。前缀不进入最终推理。
 
