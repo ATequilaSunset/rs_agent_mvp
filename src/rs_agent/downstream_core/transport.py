@@ -49,3 +49,27 @@ def parse_content(response):
     if not _finite_json(value):
         raise ValueError("Nonfinite response")
     return value, bool(fence)
+
+
+def parse_planning_object(response):
+    """Accept one terminal planning object. Never search past an earlier JSON candidate."""
+    choice = response["choices"][0]
+    if choice["finish_reason"] != "stop":
+        raise ValueError("Incomplete planning response")
+    content = choice["message"]["content"]
+    if not isinstance(content, str):
+        raise ValueError("Planning content must be text")
+    text = content.strip()
+    start = re.search(r"[`{}\[\]]", text)
+    if start is None or text[start.start()] not in "{`":
+        raise ValueError("Expected a single terminal JSON object")
+    body = text[start.start():]
+    # parse_content consumes the entire suffix, rejects duplicate keys, NaN,
+    # nested nonfinite values, and any trailing text or second JSON document.
+    obj, fenced = parse_content({"choices": [{"message": {"content": body}}]})
+    if not isinstance(obj, dict):
+        raise ValueError("Expected a planning object")
+    wrapper = None
+    if start.start():
+        wrapper = "prose_before_json_fence" if fenced else "prose_before_json"
+    return obj, wrapper

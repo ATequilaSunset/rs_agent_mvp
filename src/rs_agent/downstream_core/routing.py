@@ -1,7 +1,8 @@
 """Select an inference route without choosing objects or dropping constraints."""
 from .templates import SUPPORTED_ANSWER_KINDS
 
-CONDITIONS = ("A_full", "B_landmark", "C_optimized")
+BOARD_CONDITION = "D_graph_board"
+CONDITIONS = ("A_full", "B_landmark", "C_optimized", BOARD_CONDITION)
 
 
 def choose_route(graph, task, config, full_tokens):

@@ -12,7 +12,7 @@ import re
 
 from .qwen4_downstream import standalone_client
 from .downstream import DownstreamConfig, execute_record, _reserve_output, _save
-from .downstream_core.routing import CONDITIONS
+from .downstream_core.routing import BOARD_CONDITION, CONDITIONS
 from .downstream_core.transport import _unique_fields, _reject_constant
 
 
@@ -118,6 +118,14 @@ def run_records(records, responses, operation, config, output, client=None, *, c
             row.update(output_dir=str(folder.relative_to(output)),
                        prompt_tokens=sum(s["prompt_tokens"] for s in result["steps"]),
                        output_edges=result["prepared"]["audit"].get("output_edge_count"))
+            if condition == BOARD_CONDITION:
+                called = [s for s in result["steps"] if s["model_called"]]
+                prep = result["prepared"]
+                row.update(selected_boards=prep.get("board_plan", {}).get("selected_boards"),
+                           output_edges=prep.get("projection_audit", {}).get("kept_edges"),
+                           prompt_tokens=sum(s["prompt_tokens"] for s in called),
+                           completion_tokens=sum(s.get("response", {}).get("usage", {}).get("completion_tokens", 0)
+                                                 for s in called))
             rows.append(row)
             with (output / "answers.jsonl").open("a", encoding="utf-8") as stream:
                 stream.write(json.dumps(result["answer"], ensure_ascii=False, allow_nan=False) + "\n")

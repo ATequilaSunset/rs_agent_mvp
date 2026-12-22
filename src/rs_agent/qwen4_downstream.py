@@ -60,6 +60,22 @@ class Qwen4TextClient:
         self.backend = backend
         self.tokenizer = backend.processor.tokenizer
         self.max_model_len = max_model_len
+        self._grammar_compiler = None
+
+    def _planning_processor(self, schema, eos):
+        import xgrammar as xgr
+
+        if self._grammar_compiler is None:
+            # Qwen4 exports the raw token bytes. The generic HF vocabulary
+            # conversion would interpret its byte-escaped surface forms twice.
+            info, stops = self.tokenizer.init_xgrammar()
+            if set(stops) != set(eos):
+                raise ValueError("Qwen4 grammar stop tokens disagree with generation config")
+            self._grammar_compiler = xgr.GrammarCompiler(info)
+        grammar = self._grammar_compiler.compile_json_schema(
+            schema, any_whitespace=False, separators=(",", ":"))
+        # The compiler caches grammars. A matcher must be fresh per request.
+        return xgr.contrib.hf.LogitsProcessor(grammar)
 
     def __call__(self, request):
         if request["model"] != MODEL:
@@ -85,16 +101,25 @@ class Qwen4TextClient:
         generation.min_p = extra["min_p"] if generation.do_sample else None
         eos = generation.eos_token_id
         eos = [eos] if isinstance(eos, int) else eos
+        options, audit = {}, {}
+        if not thinking and "planning_schema" in extra:
+            try:
+                options["logits_processor"] = [self._planning_processor(extra["planning_schema"], eos)]
+                audit["planning_decoder"] = "xgrammar"
+            except (ImportError, AttributeError, ValueError, RuntimeError, OSError) as exc:
+                # Only setup may fall back. Never regenerate a failed response.
+                audit.update(planning_decoder="prompt_only", grammar_error=str(exc))
         # No image, prior conversation or KV cache crosses the graph boundary.
         devices = range(torch.cuda.device_count()) if model.device.type == "cuda" else []
         with torch.inference_mode(), torch.random.fork_rng(devices=devices):
             torch.manual_seed(request["seed"])
             tokens = torch.tensor([prompt], dtype=torch.long, device=model.device)
             generated = model.generate(input_ids=tokens, attention_mask=torch.ones_like(tokens),
-                                       generation_config=generation, logits_to_keep=1)
+                                       generation_config=generation, logits_to_keep=1, **options)
             ids = generated[0, len(prompt):].tolist()
         content, reasoning, finish = split_completion(self.tokenizer, ids, thinking, eos)
         return {
+            **audit,
             "model": MODEL,
             "choices": [{"finish_reason": finish, "message": {
                 "role": "assistant", "content": content, "reasoning_content": reasoning}}],

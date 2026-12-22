@@ -12,14 +12,15 @@ import tempfile
 import time
 from typing import Mapping
 
-from .qwen4_downstream import (DEFAULT_PROFILE, MODEL, MODEL_PATH,
+from .qwen4_downstream import (DEFAULT_PROFILE, MODEL, MODEL_PATH, Qwen4TextClient,
                                load_text_tokenizer, standalone_client, text_ids)
 
 
+from .downstream_core import board_tools, graph_board
 from .downstream_core.locator import prepare_locator, validate_locator
 from .downstream_core.planner import parse_spatial_query
 from .downstream_core.projection import project
-from .downstream_core.routing import CONDITIONS, choose_route
+from .downstream_core.routing import BOARD_CONDITION, CONDITIONS, choose_route
 from .downstream_core.transport import _response_dict, _unique_fields, _reject_constant
 from .spatial_downstream import (ANSWER_VERSION, decode_spatial_response as decode_response,
                                  prepare_full_graph as prepare_query_graph)
@@ -192,6 +193,8 @@ def build_request(prepared, config=None):
         raise ValueError("Expected validated spatial_v2 input")
     system = "\n".join(Path(p).read_text(encoding="utf-8").strip() for p in
                        (cfg.spatial_system_prompt_path, cfg.spatial_workflow_prompt_path))
+    if cfg.condition == BOARD_CONDITION:
+        return _request(graph_board.answer_messages(system, prepared), cfg, cfg.max_tokens)
     task = prepared.get("task", {})
     body = {"query": prepared["query"], "TEXT": prepared["TEXT_star"]}
     if prepared.get("operator"):
@@ -250,6 +253,49 @@ def _call(request, stage, cfg, client, steps, shared):
     return step["response"]
 
 
+def _plan_boards(prepared, cfg, client, steps):
+    """Bind one question-only semantic plan to the graph in a separate model turn."""
+    graph, query = prepared["TEXT_star"], prepared["query"]
+    plan = prepared["board_plan"] = {}
+
+    def ask(stage, messages):
+        request = _request(messages, cfg, cfg.locator_max_tokens)
+        if isinstance(client, Qwen4TextClient) and not cfg.thinking:
+            request["extra_body"]["planning_schema"] = graph_board.planning_schema(stage)
+        return _call(request, stage, cfg, client, steps, {})
+
+    try:
+        response = ask("board_selection", graph_board.select_messages(query))
+        plan.update(graph_board.selection(response, graph["E"]))
+        steps[-1]["status"] = "selected"
+        if plan["selected_boards"]:
+            response = ask("board_gating", graph_board.gate_messages(query, graph["E"], plan))
+            plan.update(graph_board.gate_plan(response, plan, graph["E"]))
+            steps[-1]["status"] = "planned"
+        else:
+            prepared["route"] = "attribute_only"
+            plan.update(bindings={}, gates=[])
+    except graph_board.PlanError as exc:
+        steps[-1]["status"] = exc.status
+        plan["error"] = {"stage": steps[-1]["stage"], "reason": str(exc)}
+        return _failure(exc.status, exc, stage_name=steps[-1]["stage"])
+
+    target_ids = plan["effective_resolution"]["target"]["ids"] if plan.get("warnings") else None
+    view, audit, markdown = graph_board.project(graph, plan["gates"], target_ids=target_ids)
+    prepared.update(TEXT_star=view, projection_audit=audit, board_markdown=markdown)
+    prepared["audit"].update(projection=audit["mode"], output_edge_count=len(view["V"]),
+                             graph_unchanged=prepared["audit"]["graph_unchanged"] and view == graph)
+    if audit["missing_in_source"]:
+        return _failure("needs_evidence", "Missing source measurements", missing=audit["missing_in_source"])
+    if "tool_call" in plan:
+        try:
+            prepared["tool_result"] = board_tools.execute(plan["tool_call"], query, view, plan["gates"])
+        except (ValueError, OverflowError) as exc:
+            plan["error"] = {"stage": plan["tool_call"]["tool"], "reason": str(exc)}
+            return _failure("needs_evidence", exc, stage_name=plan["tool_call"]["tool"])
+    return None
+
+
 def _infer(prepared, cfg, client, steps, shared):
     task, graph, route = prepared["task"], prepared["TEXT_star"], prepared["route"]
     bindings = {}
@@ -266,7 +312,11 @@ def _infer(prepared, cfg, client, steps, shared):
             return _failure("landmark_" + status, audit["reason"])
         prepared["bindings"] = bindings
         prepared["audit"]["reference_prebinding"] = True
-    if route not in {"full", "full_fallback"}:
+    if cfg.condition == BOARD_CONDITION:
+        failure = _plan_boards(prepared, cfg, client, steps)
+        if failure:
+            return failure
+    elif route not in {"full", "full_fallback"}:
         view, audit = project(graph, task, bindings, optimized=cfg.condition == "C_optimized")
         prepared["projection_audit"] = audit
         prepared["TEXT_star"] = view
@@ -318,6 +368,10 @@ def execute_record(record, operation="live", config=None, *, client=None, sample
         if prepared["status"] != "ready":
             answer = _failure(prepared["status"], prepared["feedback"][0]["message"])
             answer["feedback"] = prepared["feedback"]
+        elif cfg.condition == BOARD_CONDITION:
+            prepared.update(route="graph_board", task={})
+            with _live_client(client, cfg, folder) as live:
+                answer = _infer(prepared, cfg, live, steps, {})
         else:
             task = parse_spatial_query(prepared["query"], record.get("answer_kind"))
             prepared["task"] = task

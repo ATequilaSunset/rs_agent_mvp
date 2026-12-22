@@ -85,9 +85,11 @@ def _parse_answer(parsed, known):
     elif answer["answer_type"] == "boolean" and value is not None and type(value) is not bool:
         raise ValueError("Boolean answer must be true, false or null")
     elif answer["answer_type"] == "number":
-        if answer["unit"] not in {"pixel^2", "fraction", "pixel", "meter"} or answer["relation"] is not None:
-            raise ValueError("Numerical answers require pixel^2/fraction/pixel/meter and relation null")
+        if answer["unit"] not in {"pixel^2", "fraction", "pixel", "meter", "degree"} or answer["relation"] is not None:
+            raise ValueError("Numerical answers require pixel^2/fraction/pixel/meter/degree and relation null")
         if value is not None:
+            if answer["unit"] == "degree" and (not number(value) or not 0 <= value <= 90):
+                raise ValueError("Undirected long-axis angles must be in [0,90] degrees")
             if answer["unit"] == "pixel^2" and type(value) is not int:
                 raise ValueError("Pixel area answers must be integers or null")
             if answer["unit"] == "fraction" and (not number(value) or not 0 <= value <= 1):
@@ -102,18 +104,27 @@ def _parse_answer(parsed, known):
             required_calc = {"operation", "operand_ids"}
             if (not isinstance(calculation, dict) or not required_calc <= set(calculation)
                     or set(calculation) - (required_calc | {"gsd_m_per_pixel"})
-                    or calculation["operation"] not in {"subtract", *DISTANCE_OPERATIONS, *MASK_OPERATIONS}):
+                    or calculation["operation"] not in {"subtract", "axis_angle_difference", "axis_length_px",
+                                                         *DISTANCE_OPERATIONS, *MASK_OPERATIONS}):
                 raise ValueError("Invalid numerical calculation operation")
             distance = calculation["operation"] in DISTANCE_OPERATIONS
             if "gsd_m_per_pixel" in calculation and (not distance or answer["unit"] != "meter" or not number(calculation["gsd_m_per_pixel"])
                                                      or calculation["gsd_m_per_pixel"] <= 0):
                 raise ValueError("gsd_m_per_pixel must be a positive finite scale for a distance calculation")
-            expected_units = {"pixel", "meter"} if distance else {"fraction"} if calculation["operation"] in {"iou", "coverage"} else {"pixel^2"}
+            if calculation["operation"] == "axis_angle_difference":
+                expected_units = {"degree"}
+            elif calculation["operation"] == "axis_length_px":
+                expected_units = {"pixel"}
+            elif distance:
+                expected_units = {"pixel", "meter"}
+            else:
+                expected_units = {"fraction"} if calculation["operation"] in {"iou", "coverage"} else {"pixel^2"}
             if answer["unit"] not in expected_units:
                 raise ValueError("Calculation unit disagrees with operation")
             operands = _ids(calculation["operand_ids"], known, "operand_ids")
-            if len(operands) != 2:
-                raise ValueError("Numerical calculation requires two different object IDs")
+            arity = 1 if calculation["operation"] == "axis_length_px" else 2
+            if len(operands) != arity:
+                raise ValueError(f"Numerical calculation requires {arity} distinct object ID(s)")
     _ids(answer["reference_ids"], known, "reference_ids")
     relation = answer["relation"]
     if relation is not None and (not isinstance(relation, str) or not relation.strip()):
@@ -153,6 +164,24 @@ def _axis_quality(ids, nodes):
         raise EvidenceIssue("excluded_ambiguous_axis", "ambiguous_long_axis", "本题涉及的比较对象长轴不明确，应剔除并保留原因。")
     if any(state != "valid" for state in states):
         raise EvidenceIssue("needs_evidence", "axis_measurement_missing", "证据不足：参与比较的对象缺少可靠长轴。")
+
+
+def _normalize_node_paths(items, nodes):
+    """Expand only known, directly observed attribute names on the cited node."""
+    from .downstream_core.board_tools import READ_PATHS
+    changes = []
+    for i, item in enumerate(items):
+        if not isinstance(item, dict) or item.get("kind") != "node":
+            continue
+        key, oid = item.get("attribute"), item.get("object_id")
+        if not isinstance(key, str) or "." in key or not isinstance(oid, str):
+            continue
+        node = nodes.get(oid, {})
+        path = "attributes." + key
+        if path in READ_PATHS and key not in node and node.get("attributes", {}).get(key) is not None:
+            item["attribute"] = path
+            changes.append(dict(index=i, object_id=oid, original=key, resolved=path))
+    return changes
 
 
 def _verify_evidence(items, graph):
@@ -404,6 +433,22 @@ def _check_topology_claim(answer, evidence, graph):
         raise EvidenceIssue("answer_conflict", "topology_answer_conflict", "拓扑结论与掩码测量证据不一致，未改写模型答案。")
 
 
+def _check_angle_calculation(answer, evidence, graph):
+    """Verify a numeric OBB angle against the cited pair in the visible graph."""
+    operands = set(answer["calculation"]["operand_ids"])
+    def matches(edge):
+        return (edge.get("relation") == "axis_angle_difference"
+                and {edge["source"], edge["target"]} == operands)
+
+    if not any(e["kind"] == "edge" and matches(e) for e in evidence):
+        raise EvidenceIssue("needs_evidence", "pair_angle_missing", "须引用两个操作数之间的原始长轴夹角边。")
+    # _verify_evidence has already checked the endpoints, axis quality and unit.
+    edge = next(e for e in graph["V"] if matches(e))
+    if edge.get("unit") != "degree" or not math.isclose(answer["answer"], edge["value"], rel_tol=0, abs_tol=0.005):
+        raise EvidenceIssue("answer_conflict", "angle_value_conflict", "数值答案与原图无向夹角不一致。")
+    return [edge]
+
+
 def _check_axis_claim(answer, evidence, graph):
     relation = answer["relation"]
     if relation in TOPOLOGY_RELATIONS:
@@ -437,6 +482,51 @@ def _check_axis_claim(answer, evidence, graph):
     if (answer["answer_type"] == "objects" and not expected) or (answer["answer_type"] == "boolean" and answer["answer"] is not expected):
         raise EvidenceIssue("answer_conflict", "axis_answer_conflict", "模型的关系结论与图中夹角及配置容差不一致，未替换模型答案。")
     return edges
+
+
+def _check_axis_length(answer, evidence, nodes, query):
+    oid, = answer["calculation"]["operand_ids"]
+    _axis_quality([oid], nodes)
+    length = nodes[oid]["attributes"].get("axis_length_px")
+    if not number(length) or not any(e["kind"] == "node" and e["object_id"] == oid
+                                    and e["attribute"] == "attributes.axis_length_px" for e in evidence):
+        raise EvidenceIssue("needs_evidence", "missing_axis_length", "须引用操作数的 OBB 长轴长度。")
+    rounded = re.search(r"(?:two|2)\s+decimal\s+places|[两二2]位小数", query, re.I)
+    expected = round(length, 2) if rounded else length
+    if not math.isclose(answer["answer"], expected, rel_tol=0, abs_tol=1e-6):
+        raise EvidenceIssue("answer_conflict", "axis_length_conflict", "提交的长度与指定对象的 OBB 测量不符。")
+    return dict(object_id=oid, axis_length_px=length, expected=expected)
+
+
+def _check_tool_claim(prepared, answer, evidence, participants, result):
+    from .downstream_core import board_tools
+    plan = prepared["board_plan"]
+    call = plan["tool_call"]
+    # Recompute from immutable graph facts, never trust a cached tool response.
+    obs = board_tools.execute(call, prepared["query"], prepared["TEXT_star"], plan["gates"])
+    if obs != prepared.get("tool_result"):
+        raise EvidenceIssue("answer_conflict", "tool_result_conflict", "工具输出与当前图不一致。")
+    if call["tool"] == "edit":
+        centers = {e["object_id"] for e in evidence if e["kind"] == "node" and e["attribute"] == "center"}
+        distances = obs["nearest_dist_center_px"]
+        if not centers.issuperset(distances):
+            raise EvidenceIssue("needs_evidence", "missing_centers", "平移计数须引用全部候选的原始中心。")
+        expected = {i for i, d in distances.items() if d <= call["radius_px"]}
+        if (answer["answer_type"] != "objects" or answer["relation"] is not None
+                or answer["reference_ids"] or set(participants) != expected):
+            raise EvidenceIssue("answer_conflict", "translated_count_conflict", "平移后符合半径的对象集合与提交不符。")
+        result.update(count=len(expected), selection_completeness="complete_observed_candidates")
+    elif call["mode"] in {"max", "min"}:
+        values = obs["values"]
+        extreme = (max if call["mode"] == "max" else min)(values.values())
+        if (answer["answer_type"] != "number" or answer["calculation"]["operation"] != "axis_length_px"
+                or values.get(participants[0]) != extreme):
+            raise EvidenceIssue("answer_conflict", "axis_extremum_conflict", "提交的操作数不是指定候选集的长轴极值。")
+    else:
+        cited = {e["object_id"] for e in evidence if e["kind"] == "node" and e["attribute"] == call["attribute"]}
+        if answer["answer_type"] == "objects" and not set(participants) <= cited.intersection(obs["values"]):
+            raise EvidenceIssue("needs_evidence", "missing_read_evidence", "须引用所选对象的 read 属性。")
+    result["tool_audit"] = dict(call=call, recomputed=True)
 
 
 def decode_spatial_response(response, prepared):
@@ -476,6 +566,9 @@ def decode_spatial_response(response, prepared):
                       reason=answer["reason"])
         if answer["relation"] in AXIS_RELATIONS:
             _axis_quality(list(dict.fromkeys(refs + participants)), nodes)
+        changes = _normalize_node_paths(answer["evidence"], nodes)
+        if changes:
+            result["attribute_path_audit"] = changes
         try:
             evidence, covered = _verify_evidence(answer["evidence"], graph)
         except EvidenceIssue as issue:
@@ -497,14 +590,20 @@ def decode_spatial_response(response, prepared):
         if answer["answer_type"] == "objects" and not set(answer["answer"]) <= covered:
             raise EvidenceIssue("needs_evidence", "target_evidence_missing", "返回的目标缺少可核验的实体属性或关系证据。")
         if answer["answer_type"] == "number":
-            if answer["unit"] in {"pixel", "meter"}:
+            angles = []
+            if answer["calculation"]["operation"] == "axis_length_px":
+                result["axis_length_audit"] = _check_axis_length(answer, evidence, nodes, prepared.get("query", ""))
+            elif answer["unit"] in {"pixel", "meter"}:
                 result["distance_conversion_audit"] = _check_distance_calculation(answer, evidence, graph, prepared.get("query", ""))
+            elif answer["unit"] == "degree":
+                angles = _check_angle_calculation(answer, evidence, graph)
             else:
                 _check_area_calculation(answer, evidence, graph)
-            angles = []
         else:
             angles = _check_axis_claim(answer, evidence, graph)
         operator = prepared.get("operator") or operator_for_query(prepared.get("query"))
+        if prepared.get("board_plan", {}).get("tool_call"):
+            _check_tool_claim(prepared, answer, evidence, participants, result)
         if operator is not None:
             expected_type = "number" if operator["answer_kind"] == "distance_px" else "objects"
             if answer["answer_type"] != expected_type or (expected_type == "number" and answer["unit"] != "pixel"):
@@ -518,7 +617,8 @@ def decode_spatial_response(response, prepared):
             except ValueError as exc:
                 raise EvidenceIssue("answer_conflict", "operator_answer_conflict", str(exc)) from exc
             result["operator_calculation"] = calculation
-        elif (answer["answer_type"] == "objects" and answer["relation"] is None
+        elif (result.get("tool_audit", {}).get("call", {}).get("tool") != "edit"
+              and answer["answer_type"] == "objects" and answer["relation"] is None
               and graph["metadata"].get("direction_convention") == CENTER_DIRECTION and prepared.get("query") and not prepared.get("task", {}).get("roles")):
             # Reuse the established center-query checker for recognized
             # single-landmark direction/ranking forms after model inference.
@@ -564,7 +664,9 @@ def decode_spatial_response(response, prepared):
                           calculation=copy.deepcopy(answer["calculation"]), object_ids=copy.deepcopy(ids),
                           objects=[copy.deepcopy(nodes[i]) for i in ids], selection_completeness="not_applicable")
             result["checks"]["arithmetic_consistent"] = True
-            if answer["unit"] == "meter":
+            if "axis_length_audit" in result:
+                result["validation_scope"] += "_and_obb_axis_length"
+            elif answer["unit"] == "meter":
                 result["checks"]["gsd_matches_query"] = True
                 result["validation_scope"] += "_and_metric_center_distance"
         else:
@@ -577,6 +679,11 @@ def decode_spatial_response(response, prepared):
         if "center_selection_audit" in result:
             result["selection_completeness"] = "complete_observed_candidates"
             result["checks"]["center_selection_recomputed"] = True
+        if "tool_audit" in result:
+            result["checks"]["tool_recomputed"] = True
+            result["validation_scope"] += "_and_node_tool"
+            if result["tool_audit"]["call"].get("mode") in {"min", "max"}:
+                result["selection_completeness"] = "complete_observed_candidates"
         if operator is not None:
             result["checks"]["operator_recomputed"] = True
             result["selection_completeness"] = "complete_observed_candidates"
