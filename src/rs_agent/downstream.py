@@ -285,7 +285,12 @@ def _plan_boards(prepared, cfg, client, steps):
     prepared.update(TEXT_star=view, projection_audit=audit, board_markdown=markdown)
     prepared["audit"].update(projection=audit["mode"], output_edge_count=len(view["V"]),
                              graph_unchanged=prepared["audit"]["graph_unchanged"] and view == graph)
+    if "operator" in plan:
+        prepared["operator"] = plan["operator"]
     if audit["missing_in_source"]:
+        if "berth_candidates" in audit:
+            return _failure("needs_evidence", "Missing visual berthed_at observations; HBB overlap is candidate-only",
+                            stage_name="projection", missing=audit["missing_in_source"])
         return _failure("needs_evidence", "Missing source measurements", missing=audit["missing_in_source"])
     if "tool_call" in plan:
         try:

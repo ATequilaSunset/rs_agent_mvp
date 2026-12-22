@@ -45,7 +45,7 @@ def operators(role):
     return ops
 
 
-def valid_selector(role, *, target=False):
+def valid_selector(role, *, target=False, allow_set=False):
     required = {"category", "description"}
     if not target:
         required.add("role_id")
@@ -54,6 +54,8 @@ def valid_selector(role, *, target=False):
     filters = role.get("filters", {})
     ops = operators(role)
     allowed = SINGLE | SETS if target else SINGLE | BANDS.keys() | AXES.keys()
+    if allow_set and ops == ["all"]:
+        allowed = {"all"}
     return (all(isinstance(role[k], str) and role[k].strip() for k in required)
             and bool(ops) and all(op in allowed for op in ops)
             and "unique" not in ops[:-1]
@@ -156,7 +158,7 @@ def _evaluate(role, nodes, exclude):
     audit["ids"] = _ids(result)
     if not result:
         audit["error"] = "empty_selection"
-    elif ("role_id" in role or ops[-1] in SINGLE) and len(result) != 1:
+    elif (("role_id" in role and ops != ["all"]) or ops[-1] in SINGLE) and len(result) != 1:
         audit["error"] = "ambiguous_selection"
     return audit
 
@@ -164,9 +166,13 @@ def _evaluate(role, nodes, exclude):
 def resolve(semantic, nodes):
     """Return auditable results, including ambiguities for the second planning turn."""
     refs = {ref["role_id"]: _evaluate(ref, nodes, ()) for ref in semantic["references"]}
-    bindings = {rid: r["ids"][0] for rid, r in refs.items() if "error" not in r}
+    sets = {rid: r["ids"] for rid, r in refs.items() if "error" not in r and r["operators"] == ["all"]}
+    bindings = {rid: r["ids"][0] for rid, r in refs.items() if "error" not in r and rid not in sets}
     target = _evaluate(semantic["target"], nodes, set(bindings.values()))
     if "exclude" in operators(semantic["target"]) and len(bindings) != len(refs):
         target.update(ids=[], error="unresolved_exclusion")
     errors = {rid: r["error"] for rid, r in {**refs, "target": target}.items() if "error" in r}
-    return {"references": refs, "target": target, "bindings": bindings, "errors": errors}
+    result = {"references": refs, "target": target, "bindings": bindings, "errors": errors}
+    if sets:
+        result["set_bindings"] = sets
+    return result

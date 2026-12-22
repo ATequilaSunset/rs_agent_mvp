@@ -5,7 +5,9 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from ..geometry import _iou
 from ..spatial_graph import validate_spatial_graph
+from ..spatial_operators import operator_guidance
 from . import board_selectors, board_tools
 from .transport import parse_planning_object
 
@@ -14,12 +16,13 @@ KB = Path(__file__).resolve().parents[3] / "knowledge_base" / "downstream"
 LAYERS = {
     "metric": ("dist_center_px", "axis_angle_difference"),
     "direction": ("horizontal", "vertical"),
-    "topology": ("center_in_mask", "mask_inside", "mask_intersects"),
+    "topology": ("center_in_mask", "mask_inside", "mask_intersects", "berthed_at"),
 }
 AXES = {"horizontal": ("left", "right"), "vertical": ("above", "below")}
 INTERSECTION = "intersection_area_px2"
 MASK_LABELS = {"mask_inside", "mask_intersects"}
-MODES = {"single_reference", "multi_reference", "candidate_pair", "global"}
+MODES = {"single_reference", "multi_reference", "candidate_pair", "global", "set_reference"}
+BERTH_OPERATIONS = {"berth_rank": "bboxes", "berth_count": "count"}
 
 SELECTORS = """每个角色写英文单数 category、description 和有序数组 operators。参照加 role_id。先按类别和可选 filters 筛选，再依次执行每项 {"op":"算子名"}，每步仅作用于前一步的结果。
 filters 只允许 subtype、color、part_colors.top 等值筛选。卡车用 vehicle 和 {"subtype":"truck"}。方向和排布写入 operators。
@@ -65,6 +68,7 @@ def select_messages(query):
 求同类对象最大或最小 OBB 长轴长度必须调用 read，attribute 为 attributes.axis_length_px，mode 为 max 或 min。其他属性只能用 values。
 假设平移一个对象后统计同类中有邻居的对象数（含半径边界）必须调用 edit。移动对象不用 R1。示例：最左的车辆向上平移 80 像素，计数半径 100 像素，输出 {"tool":"edit","category":"vehicle","selector":"leftmost","direction":"up","pixels":80,"radius_px":100}。
 selector 取 leftmost/rightmost/topmost/bottommost，direction 取 left/right/up/down。严格按原题提取两个像素量。其他关系题继续用原计划。"""
+    tools += """\n实际停靠归属涉及船集合与码头集合，优先返回一个操作。问哪个码头停靠船最多只返回 {"operation":"berth_rank"}。问全部码头共停靠几艘船只返回 {"operation":"berth_count"}。不要将一个集合写成 unique。船组紧凑度不使用停靠归属。"""
     return _messages(guide + "\n" + SELECT + tools, compact({"query": query, "summaries": summaries}))
 
 
@@ -75,6 +79,9 @@ def gate_messages(query, nodes, plan):
     if plan.get("tool_call", {}).get("tool") == "edit":
         docs.append('edit 平移后需要整组比较。revision=null，使用一个 metric 的 dist_center_px 层，'
                     'mode 为 candidate_pair，rows 为 target，columns 为 ["target"]。不新增参照。')
+    if "operator" in plan:
+        docs.append('实际泊位观测在 V 中，本轮只能看到 E。按拓扑知识库提交集合 Gate，'
+                    '由程序在投影时检查 V。revision 必须为 null。')
     return _messages(GATE + "\n" + "\n".join(docs) + "\n直接输出 Gate JSON，禁止计算或解释。",
                      compact({"query": query, "semantic_plan": plan["semantic_plan"],
                               "selected_boards": selected, "resolution": plan["resolution"], "E": nodes}))
@@ -100,6 +107,8 @@ def _payload(response, status, refusal, fields, *, audit):
         raise PlanError("unsupported_query" if refusal == "unsupported" else refusal, obj[refusal])
     if status == "invalid_semantic_plan" and isinstance(obj, dict) and "tool" in obj:
         return obj
+    if status == "invalid_semantic_plan" and isinstance(obj, dict) and set(obj) == {"operation"}:
+        return obj
     if not isinstance(obj, dict) or set(obj) != set(fields):
         raise PlanError(status, f"Expected fields {fields}")
     return obj
@@ -115,7 +124,7 @@ def _valid_list(values, allowed):
             and len(values) == len(set(values)))
 
 
-def _validate_plan(semantic):
+def _validate_plan(semantic, *, allow_set=False):
     error = "invalid_semantic_plan"
     if not isinstance(semantic, dict) or set(semantic) != {"target", "references", "relations"}:
         raise PlanError(error, "Expected target, references and relations")
@@ -126,7 +135,7 @@ def _validate_plan(semantic):
         raise PlanError(error, "Expected reference and relation arrays")
     roles = set()
     for i, ref in enumerate(refs, 1):
-        if not board_selectors.valid_selector(ref) or ref["role_id"] != f"R{i}":
+        if not board_selectors.valid_selector(ref, allow_set=allow_set) or ref["role_id"] != f"R{i}":
             raise PlanError(error, f"Invalid selector for R{i}")
         roles.add(ref["role_id"])
     if not roles and "exclude" in board_selectors.operators(target):
@@ -158,7 +167,15 @@ def selection(response, nodes):
             semantic = board_tools.semantic_plan(semantic)
         except (TypeError, ValueError, OverflowError) as exc:
             raise PlanError("invalid_semantic_plan", str(exc)) from exc
-    selected = _validate_plan(semantic)
+    if "operation" in semantic:
+        op = semantic["operation"]
+        if not isinstance(op, str) or op not in BERTH_OPERATIONS:
+            raise PlanError("invalid_semantic_plan", "Unknown berth operation")
+        plan["operator"] = dict(operation=op, answer_kind=BERTH_OPERATIONS[op], cat="ship", region="harbor")
+        semantic = dict(target=dict(category="ship", description="全部船", operator="all"),
+                        references=[dict(role_id="R1", category="harbor", description="全部码头", operator="all")],
+                        relations=[dict(board="topology", subject="target", reference="R1", description=op)])
+    selected = _validate_plan(semantic, allow_set="operator" in plan)
     plan.update(semantic_plan=semantic, selected_boards=selected)
     if selected:
         plan["resolution"] = board_selectors.resolve(semantic, nodes)
@@ -185,6 +202,13 @@ def _expand_gates(expressions, semantic, resolved):
         raise PlanError("invalid_gates", "Expected a nonempty gate array")
     bindings = resolved["bindings"]
     target = resolved["target"]
+    if resolved.get("set_bindings"):
+        # Only the two berth operators issue a set role. No pruning by the model.
+        expected_gate = dict(board="topology", mode="set_reference", rows="target",
+                             columns=["R1"], layers=["berthed_at"])
+        if expressions != [expected_gate]:
+            raise PlanError("invalid_gates", "Berth assignment requires all ships × all harbors")
+        return [dict(expected_gate, rows=target["ids"], columns=resolved["set_bindings"]["R1"])], []
     rows_by_name = {"target": target["ids"], "category": target["category"], "filtered": target["filtered"],
                     "others": [key for key in target["filtered"] if key not in bindings.values()]}
     expected = {(r["board"], r["reference"]) for r in semantic["relations"]}
@@ -201,6 +225,8 @@ def _expand_gates(expressions, semantic, resolved):
                 or not roles or not _valid_list(roles, {*bindings, "target"})):
             raise PlanError("invalid_gates", f"Gate {i}: invalid board, mode, layers or set expression")
         rows = rows_by_name[name]
+        if mode == "set_reference" or "berthed_at" in layers:
+            raise PlanError("invalid_gates", "Berth layers require a set-valued harbor role")
         missing = required - set(rows)
         if missing:
             raise PlanError("invalid_bindings", f"Gate {i}: omitted candidates {sorted(missing)}")
@@ -229,15 +255,16 @@ def gate_plan(response, plan, nodes):
     """Preserve both requests and the resolution of any proposed correction, even on rejection."""
     obj = _payload(response, "invalid_gates", "needs_evidence", ("revision", "gates"), audit=plan)
     plan.update(revision=obj["revision"], gate_expressions=obj["gates"])
-    if plan.get("tool_call") and obj["revision"] is not None:
-        raise PlanError("invalid_revision", "A Gate cannot change a tool call")
+    if (plan.get("tool_call") or plan.get("operator")) and obj["revision"] is not None:
+        raise PlanError("invalid_revision", "A Gate cannot change a tool or operation")
     semantic = _revise(plan["semantic_plan"], obj["revision"])
     resolved = plan["resolution"] if obj["revision"] is None else board_selectors.resolve(semantic, nodes)
     plan.update(effective_plan=semantic, effective_resolution=resolved)
     if resolved["errors"]:
         raise PlanError("needs_evidence", compact(resolved["errors"]))
     gates, warnings = _expand_gates(obj["gates"], semantic, resolved)
-    return {"bindings": resolved["bindings"], "gates": gates, "warnings": warnings}
+    return {"bindings": resolved["bindings"], "gates": gates, "warnings": warnings,
+            **({"set_bindings": resolved["set_bindings"]} if "set_bindings" in resolved else {})}
 
 
 def _edge_index(edges):
@@ -252,6 +279,36 @@ def _header(value):
     return value.replace("\\", "\\\\").replace("|", "\\|").replace("\n", " ").replace("\r", " ")
 
 
+def _berth_candidates(rows, columns, nodes, lookup, edges):
+    """Geometry prioritizes inspection only. Never derive a berth edge from a box."""
+    candidates = {}
+    unique_counts = dict.fromkeys(columns, 0)
+    missing, ambiguous, outside = [], [], {}
+    observed = 0
+    for ship in rows:
+        hits = []
+        for harbor in columns:
+            overlap = _iou(nodes[ship]["bbox"], nodes[harbor]["bbox"])
+            if overlap > 0:
+                hits.append(harbor)
+            index = lookup.get((ship, "berthed_at", harbor))
+            if index is not None:
+                observed += 1
+                if edges[index]["value"] and not overlap:
+                    outside.setdefault(ship, []).append(harbor)
+        candidates[ship] = hits
+        if len(hits) == 1:
+            unique_counts[hits[0]] += 1
+        elif hits:
+            ambiguous.append(ship)
+        else:
+            missing.append(ship)
+    return dict(rule="HBB IoU > 0", candidates_by_ship=candidates,
+                total_pairs=len(rows) * len(columns), candidate_pairs=sum(map(len, candidates.values())),
+                unique_candidate_counts=unique_counts, unmatched_ships=missing, ambiguous_ships=ambiguous,
+                observed_pairs=observed, observed_positive_outside_candidates=outside)
+
+
 def project(graph, gates, *, target_ids=None):
     """Select original edge indices per rectangular gate, then union in source order."""
     edges = graph["V"]
@@ -260,6 +317,7 @@ def project(graph, gates, *, target_ids=None):
     keep, missing, tables = set(), [], []
     required = set(target_ids) if target_ids is not None else set(nodes)
     optional_missing = []
+    berth = None
 
     def cell(layer, a, b, pair):
         if a == b:
@@ -287,6 +345,14 @@ def project(graph, gates, *, target_ids=None):
 
     for gate in gates:
         rows, cols = gate["rows"], gate["columns"]
+        if gate["mode"] == "set_reference":
+            berth = _berth_candidates(rows, cols, nodes, lookup, edges)
+            # Keep all original visual observations, including negatives and
+            # positives outside the geometric shortlist, for the shared checker.
+            lines = ["### HBB 相交候选（仅供核查，不代表停靠）", "", "| 船 | 候选码头 |", "|---|---|"]
+            for ship, hits in berth["candidates_by_ship"].items():
+                lines.append(f"| {_header(ship)} | {', '.join(map(_header, hits)) or '无'} |")
+            tables.append("\n".join(lines))
         pair = gate["mode"] in {"candidate_pair", "global"}
         layers = list(gate["layers"])
         if MASK_LABELS.intersection(layers):
@@ -310,6 +376,8 @@ def project(graph, gates, *, target_ids=None):
              "missing_in_source": missing, "status": "needs_evidence" if missing else "complete"}
     if optional_missing:
         audit["missing_extra_candidates"] = optional_missing
+    if berth is not None:
+        audit["berth_candidates"] = berth
     return view, audit, "\n\n".join(tables)
 
 
@@ -318,12 +386,18 @@ def answer_messages(system, prepared):
     # No second copy of the edge list in the prompt. Verification still sees spatial_v2.
     content = compact({"query": prepared["query"], **{k: v for k, v in graph.items() if k != "V"}})
     plan = prepared["board_plan"]
-    if plan["gates"]:
+    if plan.get("set_bindings"):
+        hints = {"ships": plan["gates"][0]["rows"], "harbors": plan["set_bindings"]["R1"]}
+        content += "\n定位提示 " + compact(hints)
+    elif plan["gates"]:
         hints = {"target_candidates": plan["effective_resolution"]["target"]["ids"],
                  "references": [{**role, "id": plan["bindings"][role["role_id"]]}
                                 for role in plan["effective_plan"]["references"]]}
         content += "\n定位提示 " + compact(hints)
     instructions = system + "\n" + ANSWER
+    if "operator" in plan:
+        instructions += "\n" + operator_guidance(plan["operator"])
+        instructions += " 用 objects 提交目标 ID。berthed_at 引用原图有向布尔边，relation=null。禁止将 HBB 相交作为停靠证据。"
     if "tool_call" in plan:
         call = plan["tool_call"]
         instructions += "\n" + board_tools.answer_instructions(call)
@@ -364,7 +438,8 @@ def planning_schema(stage):
                            mode=choices(board_tools.READ_MODES)))
         edit = record(dict(tool=choices(["edit"]), category=text, selector=choices(board_tools.POSITIONS),
                            direction=choices(board_tools.SHIFTS), pixels={"type": "number"}, radius_px={"type": "number"}))
-        return {"anyOf": [plan, read, edit, record({"unsupported": text})]}
+        return {"anyOf": [plan, read, edit, record({"operation": choices(BERTH_OPERATIONS)}),
+                          record({"unsupported": text})]}
     if stage != "board_gating":
         raise ValueError("Expected a board planning stage")
     gate = record(dict(board=choices(LAYERS), layers=array(choices(set().union(*LAYERS.values()))),
