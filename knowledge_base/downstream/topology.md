@@ -13,10 +13,10 @@
 berth_rank 和 berth_count 都用船集合为行，码头集合 R1 为列。集合角色可以绑定多个 ID。只提交以下 Gate，不改写角色。程序根据 HBB 正面积交集列出几何候选，逐项检查原图 V 中的真实停靠观测。零候选或多个候选不能强行分配。
 
 ```json
-{"revision":null,"gates":[{"board":"topology","layers":["berthed_at"],"mode":"set_reference","rows":"target","columns":["R1"]}]}
+{"revision":null,"gates":[{"board":"topology","layers":["berthed_at"],"close_rows":"none","close_columns":"none"}]}
 ```
 
-## 选择行列
+## 关闭行列
 
-单个区域用 single_reference。不同板各自引用所需角色，多个区域用 multi_reference，按题目顺序列出区域。候选集合内两两比较用 candidate_pair，行列集合相同。全部相关对象间比较用 global。
-保留全部候选，不能按猜测的包含、相交或计数结果关闭候选行。
+主体类别行默认保留。明确问其他对象时才用 explicit_other_references。不可按猜测的包含、相交或计数结果关行。
+明确参照时用 non_references，各板独立汇总本板区域参照。集合配对、停靠、覆盖率工具均用 none 保留整组。

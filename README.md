@@ -4,7 +4,7 @@
 
 [流程图、参数和审计字段](docs/qwen4_architecture.md) · [空间测量与算子](docs/spatial_operator_rules.md) · [上游和下游迭代约束](AGENTS.md)
 
-使用 `--condition D_graph_board` 启用 [Graph-Board](docs/downstream_graph_board.md)。模型先区分主体、参照与对象间关系，程序按序执行分排、长轴和极值等节点定位算子，模型根据结果和按需加载的知识库指定行列集合并可修订角色，最后读取完整节点 JSON 和 Markdown 关系矩阵作答。
+使用 `--condition D_graph_board` 启用 [Graph-Board](docs/downstream_graph_board.md)。模型先区分主体、参照与对象间关系，Gate 阶段按需加载知识库并定位参照。主体整类默认保留，模型只提出有明确依据的行列关闭规则，最后读取完整节点 JSON 和 Markdown 关系矩阵作答。
 
 ## 使用固定图
 

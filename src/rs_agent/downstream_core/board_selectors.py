@@ -87,7 +87,13 @@ def _axis_filter(nodes, op):
 def _category(label):
     if label.casefold() in {"service area", "service-area", "service_area"}:
         return "expressway-service-area"
+    if label.casefold() in {"wind turbine", "wind-turbine", "wind_turbine", "windturbine"}:
+        return "windmill"
     return canonical_category(label)
+
+
+def same_category(a, b):
+    return _category(a.strip().casefold()) == _category(b.strip().casefold())
 
 
 def _field(node, path):
@@ -110,7 +116,7 @@ def _evaluate(role, nodes, exclude):
     filters = dict(role.get("filters", {}))
     if label in {"truck", "bus"}:
         if filters.setdefault("subtype", label).casefold() != label:
-            return {"error": "conflicting_subtype"}
+            return {"category": _ids(candidates), "error": "conflicting_subtype"}
     ops = operators(role)
     audit = {"category": _ids(candidates), "filters": filters, "operators": ops, "steps": []}
     if not candidates:
@@ -168,9 +174,15 @@ def resolve(semantic, nodes):
     refs = {ref["role_id"]: _evaluate(ref, nodes, ()) for ref in semantic["references"]}
     sets = {rid: r["ids"] for rid, r in refs.items() if "error" not in r and r["operators"] == ["all"]}
     bindings = {rid: r["ids"][0] for rid, r in refs.items() if "error" not in r and rid not in sets}
-    target = _evaluate(semantic["target"], nodes, set(bindings.values()))
-    if "exclude" in operators(semantic["target"]) and len(bindings) != len(refs):
-        target.update(ids=[], error="unresolved_exclusion")
+    role = semantic["target"]
+    if operators(role):
+        # Only program-defined tools have executable target selectors.
+        target = _evaluate(role, nodes, set(bindings.values()))
+    else:
+        ids = [n["id"] for n in nodes if same_category(n["category"], role["category"])]
+        target = {"category": ids, "ids": ids}
+        if not ids:
+            target["error"] = "no_observed_category"
     errors = {rid: r["error"] for rid, r in {**refs, "target": target}.items() if "error" in r}
     result = {"references": refs, "target": target, "bindings": bindings, "errors": errors}
     if sets:

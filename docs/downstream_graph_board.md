@@ -14,7 +14,7 @@
 
 ## 1. 研究目标与边界
 
-让 MLLM 根据问题选择关系类型、对象定位算子与集合表达式，使新问法也能通过行列筛选缩小关系集。评估时分别检查必要证据是否保留、最终提交的答案是否正确，以及包含规划在内的总输入是否减少。
+让 MLLM 根据问题选择关系类型、参照定位算子与行列关闭规则，使新问法也能通过行列筛选缩小关系集。评估时分别检查必要证据是否保留、最终提交的答案是否正确，以及包含规划在内的总输入是否减少。
 
 Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上有 N × N 个位置，行表示主体，列表示参照。实现可按实际关系建稀疏索引，无需分配稠密矩阵。上游已经生成原始关系，本轮能减少的是下游呈现的关系及其输入开销。是否节省总 token 要靠实测。
 
@@ -24,11 +24,11 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上�
 
 | 阶段 | 执行者 | 输入 | 输出 |
 |---|---|---|---|
-| 语义规划 | MLLM，第 1 次调用 | 原题、公共选板指导、三份知识库摘要 | 主体、参照、待比较关系，或一条 read / edit 工具调用 |
-| 节点定位 | Python | 完整 E、角色类别、属性筛选与定位算子 | 参照 ID、目标候选、缺测与并列信息 |
+| 语义规划 | MLLM，第 1 次调用 | 原题、公共选板指导、三份知识库摘要 | 主体、参照、待比较关系，或 read、aggregate、edit 意图 |
+| 节点定位 | Python | 完整 E、角色类别、属性筛选与定位算子 | 参照 ID、主体整类 ID、缺测与并列信息 |
 | 读取知识库 | Python | 关系中的板名按首次出现顺序去重 | 仅载入选中项的 Markdown 正文 |
-| 制定 Gate | MLLM，第 2 次调用 | 原题、原计划、定位记录、完整节点 E、选中的知识库正文 | 每块板的层、模式、行集合名和列角色名，可附修订 |
-| 复核与展开 | Python | 原计划或显式修订后的计划、节点和 Gate 表达式 | 实际行列 ID、候选覆盖检查和冗余警告 |
+| 制定 Gate | MLLM，第 2 次调用 | 原题、原计划、定位记录、完整节点 E、选中的知识库正文 | 每块板的层和行列关闭规则。平移题同时给出编辑对象 ID 和位移，普通关系计划可附修订 |
+| 展开行列 | Python | 原计划或显式修订后的计划、节点和 Gate 表达式 | 实际行列 ID 及关闭记录 |
 | 组装子图 | Python | 原始图和 Gate 计划 | 各层原始边的并集及 Markdown 矩阵 |
 | 执行可选工具 | Python | 工具参数、原始节点和已核验的候选范围 | 当前题的属性值或平移后计算结果 |
 | 最终推理 | MLLM，第 2 或 3 次调用 | 原题、完整节点、图元数据、定位提示、选中关系的 Markdown 矩阵或工具结果、答案要求 | `spatial_answers_v2` 答案 |
@@ -55,7 +55,7 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上�
 
 **Gate 提示词**
 
-> 对照原题与定位结果，按板选择层和模式，行写集合名，列按参照顺序写角色名。每块板只使用所需参照。发现首轮漏掉角色或定位条件不正确时，显式提交修改原因和修订后的完整语义计划。不得根据待判断的方向、距离阈值、拓扑结果或排名删除候选。
+> 哪些对象可以确定无需参与计算？只关闭有依据的行和列，其余全部保留。每块板独立选择层。不得根据待判断的方向、距离阈值、拓扑结果或排名关闭候选。
 
 **最终推理提示词**
 
@@ -85,18 +85,17 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上�
 | 多参照 | 候选 ID | 按题目顺序列出的多个参照 ID | 同时满足三个半径的飞机 |
 | 集合参照 | 全部船 | 全部码头 | 按实际停靠数量选择码头或统计船数 |
 | 候选配对 | 全部相关候选 ID | 同一组候选 ID | 中心距离最近的两辆车 |
-| 全局 | 所有相关对象 ID | 所有相关对象 ID | 需要全局两两关系的题目 |
 
-同一层如有两组不同的行列范围，分别计算各组的行集合与列集合的笛卡尔积，再合并索引。先合并所有行和所有列会引入跨组无关边。过滤自环，保留题意需要的候选。多组之间不按边取交集。
+全局同类两两比较也使用候选配对。同一层如有两组不同的行列范围，分别计算各组的行集合与列集合的笛卡尔积，再合并索引。先合并所有行和所有列会引入跨组无关边。过滤自环，保留题意需要的候选。多组之间不按边取交集。
 
 ### 船与码头的集合筛选
 
 首轮可选用已有的 `berth_rank`（哪个码头停靠船最多）或 `berth_count`（全部码头共停靠多少船）算子。模型输出例如 `{"operation":"berth_rank"}`。执行器把船集合展开为主体，把全部码头作为集合角色 R1，绑定结果存入 `set_bindings`。普通单参照仍须唯一。船组排列、紧凑度等问题不属于这两项操作。
 
-第二轮按需加载拓扑知识库，模型应提交如下 Gate。程序检查全部船与码头均在范围内，禁止修订为单个参照或替换成距离层。
+第二轮按需加载拓扑知识库，模型应提交如下 Gate。程序保留全部船与码头，禁止修订为单个参照或替换成距离层。
 
 ```json
-{"revision":null,"gates":[{"board":"topology","layers":["berthed_at"],"mode":"set_reference","rows":"target","columns":["R1"]}]}
+{"revision":null,"gates":[{"board":"topology","layers":["berthed_at"],"close_rows":"none","close_columns":"none"}]}
 ```
 
 1. 在集合范围内，按原图水平框 IoU 大于零筛出候选。仅有一个候选的船计入对应码头的几何候选数。零候选与多候选的船分别保留，均不强制分配。查看 `prepared.json` 的 `projection_audit.berth_candidates` 和 `board_markdown`。
@@ -113,7 +112,7 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上�
 
 ## 5. 三参照飞机定位示例
 
-以下展示 DIOR Spatial 每类一题的 q0028（`dior-difficult-SC-M01`）可对应的理想 Gate。示例由设计者编写，实际输出以每次运行的记录为准。
+以下展示 DIOR Spatial Difficult 的 q0019（`dior-difficult-SC-M01`）可对应的理想 Gate。示例由设计者编写，实际输出以每次运行的记录为准。
 
 **选板**　度量 Board。**模式**　多参照。**层**　中心距离。三个参照依次为最左、最右和最上方飞机。候选集合包含全部其余飞机。
 
@@ -121,7 +120,7 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上�
 
 ```json
 {
-  "target": {"category": "airplane", "description": "other airplanes", "operators": [{"op": "exclude"}]},
+  "target": {"category": "airplane", "description": "other airplanes"},
   "references": [
     {"role_id": "R1", "category": "airplane", "description": "leftmost", "operators": [{"op": "leftmost"}]},
     {"role_id": "R2", "category": "airplane", "description": "rightmost", "operators": [{"op": "rightmost"}]},
@@ -135,7 +134,7 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上�
 }
 ```
 
-程序得到 R1 = o001、R2 = o008、R3 = o005，排除三个角色后剩余五行。第二轮接收第一轮计划和定位记录，提交下面的表达式。
+程序得到 R1 = o001、R2 = o008、R3 = o005，此时八架飞机均在主体范围内。第二轮接收第一轮计划和定位记录，提交下面的表达式。
 
 ```json
 {
@@ -144,9 +143,8 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上�
     {
       "board": "metric",
       "layers": ["dist_center_px"],
-      "mode": "multi_reference",
-      "rows": "target",
-      "columns": ["R1", "R2", "R3"]
+      "close_rows": "explicit_other_references",
+      "close_columns": "non_references"
     }
   ]
 }
@@ -168,7 +166,7 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上�
 
 ### 定位只读取节点
 
-模型为每个角色指定英文单数类别、描述、有序的 operators 和可选的 filters。程序复用类别映射与已有极值计算，先按类别取候选，再按属性等值筛选，最后依次执行算子。filters 支持 subtype、color、part_colors.top。卡车应使用 vehicle 与 subtype=truck，不能将全部车辆都当成卡车。缺测、空集合和单一定位出现并列时，保留详细原因与可用的候选信息。
+普通关系题的主体只有 category 和 description。选板阶段看不到节点，不能提交主体 ID、filters 或 operators。模型为每个参照指定英文单数类别、描述、有序的 operators 和可选的 filters。程序复用类别映射与已有极值计算，先按类别取候选，再按属性等值筛选，最后依次执行算子。filters 支持 subtype、color、part_colors.top。卡车参照应使用 vehicle 与 subtype=truck，不能将全部车辆都当成卡车。缺测、空集合和单一定位出现并列时，保留详细原因与可用的候选信息。
 
 | 算子 | 规则 |
 |---|---|
@@ -179,25 +177,27 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上�
 | leftmost、rightmost、topmost、bottommost | HBB 中心 x 最小、x 最大、y 最小、y 最大 |
 | top_left、top_right、bottom_left、bottom_right | 同时满足筛选集合内两个坐标极值，交集不唯一时报告歧义 |
 | largest_area、smallest_area | 实测掩码面积的最大或最小值 |
-| all、exclude | 仅用于主体，保留筛选集合全部对象或排除已绑定的参照 |
 
-例如“上排水平目标中最靠左的一个”可用以下序列。相邻步骤共用上一步留下的候选，保留 E 的原始顺序。中间极值可保留并列项，最终参照和单一主体仍须唯一确定。已有单步 operator 继续可读，与 operators 二选一。
+例如“上排水平目标中最靠左的一个”可用以下序列。相邻步骤共用上一步留下的候选，保留 E 的原始顺序。中间极值可保留并列项，最终参照仍须唯一确定。
 
 ```json
-{"category":"tenniscourt","description":"上排水平场地中靠左者","operators":[{"op":"top_row"},{"op":"horizontal_axis"},{"op":"leftmost"}]}
+{"role_id":"R1","category":"tenniscourt","description":"上排水平场地中靠左者","operators":[{"op":"top_row"},{"op":"horizontal_axis"},{"op":"leftmost"}]}
 ```
 
 **分组依据**　选最外排或列时，以该轴极端中心坐标为锚点。分排容差为当前候选 HBB 高度中位数的一半，分列用宽度中位数的一半。只按中心与锚点的差筛选，避免相邻项逐个串起不同行。该启发式适用于图像坐标中的近似水平排和竖直列。明显倾斜的排列、间距过小或尺度差异过大时仍有误分风险。resolution 内每步保留 ids，分排分列另记 anchor_px、radius_px 和轴编号。
 
 **长轴依据**　沿用 horizontal_count 的有效性与阈值常量。要求 axis_status 为 valid，长短轴比至少 1.5，无向水平或垂直偏差至多 10°。所需的轴测量缺失时不猜测方向。单对象方向只用于定位，对象间夹角保留原始 axis_angle_difference 边供答题。
 
-**先后顺序**　最上方卡车和桥的夹角用 topmost 定位一行。与桥夹角最小的车用 all 保留所有车。区域内面积最大的车也使用 all，先由答题模型判断区域包含，再对符合范围的车辆比较面积。纯节点属性题仍跳过 Gate，不把算子直接当作最终答案。
+**先后顺序**　最上方卡车和桥的夹角、与桥夹角最小的车都保留车辆整类行。前者由答题阶段先根据节点属性定位卡车，后者比较全部车的角度。区域内面积最大的车需先判断包含，再对合格车辆比较面积。纯属性题仍跳过 Gate。程序内部的工具参数不受普通关系题的主体语法限制。
 
 ### Gate 表达式
 
-每项包含 board、layers、mode、rows、columns。rows 默认建议写 target，应用完整定位。filtered 仅应用类别和属性筛选，category 只取类别，others 从 filtered 排除全部参照。程序逐项检查所有已定位的必要候选是否仍然存在。多余候选原样保留并记入 warnings，遗漏则拦截。仅冗余候选的缺测在投影审计 missing_extra_candidates 中单列，矩阵仍显示缺测。固定参照对应的必要测量缺失时继续拦截。检查保证相对有效计划的覆盖，无法证明计划本身完全符合自然语言。
+每块板提交一项，包含 board、layers、close_rows、close_columns。行列在各自角色类别范围内默认全开。程序一次展开，模型没有写入任意 ID 列表的接口。主体类别由语义计划给定，参照类别由该板所有关系引用的角色确定。类别、关系或层选错仍可能丢失证据。
 
-columns 使用角色名数组。单参照 single_reference 和多参照 multi_reference 按角色顺序展开实际列。candidate_pair、global 使用 ["target"]，展开为与行相同的集合。每个板应覆盖该板使用的所有角色，不要求板之间的参照相同。程序拒绝直接提交 ID、非法层名、错误模式与未声明的角色。
+- `close_rows=none` 保留主体整类。使用 `explicit_other_references` 时，还需要题干明确询问其他对象或明确排除参照、参照均已唯一绑定，且没有集合或配对需求。只关闭绑定 ID 与主体行的交集。文字依据采取保守匹配，无法确认时整类保留。未识别的措辞可能留下额外行。
+- `close_columns=none` 保留该板参照的整类列。`non_references` 关闭该板已定位参照之外的列。程序按角色顺序汇总全部参照，同一 ID 只展示一次。并列或缺测不能作为排除依据。若无法确定必要的唯一参照，记录原因并停止答题。
+- 同集合配对按完整主体集合展开两轴。集合停靠使用所有船与码头。一个对象的行被关闭不影响其参照列。多板投影取原始边并集，答题提示的 `target_candidates` 来自全部实际行的并集。
+- 打开的关系缺测时报告证据不足。此举不会改变行列选择，不会补边或再次请求模型。
 
 | 板 | 可选层名 |
 |---|---|
@@ -209,11 +209,13 @@ columns 使用角色名数组。单参照 single_reference 和多参照 multi_re
 
 ### 修订与核验
 
-第二轮默认提交 `"revision": null`。若首轮漏掉独立参照，可提交 `"revision": {"reason": "修订依据", "plan": ...}`。plan 使用第一轮的完整结构。修订必须保留选板集合，不得减少每块板的关系数量或总参照数。按新条件从完整 E 重新定位，无须增加模型调用。原计划、修订原因和生效计划均可追溯。若同一角色在两块板的语义不同，应拆成独立角色并分别指向对应板。
+第二轮默认提交 `"revision": null`。可用 `{"reason":"修订依据","plan":完整计划}` 补充遗漏参照或修订无法定位的类别。必须保留选板集合及原先各板与角色之间的比较，不可更换已观测的主体集合或已成功绑定的参照。工具与集合操作禁止修订。修订在同一次 Gate 调用中完成。
 
-检查 `prepared.json` 的 board_plan。semantic_plan、resolution 是首轮计划与算子结果，revision、gate_expressions 是第二轮提案，effective_plan、effective_resolution 是用于检查的计划与定位结果。通过后 bindings、gates 才记录实际 ID。额外行见 warnings 中的 extra_candidates。完整模型原文保留在 steps.json。projection_audit.retained_edge_indices 对应原 V 下标，TEXT_star 为子图，board_markdown 为关系表。
+查看 `prepared.json` 的 `board_plan`。semantic_plan 是原计划，resolution 记录 Gate 开始时的整类主体范围和参照定位。revision、gate_expressions 是第二轮提案，effective_plan、effective_resolution 记录生效计划与定位。bindings、gates、exclusions 分别记录绑定、实际行列、相对各角色类别关闭的 ID。原始输出在 steps.json。projection_audit.retained_edge_indices 对应原 V 下标，TEXT_star 为子图，board_markdown 为实际关系表。
 
-原始语义计划结构错误记为 invalid_semantic_plan，非法修订记为 invalid_revision 或 invalid_semantic_plan，Gate 表达式错误记为 invalid_gates，角色或必要行不匹配记为 invalid_bindings。无法解除并列或缺少必要测量时记为 needs_evidence。没有自动重试或全图回退。
+只有节点定位返回错误时，Gate 的生成约束才提供 `needs_evidence` 分支。定位成功时须提交关闭规则，无法确认关行或关列的依据就用 `none`。所需关系是否实测由读取 V 的投影阶段判定。提示词、XGrammar 和运行时结构检查使用相同条件。
+
+结构错误记为 invalid_semantic_plan、invalid_revision 或 invalid_gates。无法解除并列或缺少必要测量时记为 needs_evidence。没有自动重试或全图回退。
 
 **规划输出**　下游本地 Qwen4 在 D 策略、关闭思考时，对选板与 Gate 分别应用 XGrammar 的 JSON Schema。使用分词器提供的原始词表，编译器按客户端缓存，每次调用重建匹配器。约束只限定可生成的结构和算子名，仍需执行角色与证据校验。解码器状态见 steps.json 的 response.planning_decoder。规划约束初始化不可用时记录 prompt_only 和 grammar_error，按提示词生成，不自动重试。
 
@@ -227,7 +229,7 @@ columns 使用角色名数组。单参照 single_reference 和多参照 multi_re
 
 ## 7. 单题工具
 
-首轮可选择一次 [read、edit 或 aggregate](../src/rs_agent/downstream_core/board_tools.py)。模型指定类别和参数，程序沿用节点算子解析 ID。参数见 `prepared.json` 中的 `board_plan.tool_call`，工具结果见 `tool_result`。这两个字段仅供下游运行记录使用。答案校验从本题子图重新计算并核对，记录 `answer.json` 的 `tool_audit`。工具不接收模型指定的文件路径，不修改节点或关系。
+首轮可选择一次 [read、edit 或 aggregate](../src/rs_agent/downstream_core/board_tools.py)。程序按类别展开候选。平移题由模型在看到候选后指定单个 ID。参数见 `prepared.json` 中的 `board_plan.tool_call`，工具结果见 `tool_result`。这两个字段仅供下游运行记录使用。答案校验从本题子图重新计算并核对，记录 `answer.json` 的 `tool_audit`。工具不接收模型指定的文件路径，不修改节点或关系。
 
 ### read
 
@@ -243,15 +245,28 @@ columns 使用角色名数组。单参照 single_reference 和多参照 multi_re
 
 ### edit
 
+以“最左的车辆向上平移 80 像素后，有多少辆车与其他车辆相距不超过 100 像素”为例，三轮调用如下。
+
+1. **声明意图**。首轮仅看到原题和规划说明。模型保留待移动对象的完整描述，给出计数类别和半径。该记录保存为 `board_plan.edit_intent`。
+
 ```json
-{"tool":"edit","category":"vehicle","selector":"leftmost","direction":"up","pixels":80,"radius_px":100}
+{"tool":"edit","category":"vehicle","description":"最左的车辆","radius_px":100}
 ```
 
-当前支持一次上下左右的像素平移。用 `leftmost`、`rightmost`、`topmost` 或 `bottommost` 定位唯一移动对象，统计同类中至少有一个其他对象位于指定半径内的对象数，含边界。题目需明确两项像素量。移动对象仍参与比较。Gate 必须覆盖全部同类对象的行和列，仅使用度量板的 `dist_center_px`。工具计划在 Gate 轮不能被改写。
+2. **绑定对象与制定 Gate**。模型从原题、E 和候选 HBB 中心中选定一个 ID，给出依据，再提交平移操作及全组距离 Gate。工具只接收 `tool_call`，只按 ID 平移。图像 x 向右、y 向下。若无法确定唯一对象，模型可以返回 `needs_evidence`。
 
-单题临时映射只替换一个 HBB 中心。对打开的行列去除自身，使用欧氏距离计算每行最近邻，交给模型比较半径。原图子图和 `board_markdown` 保留移动前的原始测量供审计，答题轮只提供原始节点、元数据和临时计算结果。临时距离不写回 V。模型提交 `objects` ID 列表并引用各候选的原始中心。校验器核对集合后按唯一 ID 计数。
+```json
+{
+  "edit_reason":"o003 的中心 [85,200] 在全部车辆中 x 最小",
+  "tool_call":{"tool":"edit","object_id":"o003","operation":"translate","delta_x":0,"delta_y":-80},
+  "revision":null,
+  "gates":[{"board":"metric","layers":["dist_center_px"],"close_rows":"none","close_columns":"none"}]
+}
+```
 
-该版本不移动掩码或 OBB，不支持连续编辑。程序核验工具参数和计算的一致性，题意与工具选择仍需单独复核。
+3. **核对与作答**。程序检查 ID 属于候选集合，位移、方向和计数半径符合原题。Gate 保留全组行列，含移动对象。单题临时视图只替换指定对象的 HBB 中心。距离计算更新涉及该 ID 的配对，其他配对复用原始 `dist_center_px`。答题轮获得原始节点、编辑记录、更新距离及各对象的最近邻距离，按含边界半径提交所有合格 ID 和原始中心证据。校验器从原图投影重算，核对集合并去重计数。
+
+原始子图和 `board_markdown` 保留移动前的测量，临时结果仅保存在 `tool_result`，不写回图。当前支持一次水平或竖直平移，不更新掩码或 OBB。ID 合法与计算正确不能证明定位符合题意，复测时需独立核对模型选中的 ID。
 
 ### aggregate
 

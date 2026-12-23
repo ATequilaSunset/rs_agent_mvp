@@ -512,7 +512,7 @@ def _check_tool_claim(prepared, answer, evidence, participants, result):
     plan = prepared["board_plan"]
     call = plan["tool_call"]
     # Recompute from immutable graph facts, never trust a cached tool response.
-    obs = board_tools.execute(call, prepared["query"], prepared["TEXT_star"], plan["gates"])
+    obs = board_tools.execute(plan, prepared["query"], prepared["TEXT_star"])
     if obs != prepared.get("tool_result"):
         raise EvidenceIssue("answer_conflict", "tool_result_conflict", "工具输出与当前图不一致。")
     if call["tool"] == "aggregate":
@@ -526,7 +526,7 @@ def _check_tool_claim(prepared, answer, evidence, participants, result):
         distances = obs["nearest_dist_center_px"]
         if not centers.issuperset(distances):
             raise EvidenceIssue("needs_evidence", "missing_centers", "平移计数须引用全部候选的原始中心。")
-        expected = {i for i, d in distances.items() if d <= call["radius_px"]}
+        expected = {i for i, d in distances.items() if d <= obs["radius_px"]}
         if (answer["answer_type"] != "objects" or answer["relation"] is not None
                 or answer["reference_ids"] or set(participants) != expected):
             raise EvidenceIssue("answer_conflict", "translated_count_conflict", "平移后符合半径的对象集合与提交不符。")

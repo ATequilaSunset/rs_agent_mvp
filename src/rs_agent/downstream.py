@@ -261,16 +261,18 @@ def _plan_boards(prepared, cfg, client, steps):
     def ask(stage, messages):
         request = _request(messages, cfg, cfg.locator_max_tokens)
         if isinstance(client, Qwen4TextClient) and not cfg.thinking:
-            request["extra_body"]["planning_schema"] = graph_board.planning_schema(stage)
+            request["extra_body"]["planning_schema"] = graph_board.planning_schema(
+                stage, resolution_errors=bool(plan.get("resolution", {}).get("errors")),
+                edit_ids=plan["resolution"]["target"].get("ids", []) if "edit_intent" in plan else None)
         return _call(request, stage, cfg, client, steps, {})
 
     try:
         response = ask("board_selection", graph_board.select_messages(query))
-        plan.update(graph_board.selection(response, graph["E"]))
+        plan.update(graph_board.selection(response))
         steps[-1]["status"] = "selected"
         if plan["selected_boards"]:
             response = ask("board_gating", graph_board.gate_messages(query, graph["E"], plan))
-            plan.update(graph_board.gate_plan(response, plan, graph["E"]))
+            graph_board.gate_plan(response, plan, graph["E"], query)
             steps[-1]["status"] = "planned"
         else:
             prepared["route"] = "attribute_only"
@@ -280,8 +282,7 @@ def _plan_boards(prepared, cfg, client, steps):
         plan["error"] = {"stage": steps[-1]["stage"], "reason": str(exc)}
         return _failure(exc.status, exc, stage_name=steps[-1]["stage"])
 
-    target_ids = plan["effective_resolution"]["target"]["ids"] if plan.get("warnings") else None
-    view, audit, markdown = graph_board.project(graph, plan["gates"], target_ids=target_ids)
+    view, audit, markdown = graph_board.project(graph, plan["gates"])
     prepared.update(TEXT_star=view, projection_audit=audit, board_markdown=markdown)
     prepared["audit"].update(projection=audit["mode"], output_edge_count=len(view["V"]),
                              graph_unchanged=prepared["audit"]["graph_unchanged"] and view == graph)
@@ -296,7 +297,7 @@ def _plan_boards(prepared, cfg, client, steps):
         return _failure("needs_evidence", "Missing source measurements", missing=audit["missing_in_source"])
     if "tool_call" in plan:
         try:
-            prepared["tool_result"] = board_tools.execute(plan["tool_call"], query, view, plan["gates"])
+            prepared["tool_result"] = board_tools.execute(plan, query, view)
         except (ValueError, OverflowError) as exc:
             plan["error"] = {"stage": plan["tool_call"]["tool"], "reason": str(exc)}
             return _failure("needs_evidence", exc, stage_name=plan["tool_call"]["tool"])

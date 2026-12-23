@@ -9,8 +9,8 @@ flowchart TD
     I["query + TEXT"] --> V["spatial_v2 校验与中心距离检查"]
     V -->|D| D["模型按摘要分解主体、参照和关系"]
     D -->|纯属性| T["完整 E 与元数据，关系用 Markdown 展示"]
-    D -->|选中 Board| S["从 E 定位主体和参照，按需加载知识库"]
-    S --> G["模型提交 Gate 表达式与可选修订，程序核验并展开 ID"]
+    D -->|选中 Board| B["主体同类行全开，按需加载知识库并定位参照"]
+    B --> G["模型选择关闭规则，程序一次生成行列范围"]
     G -->|结构合法且证据齐全| T
     G -->|无效或缺测| N
     T --> M
@@ -46,7 +46,7 @@ flowchart TD
 
 同题的 B 和 C 只有在完整定位请求相同时才共享本轮定位调用。每种策略单独向模型请求最终答案。定位失败将终止该题对应策略，其他题继续执行。定位输入不含原问题、最终任务或答案，只给角色规则、各类候选 ID 和 V 为空的完整节点图。缺失或冲突的绑定不会被程序改为另一个 ID。
 
-D 以 `board_plan.semantic_plan` 在两轮之间传递关系计划，以 `board_plan.bindings` 记录算子定位的对象。角色修订会触发重新定位，多余行保留并记录警告。纯属性问题跳过 Gate。不触发模板路由或跨策略共享定位。非法 Gate 直接记录失败，缺测时保留诊断。运行时请核对 `prepared.json` 中的 `board_plan`、`board_markdown` 和 `projection_audit`。
+D 以 `board_plan.semantic_plan` 在两轮之间传递关系计划，以 `board_plan.bindings` 记录算子定位的对象。选板和修订都不能指定主体过滤器或定位算子。Gate 按每块板的关系汇总列，关闭记录见 `board_plan.exclusions`。答题提示读取实际行的并集。纯属性问题跳过 Gate。不触发模板路由或跨策略共享定位。非法 Gate 直接记录失败，缺测时保留诊断。运行时请核对 `prepared.json` 中的 `board_plan`、`board_markdown` 和 `projection_audit`。
 
 ## 证据如何保留
 
