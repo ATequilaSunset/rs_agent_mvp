@@ -2,15 +2,15 @@
 
 [下游入口](qwen4_architecture.md) · [执行器](../src/rs_agent/downstream.py) · [Graph-Board 实现](../src/rs_agent/downstream_core/graph_board.py)
 
-策略 `D_graph_board` 通过已有下游入口启用。默认条件仍为 `C_optimized`。上游取证和构图保持不变。所有策略共用 `spatial_v2` 图与 `spatial_answers_v2` 答案校验。
+下游统一使用 `D_graph_board`，可省略策略参数。上游取证和构图保持独立，沿用 `spatial_v2` 图与 `spatial_answers_v2` 答案校验。
 
 ```bash
 ./rs-downstream run --input path/to/selected.jsonl \
-  --output-dir output/graph_board_001 --condition D_graph_board \
+  --output-dir output/graph_board_001 \
   --temperature 0 --no-thinking --locator-max-tokens 1024 --max-tokens 2048
 ```
 
-使用新的空输出目录，输入只选少量代表题。`--locator-max-tokens` 分别限制选板和 Gate 两次生成。`--max-tokens` 限制最终回答。三轮单独检查上下文，整张图的提示长度不参与 D 的选路。B/C 的图规模阈值和 `--force-subgraph` 不改变 D 的行为。
+使用新的空输出目录，只选少量代表题。`--locator-max-tokens` 分别限制选板和 Gate 两次生成，`--max-tokens` 限制最终回答。每轮单独检查上下文，关系数量和图规模不改变选板入口。
 
 ## 1. 研究目标与边界
 
@@ -217,7 +217,7 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上�
 
 结构错误记为 invalid_semantic_plan、invalid_revision 或 invalid_gates。无法解除并列或缺少必要测量时记为 needs_evidence。没有自动重试或全图回退。
 
-**规划输出**　下游本地 Qwen4 在 D 策略、关闭思考时，对选板与 Gate 分别应用 XGrammar 的 JSON Schema。使用分词器提供的原始词表，编译器按客户端缓存，每次调用重建匹配器。约束只限定可生成的结构和算子名，仍需执行角色与证据校验。解码器状态见 steps.json 的 response.planning_decoder。规划约束初始化不可用时记录 prompt_only 和 grammar_error，按提示词生成，不自动重试。
+**规划输出**　下游本地 Qwen4 关闭思考时，对选板与 Gate 分别应用 XGrammar 的 JSON Schema。使用分词器提供的原始词表，编译器按客户端缓存，每次调用重建匹配器。约束只限定可生成的结构和算子名，仍需执行角色与证据校验。解码器状态见 steps.json 的 response.planning_decoder。规划约束初始化不可用时记录 prompt_only 和 grammar_error，按提示词生成，不自动重试。
 
 **答题输出**　同一配置下，答题轮用独立的 XGrammar 约束生成一个 `spatial_answers_v2` 对象。三种答案类型均按 `answer_type`、`reason`、`answer` 的顺序开头，后接对应的计算、参照及证据字段。XGrammar 按属性插入顺序编译，构造请求时须保留该顺序。共享校验器核对原始 JSON 字段顺序、非空说明及原有证据规则。空集合与证据不足仍分别用 `[]` 和 `null` 表达。强制顺序不能保证集合完整或结论正确。答题约束初始化失败会记录该次调用失败，不降级或重试。思考模式、远端客户端及其他策略保持原有路径。
 

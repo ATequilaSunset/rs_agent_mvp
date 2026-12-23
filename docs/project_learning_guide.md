@@ -1,6 +1,6 @@
 # 遥感智能体项目学习指南
 
-> 下游章节于 2026 年 12 月 21 日更新。使用方法见 [downstream 架构与运行说明](qwen4_architecture.md)。早期评测保留原始条件和结论。
+> 当前下游统一使用 [Graph-Board](qwen4_architecture.md)。早期评测保留原始条件和结论。
 
 ## 阅读目录
 
@@ -38,7 +38,7 @@
 3. 哪些车满足“左下方”？
 4. 在满足方位的车中，最近的两个是谁？
 
-检测器主要提供第一步所需的对象观测。几何程序把框变成中心、距离、夹角等数值。下游按其分支完成参照定位、条件组合与回答。三者的错误来源不同，需要分别观察。
+检测器主要提供第一步所需的对象观测。几何程序把框变成中心、距离、夹角等数值。下游通过 Graph-Board 完成参照定位、条件组合与回答。三者的错误来源不同，需要分别观察。
 
 ### 1.2 当前主链路
 
@@ -55,7 +55,7 @@ flowchart TD
     V --> A["有效答案或结构化反馈"]
 ```
 
-下游只读取原题和已经构建的图。需要定位参照时，先调用模型读取完整节点，再核验绑定并筛选关系。端到端运行可共用模型，两个阶段的输入与审计记录彼此独立。
+下游从原题和已构建的空间图开始，先读原题选板，再按需从完整节点定位参照并筛选关系。端到端运行共用模型，两个阶段的输入与审计记录彼此独立。
 
 ### 1.3 谁提供事实 谁作判断
 
@@ -227,7 +227,7 @@ LLM 按输入 token 生成后续 token。一个 token 不固定等于一个汉�
 - `finish_reason`：生成为什么结束；`stop` 和 `length` 的含义不同。
 - `usage`：服务实际报告的 token 用量。
 
-本地实验中，思考和最终输出共同占用生成预算。长思考可能压缩最终答案的可用空间。完整输入加输出预算超限时，当前下游返回 `context_error`，不靠静默删掉证据来继续回答。
+本地实验中，思考和最终输出共同占用生成预算。长思考可能压缩最终答案的可用空间。完整输入加输出预算超限时，当前下游返回 `context_overflow`，不靠静默删掉证据来继续回答。
 
 生成还受 temperature、top_p、top_k 等采样参数影响。temperature 调整概率分布，top_p/top_k 约束采样候选。生成参数中的 top_k 和知识检索的 seed_top_k 是两个独立概念。比较实验时需要固定并记录适用的采样参数、seed、模型和软件环境。
 
@@ -420,7 +420,7 @@ legacy 融合按同类对象、跨工具 IoU 关联，保留来源测量；不�
 
 ## 八 downstream 如何筛选关系
 
-先读 [路由](../src/rs_agent/downstream_core/routing.py)，看该题是否触发分步推理。再查看 [定位](../src/rs_agent/downstream_core/locator.py) 与 [筛选](../src/rs_agent/downstream_core/projection.py)。模型给出定位 ID，程序核验后才筛边。所有节点、测量值、来源和元数据始终可见。
+先读 [执行器](../src/rs_agent/downstream.py) 的 `_plan_boards`，再看[参照算子](../src/rs_agent/downstream_core/board_selectors.py)与[行列选择和关系投影](../src/rs_agent/downstream_core/graph_board.py)。模型根据原题选板，程序从完整节点解析角色并执行 Gate。
 
 例如要求找出距两个参照物各不超过 350 像素的其他船，筛选图应保留每个候选到两个参照的距离，包括大于 350 的观测。模型据此判断每个目标是否同时满足两个约束。核验覆盖范围是图中已观测的对象。
 
@@ -473,7 +473,7 @@ axis_angle = min(delta, 180 - delta)  # 范围 [0,90]
 
 ### 9.3 答题图
 
-`prepared.json` 中的 `TEXT_star` 保存答题阶段使用的图。可对照 `projection_audit` 查看保留和补回的关系索引，查看 `steps.json` 核对每次实际发送的内容。
+`prepared.json` 中的 `TEXT_star` 保存答题阶段使用的图。可对照 `projection_audit` 查看保留的关系索引，查看 `steps.json` 核对每次实际发送的内容。
 
 ### 9.4 输出不只有目标 ID
 
@@ -548,17 +548,13 @@ selection_completeness = not_certified
 
 ## 十一 固定流程 知识库 技能和训练
 
-### 11.1 A B C 具体是什么
+### 11.1 历史对照与当前下游
 
-当前三组控制可见关系的范围，分别是完整图、地标邻接边、任务相关边。三组共用[空间流程](../prompts/downstream_spatial_workflow.txt)。下文早期知识库对照曾使用相同字母，不能把两组实验混在一起计分。
+早期 A/B/C 对照分别使用完整图、地标邻接边和任务相关边。当前运行统一通过 Graph-Board 的语义计划、节点定位和 Gate 选择关系，历史分支仅供阅读原实验记录。
 
 ### 11.2 知识库保存规则 不保存当前答案
 
-当前中心知识库包含条目、关键词、适用条件、所需证据、步骤、例外、缺证处理和来源。事实仍由本次 TEXT 提供。
-
-当前检索器使用 query 关键词匹配、种子选择与依赖展开；它不是默认使用 embedding 向量库。种子 top-k=6 也不意味着最终只注入 6 条规则。
-
-参见 [中心知识库](../knowledge_base/rs_graph_qa/v0.2.0_center/manifest.json)、[检索实现](../knowledge_base/rs_graph_qa/v0.2.0_center/retrieve.py)。当前 spatial 分支拒绝直接使用该中心知识库。
+当前下游使用[选板说明](../knowledge_base/downstream/selection.md)和各板首行摘要。选择度量、方向或拓扑板后，Gate 按需加载对应 Markdown 正文。每道题的对象与测量来自该题的空间图。
 
 更一般的检索增强生成，可读 [RAG 原论文](https://arxiv.org/abs/2005.11401)。原论文使用神经检索和训练；“本项目轻量规则检索不改模型权重”不应扩展为“所有 RAG 都不训练”。
 
@@ -767,7 +763,7 @@ API 失败、截断、格式非法、null、答案冲突不能被悄悄移出测
 
 ## 十五 查阅运行记录
 
-比较同一题 A/B/C 的 `prepared.json`，核对 E 与 metadata 是否完全一致。对照每组 `steps.json`，将定位开销计入该组总成本。查看原始回答、是否通过证据校验以及是否命中参考答案。
+从同一题的 `prepared.json` 检查投影是否完整保留 E 与 metadata。对照 `steps.json` 累计选板、Gate 和答题的实际 token 与耗时。
 
 ## 十六 分阶段学习计划
 

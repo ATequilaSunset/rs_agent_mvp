@@ -596,8 +596,7 @@ def decode_spatial_response(response, prepared):
             evidence, covered = _verify_evidence(answer["evidence"], graph)
         except EvidenceIssue as issue:
             # The standalone direction checker can audit reversed endpoints.
-            # Planned A/B/C requests always require the original citations.
-            if issue.code != "relation_missing" or not prepared.get("query") or prepared.get("task"):
+            if issue.code != "relation_missing" or not prepared.get("query"):
                 raise
             grounded = _ground_reversed_directions(answer, prepared)
             if grounded is None:
@@ -647,7 +646,7 @@ def decode_spatial_response(response, prepared):
             result["operator_calculation"] = calculation
         elif (not aggregate and result.get("tool_audit", {}).get("call", {}).get("tool") != "edit"
               and answer["answer_type"] == "objects" and answer["relation"] is None
-              and graph["metadata"].get("direction_convention") == CENTER_DIRECTION and prepared.get("query") and not prepared.get("task", {}).get("roles")):
+              and graph["metadata"].get("direction_convention") == CENTER_DIRECTION and prepared.get("query")):
             # Reuse the established center-query checker for recognized
             # single-landmark direction/ranking forms after model inference.
             try:
@@ -666,19 +665,6 @@ def decode_spatial_response(response, prepared):
                 if checked["status"] != "consistent":
                     raise EvidenceIssue("answer_conflict", "center_selection_conflict", str(checked["feedback"]))
                 result["center_selection_audit"] = checked["checks"]
-        task = prepared.get("task", {})
-        if task.get("status") == "ready" and not operator:
-            from .downstream_core.claims import check_task
-            try:
-                result["task_audit"] = check_task(answer, prepared)
-            except OperatorEvidenceError as exc:
-                raise EvidenceIssue("needs_evidence", "task_evidence_missing", str(exc)) from exc
-            except ValueError as exc:
-                raise EvidenceIssue("answer_conflict", "task_claim_conflict", str(exc)) from exc
-            result["selection_completeness"] = "complete_observed_candidates"
-            for field in ("count", "direction"):
-                if field in result["task_audit"]:
-                    result[field] = result["task_audit"][field]
         result.update(status="answered", relation=answer["relation"], evidence_consistency="consistent",
                       angle_evidence=copy.deepcopy(angles),
                       checks={"ids_exist": True, "evidence_matches_graph": True, "declared_relation_consistent": True})

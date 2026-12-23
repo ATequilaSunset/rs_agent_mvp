@@ -1,4 +1,4 @@
-"""One live downstream engine with full, incident and task-specific relation views."""
+"""Live Graph-Board spatial question answering."""
 from __future__ import annotations
 
 import copy
@@ -17,14 +17,10 @@ from .qwen4_downstream import (DEFAULT_PROFILE, MODEL, MODEL_PATH, Qwen4TextClie
 
 
 from .downstream_core import board_tools, graph_board
-from .downstream_core.locator import prepare_locator, validate_locator
-from .downstream_core.planner import parse_spatial_query
-from .downstream_core.projection import project
-from .downstream_core.routing import BOARD_CONDITION, CONDITIONS, choose_route
+from .downstream_core import BOARD_CONDITION
 from .downstream_core.transport import _response_dict, _unique_fields, _reject_constant
 from .spatial_downstream import (ANSWER_VERSION, decode_spatial_response as decode_response,
                                  prepare_full_graph as prepare_query_graph)
-from .spatial_operators import operator_guidance
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,10 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @dataclass(frozen=True)
 class DownstreamConfig:
-    condition: str = "C_optimized"
-    force_subgraph: bool = False
-    max_nodes: int = 15
-    max_edges: int = 200
+    condition: str = BOARD_CONDITION
     locator_max_tokens: int = 1536
     model: str = MODEL
     base_url: str = "local"
@@ -55,11 +48,10 @@ class DownstreamConfig:
     spatial_workflow_prompt_path: str = str(ROOT / "prompts/downstream_spatial_workflow.txt")
 
     def validate(self):
-        if self.condition not in CONDITIONS or type(self.force_subgraph) is not bool:
-            raise ValueError("Invalid downstream strategy")
-        for name in ("max_nodes", "max_edges", "locator_max_tokens"):
-            if type(getattr(self, name)) is not int or getattr(self, name) < int(name == "locator_max_tokens"):
-                raise ValueError("Invalid " + name)
+        if self.condition != BOARD_CONDITION:
+            raise ValueError(f"Only {BOARD_CONDITION} is supported")
+        if type(self.locator_max_tokens) is not int or self.locator_max_tokens < 1:
+            raise ValueError("Invalid locator_max_tokens")
         if not all(isinstance(v, str) and v.strip() for v in (self.model, self.base_url, self.api_key)):
             raise ValueError("model, base_url and api_key must be nonempty strings")
         if self.base_url == "local" and self.model != MODEL:
@@ -166,7 +158,7 @@ def _invoke(client, request):
 
 @contextmanager
 def _live_client(client, config, folder):
-    """Enter owned resources only after validation and the context check."""
+    """Enter owned resources only after graph validation."""
     if client is not None:
         yield client
     elif config.base_url != "local":
@@ -193,35 +185,9 @@ def build_request(prepared, config=None):
         raise ValueError("Expected validated spatial_v2 input")
     system = "\n".join(Path(p).read_text(encoding="utf-8").strip() for p in
                        (cfg.spatial_system_prompt_path, cfg.spatial_workflow_prompt_path))
-    if cfg.condition == BOARD_CONDITION:
-        return _request(graph_board.answer_messages(system, prepared), cfg, cfg.max_tokens)
-    task = prepared.get("task", {})
-    body = {"query": prepared["query"], "TEXT": prepared["TEXT_star"]}
-    if prepared.get("operator"):
-        body["task_scope"] = prepared["operator"]
-        system += "\n" + operator_guidance(prepared["operator"])
-    elif task.get("status") == "ready":
-        body["task_scope"] = {k: task[k] for k in (
-            "answer_kind", "roles", "constraints", "target_category", "rank", "top_k",
-            "reference_pairs", "selection", "target_groups", "semantic_intent") if task.get(k)}
-        if task.get("required_flags"):
-            # The planner uses attribute keys internally. Citations, by contrast,
-            # resolve from the root of a node in spatial_answers_v2.
-            body["task_scope"]["required_flags"] = ["attributes." + key for key in task["required_flags"]]
-            system += ("\n属性筛选题请原样复制 required_flags 的完整路径到节点证据的 attribute 字段，"
-                       "保留 attributes. 前缀。引用两个操作数的布尔属性和它们之间的实测距离边。")
-        system += """
-按 task_scope 中 L1、L2、L3 的顺序填写 reference_ids。若给出 landmarks，直接使用已核验的定位结果。
-bboxes、ordered_bboxes、count、direction 都输出 objects 类型的 ID 列表。direction 选出主体并引用双方中心。
-中心距离排序或阈值筛选须为每个入选目标引用到每个相关参照的 dist_center_px 边。max_distance_px 为含等号上限，min_distance_px 为含等号下限，多个条件须全部成立。不能选入参照自身。
-center_in_mask 按目标中心落入区域掩码的实测布尔值计数，逐一引用 source 为目标的 true 边，不填 unit，relation 设为 null。
-area_difference_px2 按 L1 减 L2，引用两方面积和中心。distance_m 选中满足 required_flags 的两个实体后再换算米。
-只返回一个 JSON 对象。evidence 中的节点必须有 kind=node，边必须有 kind=edge。"""
-    if prepared.get("bindings"):
-        body["landmarks"] = prepared["bindings"]
-    messages = [{"role": "system", "content": system},
-                {"role": "user", "content": json.dumps(body, ensure_ascii=False, separators=(",", ":"), allow_nan=False)}]
-    return _request(messages, cfg, cfg.max_tokens)
+    if "board_plan" not in prepared:
+        raise ValueError("Graph-Board planning must precede answer generation")
+    return _request(graph_board.answer_messages(system, prepared), cfg, cfg.max_tokens)
 
 
 def _tokens(request, cfg, client):
@@ -230,25 +196,19 @@ def _tokens(request, cfg, client):
     return _count_input_tokens(request, cfg)
 
 
-def _call(request, stage, cfg, client, steps, shared):
+def _call(request, stage, cfg, client, steps):
     n = _tokens(request, cfg, client)
     step = dict(stage=stage, prompt_tokens=n, request=request, model_called=False)
     steps.append(step)
     if n + request["max_tokens"] > cfg.max_model_len:
         step["status"] = "context_overflow"
         raise _ContextOverflow(f"{stage} requires {n} input + {request['max_tokens']} output tokens")
-    # Only identical landmark requests within the same live question can share a call.
-    if stage == "landmark" and shared.get("request") == request:
-        step.update(response=shared["response"], shared_from=shared["condition"], elapsed_seconds=0)
-    else:
-        start = time.monotonic()
-        step.update(model_called=True, status="api_error")
-        try:
-            step["response"] = _response_dict(_invoke(client, request))
-        finally:
-            step["elapsed_seconds"] = round(time.monotonic() - start, 3)
-        if stage == "landmark":
-            shared.update(request=request, response=step["response"], condition=cfg.condition)
+    start = time.monotonic()
+    step.update(model_called=True, status="api_error")
+    try:
+        step["response"] = _response_dict(_invoke(client, request))
+    finally:
+        step["elapsed_seconds"] = round(time.monotonic() - start, 3)
     step["status"] = "received"
     return step["response"]
 
@@ -264,7 +224,7 @@ def _plan_boards(prepared, cfg, client, steps):
             request["extra_body"]["planning_schema"] = graph_board.planning_schema(
                 stage, resolution_errors=bool(plan.get("resolution", {}).get("errors")),
                 edit_ids=plan["resolution"]["target"].get("ids", []) if "edit_intent" in plan else None)
-        return _call(request, stage, cfg, client, steps, {})
+        return _call(request, stage, cfg, client, steps)
 
     try:
         response = ask("board_selection", graph_board.select_messages(query))
@@ -304,38 +264,14 @@ def _plan_boards(prepared, cfg, client, steps):
     return None
 
 
-def _infer(prepared, cfg, client, steps, shared):
-    task, graph, route = prepared["task"], prepared["TEXT_star"], prepared["route"]
-    bindings = {}
-    if route.endswith("_landmark"):
-        messages, audit = prepare_locator(graph, task)
-        prepared["locator_input_audit"] = audit
-        if messages is None:
-            return _failure("locator_preparation_failed", audit["reason"])
-        response = _call(_request(messages, cfg, cfg.locator_max_tokens), "landmark", cfg, client, steps, shared)
-        status, bindings, audit = validate_locator(response, graph, task)
-        prepared["locator_validation"] = audit
-        steps[-1]["status"] = status
-        if status != "found":
-            return _failure("landmark_" + status, audit["reason"])
-        prepared["bindings"] = bindings
-        prepared["audit"]["reference_prebinding"] = True
-    if cfg.condition == BOARD_CONDITION:
-        failure = _plan_boards(prepared, cfg, client, steps)
-        if failure:
-            return failure
-    elif route not in {"full", "full_fallback"}:
-        view, audit = project(graph, task, bindings, optimized=cfg.condition == "C_optimized")
-        prepared["projection_audit"] = audit
-        prepared["TEXT_star"] = view
-        prepared["audit"].update(projection=audit["mode"], graph_unchanged=view == graph and prepared["audit"]["graph_unchanged"],
-                                 output_edge_count=len(view["V"]))
-        if audit["missing_in_source"]:
-            return _failure("needs_evidence", "Missing source measurements", missing=audit["missing_in_source"])
+def _infer(prepared, cfg, client, steps):
+    failure = _plan_boards(prepared, cfg, client, steps)
+    if failure:
+        return failure
     request = build_request(prepared, cfg)
-    if cfg.condition == BOARD_CONDITION and isinstance(client, Qwen4TextClient) and not cfg.thinking:
+    if isinstance(client, Qwen4TextClient) and not cfg.thinking:
         request["extra_body"]["answer_schema"] = graph_board.answer_schema()
-    response = _call(request, "answer", cfg, client, steps, shared)
+    response = _call(request, "answer", cfg, client, steps)
     answer = decode_response(response, prepared)
     steps[-1]["status"] = answer["status"]
     return answer
@@ -366,7 +302,7 @@ def extract_input(record):
 
 
 def execute_record(record, operation="live", config=None, *, client=None, sample_id=None,
-                   output_dir=None, shared=None):
+                   output_dir=None):
     if operation != "live":
         raise ValueError("Only live downstream inference is supported")
     cfg = _config(config)
@@ -379,25 +315,10 @@ def execute_record(record, operation="live", config=None, *, client=None, sample
         if prepared["status"] != "ready":
             answer = _failure(prepared["status"], prepared["feedback"][0]["message"])
             answer["feedback"] = prepared["feedback"]
-        elif cfg.condition == BOARD_CONDITION:
-            prepared.update(route="graph_board", task={})
-            with _live_client(client, cfg, folder) as live:
-                answer = _infer(prepared, cfg, live, steps, {})
         else:
-            task = parse_spatial_query(prepared["query"], record.get("answer_kind"))
-            prepared["task"] = task
-            if task.get("operator"):
-                prepared["operator"] = task["operator"]
-            full_tokens = _tokens(build_request(prepared, cfg), cfg, client)
-            route, reasons = choose_route(prepared["TEXT_star"], task, cfg, full_tokens)
-            prepared.update(route=route, routing_reasons=reasons, full_prompt_tokens=full_tokens)
-            if route == "unsupported":
-                answer = _failure("unsupported_query", task.get("reason") or "Unsupported answer kind")
-            elif route.startswith("full") and full_tokens + cfg.max_tokens > cfg.max_model_len:
-                raise _ContextOverflow("Full graph exceeds context budget")
-            else:
-                with _live_client(client, cfg, folder) as live:
-                    answer = _infer(prepared, cfg, live, steps, shared if shared is not None else {})
+            prepared["route"] = "graph_board"
+            with _live_client(client, cfg, folder) as live:
+                answer = _infer(prepared, cfg, live, steps)
     except _ContextOverflow as exc:
         answer = _failure("context_overflow", exc)
     except Exception as exc:

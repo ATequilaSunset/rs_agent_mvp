@@ -6,7 +6,6 @@ from statistics import median
 from ..categories import canonical_category
 from ..spatial_graph import axis_difference, number
 from ..spatial_operators import HORIZONTAL_TOLERANCE_DEG, MIN_AXIS_ASPECT_RATIO
-from .locator import _extrema, _LocatorIssue
 
 EXTREMA = {
     "leftmost": ("center.0", "min"), "rightmost": ("center.0", "max"),
@@ -105,6 +104,24 @@ def _field(node, path):
     return value
 
 
+def _extrema(nodes, path, order):
+    """Preserve ties and reject incomplete measurements across the whole candidate set."""
+    values = []
+    for node in nodes:
+        if path == "attributes.area_px2":
+            value = _field(node, "area_px2")
+            if type(value) is not int or value <= 0 or _field(node, "area_unit") != "pixel^2":
+                raise ValueError("missing_candidate_attribute:" + path)
+        else:
+            center = node.get("center")
+            if not isinstance(center, list) or len(center) != 2 or not all(map(number, center)):
+                raise ValueError("missing_candidate_attribute:center")
+            value = center[int(path[-1])]
+        values.append(value)
+    extreme = (min if order == "min" else max)(values)
+    return [node for node, value in zip(nodes, values) if value == extreme]
+
+
 def _ids(nodes):
     return [n["id"] for n in nodes]
 
@@ -155,9 +172,9 @@ def _evaluate(role, nodes, exclude):
             source = result
             for name in CORNERS.get(op, (op,)):
                 try:
-                    matches = _extrema(source, *EXTREMA[name], role.get("role_id", "target"))
-                except _LocatorIssue as exc:
-                    return dict(audit, error=exc.reason)
+                    matches = _extrema(source, *EXTREMA[name])
+                except ValueError as exc:
+                    return dict(audit, error=str(exc))
                 matching = set(_ids(matches))
                 result = [n for n in result if n["id"] in matching]
         step["ids"] = _ids(result)
