@@ -1,0 +1,36 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "car",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      },
+      {
+        "category": "house",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "house"
+      ],
+      "fallback_reason": "house is outside HBB fixed vocabulary and no house candidates exist yet"
+    },
+    "evidence_sufficient": false,
+    "reason": "Need to detect houses via self-perception since HBB does not support the house category. Vehicle refinement already attempted but returned null subtypes; will rely on color evidence from refinement for red car identification."
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 0
+  },
+  "execution": "observed"
+}

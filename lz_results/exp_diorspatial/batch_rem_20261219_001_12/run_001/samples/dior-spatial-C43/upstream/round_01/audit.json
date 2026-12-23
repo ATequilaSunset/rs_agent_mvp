@@ -1,0 +1,32 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "parking_space",
+        "attributes": [
+          "bbox",
+          "visible_condition"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "zoom_in",
+    "arguments": {
+      "mode": "region",
+      "roi": [
+        0,
+        470,
+        350,
+        620
+      ]
+    },
+    "evidence_sufficient": false,
+    "reason": "目标为左上球场正下方那一排白色划线停车位，尺度小且线条密集，先放大该区域（含少量上下文）以便后续逐位取证占用状态。"
+  },
+  "error": "ValueError: Host occupancy requires bbox and visible_condition for every requested court/pool host category",
+  "error_code": "decision_validation_failed",
+  "error_stage": "decision_validation",
+  "slot_consumed": true
+}

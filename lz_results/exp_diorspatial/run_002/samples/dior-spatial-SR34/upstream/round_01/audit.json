@@ -1,0 +1,33 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "baseballfield",
+        "attributes": [
+          "bbox",
+          "mask",
+          "area_px2"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {},
+    "evidence_sufficient": false,
+    "reason": "题目要求面积最大的棒球场，需先取得全部 baseballfield 候选框，后续再用 SAM3 取实测 mask 与面积；图中左下、中下、右中三处场地需全部覆盖。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "baseballfield",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "mask"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

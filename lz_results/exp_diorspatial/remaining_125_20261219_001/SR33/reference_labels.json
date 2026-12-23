@@ -1,0 +1,114 @@
+{
+  "sample_id": "dior-spatial-SR33",
+  "task_id": "SR33",
+  "image_id": "12169",
+  "source_dataset": "user_revision",
+  "answer_kind": "count",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "position",
+    "berth_relation",
+    "count"
+  ],
+  "requires_masks": false,
+  "answer_available": true,
+  "answer_status": "computed_from_image_relation_draft_pending_answer_review",
+  "human_review_status": "pending",
+  "image_categories": {
+    "ship": 4,
+    "vehicle": 2,
+    "harbor": 1
+  },
+  "source_labels": {
+    "task_id": "SR33",
+    "image_id": "12169",
+    "question": "How many ships are berthed at the dock? Count actual berth assignments visible in the original image.",
+    "answer_kind": "count",
+    "source_review_file": "provenance/question_reviews/20261218_006/review.json",
+    "sample_id": "dior-spatial-SR33",
+    "branches": [
+      "semantic",
+      "position",
+      "berth_relation",
+      "count"
+    ],
+    "required_mask_ids": [],
+    "expression": {
+      "op": "count",
+      "items": {
+        "op": "filter_visible_berth_association",
+        "items": {
+          "op": "category",
+          "category": "ship"
+        },
+        "reference": {
+          "op": "unique",
+          "items": {
+            "op": "category",
+            "category": "harbor"
+          }
+        }
+      }
+    },
+    "reference_id": "o007",
+    "target_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o004"
+    ],
+    "candidate_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o004"
+    ],
+    "ship_candidate_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o004"
+    ],
+    "harbor_counts": {
+      "o007": 4
+    },
+    "spatial_relation": "visible_berth_association",
+    "definition": "停靠按单张原图可见的泊位归属标注：船体或船首/船尾与码头边缘、指状栈桥形成靠泊布局，空间位置及排列与对应泊位一致。仅靠近但没有可见泊位关联的船不计入；不据单帧推断运动状态或系缆事实。每船只归属一个码头。不确定者标 ambiguous，不静默当作未停靠。掩码距离仅作辅助记录，任何固定像素或船宽比例阈值均不决定真值。",
+    "expected_target_count": 4,
+    "relation_annotation": "annotations/12169/berth_relations_reference.json",
+    "relation_annotation_sha256": "bbd3c6af8f75b5bf0bbbe49fb4085644c8fa5ee727d819e27040d14ef49b56c2",
+    "relation_annotation_review_status": "pending",
+    "required_evidence_types": [
+      "object_identity",
+      "visible_berth_layout"
+    ],
+    "admissible_observations": [
+      "original_RGB_or_crop",
+      "perception_derived_berth_evidence"
+    ],
+    "mask_distance_alone_is_sufficient": false,
+    "private_reference_not_in_public_input": true,
+    "optional_geometry_mask_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o007"
+    ],
+    "capability_ids": [
+      "T06",
+      "C02"
+    ]
+  },
+  "required_masks": [],
+  "independent_masks_available": 0,
+  "independent_masks_required": 0,
+  "id_semantics": "annotations/12169/id_semantics.json",
+  "label_origin": "private image-supported berth relation draft; distance diagnostics only",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_006/review.json",
+  "semantic_relation_review_status": "pending"
+}

@@ -1,0 +1,42 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "car",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      },
+      {
+        "category": "house",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004",
+        "o005",
+        "o006",
+        "o007"
+      ],
+      "attributes": [
+        "color"
+      ],
+      "fallback_reason": "HBB detected vehicle coarse category but does not provide color; need to identify the red car among candidates"
+    },
+    "evidence_sufficient": false,
+    "reason": "Need to determine which vehicle is the red car by checking color of all detected vehicle candidates. House detection will be handled in the next step since house is outside HBB vocabulary."
+  },
+  "slot_consumed": true,
+  "error": "ValueError: Perception must address declared evidence requirements"
+}

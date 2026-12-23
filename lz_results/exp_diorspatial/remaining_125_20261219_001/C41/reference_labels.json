@@ -1,0 +1,81 @@
+{
+  "sample_id": "dior-spatial-C41",
+  "task_id": "C41",
+  "image_id": "18655",
+  "source_dataset": "user_revision",
+  "answer_kind": "area_px2",
+  "task_type": "mask",
+  "branches": [
+    "semantic",
+    "overlap",
+    "area"
+  ],
+  "requires_masks": true,
+  "answer_available": true,
+  "answer_status": "computed_from_existing_geometry",
+  "human_review_status": "pending",
+  "image_categories": {
+    "vehicle": 3,
+    "overpass": 1
+  },
+  "source_labels": {
+    "task_id": "C41",
+    "image_id": "18655",
+    "question": "What is the intersection area of the overpass instance mask and the road-region mask in the image plane, in square pixels?",
+    "answer_kind": "area_px2",
+    "source_review_file": "provenance/question_reviews/20261218_candidate_questions_009/review.json",
+    "sample_id": "dior-spatial-C41",
+    "branches": [
+      "semantic",
+      "overlap",
+      "area"
+    ],
+    "required_mask_ids": [
+      "o004",
+      "r_road001"
+    ],
+    "candidate_id": "C41",
+    "expression": {
+      "op": "pair_measurement",
+      "answer_kind": "area_px2",
+      "metric": "intersection_area_px2",
+      "first": {
+        "category": "overpass"
+      },
+      "second": {
+        "category": "road_surface"
+      }
+    },
+    "target_ids": [
+      "o004"
+    ],
+    "reference_ids": [
+      "r_road001"
+    ],
+    "expected_target_count": 1,
+    "distance_metric": "dist_center_px",
+    "reference_graph": "graphs/reviewed_hbb_obb_geometry_v4/graphs/18655.json",
+    "reference_quality": "existing_geometry",
+    "reference_id": "r_road001"
+  },
+  "required_masks": [
+    {
+      "object_id": "o004",
+      "path": "masks/instance_gt/18655/o004.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "r_road001",
+      "path": "masks/region_gt/18655/r_road001.png",
+      "status": "approved"
+    }
+  ],
+  "independent_masks_available": 2,
+  "independent_masks_required": 2,
+  "id_semantics": "annotations/18655/id_semantics.json",
+  "label_origin": "Candidate question and independently annotated scene observations",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_candidate_questions_009/review.json"
+}

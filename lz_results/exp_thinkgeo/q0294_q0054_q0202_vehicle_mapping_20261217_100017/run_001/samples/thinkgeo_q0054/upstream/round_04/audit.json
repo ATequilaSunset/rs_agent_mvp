@@ -1,0 +1,41 @@
+{
+  "round": 4,
+  "read_only": true,
+  "decision": {
+    "requirements": [
+      {
+        "category": "house",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "action": "finish",
+    "evidence_sufficient": false,
+    "reason": "Budget exhausted. Vehicle evidence is complete: 7 vehicles detected with bbox and color, including the red car (o005). However, house detection failed twice — HBB does not support the house category, and VLM detect returned no detections. House bbox evidence is missing, so distance comparison cannot be performed downstream."
+  },
+  "normalized_requirements": [
+    {
+      "category": "house",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox",
+        "color"
+      ]
+    }
+  ],
+  "failed_finish_accepted": true,
+  "termination_reason": "budget_exhausted_with_incomplete_evidence"
+}

@@ -1,0 +1,231 @@
+--- before/src/rs_agent/extraction.py
++++ after/src/rs_agent/extraction.py
+@@ -6,7 +6,7 @@
+ from pathlib import Path
+ 
+ from .geometry import _iou
+-from .lae_dino import hbb_vocabulary, resolve_hbb_query
++from .lae_dino import HBB_QUERY_CATEGORY_ADAPTERS, hbb_vocabulary, resolve_hbb_query
+ from .spatial_graph import SHAPE_VALUES, TOOL_ORDER, axis_attributes, mask_geometry, number, policy_values
+ from .trace import sha256
+ from .task_evidence import OCCUPANCY_VALUES, is_occupancy_host
+@@ -117,12 +117,23 @@
+         requested = {category_name(x) for x in categories}
+         query_mapping = {}
+         if tool == "hbb_detect" and "query_category_mapping" in observation:
+-            resolution = resolve_hbb_query(observation.get("requested_parameters"))
++            resolution = resolve_hbb_query(observation.get("requested_parameters"), list(observation["raw_names"].values()))
+             if (observation["query_category_mapping"] != resolution["query_category_mapping"]
+                     or observation.get("parameters") != resolution["resolved_parameters"]
+                     or requested != {category_name(c) for c in resolution["resolved_parameters"]["categories"]}):
+                 raise ValueError("HBB observation query mapping or ingest categories disagree")
+             query_mapping = {category_name(k): category_name(v) for k, v in resolution["query_category_mapping"].items()}
++            # The fixed vocabulary also covers requirements not passed as tool
++            # parameters. Record coarse or unsupported evidence honestly.
++            for req in self.requirements:
++                category = req["category"]
++                if category not in requested:
++                    actual = HBB_QUERY_CATEGORY_ADAPTERS.get(category, category)
++                    if actual in requested:
++                        query_mapping[category] = actual
++                    else:
++                        self.searches.setdefault(category, []).append({"observation_id": identifier, "tool": tool,
++                            "status": "unsupported", "reason": "category_outside_fixed_full_vocabulary"})
+         detections = observation.get("detections")
+         if not isinstance(detections, list):
+             raise ValueError("Observation needs a detection list")
+--- before/src/rs_agent/lae_dino.py
++++ after/src/rs_agent/lae_dino.py
+@@ -20,29 +20,32 @@
+ 
+ 
+ DEFAULT_PARAMETERS = {"conf": 0.2, "max_det": 300}
+-HBB_PLANNER_CONTRACT = "required_open_vocabulary_categories_v1"
++HBB_PLANNER_CONTRACT = "fixed_full_vocabulary_hbb_v1"
+ HBB_QUERY_CATEGORY_ADAPTERS = {"car": "vehicle"}
+ 
+ 
+ def hbb_parameters(arguments):
+-    """Validate explicit Planner categories; never supply a default vocabulary."""
++    """Validate full-vocabulary controls; accept legacy category intent for audit."""
+     if not isinstance(arguments, dict):
+         raise TypeError("Tool arguments must be a JSON object")
+     unknown = set(arguments) - {"categories", "conf", "max_det"}
+     if unknown:
+         raise ValueError(f"Unsupported arguments for hbb_detect: {sorted(unknown)}")
+-    categories = arguments.get("categories")
+-    if not isinstance(categories, list) or not 1 <= len(categories) <= 64:
+-        raise ValueError("hbb_detect requires categories: a nonempty list of up to 64 English category names")
+-    normalized = []
+-    for category in categories:
+-        if (not isinstance(category, str) or not 1 <= len(category) <= 80
+-                or re.fullmatch(r"[A-Za-z][A-Za-z0-9 _'-]*", category.strip()) is None
+-                or any(ord(c) < 32 for c in category)):
+-            raise ValueError("HBB categories must be English noun phrases of 1-80 characters; no prompt delimiters or coordinates")
+-        normalized.append(" ".join(category.lower().split()))
+-    if len(set(normalized)) != len(normalized):
+-        raise ValueError("HBB categories must be unique")
++    categories = {}
++    if "categories" in arguments:
++        values = arguments["categories"]
++        if not isinstance(values, list) or not 1 <= len(values) <= 64:
++            raise ValueError("Legacy categories must be a nonempty list of up to 64 English names")
++        normalized = []
++        for category in values:
++            if (not isinstance(category, str) or not 1 <= len(category) <= 80
++                    or re.fullmatch(r"[A-Za-z][A-Za-z0-9 _'-]*", category.strip()) is None
++                    or any(ord(c) < 32 for c in category)):
++                raise ValueError("HBB category names must be English noun phrases without delimiters")
++            normalized.append(" ".join(category.lower().split()))
++        if len(set(normalized)) != len(normalized):
++            raise ValueError("HBB categories must be unique")
++        categories = {"categories": normalized}
+     conf = arguments.get("conf", DEFAULT_PARAMETERS["conf"])
+     if (isinstance(conf, bool) or not isinstance(conf, (int, float))
+             or not math.isfinite(conf) or not 0 <= conf <= 1):
+@@ -50,7 +53,7 @@
+     max_det = arguments.get("max_det", DEFAULT_PARAMETERS["max_det"])
+     if type(max_det) is not int or not 1 <= max_det <= 300:
+         raise ValueError("max_det must be an integer in [1, 300]")
+-    return {"categories": normalized, "conf": float(conf), "max_det": max_det}
++    return {**categories, "conf": float(conf), "max_det": max_det}
+ 
+ 
+ def hbb_vocabulary(categories):
+@@ -66,12 +69,13 @@
+                                                                      separators=(",", ":")).encode()).hexdigest()}
+ 
+ 
+-def resolve_hbb_query(arguments):
+-    """Adapt detector prompts, without changing task labels or output semantics."""
++def resolve_hbb_query(arguments, full_vocabulary):
++    """Always use the complete configured vocabulary, in its original order."""
+     requested = hbb_parameters(arguments)
++    classes = list(hbb_vocabulary(full_vocabulary)["raw_names"].values())
+     mapping = {name: HBB_QUERY_CATEGORY_ADAPTERS.get(semantic_category(name), name)
+-               for name in requested["categories"]}
+-    resolved = {**requested, "categories": list(dict.fromkeys(mapping.values()))}
++               for name in requested.get("categories", [])}
++    resolved = {"categories": classes, "conf": requested["conf"], "max_det": requested["max_det"]}
+     return {"requested_parameters": requested, "resolved_parameters": resolved,
+             "query_category_mapping": mapping}
+ 
+@@ -240,7 +244,7 @@
+                 "model_path": self.config["checkpoint"], "model_sha256": sha256(self.config["checkpoint"]),
+                 "model_config": self.config["model_config"], "config_sha256": sha256(self.config["model_config"]),
+                 "bert_dir": self.config["bert_dir"], "python": self.config["python"],
+-                "vocabulary_mode": "open_vocabulary", "open_vocabulary": True,
++                "vocabulary_mode": "fixed_full_vocabulary", "open_vocabulary": False,
+                 "vocabulary_version": self.vocabulary_version,
+                 "vocabulary_file": self.config["vocabulary_file"],
+                 "vocabulary_sha256": sha256(self.config["vocabulary_file"]),
+@@ -248,14 +252,13 @@
+                 "raw_names": names, "category_mapping": mapping,
+                 "supported_categories": sorted({v for v in mapping.values() if not v.startswith("unmapped:")}),
+                 "unmapped_raw_categories": [name for name in self.classes if canonical_category(name).startswith("unmapped:")],
+-                "parameters": dict(DEFAULT_PARAMETERS), "allowed_arguments": ["categories", "conf", "max_det"],
+-                "required_arguments": ["categories"],
++                "parameters": dict(DEFAULT_PARAMETERS), "allowed_arguments": ["conf", "max_det"],
++                "required_arguments": [], "fixed_parameters": {"categories": list(self.classes)},
+                 "query_category_adapters": dict(HBB_QUERY_CATEGORY_ADAPTERS),
+-                "category_semantics": "HBB query adapter: car (including genuine aliases such as automobile) is prompted as vehicle. Pass the requested car category; the adapter resolves and deduplicates detector categories. Returned labels remain vehicle, a coarse candidate class; they do not establish the car subtype. Task car/truck/bus labels remain distinct; truck and bus queries are not adapted. A successful adapted HBB attempt permits VLM detection of the unresolved car subtype.",
+-                "parameter_constraints": {"categories": "required nonempty unique list of English noun phrases; new categories allowed; only these categories are detected; no spatial/ranking conditions",
+-                                          "conf": "finite number in [0,1]; retain score > conf", "max_det": "integer in [1,300]"},
++                "category_semantics": "Every call detects the entire configured vocabulary, including vehicle. No Planner categories argument is needed. All returned candidates retain their actual labels. vehicle candidates do not establish car/truck/bus subtypes; these task labels remain distinct. Legacy category intents are audited only and never restrict or expand the vocabulary. Categories outside the full list can be acquired with VLM detection.",
++                "parameter_constraints": {"conf": "finite number in [0,1]; retain score > conf", "max_det": "integer in [1,300]"},
+                 "resize_policy": "model-config pipeline; no imgsz argument; return original-image xyxy",
+-                "coverage_note": "Open-vocabulary text-conditioned detection. supported_categories lists known canonical aliases, not an allowlist; novel English categories are accepted. Availability does not certify detection accuracy or completeness. SAM3 requires matching real HBB box guidance; OBB retains its own fixed vocabulary.",
++                "coverage_note": "Fixed full-vocabulary text-conditioned HBB. All configured classes are prompted every time, preserving order and all retained detections. The interface does not accept novel classes for model querying. Extra categories are observations, not new task requirements. Detection accuracy/completeness is not guaranteed. SAM3 binds matching actual HBB boxes.",
+             }
+         return copy.deepcopy(self._capability)
+ 
+@@ -283,7 +286,7 @@
+ 
+     def call(self, image, width, height, parameters, artifact_dir):
+         started = time.monotonic()
+-        resolution = resolve_hbb_query(parameters)
++        resolution = resolve_hbb_query(parameters, self.classes)
+         parameters = resolution["resolved_parameters"]
+         vocabulary = hbb_vocabulary(parameters["categories"])
+         classes = list(vocabulary["raw_names"].values())
+@@ -315,6 +318,7 @@
+                 "bert_dir", "vocabulary_mode", "vocabulary_version", "vocabulary_sha256", "resize_policy")},
+             **vocabulary, "supported_categories": sorted(set(vocabulary["category_mapping"].values())),
+             "hbb_planner_contract": HBB_PLANNER_CONTRACT,
++            "query_category_adapters": dict(HBB_QUERY_CATEGORY_ADAPTERS),
+             **{k: resolution[k] for k in ("requested_parameters", "query_category_mapping")},
+             "parameters": parameters, "score_filter": "score > conf", "detections": detections,
+             "raw_prediction_count": len(raw["scores"]), "raw_predictions_file": str(artifact_dir / "raw_predictions.json"),
+--- before/src/rs_agent/structured_generation.py
++++ after/src/rs_agent/structured_generation.py
+@@ -46,7 +46,7 @@
+             allowed = capability.get("allowed_arguments", [])
+             if set(allowed) - set(argument_types):
+                 raise ValueError("Missing generation schema for tool arguments: " + name)
+-            # Cached OBB categories are an allowlist; HBB remains open vocabulary.
++            # Cached OBB uses categories; full-vocabulary HBB exposes no category argument.
+             if capability.get("backend") == "openrsd":
+                 argument_types["categories"] = {"type": "array", "minItems": 1,
+                     "items": {"type": "string", "enum": capability["supported_categories"]}}
+--- before/src/rs_agent/upstream.py
++++ after/src/rs_agent/upstream.py
+@@ -101,7 +101,8 @@
+         for category in cats:
+             if any(o["category"] == category for o in state.objects):
+                 raise ValueError("Detection fallback is for missing categories; use attribute mode for existing objects")
+-            supported = hbb.get("open_vocabulary") or category in hbb.get("supported_categories", [])
++            supported = (hbb.get("open_vocabulary") or category in hbb.get("supported_categories", [])
++                         or hbb.get("query_category_adapters", {}).get(category) in hbb.get("supported_categories", []))
+             tried = any(s["tool"] == "hbb_detect" and s["status"] in {"no_detections", "coarse_candidates"}
+                         for s in state.searches.get(category, []))
+             if supported and not tried:
+@@ -230,7 +231,7 @@
+     searchable = required | set(state.task_policy.get("optional_categories", []))
+     if name == "hbb_detect":
+         arguments = hbb_parameters(arguments)
+-        categories = arguments["categories"]
++        categories = arguments.get("categories", [])
+         if not {category_name(c) for c in categories} <= searchable:
+             raise ValueError("HBB categories must belong to declared requirements or question-policy optional categories")
+     elif name == "segment_objects":
+@@ -281,7 +282,7 @@
+     if observation.get("image") and Path(observation["image"]).resolve() != image:
+         raise ValueError("Tool returned a different image path")
+     if name == "hbb_detect":
+-        resolution = resolve_hbb_query(arguments)
++        resolution = resolve_hbb_query(arguments, registry.capabilities()[name]["fixed_parameters"]["categories"])
+         if (observation.get("parameters") != resolution["resolved_parameters"]
+                 or observation.get("requested_parameters") != resolution["requested_parameters"]
+                 or observation.get("query_category_mapping") != resolution["query_category_mapping"]):
+@@ -290,7 +291,7 @@
+         save_json(folder / "category_resolution.json", {**resolution,
+             "observed_categories_retained": categories,
+             "satisfies_subtype_requirements": False,
+-            "note": "car queries use vehicle prompts; coarse observations retain vehicle labels"})
++            "note": "Fixed full vocabulary; retain all detections, including unrelated candidates; vehicle remains coarse"})
+     if name == "obb_detect":
+         # Preserve every real candidate; legacy YOLO can also return unrequested classes.
+         categories = sorted({d["category"] for d in observation["detections"]} | set(categories))
+--- before/prompts/planner_extraction.txt
++++ after/prompts/planner_extraction.txt
+@@ -9,16 +9,16 @@
+ 
+ 场地占用：对于“球场是否有人使用/泳池里是否有人/是否有场地被占用”这类题，requirements 声明场地自身的 bbox + visible_condition，不能把 person 设为必须检出的类别。先检测场地全部候选，再对每一个场地执行 attributes=["visible_condition"] 的自身视觉取证。该属性只填 occupied、unoccupied；看不清填 null，保留 unknown，不能猜测。观察场地边界内的可见使用情况，周边人员不代表场地内有人。person 在 task_evidence_policy.optional_categories 中仅为可选辅助类别，可与场地一起传给 HBB；未检出 person 不阻塞完成，也不能单凭空检测认定 unoccupied。即使检出 person，仍需逐场地直接取证 visible_condition。所有场地候选状态都已明确才能结束；上游不能输出“所有球场都无人”等整题结论。显式问人数的题仍需 person 证据。
+ 
+-工具优先：根据工具描述判断可行性。HBB 是开放词汇检测，必须自行填写 categories，只请求问题所需的目标和参照类别。不要无关地请求整张类别表。工具具备所需检测能力且未尝试时先用工具。工具没有颜色能力时可对已有候选执行自身视觉取证。HBB 有效调用仍未检出某类别后，可以用自身视觉能力补检该类别。参数错误不等于不具备检测能力；无检测结果不等于对象不存在。
++工具优先：根据工具描述判断可行性。HBB 每次固定使用项目配置的完整 21 类词表，不由你选择类别；调用 arguments={} 即可，也可传 conf 或 max_det。不要给 HBB 传 categories，不要多次通过换类别词重复同一全词表调用。所有真实检出候选都保留，但额外检出的类别不是新的任务需求；requirements 仍只按 question 所需对象和属性声明。全词表支持的类别应先用 HBB；car 任务也先取得 vehicle 粗类候选，再补取 car 细类证据。词表外类别可直接自身 detect 补检，不声称 HBB 搜索过这些类别。工具没有颜色能力时可对已有目标类别候选执行自身属性取证。参数错误不等于不具备检测能力；无检测结果不等于对象不存在。
+ 
+-类别语义：同义拼写可以规范化，例如 automobile/car、lorry/truck；car、truck、bus、small_vehicle、large_vehicle 是不同细类，不能为了统一名称合并成 vehicle。问题区分汽车和卡车时，在 requirements 分别声明 car 与 truck，并让开放词汇 HBB 检测这两类。vehicle 是粗类别；只支持 vehicle 的工具不能证明某个对象是 car 或 truck。根据 tools 中 category_semantics/coarse_category_adapters 判断：若需要粗类几何，必须显式请求工具支持的 vehicle，返回结果仍为 vehicle，不会自动绑定到细类或满足细类属性需求。只需细类位置和中心距离时，HBB 的细类框即可，无须调用粗类 OBB。不得用框长宽或对象大小自行把 vehicle 改成 truck/car。
++类别语义：同义拼写可以规范化，例如 automobile/car、lorry/truck；car、truck、bus、small_vehicle、large_vehicle 是不同细类，不能为了统一名称合并成 vehicle。问题区分汽车和卡车时，在 requirements 分别声明 car 与 truck，优先用全词表 HBB 取得可支持的候选，再补取缺失细类。vehicle 是粗类别；只支持 vehicle 的工具不能证明某个对象是 car 或 truck。根据 tools 中 category_semantics/coarse_category_adapters 判断：若需要粗类几何，必须显式请求工具支持的 vehicle，返回结果仍为 vehicle，不会自动绑定到细类或满足细类属性需求。只需细类位置和中心距离时，HBB 的细类框即可，无须调用粗类 OBB。不得用框长宽或对象大小自行把 vehicle 改成 truck/car。
+ 
+-HBB 查询适配例外：tools.hbb_detect.query_category_adapters 中 car→vehicle 只改检测提示。问题要求 car 时保留 car 需求并向 HBB 传 categories=["car"]；执行器会实际查询 vehicle，car 与 vehicle 同时请求时自动去重。返回对象仍标 vehicle，保留其全部候选，不能把它们直接认定为 car，也不能改弱原需求以 finish。truck、bus 等查询保持独立。searches.car.status="coarse_candidates" 表示已真实调用 HBB 得到粗类候选，但仍缺 car 细类证据，此时允许自身 detect 模式补检 car，不必反复执行同一 HBB 查询；这不代表已有 car 已被检出，也不代表没有 car。
++HBB 的 vehicle 仍为粗类别；car/truck 需求保持独立，不把 vehicle 自动改名成 car。每次全词表调用本就含 vehicle，无需传 car 或 vehicle 参数。searches.car.status="coarse_candidates" 表示真实调用 HBB 得到粗类候选，但仍缺 car 细类证据；此时允许自身 detect 模式补检 car。searches 中 unsupported 表示词表外类别，不是该类别不存在。不能为了 finish 用 vehicle 取代既有 car 要求，也不能因为全词表额外检出了别的类别就追加无关要求。
+ 
+ 动作只有三类，每次输出一个完整 JSON 对象，不添加解释或代码围栏。必含 requirements、action、reason、evidence_sufficient；可含 missing_evidence。reason 简短说明本次决策，不输出完整思维过程。
+ 
+ 1. 外部工具：
+-{"requirements":[{"category":"ship","attributes":["bbox"]}],"action":"call_tool","name":"hbb_detect","arguments":{"categories":["ship"]},"evidence_sufficient":false,"reason":"需要船舶的位置证据"}
++{"requirements":[{"category":"ship","attributes":["bbox"]}],"action":"call_tool","name":"hbb_detect","arguments":{},"evidence_sufficient":false,"reason":"需要船舶的位置证据"}
+ OBB 调用 name="obb_detect"，严格依据 tools.obb_detect 的实际 backend、required_arguments、allowed_arguments 和 supported_categories 填参。backend="openrsd" 时，本轮仅提供缓存文本类别，categories 必填且只能选 supported_categories 中的问题所需类别，例如 arguments={"categories":["airplane"],"conf":0.3}；不能请求缓存外类别，不能传 imgsz、head、prompt_type 或坐标。支持模型的开放提示不等于本接口支持任意新类别。旧 ultralytics 后端只接受其工具说明列出的参数，不接受 categories。OBB 提供无向长轴，不提供机头/机尾或有向航向。
+ SAM3 调用 name="segment_objects"，仅传 categories，推荐使用 extraction_results 中的规范类别名，执行器也会统一英文别名；不能给框。SAM3 接收 HBB 已检出的新类别，不限于 supported_categories 中的已知类别；必须先有同图成功 HBB，执行器绑定该类别全部真实框，不允许纯文本回退。开放词汇支持不保证检测或分割正确。
+ 

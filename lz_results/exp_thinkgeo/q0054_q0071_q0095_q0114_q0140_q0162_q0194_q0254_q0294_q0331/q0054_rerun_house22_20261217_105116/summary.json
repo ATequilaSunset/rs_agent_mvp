@@ -1,0 +1,213 @@
+{
+  "sample_id": "thinkgeo_q0054",
+  "status": {
+    "sample_id": "thinkgeo_q0054",
+    "status": "failed",
+    "requirements": [
+      {
+        "category": "house",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "category_policy": {
+      "mapping": {
+        "car": "vehicle",
+        "truck": "vehicle",
+        "bus": "vehicle"
+      },
+      "fine_classification": false,
+      "requirement_merge": "union_of_required_attributes",
+      "appearance": "only_when_required_by_question",
+      "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+    },
+    "missing_evidence": [
+      {
+        "code": "category_evidence_missing",
+        "category": "house",
+        "searches": [
+          {
+            "observation_id": "obs_01",
+            "tool": "hbb_detect",
+            "status": "no_detections"
+          },
+          {
+            "observation_id": "vlm_009",
+            "tool": "vlm_perception",
+            "status": "no_detections"
+          }
+        ]
+      }
+    ],
+    "failure": "budget_exhausted_with_incomplete_evidence",
+    "counters": {
+      "acquisition_slots_used": 3,
+      "action_attempts": 3,
+      "actions_executed": 3,
+      "main_decision_requests": 4,
+      "vision_generation_requests": 8,
+      "external_tool_calls": 1,
+      "processed_images": 13,
+      "input_tokens": 32743,
+      "output_tokens": 881,
+      "backend_generation_requests": 12,
+      "backend_elapsed_seconds": 144.18630338087678
+    },
+    "elapsed_seconds": 200.0,
+    "objects": 7,
+    "coverage": "unknown",
+    "downstream_called": false,
+    "transition_passed": false
+  },
+  "object_counts": {
+    "vehicle": 7
+  },
+  "vehicle_colors_available": 7,
+  "vehicle_candidates": 7,
+  "invalid_output_count": 0,
+  "normal_failed_finish_accepted": true,
+  "trajectory": [
+    {
+      "round": 1,
+      "read_only": false,
+      "action": "hbb_detect",
+      "mode": null,
+      "arguments": {},
+      "evidence_sufficient": false,
+      "reason": "Need to detect all vehicles and houses in the image. HBB supports both vehicle and house categories. Will then identify the red car by color attribute and check proximity to houses.",
+      "error": null,
+      "perception_results": null
+    },
+    {
+      "round": 2,
+      "read_only": false,
+      "action": "perceive",
+      "mode": "attributes",
+      "arguments": {
+        "mode": "attributes",
+        "object_ids": [
+          "o001",
+          "o002",
+          "o003",
+          "o004",
+          "o005",
+          "o006",
+          "o007"
+        ],
+        "attributes": [
+          "color"
+        ],
+        "fallback_reason": "HBB does not provide color attribute"
+      },
+      "evidence_sufficient": false,
+      "reason": "Need to identify the red car by obtaining color for all 7 vehicle candidates. House detection returned no results from HBB; will address in next step if needed.",
+      "error": null,
+      "perception_results": {
+        "successful": [
+          "o001",
+          "o002",
+          "o003",
+          "o004",
+          "o005",
+          "o006",
+          "o007"
+        ],
+        "failed": []
+      }
+    },
+    {
+      "round": 3,
+      "read_only": false,
+      "action": "perceive",
+      "mode": "detect",
+      "arguments": {
+        "mode": "detect",
+        "categories": [
+          "house"
+        ],
+        "fallback_reason": "HBB full-vocabulary call returned no house detections despite visible houses in the image"
+      },
+      "evidence_sufficient": false,
+      "reason": "HBB detected 7 vehicles with colors (o005 is red) but returned no house detections. Using self-perception detect mode to find houses as a fallback since the image clearly contains residential buildings.",
+      "error": null,
+      "perception_results": {
+        "detections": 0
+      }
+    },
+    {
+      "round": 4,
+      "read_only": true,
+      "action": "finish_failed",
+      "mode": null,
+      "arguments": {},
+      "evidence_sufficient": false,
+      "reason": "Budget exhausted (read_only=true). Vehicle evidence is complete: 7 vehicles detected with bbox and color, including red car o005. However, house category has no detected candidates despite two attempts (HBB full-vocabulary and VLM self-perception detect both returned no detections). House bbox evidence is missing, preventing downstream distance computation.",
+      "error": null,
+      "perception_results": null
+    }
+  ],
+  "hbb_calls": [
+    {
+      "round": 1,
+      "parameters": {
+        "categories": [
+          "airplane",
+          "airport",
+          "groundtrackfield",
+          "harbor",
+          "baseballfield",
+          "overpass",
+          "basketballcourt",
+          "ship",
+          "bridge",
+          "stadium",
+          "storagetank",
+          "tenniscourt",
+          "expressway service area",
+          "trainstation",
+          "expressway toll station",
+          "vehicle",
+          "golffield",
+          "windmill",
+          "chimney",
+          "dam",
+          "river channel",
+          "house"
+        ],
+        "conf": 0.2,
+        "max_det": 300
+      },
+      "vocabulary_version": "dior20_plus_river_house_experimental_v2",
+      "class_count": 22,
+      "house_in_prompt": true,
+      "counts": {
+        "vehicle": 7
+      },
+      "raw_house_max_score": 0.03422138839960098,
+      "observation": "run_001/samples/thinkgeo_q0054/upstream/round_01/observation.json"
+    }
+  ],
+  "vlm_detection_calls": [
+    {
+      "round": 3,
+      "counts": {},
+      "visual_evidence": "The provided image is an aerial view of a residential neighborhood showing roads, driveways, green lawns, trees, and several parked cars. However, the buildings (houses) are not clearly visible or identifiable as distinct structures in this view, possibly due to the camera angle, shadows, or image resolution. Therefore, no instances of the requested category 'house' can be confidently located.",
+      "observation": "run_001/samples/thinkgeo_q0054/upstream/round_03/perception/observation.json"
+    }
+  ],
+  "native_validation": {
+    "passed": true,
+    "errors": [],
+    "cases": 1,
+    "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+  },
+  "downstream_model_called": false
+}

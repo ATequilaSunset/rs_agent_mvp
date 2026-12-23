@@ -1,0 +1,171 @@
+{
+  "sample_id": "dior-spatial-SR36",
+  "task_id": "SR36",
+  "image_id": "14171",
+  "source_dataset": "user_revision",
+  "answer_kind": "bboxes",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "density",
+    "area"
+  ],
+  "requires_masks": true,
+  "answer_available": true,
+  "answer_status": "computed_from_independent_group_reference_pending_answer_review",
+  "human_review_status": "pending",
+  "image_categories": {
+    "storagetank": 7,
+    "vehicle": 11
+  },
+  "source_labels": {
+    "task_id": "SR36",
+    "image_id": "14171",
+    "question": "Mark the most compact complete group of vehicles. Each continuous parking row is a group of at least two objects. Compactness is the union area of the members divided by the convex hull area of the complete group. Return every complete group within one percentage point of the highest compactness.",
+    "answer_kind": "bboxes",
+    "source_review_file": "provenance/question_reviews/20261218_density_rules_008/review.json",
+    "sample_id": "dior-spatial-SR36",
+    "branches": [
+      "semantic",
+      "density",
+      "area"
+    ],
+    "required_mask_ids": [
+      "o008",
+      "o009",
+      "o010",
+      "o011",
+      "o012",
+      "o013",
+      "o014",
+      "o015",
+      "o016",
+      "o017",
+      "o018"
+    ],
+    "expression": {
+      "op": "bboxes",
+      "items": {
+        "op": "rank_independent_group_packing",
+        "category": "vehicle",
+        "metric": "occupancy_density",
+        "rank": "largest",
+        "tie_tolerance_absolute": 0.01,
+        "return_complete_groups": true
+      }
+    },
+    "candidate_ids": [
+      "o008",
+      "o009",
+      "o010",
+      "o011",
+      "o012",
+      "o013",
+      "o014",
+      "o015",
+      "o016",
+      "o017",
+      "o018"
+    ],
+    "target_ids": [
+      "o009",
+      "o010",
+      "o011",
+      "o012",
+      "o013"
+    ],
+    "selected_group_ids": [
+      "g001"
+    ],
+    "expected_target_count": 5,
+    "group_annotation": "annotations/14171/group_regions_reference.json",
+    "group_annotation_sha256": "f59e411de6a6f7fd7e1e61ba2e57ea037d56c874dc0cdd947ef7dc5b42efa3fc",
+    "group_annotation_review_status": "pending",
+    "density_definition": {
+      "grouping": "依据原图，同一连续停放排/泊位排为完整一群；分开的排分别成群；至少两个目标，单个孤立目标不参选。群成员与范围独立标注，不以数量最多或邻域连通代替。",
+      "score": "整群成员完整实例掩码的并集面积 / 该并集外轮廓的凸包面积",
+      "coverage": "凸包含成员之间的空隙；前景像素按单位方格计算面积，遮挡仍沿用已审核的实例轮廓口径。",
+      "tie_policy": "与最高紧凑度相差不超过1个百分点的整群均按近似并列返回，每群必须完整返回。",
+      "tie_tolerance_absolute": 0.01,
+      "tolerance_scope": "固定的题库评分约定，不宣称它是所有掩码边界误差的上界。",
+      "not_number_density": "目标数量除以群组面积只作辅助展示，不决定本题答案。"
+    },
+    "capability_ids": [
+      "G02",
+      "A07"
+    ],
+    "required_evidence_types": [
+      "object_identity",
+      "whole_group_membership",
+      "complete_instance_footprints"
+    ],
+    "private_reference_not_in_public_input": true,
+    "member_count_alone_is_sufficient": false
+  },
+  "required_masks": [
+    {
+      "object_id": "o008",
+      "path": "masks/instance_gt/14171/o008.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o009",
+      "path": "masks/instance_gt/14171/o009.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o010",
+      "path": "masks/instance_gt/14171/o010.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o011",
+      "path": "masks/instance_gt/14171/o011.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o012",
+      "path": "masks/instance_gt/14171/o012.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o013",
+      "path": "masks/instance_gt/14171/o013.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o014",
+      "path": "masks/instance_gt/14171/o014.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o015",
+      "path": "masks/instance_gt/14171/o015.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o016",
+      "path": "masks/instance_gt/14171/o016.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o017",
+      "path": "masks/instance_gt/14171/o017.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o018",
+      "path": "masks/instance_gt/14171/o018.png",
+      "status": "approved"
+    }
+  ],
+  "independent_masks_available": 11,
+  "independent_masks_required": 11,
+  "id_semantics": "annotations/14171/id_semantics.json",
+  "label_origin": "approved instance geometry and independent image-supported whole-group reference draft",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_density_rules_008/review.json",
+  "group_annotation_review_status": "pending"
+}

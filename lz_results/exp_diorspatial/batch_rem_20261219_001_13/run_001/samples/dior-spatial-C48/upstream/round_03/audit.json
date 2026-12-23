@@ -1,0 +1,55 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "storagetank",
+        "attributes": [
+          "bbox",
+          "color",
+          "mask"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004",
+        "o005"
+      ],
+      "attributes": [
+        "color"
+      ],
+      "fallback_reason": "现有工具不提供储油罐顶面颜色属性，题目需要白色顶面限定参照对象"
+    },
+    "evidence_sufficient": false,
+    "reason": "五个储油罐的 bbox、mask 与 area_px2 已有来源，仅缺题目所需的顶面颜色；预算仅剩一次，批量对全部候选取证 color。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "storagetank",
+      "attributes": [
+        "bbox",
+        "color",
+        "mask"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

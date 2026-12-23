@@ -1,0 +1,361 @@
+{
+  "status": "answered",
+  "answer_schema_version": "spatial_answers_v2",
+  "answer_type": "objects",
+  "target_ids": [],
+  "raw_target_ids": [],
+  "reference_ids": [
+    "o002",
+    "o006"
+  ],
+  "reference_objects": [
+    {
+      "id": "o002",
+      "category": "ship",
+      "bbox": [
+        576.0,
+        22.0,
+        642.0,
+        103.0
+      ],
+      "center": [
+        609.0,
+        62.5
+      ],
+      "attributes": {
+        "obb_corners": [
+          [
+            578.0,
+            30.0
+          ],
+          [
+            622.0,
+            18.0
+          ],
+          [
+            643.0,
+            93.0
+          ],
+          [
+            598.0,
+            105.0
+          ]
+        ],
+        "axis_orientation_deg": 74.35775354279127,
+        "axis_length_px": 77.88452991448301,
+        "minor_axis_length_px": 45.60701700396552,
+        "axis_aspect_ratio": 1.7077312885363884,
+        "axis_status": "valid",
+        "axis_reason": null,
+        "tool_axis_ambiguous": false,
+        "confidence": 1.0
+      },
+      "provenance": {
+        "tool": "hbb_detect",
+        "source_id": "o002",
+        "measurements": [
+          {
+            "tool": "hbb_detect",
+            "source_id": "o002",
+            "bbox": [
+              576.0,
+              22.0,
+              642.0,
+              103.0
+            ],
+            "confidence": 1.0
+          },
+          {
+            "tool": "obb_detect",
+            "source_id": "native_obb:1",
+            "bbox": [
+              578.0,
+              18.0,
+              643.0,
+              105.0
+            ],
+            "confidence": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "o006",
+      "category": "ship",
+      "bbox": [
+        416.0,
+        666.0,
+        509.0,
+        768.0
+      ],
+      "center": [
+        462.5,
+        717.0
+      ],
+      "attributes": {
+        "obb_corners": [
+          [
+            409.0,
+            699.0
+          ],
+          [
+            449.0,
+            665.0
+          ],
+          [
+            512.0,
+            740.0
+          ],
+          [
+            472.0,
+            774.0
+          ]
+        ],
+        "axis_orientation_deg": 49.9697407281103,
+        "axis_length_px": 97.94896630388705,
+        "minor_axis_length_px": 52.49761899362675,
+        "axis_aspect_ratio": 1.8657792140206992,
+        "axis_status": "valid",
+        "axis_reason": null,
+        "tool_axis_ambiguous": false,
+        "confidence": 1.0
+      },
+      "provenance": {
+        "tool": "hbb_detect",
+        "source_id": "o006",
+        "measurements": [
+          {
+            "tool": "hbb_detect",
+            "source_id": "o006",
+            "bbox": [
+              416.0,
+              666.0,
+              509.0,
+              768.0
+            ],
+            "confidence": 1.0
+          },
+          {
+            "tool": "obb_detect",
+            "source_id": "native_obb:5",
+            "bbox": [
+              409.0,
+              665.0,
+              512.0,
+              774.0
+            ],
+            "confidence": 1.0
+          }
+        ]
+      }
+    }
+  ],
+  "relation": null,
+  "value": null,
+  "object_ids": [],
+  "angle_difference_deg": null,
+  "angle_evidence": [],
+  "evidence": [
+    {
+      "kind": "node",
+      "object_id": "o002",
+      "attribute": "center",
+      "value": [
+        609.0,
+        62.5
+      ]
+    },
+    {
+      "kind": "node",
+      "object_id": "o006",
+      "attribute": "center",
+      "value": [
+        462.5,
+        717.0
+      ]
+    },
+    {
+      "kind": "edge",
+      "source": "o001",
+      "relation": "dist_center_px",
+      "target": "o002",
+      "value": 341.28031,
+      "unit": "pixel"
+    },
+    {
+      "kind": "edge",
+      "source": "o001",
+      "relation": "dist_center_px",
+      "target": "o006",
+      "value": 587.097309,
+      "unit": "pixel"
+    },
+    {
+      "kind": "edge",
+      "source": "o003",
+      "relation": "dist_center_px",
+      "target": "o002",
+      "value": 663.735075,
+      "unit": "pixel"
+    },
+    {
+      "kind": "edge",
+      "source": "o003",
+      "relation": "dist_center_px",
+      "target": "o006",
+      "value": 360.205844,
+      "unit": "pixel"
+    },
+    {
+      "kind": "edge",
+      "source": "o004",
+      "relation": "dist_center_px",
+      "target": "o002",
+      "value": 455.884031,
+      "unit": "pixel"
+    },
+    {
+      "kind": "edge",
+      "source": "o004",
+      "relation": "dist_center_px",
+      "target": "o006",
+      "value": 224.027342,
+      "unit": "pixel"
+    },
+    {
+      "kind": "edge",
+      "source": "o005",
+      "relation": "dist_center_px",
+      "target": "o002",
+      "value": 586.541772,
+      "unit": "pixel"
+    },
+    {
+      "kind": "edge",
+      "source": "o005",
+      "relation": "dist_center_px",
+      "target": "o006",
+      "value": 126.831581,
+      "unit": "pixel"
+    }
+  ],
+  "objects": [],
+  "reason": "Topmost boat is o002 (center y=62.5), bottommost is o006 (center y=717.0). Checking each other boat for distance ≤500 px to both: o001 has 341.28 to o002 (≤500) but 587.10 to o006 (>500) — fails. o003 has 663.74 to o002 (>500) — fails. o004 has 455.88 to o002 (≤500) and 224.03 to o006 (≤500) — passes both. o005 has 586.54 to o002 (>500) — fails. Only o004 satisfies both conditions. Its HBB is [427, 464, 491, 522].",
+  "raw_answer": {
+    "answer_type": "objects",
+    "answer": [],
+    "reference_ids": [
+      "o002",
+      "o006"
+    ],
+    "evidence": [
+      {
+        "kind": "node",
+        "object_id": "o002",
+        "attribute": "center",
+        "value": [
+          609.0,
+          62.5
+        ]
+      },
+      {
+        "kind": "node",
+        "object_id": "o006",
+        "attribute": "center",
+        "value": [
+          462.5,
+          717.0
+        ]
+      },
+      {
+        "kind": "edge",
+        "source": "o001",
+        "relation": "dist_center_px",
+        "target": "o002",
+        "value": 341.28031,
+        "unit": "pixel"
+      },
+      {
+        "kind": "edge",
+        "source": "o001",
+        "relation": "dist_center_px",
+        "target": "o006",
+        "value": 587.097309,
+        "unit": "pixel"
+      },
+      {
+        "kind": "edge",
+        "source": "o003",
+        "relation": "dist_center_px",
+        "target": "o002",
+        "value": 663.735075,
+        "unit": "pixel"
+      },
+      {
+        "kind": "edge",
+        "source": "o003",
+        "relation": "dist_center_px",
+        "target": "o006",
+        "value": 360.205844,
+        "unit": "pixel"
+      },
+      {
+        "kind": "edge",
+        "source": "o004",
+        "relation": "dist_center_px",
+        "target": "o002",
+        "value": 455.884031,
+        "unit": "pixel"
+      },
+      {
+        "kind": "edge",
+        "source": "o004",
+        "relation": "dist_center_px",
+        "target": "o006",
+        "value": 224.027342,
+        "unit": "pixel"
+      },
+      {
+        "kind": "edge",
+        "source": "o005",
+        "relation": "dist_center_px",
+        "target": "o002",
+        "value": 586.541772,
+        "unit": "pixel"
+      },
+      {
+        "kind": "edge",
+        "source": "o005",
+        "relation": "dist_center_px",
+        "target": "o006",
+        "value": 126.831581,
+        "unit": "pixel"
+      }
+    ],
+    "reason": "Topmost boat is o002 (center y=62.5), bottommost is o006 (center y=717.0). Checking each other boat for distance ≤500 px to both: o001 has 341.28 to o002 (≤500) but 587.10 to o006 (>500) — fails. o003 has 663.74 to o002 (>500) — fails. o004 has 455.88 to o002 (≤500) and 224.03 to o006 (≤500) — passes both. o005 has 586.54 to o002 (>500) — fails. Only o004 satisfies both conditions. Its HBB is [427, 464, 491, 522]."
+  },
+  "finish_reason": "stop",
+  "unit": null,
+  "calculation": null,
+  "strict_json_valid": true,
+  "evidence_consistency": "consistent",
+  "checks": {
+    "ids_exist": true,
+    "evidence_matches_graph": true,
+    "declared_relation_consistent": true
+  },
+  "feedback": [],
+  "validation_scope": "graph_facts_declared_axis_mask_topology_and_mask_arithmetic",
+  "question_semantics_certified": false,
+  "selection_completeness": "not_certified",
+  "observation_coverage_certified": false,
+  "upstream_coverage": "unknown",
+  "transport_format": "json_code_fence",
+  "transport_wrapper_removed": true,
+  "model_answer_format": "spatial_answers_v2",
+  "sample_id": "dior-difficult-A2-02",
+  "model_call_count": 3,
+  "model_called": true,
+  "condition": "D_graph_board",
+  "route": "graph_board"
+}

@@ -1,0 +1,51 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox",
+          "part_colors.tail"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "vehicle"
+      ],
+      "fallback_reason": "HBB full-vocabulary call returned no vehicle detections; self-detect may find small airport ground vehicles missed by the detector"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB found no vehicles. Using self-detect to search for vehicles (airport ground service vehicles, cars, etc.) that may be near the red-tail airplane (o004). This is the last budget opportunity."
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox",
+        "part_colors.tail"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 0
+  },
+  "execution": "observed"
+}

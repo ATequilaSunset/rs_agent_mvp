@@ -1,0 +1,76 @@
+{
+  "start": "2026-12-17T22:30:39.340959+08:00",
+  "pid": 830007,
+  "definition": "For this aerial detection task, a roundabout is a road junction where multiple approach roads connect to a circular roadway around a central island. Traffic circles and mini-roundabouts count. Use visible road geometry; signs, lane markings and traffic rules need not be verified. For each such junction draw a tight bounding box around the entire circular roadway including the island, excluding the approach roads. If none is visible, return an empty detections array. ",
+  "config": {
+    "base_config": "configs/react_extraction.yaml",
+    "upstream": {
+      "mode": "react_extraction",
+      "physical_gpus": "3,7,1,5,6,4",
+      "prompt_path": "prompts/planner_extraction.txt",
+      "step_timeout_seconds": 300,
+      "decision_tokens": 1024,
+      "perception_tokens": 1024,
+      "backend": {
+        "model_path": "/data/Qwen4-35B-A3B",
+        "max_context_tokens": 16384,
+        "cpu_threads": 8,
+        "seed": 42,
+        "extra_python_path": ".cache/upstream-python",
+        "ngram_gpu_count": 2,
+        "decision_image_longest_edge": 1024
+      }
+    },
+    "physical_tool_gpu": "7"
+  },
+  "results": {
+    "q0169_crop": {
+      "detections": 0,
+      "missing_evidence": [
+        {
+          "code": "category_evidence_missing",
+          "category": "roundabout",
+          "searches": [
+            {
+              "observation_id": "vlm_001",
+              "tool": "vlm_perception",
+              "status": "no_detections"
+            }
+          ]
+        }
+      ],
+      "original_boxes": [],
+      "vision_generation_requests": 1,
+      "processed_images": 1,
+      "usage": {
+        "backend_generation_requests": 1,
+        "input_tokens": 738,
+        "output_tokens": 114,
+        "backend_elapsed_seconds": 22.651879206299782
+      },
+      "finished": "2026-12-17T22:37:32.875140+08:00"
+    },
+    "q0304_crop": {
+      "detections": 1,
+      "missing_evidence": [],
+      "original_boxes": [
+        [
+          214.176,
+          291.28,
+          639.264,
+          673.744
+        ]
+      ],
+      "vision_generation_requests": 1,
+      "processed_images": 1,
+      "usage": {
+        "backend_generation_requests": 1,
+        "input_tokens": 738,
+        "output_tokens": 98,
+        "backend_elapsed_seconds": 13.237004894763231
+      },
+      "finished": "2026-12-17T22:37:46.267750+08:00"
+    }
+  },
+  "end": "2026-12-17T22:37:46.633892+08:00"
+}

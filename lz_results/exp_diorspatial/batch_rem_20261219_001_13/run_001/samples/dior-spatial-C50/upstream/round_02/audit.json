@@ -1,0 +1,51 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "baseballfield",
+        "attributes": [
+          "bbox",
+          "shape"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004"
+      ],
+      "attributes": [
+        "shape"
+      ],
+      "fallback_reason": "HBB 仅提供 category/bbox/center，不提供可见形状类别，需对全部棒球场内野候选做自身形状取证"
+    },
+    "evidence_sufficient": false,
+    "reason": "四个 baseballfield 候选的 shape 仍为 unknown，需逐个取得自身可见轮廓形状类别"
+  },
+  "normalized_requirements": [
+    {
+      "category": "baseballfield",
+      "attributes": [
+        "bbox",
+        "shape"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o001",
+      "o002",
+      "o003",
+      "o004"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

@@ -1,0 +1,38 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "basketballcourt",
+        "attributes": [
+          "bbox",
+          "visible_condition"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001",
+        "o002"
+      ],
+      "attributes": [
+        "visible_condition"
+      ],
+      "fallback_reason": "现有工具不提供visible_condition属性，需要对每个篮球场候选进行自身视觉取证以判断是否被占用"
+    },
+    "evidence_sufficient": false,
+    "reason": "已检出两个篮球场候选(o001, o002)，但缺少visible_condition属性。需要通过自身视觉能力逐一检查每个篮球场内部是否有人员使用，以判断occupied/unoccupied状态。"
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o001",
+      "o002"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

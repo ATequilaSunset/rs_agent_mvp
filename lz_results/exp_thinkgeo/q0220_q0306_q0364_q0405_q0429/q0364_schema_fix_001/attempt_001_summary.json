@@ -1,0 +1,129 @@
+{
+  "sample_id": "thinkgeo_q0364",
+  "status": {
+    "sample_id": "thinkgeo_q0364",
+    "status": "failed",
+    "requirements": [
+      {
+        "category": "house",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "missing_evidence": [
+      {
+        "code": "category_evidence_missing",
+        "category": "house",
+        "searches": [
+          {
+            "observation_id": "obs_01",
+            "tool": "hbb_detect",
+            "status": "no_detections"
+          },
+          {
+            "observation_id": "vlm_002",
+            "tool": "vlm_perception",
+            "status": "no_detections"
+          }
+        ]
+      }
+    ],
+    "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+    "counters": {
+      "acquisition_slots_used": 3,
+      "action_attempts": 3,
+      "actions_executed": 2,
+      "main_decision_requests": 4,
+      "vision_generation_requests": 1,
+      "external_tool_calls": 1,
+      "processed_images": 6,
+      "input_tokens": 19116,
+      "output_tokens": 559,
+      "backend_generation_requests": 5,
+      "backend_elapsed_seconds": 85.10101119056344
+    },
+    "elapsed_seconds": 146.805,
+    "objects": 4,
+    "coverage": "unknown",
+    "downstream_called": false
+  },
+  "trajectory": [
+    "hbb_detect",
+    "perceive",
+    "hbb_detect",
+    "finish"
+  ],
+  "errors": [
+    "ValueError: HBB categories must belong to declared requirements",
+    "ValueError: finish must only declare evidence sufficiency, not supply new facts"
+  ],
+  "object_counts": {
+    "vehicle": 4
+  },
+  "real_generations": [
+    {
+      "path": "run_001/samples/thinkgeo_q0364/upstream/round_02/perception/generation/response.json",
+      "complete": true,
+      "generated_tokens": 24,
+      "structured_output": {
+        "engine": "xgrammar",
+        "version": "0.1.18",
+        "tokenizer_hook": "init_xgrammar",
+        "vocab_size": 248320,
+        "stop_token_ids": [
+          248044,
+          248046
+        ],
+        "model_eos_token_ids": [
+          248046,
+          248044
+        ],
+        "schema_sha256": "3a37742517d803a668b2af2480868086cbc89473c4bc7e28358595e904d7b571",
+        "strict_mode": true,
+        "coordinate_validation": "existing checked_bbox; no numeric repair",
+        "post_generation_repair": false,
+        "grammar_terminated": true
+      },
+      "accepted_into_extractions": true
+    }
+  ],
+  "small_sample_scores": {
+    "sample_count": 1,
+    "format_and_ingestion_pass": 1,
+    "upstream_completion_pass": 0,
+    "spatial_v2_transition_pass": 0,
+    "no_downstream_answer_score": true,
+    "only_current_real_outputs_scored": true
+  },
+  "native_validation": {
+    "passed": true,
+    "errors": [],
+    "cases": 1,
+    "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+  },
+  "preservation": {
+    "changed_existing_source_files": [
+      "src/rs_agent/multimodal_planner.py",
+      "src/rs_agent/vlm_backend.py"
+    ],
+    "added_source_files": [
+      "src/rs_agent/structured_generation.py"
+    ],
+    "upstream_only": true,
+    "historical_checked": 1125,
+    "historical_changed": [],
+    "downstream_graph_validators_tools_prompts_configs_unchanged": true,
+    "passed": true
+  },
+  "offline_tests": false,
+  "historical_response_replay": false,
+  "feedback_branch_exercised": false,
+  "downstream_model_calls": 0
+}

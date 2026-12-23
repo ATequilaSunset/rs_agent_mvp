@@ -1,0 +1,36 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "windmill",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "windmill"
+      ],
+      "fallback_reason": "HBB 全词表调用未检出左缘 x≈16-44、y≈517-548 处的暗色风机状目标，而该目标是本题参照'最左侧风机'的关键候选；当前切片正好覆盖该区域，直接自身检测补全"
+    },
+    "evidence_sufficient": false,
+    "reason": "切片显示左缘有一处 HBB 漏检的疑似风机，需补检以获得完整的最左候选及全部风机位置证据"
+  },
+  "normalized_requirements": [
+    {
+      "category": "windmill",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "error": "ValueError: HBB supports this category; a valid HBB attempt must precede VLM fallback",
+  "error_code": "perception_validation_failed",
+  "error_stage": "perception_validation"
+}

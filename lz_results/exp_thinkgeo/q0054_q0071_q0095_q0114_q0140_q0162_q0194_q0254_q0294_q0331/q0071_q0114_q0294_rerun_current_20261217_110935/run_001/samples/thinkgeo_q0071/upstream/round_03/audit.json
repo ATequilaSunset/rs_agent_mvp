@@ -1,0 +1,50 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "entry_road",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "roundabout",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "roundabout",
+        "entry_road"
+      ],
+      "fallback_reason": "HBB vocabulary does not include roundabout or entry_road; previous self-perception detect returned 0 detections, retrying with explicit categories to ensure detection of road infrastructure features."
+    },
+    "evidence_sufficient": false,
+    "reason": "Previous self-perception detect returned 0 detections for roundabout and entry_road. Retrying detection to ensure these structural road features are identified before counting entry roads."
+  },
+  "normalized_requirements": [
+    {
+      "category": "entry_road",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "roundabout",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 0
+  },
+  "execution": "observed"
+}

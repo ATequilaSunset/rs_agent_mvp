@@ -1,0 +1,36 @@
+{
+  "round": 4,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "ship",
+        "attributes": [
+          "bbox",
+          "mask",
+          "area_px2"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "conf": 0.15,
+      "max_det": 300
+    },
+    "evidence_sufficient": false,
+    "reason": "在放大后的顶部泊位切片上复核船舶候选，确认密集停泊行是否存在全图漏检实例，保证分组紧凑度计算的成员完整"
+  },
+  "normalized_requirements": [
+    {
+      "category": "ship",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "mask"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

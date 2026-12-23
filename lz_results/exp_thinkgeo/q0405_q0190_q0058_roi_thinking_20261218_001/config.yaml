@@ -1,0 +1,19 @@
+base_config: configs/react_extraction.yaml
+physical_tool_gpu: '7'
+upstream:
+  mode: react_extraction
+  zoom_in: true
+  physical_gpus: '3,7,1,5,6,4'
+  prompt_path: lz_results/exp_thinkgeo/q0405_q0190_q0058_roi_thinking_20261218_001/planner_roi.txt
+  step_timeout_seconds: 600
+  decision_tokens: 4096
+  perception_tokens: 1024
+  backend:
+    model_path: /data/Qwen4-35B-A3B
+    max_context_tokens: 24576
+    cpu_threads: 8
+    seed: 42
+    extra_python_path: .cache/upstream-python
+    ngram_gpu_count: 2
+    decision_image_longest_edge: 1024
+    planner_thinking: true

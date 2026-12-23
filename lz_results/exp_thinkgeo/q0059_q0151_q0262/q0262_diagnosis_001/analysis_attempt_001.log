@@ -1,0 +1,31 @@
+[transformers] Encountered exception while importing xgrammar: No module named 'xgrammar'
+Traceback (most recent call last):
+  File "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0059_q0151_q0262/q0262_diagnosis_001/analyze.py", line 132, in <module>
+    main()
+  File "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0059_q0151_q0262/q0262_diagnosis_001/analyze.py", line 59, in main
+    processor = AutoProcessor.from_pretrained(model_path, trust_remote_code=True, local_files_only=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/auto/processing_auto.py", line 350, in from_pretrained
+    return processor_class.from_pretrained(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/processing_utils.py", line 1974, in from_pretrained
+    processor_dict, kwargs = cls._resolve_subprocessors(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/processing_utils.py", line 2099, in _resolve_subprocessors
+    tokenizer = cls._load_tokenizer_from_pretrained(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/processing_utils.py", line 2039, in _load_tokenizer_from_pretrained
+    tokenizer = auto_processor_class.from_pretrained(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/models/auto/tokenization_auto.py", line 973, in from_pretrained
+    tokenizer_class = get_class_from_dynamic_module(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/dynamic_module_utils.py", line 614, in get_class_from_dynamic_module
+    final_module = get_cached_module_file(
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/dynamic_module_utils.py", line 439, in get_cached_module_file
+    modules_needed = check_imports(resolved_module_file)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wrj/sr_harness/lib/python3.11/site-packages/transformers/dynamic_module_utils.py", line 258, in check_imports
+    raise ImportError(
+ImportError: This modeling file requires the following packages that were not found in your environment: xgrammar. Run `pip install xgrammar`

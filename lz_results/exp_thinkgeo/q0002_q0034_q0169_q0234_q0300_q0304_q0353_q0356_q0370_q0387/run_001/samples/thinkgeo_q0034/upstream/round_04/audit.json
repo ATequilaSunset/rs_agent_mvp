@@ -1,0 +1,41 @@
+{
+  "round": 4,
+  "read_only": true,
+  "decision": {
+    "requirements": [
+      {
+        "category": "construction_waste",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "tree",
+        "attributes": [
+          "bbox",
+          "visible_condition"
+        ]
+      }
+    ],
+    "action": "finish",
+    "evidence_sufficient": false,
+    "reason": "Budget exhausted (read_only=true). Both construction_waste and tree are outside HBB fixed vocabulary. VLM self-perception detect in round 2 returned 0 detections for both categories. No candidates exist, so bbox and visible_condition attributes cannot be obtained. Evidence is insufficient to assess whether construction waste severely affects tree growth."
+  },
+  "normalized_requirements": [
+    {
+      "category": "construction_waste",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "tree",
+      "attributes": [
+        "bbox",
+        "visible_condition"
+      ]
+    }
+  ],
+  "failed_finish_accepted": true,
+  "termination_reason": "budget_exhausted_with_incomplete_evidence"
+}

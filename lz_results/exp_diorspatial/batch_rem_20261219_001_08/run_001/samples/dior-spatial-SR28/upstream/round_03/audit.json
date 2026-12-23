@@ -1,0 +1,50 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "ship",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "vehicle"
+      ],
+      "conf": 0.25
+    },
+    "evidence_sufficient": false,
+    "reason": "当前切片覆盖左下岸线与栈桥群，原图 OBB 在该区域仅给出少量车辆，可能漏检小目标；在切片上补检 vehicle 的 OBB 轴向与中心。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "ship",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

@@ -1,0 +1,110 @@
+{
+  "completed": 3,
+  "failed": 2,
+  "validation": {
+    "passed": true,
+    "errors": [],
+    "cases": 5,
+    "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+  },
+  "cases": [
+    {
+      "sample_id": "thinkgeo_q0068",
+      "status": "completed",
+      "objects": 5,
+      "trajectory": "hbb_detect → segment_objects → finish",
+      "failure": null,
+      "requirements": [
+        {
+          "category": "airplane",
+          "attributes": [
+            "area_px2",
+            "bbox",
+            "mask"
+          ]
+        }
+      ],
+      "missing_evidence": []
+    },
+    {
+      "sample_id": "thinkgeo_q0293",
+      "status": "completed",
+      "objects": 6,
+      "trajectory": "hbb_detect → finish",
+      "failure": null,
+      "requirements": [
+        {
+          "category": "airplane",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": []
+    },
+    {
+      "sample_id": "thinkgeo_q0329",
+      "status": "failed",
+      "objects": 1,
+      "trajectory": "hbb_detect → perceive:detect（拒绝/异常） → hbb_detect → finish（拒绝/异常）",
+      "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+      "requirements": [
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": []
+    },
+    {
+      "sample_id": "thinkgeo_q0386",
+      "status": "completed",
+      "objects": 2,
+      "trajectory": "invalid_output（拒绝/异常） → hbb_detect → finish",
+      "failure": null,
+      "requirements": [
+        {
+          "category": "airplane",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        }
+      ],
+      "missing_evidence": []
+    },
+    {
+      "sample_id": "thinkgeo_q0393",
+      "status": "failed",
+      "objects": 1,
+      "trajectory": "hbb_detect → segment_objects（拒绝/异常） → perceive:attributes（拒绝/异常） → finish（拒绝/异常）",
+      "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+      "requirements": [
+        {
+          "category": "above_ground_swimming_pool",
+          "attributes": [
+            "area_px2",
+            "bbox",
+            "mask"
+          ]
+        }
+      ],
+      "missing_evidence": [
+        {
+          "code": "attribute_missing",
+          "object_id": "o001",
+          "attribute": "area_px2",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o001",
+          "attribute": "mask",
+          "status": "unknown"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,424 @@
+{
+  "request": {
+    "sample_id": "thinkgeo_q0311",
+    "question": "Is any of the basketball court occupied?"
+  },
+  "requirements": [
+    {
+      "category": "basketballcourt",
+      "attributes": [
+        "bbox",
+        "visible_condition"
+      ]
+    }
+  ],
+  "extraction_results": {
+    "image": {
+      "path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0010_q0080_q0081_q0099_q0129_q0279_q0311_q0328_q0379_q0408/length_occupancy_hbb_20261216_175841/inputs/images/q0311.jpg",
+      "sha256": "af32ace525a9b91759b1edb6259d56ba7634725737a551c23fdc680fe1b30017",
+      "width": 726,
+      "height": 590
+    },
+    "objects": [
+      {
+        "id": "o001",
+        "category": "basketballcourt",
+        "bbox": [
+          532.4099731445312,
+          237.0611572265625,
+          646.3193969726562,
+          319.75439453125
+        ],
+        "center": [
+          589.3646850585938,
+          278.40777587890625
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.5816512107849121,
+          "visible_condition": "occupied"
+        },
+        "attribute_status": {
+          "category": "available",
+          "bbox": "available",
+          "center": "available",
+          "mask": "unknown",
+          "area_px2": "unknown",
+          "axis_orientation_deg": "unknown",
+          "axis_length_px": "unknown",
+          "visible_condition": "available"
+        },
+        "attribute_sources": {
+          "category": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ],
+          "bbox": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ],
+          "center": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ],
+          "visible_condition": [
+            {
+              "observation_id": "vlm_002",
+              "source": "vlm_perception"
+            }
+          ]
+        }
+      },
+      {
+        "id": "o002",
+        "category": "basketballcourt",
+        "bbox": [
+          555.7262573242188,
+          191.89817810058594,
+          665.53125,
+          270.9134216308594
+        ],
+        "center": [
+          610.6287536621094,
+          231.40579986572266
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.5254372954368591,
+          "visible_condition": "unoccupied"
+        },
+        "attribute_status": {
+          "category": "available",
+          "bbox": "available",
+          "center": "available",
+          "mask": "unknown",
+          "area_px2": "unknown",
+          "axis_orientation_deg": "unknown",
+          "axis_length_px": "unknown",
+          "visible_condition": "available"
+        },
+        "attribute_sources": {
+          "category": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ],
+          "bbox": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ],
+          "center": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ],
+          "visible_condition": [
+            {
+              "observation_id": "vlm_003",
+              "source": "vlm_perception"
+            }
+          ]
+        }
+      }
+    ],
+    "searches": {
+      "person": [
+        {
+          "observation_id": "obs_01",
+          "tool": "hbb_detect",
+          "status": "no_detections"
+        }
+      ],
+      "basketballcourt": [
+        {
+          "observation_id": "obs_01",
+          "tool": "hbb_detect",
+          "status": "detected"
+        }
+      ]
+    }
+  },
+  "task_evidence_policy": {
+    "object_length_measurement": false,
+    "host_occupancy": true,
+    "optional_categories": [
+      "person"
+    ],
+    "occupancy_values": [
+      "occupied",
+      "unoccupied"
+    ],
+    "contract": "Length requires OBB-derived axis_length_px; host occupancy requires a visible_condition for every host candidate. Optional person search is not a positive-detection requirement; empty person detections do not establish unoccupied."
+  },
+  "missing_evidence": [],
+  "tools": {
+    "hbb_detect": {
+      "backend": "lae_dino",
+      "task": "detect",
+      "vocabulary_mode": "open_vocabulary",
+      "open_vocabulary": true,
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "overpass",
+        "river_corridor",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "parameters": {
+        "conf": 0.2,
+        "max_det": 300
+      },
+      "allowed_arguments": [
+        "categories",
+        "conf",
+        "max_det"
+      ],
+      "required_arguments": [
+        "categories"
+      ],
+      "category_semantics": "Task subtypes are preserved: car, truck, bus, small_vehicle and large_vehicle are distinct. vehicle is a coarse parent, not a synonym. Genuine aliases such as automobile/car and lorry/truck are normalized.",
+      "parameter_constraints": {
+        "categories": "required nonempty unique list of English noun phrases; new categories allowed; only these categories are detected; no spatial/ranking conditions",
+        "conf": "finite number in [0,1]; retain score > conf",
+        "max_det": "integer in [1,300]"
+      },
+      "coverage_note": "Open-vocabulary text-conditioned detection. supported_categories lists known canonical aliases, not an allowlist; novel English categories are accepted. Availability does not certify detection accuracy or completeness. SAM3 requires matching real HBB box guidance; OBB retains its own fixed vocabulary.",
+      "provided_attributes": [
+        "category",
+        "bbox",
+        "center"
+      ]
+    },
+    "obb_detect": {
+      "backend": "openrsd",
+      "task": "obb",
+      "open_vocabulary": false,
+      "vocabulary_mode": "cached_text_prompts",
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "overpass",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "coarse_category_adapters": {
+        "bus": "vehicle",
+        "car": "vehicle",
+        "large_vehicle": "vehicle",
+        "small_vehicle": "vehicle",
+        "truck": "vehicle"
+      },
+      "category_semantics": "Explicit coarse queries only. Cached vehicle observations remain vehicle; they do not satisfy car/truck/bus subtype requirements. Query HBB for subtype locations. No cross-label geometry attachment is performed.",
+      "parameters": {
+        "conf": 0.3,
+        "max_det": 300
+      },
+      "required_arguments": [
+        "categories"
+      ],
+      "allowed_arguments": [
+        "categories",
+        "conf",
+        "max_det"
+      ],
+      "parameter_constraints": {
+        "categories": "required nonempty unique list from supported_categories; known English aliases accepted; only requested categories are detected; uncached classes rejected",
+        "conf": "finite number in [0,1]; retain score > conf",
+        "max_det": "integer in [1,300]"
+      },
+      "fixed_parameters": {
+        "imgsz": 800,
+        "head": "align",
+        "prompt_type": "text",
+        "support_shot": 8,
+        "seed": 42
+      },
+      "provided_attributes": [
+        "category",
+        "bbox",
+        "center",
+        "axis_orientation_deg",
+        "axis_length_px"
+      ],
+      "coverage_note": "OpenRSD with cached text prompts only. supported_categories is an allowlist in this integration; no online new-category encoder. Requires categories. Returns original-pixel OBB corners, axis_length_px measured from the OBB major side and an undirected 0..180 degree long axis, not head/tail heading, masks or measured area. The major side is an image-plane extent, not a guaranteed semantic fuselage length. Detection completeness/accuracy is not guaranteed."
+    },
+    "segment_objects": {
+      "backend": "sam3",
+      "task": "segment",
+      "vocabulary_mode": "category_text_prompts",
+      "open_vocabulary": true,
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "overpass",
+        "river_corridor",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "allowed_arguments": [
+        "categories"
+      ],
+      "parameters": {},
+      "requires_tools": [
+        "hbb_detect"
+      ],
+      "required_arguments": [
+        "categories"
+      ],
+      "box_prompt_binding": "executor alone binds all matching detections from the latest successful HBB call on the same unchanged image with full-precision coordinates; do not supply box_prompts",
+      "fixed_parameters": {
+        "confidence_threshold": 0.5,
+        "mask_threshold": 0.5,
+        "resolution": 1008,
+        "seed": 0
+      },
+      "parameter_constraints": {
+        "categories": "unique English category names, including novel HBB categories; aliases are canonicalized; all matching HBB instances required; no spatial/ranking prompts; no text-only fallback"
+      },
+      "coverage_note": "Open-vocabulary HBB-guided segmentation. supported_categories lists known aliases, not an allowlist. Novel categories use their canonical noun phrase and all matching real HBB boxes. Correct and complete segmentation is not certified.",
+      "provided_attributes": [
+        "category",
+        "bbox",
+        "center",
+        "mask",
+        "area_px2"
+      ]
+    }
+  },
+  "budget": {
+    "used": 2,
+    "remaining": 1,
+    "read_only": false
+  },
+  "self_perception": {
+    "modes": [
+      "attributes",
+      "detect"
+    ],
+    "provided_attributes": [
+      "color",
+      "fuselage_color",
+      "material",
+      "shape",
+      "visible_condition"
+    ],
+    "shape_values": [
+      "circular",
+      "irregular",
+      "other",
+      "oval",
+      "rectangular",
+      "triangular"
+    ],
+    "unknown_value": null,
+    "binding": "existing object IDs and executor-bound crops"
+  },
+  "history": [
+    {
+      "round": 1,
+      "read_only": false,
+      "slot_consumed": true,
+      "execution": "observed",
+      "action": {
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {
+          "categories": [
+            "basketballcourt",
+            "person"
+          ]
+        },
+        "reason": "需要检测所有篮球场候选及其位置，同时辅助检测可能的人"
+      },
+      "audit_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0010_q0080_q0081_q0099_q0129_q0279_q0311_q0328_q0379_q0408/length_occupancy_hbb_20261216_175841/run_001/samples/thinkgeo_q0311/upstream/round_01/audit.json"
+    },
+    {
+      "round": 2,
+      "read_only": false,
+      "slot_consumed": true,
+      "perception_results": {
+        "successful": [
+          "o001",
+          "o002"
+        ],
+        "failed": []
+      },
+      "execution": "observed",
+      "action": {
+        "action": "perceive",
+        "arguments": {
+          "mode": "attributes",
+          "object_ids": [
+            "o001",
+            "o002"
+          ],
+          "attributes": [
+            "visible_condition"
+          ],
+          "fallback_reason": "现有工具不提供visible_condition属性，需要对每个篮球场候选进行自身视觉取证以判断是否被占用"
+        },
+        "reason": "已检出两个篮球场候选(o001, o002)，但缺少visible_condition属性。需要通过自身视觉能力逐一检查每个篮球场内部是否有人员使用，以判断occupied/unoccupied状态。"
+      },
+      "audit_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0010_q0080_q0081_q0099_q0129_q0279_q0311_q0328_q0379_q0408/length_occupancy_hbb_20261216_175841/run_001/samples/thinkgeo_q0311/upstream/round_02/audit.json"
+    }
+  ],
+  "contract": "Object facts only; preserve all candidates; no final answer or pairwise relations"
+}

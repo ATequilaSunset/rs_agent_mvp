@@ -1,0 +1,51 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "axis_orientation_deg"
+        ]
+      },
+      {
+        "category": "bridge",
+        "attributes": [
+          "bbox",
+          "axis_orientation_deg"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "vehicle",
+        "bridge"
+      ],
+      "conf": 0.3
+    },
+    "evidence_sufficient": false,
+    "reason": "题目需要车辆与桥梁各自OBB长轴夹角，直接对vehicle和bridge调用OBB取得轴向证据"
+  },
+  "normalized_requirements": [
+    {
+      "category": "bridge",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

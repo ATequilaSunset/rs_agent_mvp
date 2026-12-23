@@ -1,0 +1,169 @@
+{
+  "sample_id": "dior-difficult-SC-M04",
+  "image_id": "05177",
+  "answer_kind": "bboxes",
+  "answer": {
+    "bboxes": [
+      [
+        134.0,
+        444.0,
+        162.0,
+        469.0
+      ]
+    ]
+  },
+  "status": "computed_from_existing_geometry",
+  "human_review_status": "pending",
+  "question_revision_record": "provenance/question_reviews/1220/spatial_constraints.json",
+  "task_id": "SC-M04",
+  "answer_source": "DIOR_HBB",
+  "evidence": {
+    "method": "HBB_midpoint_euclidean",
+    "image_sha256": "e78ed4c5c3e8a983efffb73bcfa1d8af37977c75d4a56fe36bf648333191b3b0",
+    "graph_path": "graphs/annotation_hbb_obb_geometry_v4/graphs/05177.json",
+    "graph_sha256": "49f1d3779c74cf10cd3bc58cd85e59436b2128ca507ed731dc338469ea278a0b",
+    "expression": {
+      "op": "multi_reference_constraint",
+      "answer_kind": "bboxes",
+      "distance_metric": "dist_center_px",
+      "category": "windmill",
+      "references": [
+        "leftmost windmill",
+        "topmost windmill",
+        "bottommost windmill"
+      ],
+      "exclude_references": true,
+      "thresholds_px": [
+        650,
+        550,
+        650
+      ],
+      "combine": "all",
+      "inclusive": true
+    },
+    "calculation": {
+      "dist_center_px": {
+        "o002": {
+          "o004": 374.93766148521274,
+          "o001": 189.64835881177564,
+          "o008": 707.2568486766318
+        },
+        "o003": {
+          "o004": 186.98261951315155,
+          "o001": 378.1458052127512,
+          "o008": 601.4436798238053
+        },
+        "o005": {
+          "o004": 716.966700760921,
+          "o001": 522.6557184227491,
+          "o008": 559.5571910001694
+        },
+        "o006": {
+          "o004": 623.4171957846527,
+          "o001": 594.8959993141658,
+          "o008": 376.0053191113126
+        },
+        "o007": {
+          "o004": 549.3398310699853,
+          "o001": 694.794933775427,
+          "o008": 185.95496766690584
+        }
+      },
+      "candidate_ids": [
+        "o002",
+        "o003",
+        "o005",
+        "o006",
+        "o007"
+      ],
+      "qualified_by_reference": {
+        "o004": [
+          "o002",
+          "o003",
+          "o006",
+          "o007"
+        ],
+        "o001": [
+          "o002",
+          "o003",
+          "o005"
+        ],
+        "o008": [
+          "o003",
+          "o005",
+          "o006",
+          "o007"
+        ]
+      },
+      "qualified_if_condition_omitted": {
+        "o004": [
+          "o003",
+          "o005"
+        ],
+        "o001": [
+          "o003",
+          "o006",
+          "o007"
+        ],
+        "o008": [
+          "o002",
+          "o003"
+        ]
+      },
+      "selected_ids": [
+        "o003"
+      ],
+      "reference_ids": [
+        "o004",
+        "o001",
+        "o008"
+      ],
+      "answer": {
+        "bboxes": [
+          [
+            134.0,
+            444.0,
+            162.0,
+            469.0
+          ]
+        ]
+      }
+    },
+    "explanation_zh": "参照依次为 o004、o001、o008。o003 到各参照的距离依次为 186.98、378.15、601.44 像素。只有该目标满足全部三个条件。去掉任一距离条件都会留下多个候选。",
+    "hbb_centers": {
+      "o001": [
+        158.5,
+        78.5
+      ],
+      "o002": [
+        151.0,
+        268.0
+      ],
+      "o003": [
+        148.0,
+        456.5
+      ],
+      "o004": [
+        124.5,
+        642.0
+      ],
+      "o005": [
+        671.5,
+        178.5
+      ],
+      "o006": [
+        681.5,
+        362.0
+      ],
+      "o007": [
+        666.5,
+        552.5
+      ],
+      "o008": [
+        679.5,
+        738.0
+      ]
+    },
+    "distance_metric": "dist_center_px"
+  }
+}

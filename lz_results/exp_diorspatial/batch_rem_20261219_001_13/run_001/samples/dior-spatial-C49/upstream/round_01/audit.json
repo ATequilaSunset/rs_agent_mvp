@@ -1,0 +1,36 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "tenniscourt",
+        "attributes": [
+          "bbox",
+          "axis_orientation_deg"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "tenniscourt"
+      ],
+      "conf": 0.2
+    },
+    "evidence_sufficient": false,
+    "reason": "题目需要两片网球场的长轴方向，需 tenniscourt 的 OBB 轴向证据；球场位于中部红砖建筑区域，先全图取轴向"
+  },
+  "normalized_requirements": [
+    {
+      "category": "tenniscourt",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

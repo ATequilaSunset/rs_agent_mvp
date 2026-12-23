@@ -1,0 +1,58 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "overpass",
+        "attributes": [
+          "bbox",
+          "mask",
+          "area_px2"
+        ]
+      },
+      {
+        "category": "road",
+        "attributes": [
+          "bbox",
+          "mask",
+          "area_px2"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "road"
+      ],
+      "fallback_reason": "road 不在 HBB 固定全词表中（obs_01 显示 unsupported），需自身检测取得道路区域候选 bbox"
+    },
+    "evidence_sufficient": false,
+    "reason": "overpass 已有 o001 但缺 mask/area；road 类别词表外未检出，先自身 detect 补道路候选，后续再对 overpass 做分割取实测 mask。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "overpass",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "mask"
+      ]
+    },
+    {
+      "category": "road",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "mask"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 0,
+    "visual_evidence": "The provided image is a top-down aerial view of a highway interchange. It clearly shows multiple roadways, including a main highway crossing over a secondary road via an overpass, as well as connecting ramps. The road surfaces are visible with lane markings, and there are vehicles (trucks) on the roads. The entire image area is occupied by these road structures and the surrounding grassy terrain, meaning the 'road' category covers the full extent of the visible infrastructure."
+  },
+  "execution": "observed"
+}

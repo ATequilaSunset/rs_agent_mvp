@@ -1,0 +1,25 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "parking_slot",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "finish",
+    "evidence_sufficient": false,
+    "reason": "parking_slot类别在HBB和自身视觉检测中均未检出任何候选，剩余预算已用完，无法进一步取证。已有14辆vehicle的bbox证据，但缺少parking_slot证据，无法完成空余与占用停车位的统计。"
+  },
+  "error": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+  "slot_consumed": true
+}

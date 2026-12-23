@@ -1,0 +1,120 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "airplane",
+            "attributes": [
+              "bbox",
+              "axis_orientation_deg"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "obb_detect",
+        "arguments": {
+          "categories": [
+            "airplane"
+          ],
+          "conf": 0.3
+        },
+        "evidence_sufficient": false,
+        "reason": "需要检测甲板上的飞机并获取其长轴方向以计算航向"
+      },
+      "slot_consumed": true,
+      "execution": "observed"
+    },
+    {
+      "round": 2,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "airplane",
+            "attributes": [
+              "axis_orientation_deg",
+              "bbox"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {
+          "categories": [
+            "airplane"
+          ],
+          "conf": 0.2
+        },
+        "evidence_sufficient": false,
+        "reason": "OBB 未检出飞机，改用 HBB 检测飞机以获取位置，后续再尝试 OBB 获取方向"
+      },
+      "slot_consumed": true,
+      "execution": "observed"
+    },
+    {
+      "round": 3,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "airplane",
+            "attributes": [
+              "axis_orientation_deg",
+              "bbox"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {
+          "categories": [
+            "airplane",
+            "fighter jet",
+            "military aircraft"
+          ],
+          "conf": 0.05,
+          "max_det": 300
+        },
+        "evidence_sufficient": false,
+        "reason": "OBB 和 HBB 均未检出飞机，尝试使用更具体的类别名称和极低置信度阈值进行最后一次检测尝试"
+      },
+      "slot_consumed": true,
+      "error": "ValueError: HBB categories must belong to declared requirements"
+    },
+    {
+      "round": 4,
+      "read_only": true,
+      "decision": {
+        "requirements": [
+          {
+            "category": "airplane",
+            "attributes": [
+              "axis_orientation_deg",
+              "bbox"
+            ]
+          }
+        ],
+        "action": "finish",
+        "evidence_sufficient": false,
+        "reason": "Budget exhausted (read_only=true). OBB and HBB detections for airplane returned no results, and the final attempt failed due to a parameter error. No airplane candidates or attributes (axis_orientation_deg, bbox) were successfully extracted."
+      },
+      "error": "ValueError: finish must only declare evidence sufficiency, not supply new facts"
+    }
+  ],
+  "counters": {
+    "acquisition_slots_used": 3,
+    "action_attempts": 3,
+    "actions_executed": 2,
+    "main_decision_requests": 4,
+    "vision_generation_requests": 0,
+    "external_tool_calls": 2,
+    "processed_images": 6,
+    "input_tokens": 15499,
+    "output_tokens": 316,
+    "backend_generation_requests": 4,
+    "backend_elapsed_seconds": 65.17220341414213
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "sample_id": "thinkgeo_q0144",
+  "status": "failed",
+  "requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox",
+        "fuselage_color"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "category_policy": {
+    "mapping": {
+      "car": "vehicle",
+      "truck": "vehicle",
+      "bus": "vehicle"
+    },
+    "fine_classification": false,
+    "requirement_merge": "union_of_required_attributes",
+    "appearance": "only_when_required_by_question",
+    "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+  },
+  "missing_evidence": [
+    {
+      "code": "category_evidence_missing",
+      "category": "vehicle",
+      "searches": [
+        {
+          "observation_id": "obs_01",
+          "tool": "hbb_detect",
+          "status": "no_detections"
+        },
+        {
+          "observation_id": "vlm_007",
+          "tool": "vlm_perception",
+          "status": "no_detections"
+        }
+      ]
+    }
+  ],
+  "failure": "budget_exhausted_with_incomplete_evidence",
+  "counters": {
+    "acquisition_slots_used": 3,
+    "action_attempts": 3,
+    "actions_executed": 3,
+    "main_decision_requests": 4,
+    "vision_generation_requests": 6,
+    "external_tool_calls": 1,
+    "processed_images": 11,
+    "input_tokens": 32821,
+    "output_tokens": 758,
+    "backend_generation_requests": 10,
+    "backend_elapsed_seconds": 122.02725932374597
+  },
+  "elapsed_seconds": 123.096,
+  "objects": 5,
+  "coverage": "unknown",
+  "downstream_called": false
+}

@@ -1,0 +1,21 @@
+{
+  "status": "needs_evidence",
+  "answer_schema_version": "spatial_answers_v2",
+  "target_ids": null,
+  "objects": [],
+  "feedback": [
+    {
+      "stage": "downstream",
+      "code": "needs_evidence",
+      "message": "The query says 'From the other tennis courts' which implies excluding the two references (R1=topmost, R2=leftmost) from the candidate pool. However, the semantic plan's target description does not explicitly exclude the references, and the resolution shows all 7 courts as target candidates. I need to verify whether the plan should use close_rows='explicit_other_references' to close R1 and R2 rows, or whether the distance thresholds naturally exclude them. Let me check: R1=o007 center=(267.5,163.0), R2=o002 center=(130.5,433.0). If R1 is tested against itself, distance=0 ≤325 (kept), then against R2 distance=sqrt((267.5-130.5)²+(163-433)²)=sqrt(137²+270²)=sqrt(18769+72900)=sqrt(91669)≈302.8 ≤275? No, 302.8>275, so R1 would NOT be excluded by the second filter. Similarly R2 against R1: dist≈302.8 ≤325 (kept), against R2: dist=0 ≤275 (excluded). So R2 is excluded but R1 is not. The query says 'From the other tennis courts' meaning both references should be excluded from candidates. The plan needs close_rows='explicit_other_references' to close R1 and R2 rows.",
+      "details": {
+        "stage_name": "board_gating"
+      }
+    }
+  ],
+  "sample_id": "dior-difficult-SC-X05",
+  "model_call_count": 2,
+  "model_called": true,
+  "condition": "D_graph_board",
+  "route": "graph_board"
+}

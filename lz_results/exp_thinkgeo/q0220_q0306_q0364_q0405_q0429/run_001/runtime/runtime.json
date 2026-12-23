@@ -1,0 +1,40 @@
+{
+  "model_path": "/data/Qwen4-35B-A3B",
+  "config_sha256": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+  "backend": "transformers_reference",
+  "physical_gpus": "3,6,2,1,7,4",
+  "planned_placement": {
+    "split_layers": [
+      9,
+      19,
+      30
+    ],
+    "weight_gib": [
+      16.067881673574448,
+      15.835065841674805,
+      17.41090726852417,
+      16.780577778816223,
+      19.07391357421875,
+      19.07391357421875
+    ],
+    "ngram_device": "row_sharded",
+    "ngram_module": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding",
+    "ngram_shard_devices": [
+      "cuda:4",
+      "cuda:5"
+    ],
+    "ngram_weight_gib": 38.1478271484375,
+    "ngram_staging_device": "cpu",
+    "backbone_gpu_count": 4
+  },
+  "dtype": "bfloat16",
+  "attention": "sdpa",
+  "use_kernels": false,
+  "packages": {
+    "torch": "2.6.0",
+    "transformers": "5.26.0",
+    "accelerate": "1.16.0",
+    "tokenizers": "0.23.3",
+    "huggingface-hub": "2.7.0"
+  }
+}

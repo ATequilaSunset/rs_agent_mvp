@@ -1,0 +1,21 @@
+test_constructor_cuda_cache_follows_worker_device_before_model_to (test_sam3.Sam3DeviceTests.test_constructor_cuda_cache_follows_worker_device_before_model_to) ... 
+  test_constructor_cuda_cache_follows_worker_device_before_model_to (test_sam3.Sam3DeviceTests.test_constructor_cuda_cache_follows_worker_device_before_model_to) (target='cuda:1') ... ERROR
+
+======================================================================
+ERROR: test_constructor_cuda_cache_follows_worker_device_before_model_to (test_sam3.Sam3DeviceTests.test_constructor_cuda_cache_follows_worker_device_before_model_to) (target='cuda:1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/lz/pythonProjects/RS_Agent_MVP/tests/test_sam3.py", line 93, in test_constructor_cuda_cache_follows_worker_device_before_model_to
+    result, _, runtime = initialize(request)
+                         ^^^^^^^^^^^^^^^^^^^
+  File "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/sam3_worker.py", line 58, in initialize
+    processor = Sam3Processor(model, resolution=request["resolution"], device=device,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/lz/pythonProjects/RS_Agent_MVP/tests/test_sam3.py", line 75, in processor
+    raise RuntimeError('Constructor cache and model inputs are on different devices')
+RuntimeError: Constructor cache and model inputs are on different devices
+
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+FAILED (errors=1)

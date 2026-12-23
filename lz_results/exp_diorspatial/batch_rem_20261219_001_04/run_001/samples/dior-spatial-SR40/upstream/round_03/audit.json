@@ -1,0 +1,43 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "bridge",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "conf": 0.15
+    },
+    "evidence_sufficient": false,
+    "reason": "切片已覆盖桥面区域，原图检测置信度偏低且车辆尺度小，在放大视图上以更低阈值复查以补充可能漏检的桥上车辆候选"
+  },
+  "normalized_requirements": [
+    {
+      "category": "bridge",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

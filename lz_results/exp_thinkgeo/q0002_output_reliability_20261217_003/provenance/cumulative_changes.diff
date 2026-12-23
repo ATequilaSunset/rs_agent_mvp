@@ -1,0 +1,368 @@
+--- before_A/src/rs_agent/structured_generation.py
++++ after_A/src/rs_agent/structured_generation.py
+@@ -10,30 +10,106 @@
+ import json
+ 
+ 
++def planner_decision_policy(context):
++    """Use executor state, never the model's reason, to expose legal finishes."""
++    read_only = context["budget"]["read_only"]
++    return {
++        "requirements_status": "declared" if context["requirements"] else "uninitialized",
++        "requirements_rule": "preserve_unchanged" if read_only else "declare_nonempty_or_extend_existing",
++        "acquisition_allowed": not read_only,
++        "successful_finish_allowed": bool(context["requirements"]) and not context["missing_evidence"],
++        "failed_finish_allowed": read_only,
++        "budget_authority": "Use budget.used/remaining/read_only exactly; reason cannot change the budget"}
++
++
++def _nonempty_array(item):
++    # XGrammar 0.1.18 ignores minItems. Its prefixItems grammar emits the first
++    # item unconditionally. Keep minItems as well for standard schema validators.
++    return {"type": "array", "minItems": 1, "prefixItems": [item], "items": item}
++
++
++def _without_lookahead_annotations(grammar):
++    """Keep schema rule bodies, bypass 0.1.18's recursive-array lookahead path.
++
++    These automatically derived annotations optimize token matching; the full
++    JSON structure, enums, bounds and required fields remain in the rule bodies.
++    This operates on the compiler's grammar, never on a model response.
++    """
++    output, removed, i = [], 0, 0
++    quote = None
++    while i < len(grammar):
++        ch = grammar[i]
++        if quote:
++            output.append(ch)
++            if ch == "\\" and i + 1 < len(grammar):
++                i += 1
++                output.append(grammar[i])
++            elif ch == quote:
++                quote = None
++        elif ch in {'"', '['}:
++            quote = ']' if ch == '[' else '"'
++            output.append(ch)
++        elif grammar.startswith("(=", i):
++            depth, i = 1, i + 2
++            inner_quote = None
++            while i < len(grammar) and depth:
++                ch = grammar[i]
++                if inner_quote:
++                    if ch == "\\":
++                        i += 1
++                    elif ch == inner_quote:
++                        inner_quote = None
++                elif ch in {'"', '['}:
++                    inner_quote = ']' if ch == '[' else '"'
++                elif ch == '(':
++                    depth += 1
++                elif ch == ')':
++                    depth -= 1
++                i += 1
++            if depth:
++                raise ValueError("Unterminated compiler lookahead annotation")
++            removed += 1
++            continue
++        else:
++            output.append(ch)
++        i += 1
++    return ''.join(output), removed
++
++
+ def planner_decision_schema(context):
+     """Constrain action syntax; evidence and tool validators remain authoritative."""
+     from .extraction import APPEARANCE, EXTERNAL_TOOLS, REQUIRED_ATTRIBUTES
+ 
+     text = {"type": "string", "minLength": 1}
+-    names = {"type": "array", "items": text, "minItems": 1}
+-    requirements = {"type": "array", "minItems": 1, "items": {
++    names = _nonempty_array(text)
++    requirements = _nonempty_array({
+         "type": "object", "properties": {
+             "category": text,
+-            "attributes": {"type": "array", "minItems": 1,
+-                           "items": {"type": "string", "enum": sorted(REQUIRED_ATTRIBUTES)}}},
+-        "required": ["category", "attributes"], "additionalProperties": False}}
++            "attributes": _nonempty_array({"type": "string", "enum": sorted(REQUIRED_ATTRIBUTES)})},
++        "required": ["category", "attributes"], "additionalProperties": False})
+     if context["budget"]["read_only"]:
+         requirements = {"const": context["requirements"]}
+ 
+-    def branch(action, extra):
+-        properties = {"requirements": requirements, "action": {"const": action}, **extra,
+-                      "evidence_sufficient": {"type": "boolean"} if action == "finish" else {"const": False},
++    def branch(action, extra, *, sufficient=False, requirement_schema=None):
++        properties = {"requirements": requirements if requirement_schema is None else requirement_schema,
++                      "action": {"const": action}, **extra,
++                      "evidence_sufficient": {"type": "boolean"} if sufficient is None else {"const": sufficient},
+                       "reason": text}
+         return {"type": "object", "properties": {**properties, "missing_evidence": {}},
+                 "required": list(properties), "additionalProperties": False}
+ 
+-    branches = [branch("finish", {})]
+-    if not context["budget"]["read_only"]:
++    policy = planner_decision_policy(context)
++    branches = []
++    if policy["failed_finish_allowed"]:
++        # Even with complete declared evidence the model may report a coverage
++        # concern. A read-only failure must never be forced into success.
++        branches.append(branch("finish", {}, sufficient=None if policy["successful_finish_allowed"] else False))
++    elif policy["successful_finish_allowed"]:
++        # Additional requirements need acquisition, not a finish that rewrites
++        # the requirements on which this completeness assessment was based.
++        branches.append(branch("finish", {}, sufficient=True,
++                               requirement_schema={"const": context["requirements"]}))
++    if policy["acquisition_allowed"]:
+         for name, capability in context["tools"].items():
+             if name not in EXTERNAL_TOOLS:
+                 continue
+@@ -48,8 +124,8 @@
+                 raise ValueError("Missing generation schema for tool arguments: " + name)
+             # Cached OBB uses categories; full-vocabulary HBB exposes no category argument.
+             if capability.get("backend") == "openrsd":
+-                argument_types["categories"] = {"type": "array", "minItems": 1,
+-                    "items": {"type": "string", "enum": capability["supported_categories"]}}
++                argument_types["categories"] = _nonempty_array(
++                    {"type": "string", "enum": capability["supported_categories"]})
+             arguments = {"type": "object", "properties": {k: argument_types[k] for k in allowed},
+                          "required": capability.get("required_arguments", []), "additionalProperties": False}
+             branches.append(branch("call_tool", {"name": {"const": name}, "arguments": arguments}))
+@@ -67,14 +143,11 @@
+                 groups.setdefault(missing, []).append(obj["id"])
+         for attributes, identifiers in sorted(groups.items()):
+             properties = {"mode": {"const": "attributes"},
+-                "object_ids": {"type": "array", "minItems": 1,
+-                               "items": {"type": "string", "enum": identifiers}},
+-                "attributes": {"type": "array", "minItems": 1,
+-                               "items": {"type": "string", "enum": list(attributes)}},
++                "object_ids": _nonempty_array({"type": "string", "enum": identifiers}),
++                "attributes": _nonempty_array({"type": "string", "enum": list(attributes)}),
+                 "fallback_reason": text}
+             branches.append(branch("perceive", {"arguments": {"type": "object", "properties": properties,
+                 "required": list(properties), "additionalProperties": False}}))
+-    # A false finish remains expressible: constraints must not fabricate sufficiency.
+     return {"anyOf": branches}
+ 
+ 
+@@ -114,19 +187,46 @@
+             raise ValueError("Grammar stop tokens must be model generation EOS tokens")
+         self.compiler = xgr.GrammarCompiler(info, max_threads=4)
+         self.compiled = {}
++        self.compilation_audits = {}
+         self.audit = {"engine": "xgrammar", "version": importlib.metadata.version("xgrammar"),
+                       "tokenizer_hook": "init_xgrammar", "vocab_size": info.vocab_size,
+                       "stop_token_ids": list(stop_ids), "model_eos_token_ids": eos_ids}
+ 
+     def processor(self, schema, *, purpose):
++        import xgrammar as xgr
+         from xgrammar.contrib.hf import LogitsProcessor
+ 
+         encoded = json.dumps(schema, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+-        key = hashlib.sha256(encoded.encode()).hexdigest()
++        schema_hash = hashlib.sha256(encoded.encode()).hexdigest()
++        key = (purpose, schema_hash)
+         if key not in self.compiled:
+-            self.compiled[key] = self.compiler.compile_json_schema(
+-                schema, any_whitespace=False, separators=(",", ":"), strict_mode=True)
+-        return LogitsProcessor(self.compiled[key]), {**self.audit, "schema_sha256": key, "purpose": purpose,
++            if purpose == "decision" and self.audit["version"] == "0.1.18":
++                # The real q0002 regression looped inside prefixItems + items
++                # arrays. Compile the same schema bodies without the library's
++                # derived lookahead assertions; retain normal Python validators.
++                grammar = xgr.Grammar.from_json_schema(
++                    schema, any_whitespace=False, separators=(",", ":"), strict_mode=True)
++                body, count = _without_lookahead_annotations(str(grammar))
++                # FromEBNF infers annotations again when none are supplied.
++                # Explicit epsilon assertions are always true and suppress that
++                # inference without relaxing any JSON/schema rule body.
++                explicit = '\n'.join(line + ' (=(""))' for line in body.splitlines())
++                neutral = xgr.Grammar.from_ebnf(explicit)
++                normalized = str(neutral)
++                rules = normalized.splitlines()
++                if not rules or any(not line.endswith(' (=())') for line in rules):
++                    raise RuntimeError("Decision grammar unexpectedly restored inferred lookahead assertions")
++                self.compiled[key] = self.compiler.compile_grammar(neutral)
++                self.compilation_audits[key] = {
++                    "lookahead_optimization": "explicit_empty_for_decisions_xgrammar_0.1.18",
++                    "lookahead_annotations_removed": count, "explicit_empty_lookahead_rules": len(rules),
++                    "compiled_grammar_sha256": hashlib.sha256(normalized.encode()).hexdigest()}
++            else:
++                self.compiled[key] = self.compiler.compile_json_schema(
++                    schema, any_whitespace=False, separators=(",", ":"), strict_mode=True)
++                self.compilation_audits[key] = {"lookahead_optimization": "library_default"}
++        return LogitsProcessor(self.compiled[key]), {**self.audit, **self.compilation_audits[key],
++            "schema_sha256": schema_hash, "purpose": purpose,
+             "strict_mode": True, "semantic_validation": ("existing action/tool/evidence validators" if purpose == "decision"
+                 else "existing checked_bbox/category/provenance validators; no numeric repair"),
+             "post_generation_repair": False}
+--- before_A/src/rs_agent/upstream.py
++++ after_A/src/rs_agent/upstream.py
+@@ -5,6 +5,7 @@
+ from __future__ import annotations
+ 
+ import copy
++import json
+ from pathlib import Path
+ import time
+ 
+@@ -13,6 +14,29 @@
+ from .semantic_categories import coarse_tool_category, vehicle_category_policy
+ from .trace import save_json, sha256
+ from .task_evidence import question_evidence_policy, validate_task_requirements
++from .structured_generation import planner_decision_policy
++
++
++class DecisionValidationError(ValueError):
++    """A rejected decision with a stable diagnostic code, not a graph field."""
++    def __init__(self, code, message):
++        super().__init__(message)
++        self.code = code
++
++
++def _error_code(error, stage):
++    if isinstance(error, DecisionValidationError):
++        return error.code
++    if isinstance(error, json.JSONDecodeError):
++        return "invalid_json"
++    message = str(error).lower()
++    if "out of memory" in message:
++        return "cuda_oom"
++    if "context exceeds budget" in message:
++        return "context_overflow"
++    if "response was truncated or did not stop normally" in message:
++        return "generation_truncated"
++    return stage + "_failed"
+ 
+ 
+ def build_context(sample, state, capabilities, used, history):
+@@ -20,18 +44,28 @@
+             "required_arguments", "allowed_arguments", "parameter_constraints", "fixed_parameters",
+             "provided_attributes", "requires_tools", "box_prompt_binding", "coverage_note",
+             "category_semantics", "coarse_category_adapters", "query_category_adapters"}
+-    return {"request": {k: sample[k] for k in ("sample_id", "question")},
++    context = {"request": {k: sample[k] for k in ("sample_id", "question")},
+             "category_policy": vehicle_category_policy(),
+             "requirements": copy.deepcopy(state.requirements), "extraction_results": state.context(),
+             "task_evidence_policy": copy.deepcopy(state.task_policy),
+             "missing_evidence": state.missing(), "tools": {name: {k: copy.deepcopy(v) for k, v in cap.items() if k in keys}
+                                                             for name, cap in capabilities.items()},
+             "budget": {"used": used, "remaining": max(0, 3-used), "read_only": used >= 3},
+-            "self_perception": {"modes": ["attributes", "detect"], "provided_attributes": sorted(APPEARANCE),
+-                                "shape_values": sorted(SHAPE_VALUES),
+-                                "unknown_value": None, "binding": "existing object IDs and executor-bound crops"},
++            "self_perception": {"modes": ["attributes", "detect"], "mode_capabilities": {
++                "detect": {"input": "whole original image; no existing object IDs or crops required",
++                           "provided_attributes": ["category", "bbox", "center"],
++                           "center_source": "executor computes center from the observed bbox",
++                           "categories": "declared required or question-policy optional categories; not limited to tool vocabularies",
++                           "tool_priority": "Outside HBB vocabulary: direct detect allowed. HBB-supported categories: valid HBB attempt required first",
++                           "scope": "all visible candidates of missing categories; no answer filters or measured masks/axes"},
++                "attributes": {"input": "existing object IDs; executor-bound crops",
++                               "provided_attributes": sorted(APPEARANCE),
++                               "shape_values": sorted(SHAPE_VALUES), "unknown_value": None,
++                               "scope": "only question-required missing intrinsic appearance attributes"}}},
+             "history": copy.deepcopy(history),
+             "contract": "Object facts only; preserve all candidates; no final answer or pairwise relations"}
++    context["decision_policy"] = planner_decision_policy(context)
++    return context
+ 
+ 
+ def check_decision(decision, state, *, read_only=False):
+@@ -47,7 +81,8 @@
+         if "arguments" in decision or "name" in decision:
+             raise ValueError("finish cannot supply tool arguments or new facts")
+         if not read_only:
+-            raise ValueError("Evidence incomplete: continue acquisition before the budget is exhausted")
++            raise DecisionValidationError("premature_finish",
++                "Evidence incomplete: continue acquisition before the budget is exhausted")
+         if not isinstance(decision["requirements"], list):
+             raise ValueError("Failure termination still requires an unchanged requirements list")
+         incoming = normalize_requirements(decision["requirements"]) if decision["requirements"] else []
+@@ -55,6 +90,8 @@
+             raise ValueError("Read-only failure cannot modify requirements")
+         validate_extractions(state.export(), policy=state.policy)
+         return "finish_failed"
++    if decision["requirements"] == []:
++        raise DecisionValidationError("empty_requirements", "requirements must be a nonempty list")
+     incoming = normalize_requirements(decision["requirements"])
+     validate_task_requirements(incoming, state.task_policy)
+     if read_only:
+@@ -161,6 +198,7 @@
+         context = build_context(sample, state, capabilities, used, history)
+         save_json(folder / "context.json", context)
+         entry = {"round": index+1, "read_only": read_only}
++        stage = "decision_generation"
+         try:
+             if sha256(image) != state.image["sha256"]:
+                 raise RuntimeError("Image changed during execution")
+@@ -169,6 +207,7 @@
+             with time_limit(step_timeout_seconds):
+                 decision = planner.decide(context, folder / "decision")
+             entry["decision"] = copy.deepcopy(decision)
++            stage = "decision_validation"
+             action = check_decision(decision, state, read_only=read_only)
+             entry["normalized_requirements"] = copy.deepcopy(state.requirements)
+             if action in {"finish", "finish_failed"}:
+@@ -189,6 +228,7 @@
+             arguments = decision.get("arguments")
+             with time_limit(step_timeout_seconds):
+                 if action == "call_tool":
++                    stage = "tool_execution"
+                     name = decision.get("name")
+                     if name not in EXTERNAL_TOOLS or name not in capabilities or not isinstance(arguments, dict):
+                         raise ValueError("Unknown tool or invalid arguments")
+@@ -198,7 +238,9 @@
+                     save_json(folder / "observation.json", bound)
+                     state.ingest_detections(f"obs_{index+1:02d}", bound, folder / "observation.json", categories)
+                 else:
++                    stage = "perception_validation"
+                     check_perception(arguments, state, capabilities)
++                    stage = "perception_execution"
+                     counters["actions_executed"] += 1
+                     entry["perception_results"] = planner.perceive(state, arguments, folder / "perception", counters)
+             if sha256(image) != state.image["sha256"]:
+@@ -206,6 +248,8 @@
+             entry["execution"] = "observed"
+         except Exception as error:
+             entry["error"] = f"{type(error).__name__}: {error}"
++            entry["error_code"] = _error_code(error, stage)
++            entry["error_stage"] = stage
+             failure = entry["error"]
+             if not read_only and not entry.get("slot_consumed"):
+                 used += 1
+--- before_A/prompts/planner_extraction.txt
++++ after_A/prompts/planner_extraction.txt
+@@ -1,8 +1,9 @@
+ 你是遥感图像上游取证主脑。你可以查看随请求提供的原图，并根据用户 question 决定取证动作。职责是取得对象及其自身属性，不能直接回答 question，不能生成对象间空间关系、最近/最大排序、最终目标 ID 或答案。
+ 
+-上下文提供：request、取证 requirements、当前 extraction_results、程序检查 missing_evidence、真实工具能力 tools、自身取证能力 self_perception、动作历史 history 和 budget。当前状态是已取得的事实；推理中的猜测不是事实。所有请求类别的全部候选都要保留，属性筛选和最终选择由下游完成。
++上下文提供：request、取证 requirements、当前 extraction_results、程序检查 missing_evidence、真实工具能力 tools、自身取证能力 self_perception、动作历史 history、budget 和程序给出的 decision_policy。当前状态是已取得的事实；推理中的猜测不是事实。所有请求类别的全部候选都要保留，属性筛选和最终选择由下游完成。
+ 
+ 每轮先评估是否仍缺少必要证据。首次必须根据 question 提出 requirements，后续完整重复已有需求并可追加，不能删掉未满足的类别或属性来 finish。requirements 只含 category 和 attributes，不含颜色取值、空间条件、top-k 或答案筛选。每类自动要求 bbox。
++decision_policy.requirements_status="uninitialized" 表示尚未声明需求；此时上下文 requirements=[] 不是“没有取证需求”，不能原样复制为空。必须在本次动作中按题意声明至少一个类别和非空 attributes，无须另发一次规划请求。不能因为外部工具不支持类别而省略该类别需求。
+ 当前类别策略：所有 car、truck、bus 及其常用复数/同义词统一声明为 vehicle，不进行车型细粒度识别。同题多个车辆类别合并为一个 vehicle 需求，所需属性取并集。不要因为原题使用 car/truck/bus 而追加细类确认或创建对应细类节点。颜色、形状等仍由题意决定，不因车辆类别归并而自动要求。
+ 允许属性：bbox、center、mask、area_px2、axis_orientation_deg、axis_length_px、fuselage_color、color、material、visible_condition、shape。面积/大小比较/精确轮廓测量/拓扑条件需要实际 mask；长轴夹角/平行/垂直需要有效 OBB。涉及物体长度、等长、最长/最短、长短比较或翼展时，对待测类别声明 bbox + axis_length_px（也可同时声明 axis_orientation_deg），优先直接调用支持该类别的 OBB，不要先浪费一次 HBB。axis_length_px 是实际 OBB 四角计算出的像素长边；仅有 HBB 宽高、MLLM 目测或 bbox 不能满足长度需求，也不能用 mask 面积替代。OBB 长边是图像平面尺度，不保证等于飞机语义机身长度；保留原测量与来源供下游解释。只问中心位置或距离通常只需 bbox。物体颜色需要 color；飞机机身颜色使用 fuselage_color，不能用机翼、尾翼、阴影或地面颜色代替。
+ shape 是每个对象自身的可见形状类别，取值 rectangular、oval、circular、triangular、irregular、other；看不清使用 null，保持 unknown。仅问矩形/椭圆/圆形等形状类别时，初始需求应为 bbox + shape，不额外要求 mask 或 area_px2。已有工具不提供 shape 分类时，对已检测的全部候选执行自身属性取证；不能用颜色或 bbox 长宽比代替真实可见轮廓，不能把 shape 写成整题答案或对象间关系。问题同时需要实测面积/精确轮廓时仍须声明并取得 mask，shape 不能补齐 mask 或 area_px2。
+@@ -24,12 +25,12 @@
+ SAM3 调用 name="segment_objects"，仅传 categories，推荐使用 extraction_results 中的规范类别名，执行器也会统一英文别名；不能给框。SAM3 接收 HBB 已检出的新类别，不限于 supported_categories 中的已知类别；必须先有同图成功 HBB，执行器绑定该类别全部真实框，不允许纯文本回退。开放词汇支持不保证检测或分割正确。
+ 
+ 2. 自身视觉取证，仍由执行器显式执行并保存原始输出：
+-仅提供 attributes 与 detect 两种模式。车辆车型不属于自身取证任务，不新增 car/truck/bus 节点；原 vehicle 节点继续保留其实际 OBB 轴向和测量来源。
++仅提供 attributes 与 detect 两种模式，各自能力以 self_perception.mode_capabilities 为准。detect 在整张原图中检测缺失类别，不需要已有对象 ID 或已有框，输出候选 bbox，center 由程序计算；attributes 才需要已有对象 ID 和执行器绑定的裁剪。外部检测器词表外的所需类别可在第一轮直接使用 detect，不需要先进行一个不支持该类别的 HBB 调用。“工具优先”是先判断工具能力是否适用，不是所有题都必须先调用 HBB。车辆车型不属于自身取证任务，不新增 car/truck/bus 节点；原 vehicle 节点继续保留其实际 OBB 轴向和测量来源。
+ 同时需要车辆颜色和房屋位置时，先检查 house 是否在 tools.hbb_detect.supported_categories。若支持，先用 HBB 全词表取得 house 与 vehicle 候选，再对需要颜色的车辆执行 attributes(color)；只有实际调用后仍缺 house 时才考虑自身 detect 补检。若 house 在词表外，可直接自身 detect。题目不要求颜色时不能调用 color；仅问车辆数量、位置或方向时，不追加颜色、形状或车型需求。需要方向时使用原 OBB 的实际轴向，不能通过属性颜色动作替代，也不能把无向轴声称为有向行驶方向。
+ 
+ 属性模式 arguments={"mode":"attributes","object_ids":["当前已有真实ID"],"attributes":["color"],"fallback_reason":"现有工具不提供颜色属性"}；action="perceive"，不传 name。对所有需要属性的候选取证，允许一次批处理多个对象，但不能只检查猜测的答案对象。框和裁剪由执行器绑定，不能传坐标。
+ 形状分类使用 attributes=["shape"]，必须在 requirements 声明 shape；若需求是 shape，不要改成 color。工具不输出形状类别时可直接对已有候选做 shape 取证，无须先执行不需要的分割调用。每个候选只交付自身形状、可见依据和来源，不组织整题答案。
+-检测模式 arguments={"mode":"detect","categories":["所需类别"],"fallback_reason":"对应 HBB 有效调用未检出"}。只补充缺失类别的候选，不按问题中的颜色、最近或最大条件筛选。已存在候选的类别用属性模式，不能借补检重新选择答案。
++检测模式 arguments={"mode":"detect","categories":["所需类别"],"fallback_reason":"所需类别不在 HBB 词表中，可直接自身检测；或 HBB 支持但实际有效调用未检出"}。reason 只写当前实际适用的原因。只补充缺失类别的候选，不按问题中的颜色、最近或最大条件筛选。已存在候选的类别用属性模式，不能借补检重新选择答案。
+ 不能用自身能力自由估计面积、长度或长轴角度来补充实测属性。
+ 
+ 3. 结束：
+@@ -37,5 +38,6 @@
+ finish 不含 name/arguments，不重写对象列表。仅当程序 missing_evidence 为空，且你认为没有明显缺失时才 finish。没有对象、空检测、有未知属性或冲突均不能草率当作证据齐全。
+ 
+ 最多三次取证机会，错误也消耗机会。budget.read_only=true 时只能判断结束，不能发起第四个取证动作，不能改变需求或补写事实。不足时可说明不足，但本轮最终会记录失败。不得反复执行相同调用凑满次数。只有你明确要求的动作才会执行；执行器不会替你决定调用 HBB、OBB 或 SAM3。
++budget.used、remaining、read_only 是程序提供的唯一预算依据，不能凭 reason 改写。used=0、remaining=3 表示三次机会均未使用，不能声称预算耗尽。decision_policy.acquisition_allowed=true 且证据仍缺失时，必须选择可行的取证动作；successful_finish_allowed=false 时不能声明成功结束，failed_finish_allowed=false 时不能声明失败结束。工具不支持所需类别时先检查自身 detect 能力，不能把“工具词表不支持”当成“取证预算耗尽”。
+ 
+ 预算耗尽的正常失败：只有 budget.read_only=true 时，若证据不足，输出 action="finish"、evidence_sufficient=false，完整原样保留当前 requirements，并在 reason 简述缺失。这是合法 failed 终止，保存部分证据，不进入图转换或下游。此时不要尝试第四次取证，也不要假报 true。预算未耗尽时仍须继续取证，不能提前用 false 退出。

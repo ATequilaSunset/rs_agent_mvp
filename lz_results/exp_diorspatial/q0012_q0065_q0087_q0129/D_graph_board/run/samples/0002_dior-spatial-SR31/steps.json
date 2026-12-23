@@ -1,0 +1,222 @@
+[
+  {
+    "stage": "board_selection",
+    "prompt_tokens": 265,
+    "request": {
+      "model": "Qwen4-35B-A3B",
+      "messages": [
+        {
+          "role": "system",
+          "content": "只判断原题需要哪些空间关系，不定位对象或回答问题。只返回严格 JSON。\n{\"selected_boards\":[\"metric\",\"direction\"]} 是多选示例，只列实际需要的名称，不重复。\n仅比较节点自身属性（类别、颜色、面积、长度、位置极值等）时返回 {\"selected_boards\":[]}。\n仅用于定位参照的极值不需要对象之间的关系。若还需判断两个中心的相对方位，必须选 direction。\n若需要未列出的关系或分布统计，返回 {\"unsupported\":\"原因\"}。"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"How many vehicles are in the service area at the lower left?\",\"summaries\":{\"metric\":\"度量关系包括两对象间的中心距离、最近或最远、距离阈值和 OBB 长轴无向夹角（含平行与垂直）。\",\"direction\":\"方向关系比较主体相对参照的左、右、上、下或组合方位。仅按坐标极值定位一个对象无需此板。\",\"topology\":\"拓扑关系包括中心落入区域、一个掩码完整位于另一掩码内、两个掩码相交。单对象掩码面积比较无需此板。\"}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "temperature": 0.0,
+      "top_p": 0.95,
+      "seed": 42,
+      "extra_body": {
+        "top_k": 20,
+        "min_p": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      }
+    },
+    "model_called": true,
+    "status": "selected",
+    "response": {
+      "model": "Qwen4-35B-A3B",
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "{\"selected_boards\":[\"topology\",\"direction\"]}",
+            "reasoning_content": null
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 265,
+        "completion_tokens": 11,
+        "total_tokens": 276
+      },
+      "prefill_chunk_size": null,
+      "output_token_ids": [
+        4754,
+        4377,
+        62,
+        18687,
+        35580,
+        3369,
+        2369,
+        2129,
+        18498,
+        89254,
+        248046
+      ]
+    },
+    "elapsed_seconds": 1.767
+  },
+  {
+    "stage": "board_gating",
+    "prompt_tokens": 5501,
+    "request": {
+      "model": "Qwen4-35B-A3B",
+      "messages": [
+        {
+          "role": "system",
+          "content": "只依据问题、完整节点 E 和选中知识库制定行列计划。所有选中的 board 在一次响应中各自制定 Gate。\n不回答原题。只返回严格 JSON，格式如下，示意 ID 必须替换为 E 中的真实 id。\n{\"gates\":[{\"board\":\"metric\",\"layers\":[\"dist_center_px\"],\"mode\":\"single_reference\",\"rows\":[\"候选ID\"],\"columns\":[\"参照ID\"]}]}\n每组只能有 board、layers、mode、rows、columns 五个字段。层名必须使用知识库中给出的英文名称。\n每个数组非空且不重复。rows 和 columns 按各层规则填写具体 ID。需要多组范围时可以给同一 board 多组 Gate。\nsingle_reference 只有一列，multi_reference 有至少两列，candidate_pair 行列集合相同且至少两个对象，global 用于全局比较。\n按图像坐标定位，左上为原点，x 向右，y 向下。保留全部可能候选。不要提前按距离、方向、拓扑或排名筛出答案。\n找不到必需对象、描述歧义或缺少定位证据时，返回 {\"needs_evidence\":\"原因\"}。\n## topology\n拓扑关系包括中心落入区域、一个掩码完整位于另一掩码内、两个掩码相交。单对象掩码面积比较无需此板。\n\n## 选择拓扑层\n\n- center_in_mask 用于按中心判断区域归属，例如统计某区域内的交通工具。行是待判断对象，列是具有掩码的区域。\n- mask_inside 用于整个掩码被包含。行是内部对象，列是容器。问某对象包含哪些目标时同样遵循此顺序。\n- mask_intersects 用于两个掩码是否有共同像素。交集面积证据由投影阶段随原边保留，无需另选层。\n- 真实停靠归属不能用掩码或中心落入替代。不得用边框交叠猜测掩码关系。\n\n## 选择行列\n\n单个区域用 single_reference。多个区域用 multi_reference，按题目顺序列出区域。候选集合内两两比较用 candidate_pair，行列集合相同。全部相关对象间比较用 global。\n保留全部候选，不能按猜测的包含、相交或计数结果关闭候选行。\n\n## direction\n方向关系比较主体相对参照的左、右、上、下或组合方位。仅按坐标极值定位一个对象无需此板。\n\n## 选择方向层\n\n- horizontal 保留 left 和 right。vertical 保留 above 和 below。斜向同时开启两层。\n- 按水平框中心判断，x 向右、y 向下。主体在行，参照在列。不要交换两者。\n- 面积与位置组合时，按 attributes.area_px2 确认面积条件所指对象，再使用同一对象的中心。颜色等描述也用于定位参照。\n- 仅按颜色、面积、中心极值识别的明确主体可直接放到行中。若题目要求找出某方位上的目标，行必须包含所有候选，保留两个方向的证据。\n\n## 选择行列\n\n单参照用 single_reference。多参照用 multi_reference，列按原题顺序填写。无固定参照的同集合配对用 candidate_pair，行和列为相同的候选集合。全局比较用 global。\n若同时按距离排序，方向和距离都要保留完整候选，两个板使用相同的参照 ID。不要提前筛出某个方向或排名。\n"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"How many vehicles are in the service area at the lower left?\",\"selected_boards\":[\"topology\",\"direction\"],\"E\":[{\"id\":\"o001\",\"category\":\"expressway-service-area\",\"bbox\":[182.0,208.0,574.0,510.0],\"center\":[378.0,359.0],\"attributes\":{\"obb_corners\":[[255.0,156.0],[645.0,354.0],[563.0,514.0],[173.0,316.0]],\"axis_orientation_deg\":26.916554616951345,\"axis_length_px\":437.3831272465823,\"minor_axis_length_px\":179.78876494375282,\"axis_aspect_ratio\":2.432761176058016,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":46702,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial77_20261217/graphs/reviewed_hbb_obb_geometry_v4/masks/06113/o001.npz\",\"mask_sha256\":\"bb2580952d1840c34b9cc70d326ea2d63734a93fc34fd4a750413504f183ff1d\",\"mask_bbox\":[193,209,570,508],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o001\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o001\",\"bbox\":[182.0,208.0,574.0,510.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:9\",\"bbox\":[173.0,156.0,645.0,514.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o001\",\"bbox\":[193,209,570,508],\"confidence\":1.0}]}},{\"id\":\"o002\",\"category\":\"expressway-service-area\",\"bbox\":[153.0,378.0,538.0,657.0],\"center\":[345.5,517.5],\"attributes\":{\"obb_corners\":[[147.0,368.0],[560.0,579.0],[484.0,726.0],[71.0,516.0]],\"axis_orientation_deg\":27.06230196698725,\"axis_length_px\":463.7779641164509,\"minor_axis_length_px\":165.4841382127,\"axis_aspect_ratio\":2.802552372242154,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":40255,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial77_20261217/graphs/reviewed_hbb_obb_geometry_v4/masks/06113/o002.npz\",\"mask_sha256\":\"7dc778b4ec0a6230f7fb30811a2dd59ef273c1029eca3696087db91b64cb71c6\",\"mask_bbox\":[153,382,538,661],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o002\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o002\",\"bbox\":[153.0,378.0,538.0,657.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:8\",\"bbox\":[71.0,368.0,560.0,726.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o002\",\"bbox\":[153,382,538,661],\"confidence\":1.0}]}},{\"id\":\"o003\",\"category\":\"overpass\",\"bbox\":[282.0,356.0,430.0,541.0],\"center\":[356.0,448.5],\"attributes\":{\"axis_status\":\"missing\",\"axis_reason\":\"obb_corners_missing\",\"area_px2\":7774,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial77_20261217/graphs/reviewed_hbb_obb_geometry_v4/masks/06113/o003.npz\",\"mask_sha256\":\"b6ee1499fa22ac24ecc31bc3de973e9fd78668f08122fb06c05d5ff6adc24b16\",\"mask_bbox\":[283,361,427,536],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o003\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o003\",\"bbox\":[282.0,356.0,430.0,541.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o003\",\"bbox\":[283,361,427,536],\"confidence\":1.0}]}},{\"id\":\"o004\",\"category\":\"vehicle\",\"bbox\":[289.0,576.0,312.0,593.0],\"center\":[300.5,584.5],\"attributes\":{\"obb_corners\":[[291.0,576.0],[313.0,586.0],[311.0,593.0],[288.0,583.0]],\"axis_orientation_deg\":23.49856567595208,\"axis_length_px\":25.079872407968907,\"minor_axis_length_px\":7.280109889280518,\"axis_aspect_ratio\":3.4449854177197743,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":206,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial77_20261217/graphs/reviewed_hbb_obb_geometry_v4/masks/06113/o004.npz\",\"mask_sha256\":\"3b5d98038cb039bb9ce4c8ba37213ea42a70560b34f71399fcecc27df834af5e\",\"mask_bbox\":[289,577,312,592],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o004\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o004\",\"bbox\":[289.0,576.0,312.0,593.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:1\",\"bbox\":[288.0,576.0,313.0,593.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o004\",\"bbox\":[289,577,312,592],\"confidence\":1.0}]}},{\"id\":\"o005\",\"category\":\"vehicle\",\"bbox\":[314.0,605.0,336.0,622.0],\"center\":[325.0,613.5],\"attributes\":{\"obb_corners\":[[317.0,606.0],[338.0,617.0],[335.0,623.0],[314.0,611.0]],\"axis_orientation_deg\":29.744881296942225,\"axis_length_px\":24.186773244895647,\"minor_axis_length_px\":5.830951894845301,\"axis_aspect_ratio\":4.147997390662291,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":257,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial77_20261217/graphs/reviewed_hbb_obb_geometry_v4/masks/06113/o005.npz\",\"mask_sha256\":\"9185f233151e6e9b8f60a89276920210a80efe4c4eef47f69f26efcf1a62fe88\",\"mask_bbox\":[314,605,336,623],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o005\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o005\",\"bbox\":[314.0,605.0,336.0,622.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:2\",\"bbox\":[314.0,606.0,338.0,623.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o005\",\"bbox\":[314,605,336,623],\"confidence\":1.0}]}},{\"id\":\"o006\",\"category\":\"vehicle\",\"bbox\":[306.0,613.0,334.0,629.0],\"center\":[320.0,621.0],\"attributes\":{\"obb_corners\":[[308.0,611.0],[335.0,626.0],[332.0,631.0],[305.0,616.0]],\"axis_orientation_deg\":29.054604099077146,\"axis_length_px\":30.886890422961002,\"minor_axis_length_px\":5.830951894845301,\"axis_aspect_ratio\":5.297058006989518,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":236,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial77_20261217/graphs/reviewed_hbb_obb_geometry_v4/masks/06113/o006.npz\",\"mask_sha256\":\"6b966f4c7435ef644910a6dc98b5339100883adcedaa12ad064514e0bd37ec16\",\"mask_bbox\":[306,612,333,629],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o006\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o006\",\"bbox\":[306.0,613.0,334.0,629.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:3\",\"bbox\":[305.0,611.0,335.0,631.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o006\",\"bbox\":[306,612,333,629],\"confidence\":1.0}]}},{\"id\":\"o007\",\"category\":\"vehicle\",\"bbox\":[384.0,256.0,440.0,291.0],\"center\":[412.0,273.5],\"attributes\":{\"obb_corners\":[[389.0,254.0],[441.0,283.0],[437.0,290.0],[385.0,261.0]],\"axis_orientation_deg\":29.148071845713044,\"axis_length_px\":59.53990258641679,\"minor_axis_length_px\":8.06225774829855,\"axis_aspect_ratio\":7.385016014773533,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":616,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial77_20261217/graphs/reviewed_hbb_obb_geometry_v4/masks/06113/o007.npz\",\"mask_sha256\":\"ddbca086e80acf142d36acaabf9e99565a7eeeb64f91a5278aa3258c23c0df4f\",\"mask_bbox\":[385,257,440,290],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o007\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o007\",\"bbox\":[384.0,256.0,440.0,291.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:7\",\"bbox\":[385.0,254.0,441.0,290.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o007\",\"bbox\":[385,257,440,290],\"confidence\":1.0}]}},{\"id\":\"o008\",\"category\":\"vehicle\",\"bbox\":[332.0,310.0,352.0,319.0],\"center\":[342.0,314.5],\"attributes\":{\"obb_corners\":[[331.0,312.0],[350.0,307.0],[352.0,313.0],[333.0,318.0]],\"axis_orientation_deg\":165.25643716352926,\"axis_length_px\":19.6468827043885,\"minor_axis_length_px\":6.324555320336759,\"axis_aspect_ratio\":3.106444913401813,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":136,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial77_20261217/graphs/reviewed_hbb_obb_geometry_v4/masks/06113/o008.npz\",\"mask_sha256\":\"aeba3e9fd9ecbdc6d3760186aed345a7360f0f893566037b31a5a3e000ca324e\",\"mask_bbox\":[331,310,352,318],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o008\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o008\",\"bbox\":[332.0,310.0,352.0,319.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:6\",\"bbox\":[331.0,307.0,352.0,318.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o008\",\"bbox\":[331,310,352,318],\"confidence\":1.0}]}},{\"id\":\"o009\",\"category\":\"vehicle\",\"bbox\":[250.0,336.0,285.0,346.0],\"center\":[267.5,341.0],\"attributes\":{\"obb_corners\":[[251.0,336.0],[285.0,338.0],[284.0,348.0],[250.0,345.0]],\"axis_orientation_deg\":5.042451069170909,\"axis_length_px\":34.132096331752024,\"minor_axis_length_px\":9.055385138137417,\"axis_aspect_ratio\":3.7692594860490476,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":235,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial77_20261217/graphs/reviewed_hbb_obb_geometry_v4/masks/06113/o009.npz\",\"mask_sha256\":\"ea52205f489fefe09a9a9d05ce98220476dfaff5b446e3f48aac6856d206daeb\",\"mask_bbox\":[251,336,285,344],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o009\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o009\",\"bbox\":[250.0,336.0,285.0,346.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:5\",\"bbox\":[250.0,336.0,285.0,348.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o009\",\"bbox\":[251,336,285,344],\"confidence\":1.0}]}},{\"id\":\"r_road001\",\"category\":\"road_surface\",\"bbox\":[0,237,800,696],\"center\":[400.0,466.5],\"attributes\":{\"axis_status\":\"missing\",\"axis_reason\":\"obb_corners_missing\",\"area_px2\":44630,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial77_20261217/graphs/reviewed_hbb_obb_geometry_v4/masks/06113/r_road001.npz\",\"mask_sha256\":\"d3bbe18886aa3edc3ff4e18950a9f8e9863c49335fe6dbc02ac3ae96885f861d\",\"mask_bbox\":[0,237,800,696],\"confidence\":1.0},\"provenance\":{\"tool\":\"segment_objects\",\"source_id\":\"r_road001\",\"measurements\":[{\"tool\":\"segment_objects\",\"source_id\":\"r_road001\",\"bbox\":[0,237,800,696],\"confidence\":1.0}]}}]}"
+        }
+      ],
+      "max_tokens": 1024,
+      "temperature": 0.0,
+      "top_p": 0.95,
+      "seed": 42,
+      "extra_body": {
+        "top_k": 20,
+        "min_p": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      }
+    },
+    "model_called": true,
+    "status": "invalid_gates",
+    "response": {
+      "model": "Qwen4-35B-A3B",
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "```json\n{\n  \"gates\": [\n    {\n      \"board\": \"topology\",\n      \"layers\": [\"center_in_mask\"],\n      \"mode\": \"single_reference\",\n      \"rows\": [\"o004\", \"o005\", \"o006\", \"o007\", \"o008\", \"o009\"],\n      \"columns\": [\"o002\"]\n    }\n  ]\n}\n```",
+            "reasoning_content": null
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 5501,
+        "completion_tokens": 105,
+        "total_tokens": 5606
+      },
+      "prefill_chunk_size": 4096,
+      "output_token_ids": [
+        71093,
+        2164,
+        198,
+        90,
+        198,
+        220,
+        328,
+        70,
+        942,
+        763,
+        498,
+        198,
+        262,
+        313,
+        198,
+        406,
+        328,
+        2402,
+        763,
+        328,
+        3369,
+        2369,
+        487,
+        198,
+        406,
+        328,
+        42728,
+        763,
+        4241,
+        2959,
+        1201,
+        9703,
+        7664,
+        198,
+        406,
+        328,
+        8255,
+        763,
+        328,
+        14892,
+        24628,
+        487,
+        198,
+        406,
+        328,
+        1748,
+        763,
+        4241,
+        78,
+        15,
+        15,
+        19,
+        487,
+        328,
+        78,
+        15,
+        15,
+        20,
+        487,
+        328,
+        78,
+        15,
+        15,
+        21,
+        487,
+        328,
+        78,
+        15,
+        15,
+        22,
+        487,
+        328,
+        78,
+        15,
+        15,
+        23,
+        487,
+        328,
+        78,
+        15,
+        15,
+        24,
+        7664,
+        198,
+        406,
+        328,
+        15888,
+        763,
+        4241,
+        78,
+        15,
+        15,
+        17,
+        1293,
+        198,
+        262,
+        333,
+        198,
+        220,
+        2205,
+        198,
+        92,
+        198,
+        71093,
+        248046
+      ]
+    },
+    "elapsed_seconds": 14.128
+  }
+]

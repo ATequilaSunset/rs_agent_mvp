@@ -1,0 +1,38 @@
+# sr_harness: Python 3.11, Linux x86_64, Transformers reference inference.
+# Local Qwen4 image-to-graph and text QA smoke-tested on 2026-12-14.
+# PyPI's Linux x86_64 torch 2.6.0 wheel uses CUDA 12.4.
+# This profile does not install vLLM: current Qwen4 QSA kernels do not list SM80.
+# Run project source with PYTHONPATH=src in the sr_harness environment.
+
+torch==2.6.0
+torchvision==0.21.0
+torchaudio==2.6.0
+transformers==5.26.0
+accelerate==1.16.0
+tokenizers==0.23.3
+huggingface-hub==2.7.0
+
+openai==1.109.1
+PyYAML==6.0.3
+Pillow==12.3.0
+numpy==2.2.6
+scipy==1.15.3
+ultralytics==8.4.216
+matplotlib==3.10.9
+tiktoken==0.14.0
+sentencepiece==0.2.3
+einops==0.8.2
+# The local Qwen4 tokenizer's optional grammar hook is inspected during loading.
+xgrammar==0.1.18
+
+# Native SAM3 imports. Register /data/lz/pythonProjects/sam3 using a .pth file.
+# Install decord==0.6.0 separately after scripts/repair_decord_wheel.py repairs
+# its upstream WHEEL/RECORD metadata; retain its code/native payloads unchanged.
+timm==1.0.22
+ftfy==6.1.1
+iopath==0.1.10
+portalocker==3.2.0
+wcwidth==0.2.14
+pycocotools==2.0.10
+
+# HBB remains in its existing independent LAE-DINO worker environment.

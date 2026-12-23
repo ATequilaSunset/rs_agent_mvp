@@ -1,0 +1,36 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "parking_lot",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "tenniscourt",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "tenniscourt",
+        "parking_lot"
+      ],
+      "fallback_reason": "HBB valid call returned no detections for both tenniscourt and parking_lot"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB detected neither tennis courts nor parking lots. Using self-perception detect mode to attempt finding these objects before concluding they are absent."
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 0
+  },
+  "execution": "observed"
+}

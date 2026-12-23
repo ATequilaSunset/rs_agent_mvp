@@ -1,0 +1,35 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "car",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004",
+        "o005",
+        "o006"
+      ],
+      "attributes": [
+        "shape"
+      ],
+      "fallback_reason": "OBB detected vehicle coarse category; need to verify if these are cars (not trucks/buses) via visual inspection of shape and proportions"
+    },
+    "evidence_sufficient": false,
+    "reason": "OBB detected 6 vehicle candidates with orientation data, but they are labeled as coarse 'vehicle' category. Need to verify which are actually cars vs trucks/buses by inspecting their visual shape and proportions. All vehicles appear to be on a highway moving in similar directions based on OBB orientation angles (~35-39 degrees)."
+  },
+  "slot_consumed": true,
+  "error": "ValueError: Perception must address declared evidence requirements"
+}

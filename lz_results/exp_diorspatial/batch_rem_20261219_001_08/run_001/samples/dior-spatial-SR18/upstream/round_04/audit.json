@@ -1,0 +1,43 @@
+{
+  "round": 4,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "basketballcourt",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "conf": 0.15
+    },
+    "evidence_sufficient": false,
+    "reason": "放大切片中可辨识约6块球场标线（两列三行），当前仅4个球场候选，疑似漏检2块；用更低置信度在最新切片上复查以补全球场候选，车辆最下方候选已有明确框"
+  },
+  "normalized_requirements": [
+    {
+      "category": "basketballcourt",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

@@ -1,0 +1,47 @@
+{
+  "validation_error": "ValueError: bbox must be finite original-image xyxy within image bounds",
+  "previous_output": "{\"detections\":[{\"bbox_1000\":[],\"category\":\"electrical_transmission_tower\"},{\"bbox_1000\":[],\"category\":\"electrical_transmission_tower\"},{\"bbox_1000\":[129,0,226,98],\"category\":\"house\"},{\"bbox_1000\":[475,0,601,68],\"category\":\"house\"},{\"bbox_1000\":[641,4,748,129],\"category\":\"house\"},{\"bbox_1000\":[476,39,599,184],\"category\":\"house\"},{\"bbox_1000\":[96,103,258,271],\"category\":\"house\"},{\"bbox_1000\":[661,122,776,281],\"category\":\"house\"},{\"bbox_1000\":[188,182,318,407],\"category\":\"house\"},{\"bbox_1000\":[410,160,541,364],\"category\":\"house\"},{\"bbox_1000\":[331,203,413,359],\"category\":\"house\"},{\"bbox_1000\":[748,212,859,412],\"category\":\"house\"},{\"bbox_1000\":[865,241,955,366],\"category\":\"house\"},{\"bbox_1000\":[953,236,1000,385],\"category\":\"house\"}],\"visual_evidence\":\"An aerial view of a flooded residential area with a large body of water in the foreground. Two electrical transmission towers are visible, one partially submerged in the water and another further in the background. Several houses with gray roofs are situated on the edge of the flood, surrounded by grass and trees. The water level is high, indicating significant flooding in the area.\"}",
+  "required_schema": {
+    "type": "object",
+    "properties": {
+      "detections": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "bbox_1000": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "electrical_transmission_tower",
+                "house"
+              ]
+            }
+          },
+          "required": [
+            "bbox_1000",
+            "category"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "visual_evidence": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "detections",
+      "visual_evidence"
+    ],
+    "additionalProperties": false
+  },
+  "source_generation": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0091_q0094_q0119_q0133_q0144_q0175_q0225_q0276_q0321_q0330_q0333_q0341/run_001/samples/thinkgeo_q0133/upstream/round_03/perception/generation"
+}

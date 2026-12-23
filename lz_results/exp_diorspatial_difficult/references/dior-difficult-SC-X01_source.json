@@ -1,0 +1,113 @@
+{
+  "sample_id": "dior-difficult-SC-X01",
+  "image_id": "22493",
+  "answer_kind": "bboxes",
+  "answer": {
+    "bboxes": [
+      [
+        232.0,
+        265.0,
+        422.0,
+        437.0
+      ]
+    ]
+  },
+  "status": "computed_from_existing_geometry",
+  "human_review_status": "pending",
+  "question_revision_record": "provenance/question_reviews/1220/spatial_constraints.json",
+  "task_id": "SC-X01",
+  "answer_source": "DIOR_HBB",
+  "evidence": {
+    "method": "HBB_midpoint_euclidean",
+    "image_sha256": "c3e8f4f1e4a90612b586234d983b4ef362aff6ec8507bee18672cc14dc4de5b3",
+    "graph_path": "graphs/annotation_hbb_obb_geometry_v4/graphs/22493.json",
+    "graph_sha256": "729a6afa2ad3f252e94f48ec620b23b1dcd570b9068e0c59c9c79b6c42c016d5",
+    "expression": {
+      "op": "exclusion_constraint",
+      "answer_kind": "bboxes",
+      "distance_metric": "dist_center_px",
+      "category": "airplane",
+      "references": [
+        "bottommost airplane",
+        "rightmost airplane"
+      ],
+      "exclude_references": true,
+      "include_radius_px": 500,
+      "exclude_radius_px": 275,
+      "include_inclusive": true,
+      "exclude_inclusive": true
+    },
+    "calculation": {
+      "dist_center_px": {
+        "o001": {
+          "o004": 623.040327747731,
+          "o003": 574.1247686696681
+        },
+        "o002": {
+          "o004": 345.6255198911099,
+          "o003": 169.799882214329
+        },
+        "o005": {
+          "o004": 362.3772205865043,
+          "o003": 395.54677346680506
+        }
+      },
+      "candidate_ids": [
+        "o001",
+        "o002",
+        "o005"
+      ],
+      "within_first_radius": [
+        "o002",
+        "o005"
+      ],
+      "within_exclusion_radius": [
+        "o002"
+      ],
+      "removed_ids": [
+        "o002"
+      ],
+      "selected_ids": [
+        "o005"
+      ],
+      "reference_ids": [
+        "o004",
+        "o003"
+      ],
+      "answer": {
+        "bboxes": [
+          [
+            232.0,
+            265.0,
+            422.0,
+            437.0
+          ]
+        ]
+      }
+    },
+    "explanation_zh": "参照依次为 o004、o003。o005 到各参照的距离依次为 362.38、395.55 像素。初选 o002、o005，排除 o002，仅剩 o005。",
+    "hbb_centers": {
+      "o001": [
+        169.0,
+        139.0
+      ],
+      "o002": [
+        555.5,
+        346.0
+      ],
+      "o003": [
+        719.5,
+        302.0
+      ],
+      "o004": [
+        474.5,
+        682.0
+      ],
+      "o005": [
+        327.0,
+        351.0
+      ]
+    },
+    "distance_metric": "dist_center_px"
+  }
+}

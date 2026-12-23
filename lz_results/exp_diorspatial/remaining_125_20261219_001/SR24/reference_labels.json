@@ -1,0 +1,101 @@
+{
+  "sample_id": "dior-spatial-SR24",
+  "task_id": "SR24",
+  "image_id": "13930",
+  "source_dataset": "pilot27",
+  "answer_kind": "count",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "position",
+    "distance",
+    "direction",
+    "orientation"
+  ],
+  "requires_masks": false,
+  "answer_available": true,
+  "answer_status": "computed_draft_pending_review",
+  "human_review_status": "pending",
+  "image_categories": {
+    "tenniscourt": 6,
+    "basketballcourt": 1,
+    "vehicle": 2
+  },
+  "source_labels": {
+    "task_id": "SR24",
+    "image_id": "13930",
+    "question": "Among the tennis courts above the basketball court, how many have a long axis parallel to that of the closest tennis court below and to the left of the basketball court?",
+    "expression": {
+      "op": "count",
+      "items": {
+        "op": "filter_axis",
+        "items": {
+          "op": "filter_direction",
+          "items": {
+            "op": "category",
+            "category": "tenniscourt"
+          },
+          "reference": {
+            "op": "unique",
+            "items": {
+              "op": "category",
+              "category": "basketballcourt"
+            }
+          },
+          "direction": "above"
+        },
+        "reference": {
+          "op": "unique",
+          "items": {
+            "op": "rank_distance",
+            "items": {
+              "op": "filter_direction",
+              "items": {
+                "op": "category",
+                "category": "tenniscourt"
+              },
+              "reference": {
+                "op": "unique",
+                "items": {
+                  "op": "category",
+                  "category": "basketballcourt"
+                }
+              },
+              "direction": "left+below"
+            },
+            "reference": {
+              "op": "unique",
+              "items": {
+                "op": "category",
+                "category": "basketballcourt"
+              }
+            },
+            "rank": "nearest",
+            "k": 1,
+            "ordered": false
+          }
+        },
+        "relation": "parallel"
+      }
+    },
+    "answer_kind": "count",
+    "source_review_file": "questions_modified.jsonl",
+    "sample_id": "dior-spatial-SR24",
+    "branches": [
+      "semantic",
+      "position",
+      "distance",
+      "direction",
+      "orientation"
+    ],
+    "required_mask_ids": []
+  },
+  "required_masks": [],
+  "independent_masks_available": 0,
+  "independent_masks_required": 0,
+  "id_semantics": "annotations/13930/id_semantics.json",
+  "label_origin": "existing annotation reference; not a new model prediction",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json"
+}

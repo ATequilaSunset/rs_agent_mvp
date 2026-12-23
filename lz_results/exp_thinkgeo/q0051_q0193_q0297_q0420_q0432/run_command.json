@@ -1,0 +1,75 @@
+{
+  "command": [
+    "/data/wrj/sr_harness/bin/python",
+    "-u",
+    "-B",
+    "-m",
+    "rs_agent.upstream_cli",
+    "--config",
+    "configs/react_extraction.yaml",
+    "--input-jsonl",
+    "lz_results/exp_thinkgeo/q0051_q0193_q0297_q0420_q0432/inputs/inputs.jsonl",
+    "--output-dir",
+    "lz_results/exp_thinkgeo/q0051_q0193_q0297_q0420_q0432/run_002"
+  ],
+  "cwd": "/data/lz/pythonProjects/RS_Agent_MVP",
+  "env": {
+    "PYTHONPATH": "/data/lz/pythonProjects/RS_Agent_MVP/src"
+  },
+  "physical_gpus": [
+    3,
+    6,
+    2,
+    7
+  ],
+  "scope": "upstream extraction and spatial_v2 transition only; no downstream model",
+  "attempts": [
+    {
+      "command": [
+        "/data/wrj/sr_harness/bin/python",
+        "-u",
+        "-B",
+        "-m",
+        "rs_agent.upstream_cli",
+        "--config",
+        "configs/react_extraction.yaml",
+        "--input-jsonl",
+        "lz_results/exp_thinkgeo/q0051_q0193_q0297_q0420_q0432/inputs/inputs.jsonl",
+        "--output-dir",
+        "lz_results/exp_thinkgeo/q0051_q0193_q0297_q0420_q0432/run_001"
+      ],
+      "output_dir": "run_001",
+      "log": "inference.log",
+      "driver_exit_code": 143,
+      "stage": "checkpoint_loading",
+      "samples_started": 0,
+      "error": "Process terminated by SIGTERM; no model exception or case outputs were produced; cause unconfirmed"
+    },
+    {
+      "command": [
+        "/data/wrj/sr_harness/bin/python",
+        "-u",
+        "-B",
+        "-m",
+        "rs_agent.upstream_cli",
+        "--config",
+        "configs/react_extraction.yaml",
+        "--input-jsonl",
+        "lz_results/exp_thinkgeo/q0051_q0193_q0297_q0420_q0432/inputs/inputs.jsonl",
+        "--output-dir",
+        "lz_results/exp_thinkgeo/q0051_q0193_q0297_q0420_q0432/run_002"
+      ],
+      "output_dir": "run_002",
+      "log": "inference_run_002.log",
+      "driver_exit_code": 1,
+      "samples_started": 5,
+      "samples_finished": 5,
+      "completed": 2,
+      "failed": 3
+    }
+  ],
+  "selected_run_dir": "run_002",
+  "selected_inference_log": "inference_run_002.log",
+  "driver_exit_code": 1,
+  "driver_exit_reason": "Normal completion of all five cases: two completed and three failed; independent protocol validation passed."
+}

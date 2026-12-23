@@ -1,0 +1,51 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "ship",
+        "attributes": [
+          "bbox",
+          "axis_orientation_deg"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "axis_orientation_deg"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "ship",
+        "vehicle"
+      ],
+      "conf": 0.3
+    },
+    "evidence_sufficient": false,
+    "reason": "题目需要最右侧船舶的长轴方向以及各车辆的长轴方向与中心位置，OBB 可同时提供 ship 与 vehicle 的轴向和中心。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "ship",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

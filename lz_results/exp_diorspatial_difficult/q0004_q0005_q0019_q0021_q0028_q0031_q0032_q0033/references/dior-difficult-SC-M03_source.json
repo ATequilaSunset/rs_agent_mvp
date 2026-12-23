@@ -1,0 +1,156 @@
+{
+  "sample_id": "dior-difficult-SC-M03",
+  "image_id": "03361",
+  "answer_kind": "bboxes",
+  "answer": {
+    "bboxes": [
+      [
+        296.0,
+        141.0,
+        430.0,
+        353.0
+      ]
+    ]
+  },
+  "status": "computed_from_existing_geometry",
+  "human_review_status": "pending",
+  "question_revision_record": "provenance/question_reviews/1220/spatial_constraints.json",
+  "task_id": "SC-M03",
+  "answer_source": "DIOR_HBB",
+  "evidence": {
+    "method": "HBB_midpoint_euclidean",
+    "image_sha256": "3025b93fa824e32869ff3a91b5fd03167e3a4308a2b3a98c98206e13a793850d",
+    "graph_path": "graphs/annotation_hbb_obb_geometry_v4/graphs/03361.json",
+    "graph_sha256": "0937113258da302a9d100c858d2834eca28346d7f87b3015377fb5f52ffa8284",
+    "expression": {
+      "op": "multi_reference_constraint",
+      "answer_kind": "bboxes",
+      "distance_metric": "dist_center_px",
+      "category": "tenniscourt",
+      "references": [
+        "leftmost tenniscourt",
+        "rightmost tenniscourt",
+        "topmost tenniscourt"
+      ],
+      "exclude_references": true,
+      "thresholds_px": [
+        375,
+        375,
+        375
+      ],
+      "combine": "all",
+      "inclusive": true
+    },
+    "calculation": {
+      "dist_center_px": {
+        "o002": {
+          "o004": 300.9867106700892,
+          "o005": 334.07334524023315,
+          "o001": 424.6504444834598
+        },
+        "o003": {
+          "o004": 150.37286989347513,
+          "o005": 422.91606732305644,
+          "o001": 333.76788341600513
+        },
+        "o006": {
+          "o004": 421.54477816715985,
+          "o005": 151.10923201446033,
+          "o001": 300.9867106700892
+        },
+        "o007": {
+          "o004": 332.5552585661517,
+          "o005": 300.50790339024365,
+          "o001": 151.58495967608397
+        }
+      },
+      "candidate_ids": [
+        "o002",
+        "o003",
+        "o006",
+        "o007"
+      ],
+      "qualified_by_reference": {
+        "o004": [
+          "o002",
+          "o003",
+          "o007"
+        ],
+        "o005": [
+          "o002",
+          "o006",
+          "o007"
+        ],
+        "o001": [
+          "o003",
+          "o006",
+          "o007"
+        ]
+      },
+      "qualified_if_condition_omitted": {
+        "o004": [
+          "o006",
+          "o007"
+        ],
+        "o005": [
+          "o003",
+          "o007"
+        ],
+        "o001": [
+          "o002",
+          "o007"
+        ]
+      },
+      "selected_ids": [
+        "o007"
+      ],
+      "reference_ids": [
+        "o004",
+        "o005",
+        "o001"
+      ],
+      "answer": {
+        "bboxes": [
+          [
+            296.0,
+            141.0,
+            430.0,
+            353.0
+          ]
+        ]
+      }
+    },
+    "explanation_zh": "参照依次为 o004、o005、o001。o007 到各参照的距离依次为 332.56、300.51、151.58 像素。只有该目标满足全部三个条件。去掉任一距离条件都会留下多个候选。",
+    "hbb_centers": {
+      "o001": [
+        216.0,
+        210.0
+      ],
+      "o002": [
+        438.0,
+        572.0
+      ],
+      "o003": [
+        292.0,
+        535.0
+      ],
+      "o004": [
+        146.0,
+        499.0
+      ],
+      "o005": [
+        655.0,
+        318.0
+      ],
+      "o006": [
+        508.0,
+        283.0
+      ],
+      "o007": [
+        363.0,
+        247.0
+      ]
+    },
+    "distance_metric": "dist_center_px"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "ship",
+        "attributes": [
+          "bbox",
+          "axis_orientation_deg"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "ship"
+      ],
+      "conf": 0.3
+    },
+    "evidence_sufficient": false,
+    "reason": "题目需要各船舶的朝向证据，OBB 支持 ship 且提供长轴方向，先取得全部船舶候选及其轴向"
+  },
+  "normalized_requirements": [
+    {
+      "category": "ship",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

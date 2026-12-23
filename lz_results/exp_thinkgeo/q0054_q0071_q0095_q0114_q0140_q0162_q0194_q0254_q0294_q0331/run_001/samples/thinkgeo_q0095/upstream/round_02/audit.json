@@ -1,0 +1,40 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      },
+      {
+        "category": "road",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "road",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "overpass"
+      ],
+      "conf": 0.3
+    },
+    "evidence_sufficient": false,
+    "reason": "Vehicle orientations are available. Need to detect road infrastructure (e.g., overpass) to provide evidence for distinct roads."
+  },
+  "error": "ValueError: Duplicate requirement category",
+  "slot_consumed": true
+}

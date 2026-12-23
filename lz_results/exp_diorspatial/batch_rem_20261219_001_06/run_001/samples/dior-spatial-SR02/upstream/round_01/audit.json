@@ -1,0 +1,35 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "storagetank",
+        "attributes": [
+          "bbox",
+          "center",
+          "mask",
+          "area_px2"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {},
+    "evidence_sufficient": false,
+    "reason": "图中中部偏上和下方各有一个圆形储罐，需要取得全部储罐候选的位置，并后续用 mask 实测面积判断大小。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "storagetank",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "center",
+        "mask"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

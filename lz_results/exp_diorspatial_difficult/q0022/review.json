@@ -1,0 +1,836 @@
+[
+  {
+    "visible": 15,
+    "redundant": 0,
+    "grammar": {
+      "ordered": true,
+      "decoder": "xgrammar",
+      "fields": [
+        "answer_type",
+        "reason",
+        "answer",
+        "reference_ids",
+        "evidence"
+      ],
+      "finish": "stop",
+      "candidate_count": 5,
+      "hint_coverage": 5
+    },
+    "number": "q0022",
+    "tid": "SC-M04",
+    "kind": "bboxes",
+    "group": "三参照距离约束",
+    "time": {
+      "time": "2026-12-22T20:24:58.949+08:00",
+      "event": "finish",
+      "sample_id": "dior-difficult-SC-M04",
+      "status": "answered",
+      "elapsed_s": 131.75694600865245,
+      "model_s": 131.674,
+      "stages": {
+        "board_selection": 37.694,
+        "board_gating": 7.112,
+        "answer": 86.868
+      },
+      "folder": "run1/sample"
+    },
+    "source_edges": 196,
+    "kept": 15,
+    "needed": 15,
+    "missing": [],
+    "raw": {
+      "answer_type": "objects",
+      "reason": "References are o004 (leftmost, center x=124.5), o001 (topmost, center y=78.5), and o008 (bottommost, center y=738.0). Checking each candidate against the three distance thresholds (≤650 from o004, ≤550 from o001, ≤650 from o008): o002 fails (707.26 > 650 from o008); o003 fails (378.15 ≤ 550 ok, but 601.44 ≤ 650 ok, 186.98 ≤ 650 ok — wait, 378.15 ≤ 550 yes, 601.44 ≤ 650 yes, 186.98 ≤ 650 yes — actually o003 passes all three); o005 fails (716.97 > 650 from o004); o006 fails (623.42 ≤ 650 ok, 594.90 > 550 from o001); o007 fails (694.79 > 550 from o001). Only o003 satisfies all constraints.",
+      "answer": [
+        "o003"
+      ],
+      "reference_ids": [
+        "o004",
+        "o001",
+        "o008"
+      ],
+      "evidence": [
+        {
+          "kind": "node",
+          "object_id": "o004",
+          "attribute": "center",
+          "value": [
+            124.5,
+            642.0
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o001",
+          "attribute": "center",
+          "value": [
+            158.5,
+            78.5
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o008",
+          "attribute": "center",
+          "value": [
+            679.5,
+            738.0
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o003",
+          "attribute": "center",
+          "value": [
+            148.0,
+            456.5
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o003",
+          "attribute": "bbox",
+          "value": [
+            134.0,
+            444.0,
+            162.0,
+            469.0
+          ]
+        },
+        {
+          "kind": "edge",
+          "source": "o003",
+          "relation": "dist_center_px",
+          "target": "o004",
+          "value": 186.98262,
+          "unit": "pixel"
+        },
+        {
+          "kind": "edge",
+          "source": "o003",
+          "relation": "dist_center_px",
+          "target": "o001",
+          "value": 378.145805,
+          "unit": "pixel"
+        },
+        {
+          "kind": "edge",
+          "source": "o003",
+          "relation": "dist_center_px",
+          "target": "o008",
+          "value": 601.44368,
+          "unit": "pixel"
+        }
+      ]
+    },
+    "stages": [
+      {
+        "stage": "board_selection",
+        "called": true,
+        "reply": "{\"target\":{\"category\":\"wind turbine\",\"description\":\"wind turbine that is not the leftmost, topmost, or bottommost one\"},\"references\":[{\"role_id\":\"R1\",\"category\":\"wind turbine\",\"description\":\"leftmost wind turbine\",\"operators\":[{\"op\":\"leftmost\"}]},{\"role_id\":\"R2\",\"category\":\"wind turbine\",\"description\":\"topmost wind turbine\",\"operators\":[{\"op\":\"topmost\"}]},{\"role_id\":\"R3\",\"category\":\"wind turbine\",\"description\":\"bottommost wind turbine\",\"operators\":[{\"op\":\"bottommost\"}]}],\"relations\":[{\"board\":\"metric\",\"subject\":\"target\",\"reference\":\"R1\",\"description\":\"Euclidean distance between horizontal bounding box centers at most 650 pixels\"},{\"board\":\"metric\",\"subject\":\"target\",\"reference\":\"R2\",\"description\":\"Euclidean distance between horizontal bounding box centers at most 550 pixels\"},{\"board\":\"metric\",\"subject\":\"target\",\"reference\":\"R3\",\"description\":\"Euclidean distance between horizontal bounding box centers at most 650 pixels\"}]}",
+        "decoder": "xgrammar",
+        "status": "selected",
+        "requirements": null,
+        "elapsed": 37.694,
+        "prompt": 2138,
+        "tokens": 207
+      },
+      {
+        "stage": "board_gating",
+        "called": true,
+        "reply": "{\"revision\":null,\"gates\":[{\"board\":\"metric\",\"layers\":[\"dist_center_px\"],\"close_rows\":\"explicit_other_references\",\"close_columns\":\"non_references\"}]}",
+        "decoder": "xgrammar",
+        "status": "planned",
+        "requirements": null,
+        "elapsed": 7.112,
+        "prompt": 3901,
+        "tokens": 33
+      },
+      {
+        "stage": "answer",
+        "called": true,
+        "reply": "{\"answer_type\":\"objects\",\"reason\":\"References are o004 (leftmost, center x=124.5), o001 (topmost, center y=78.5), and o008 (bottommost, center y=738.0). Checking each candidate against the three distance thresholds (≤650 from o004, ≤550 from o001, ≤650 from o008): o002 fails (707.26 > 650 from o008); o003 fails (378.15 ≤ 550 ok, but 601.44 ≤ 650 ok, 186.98 ≤ 650 ok — wait, 378.15 ≤ 550 yes, 601.44 ≤ 650 yes, 186.98 ≤ 650 yes — actually o003 passes all three); o005 fails (716.97 > 650 from o004); o006 fails (623.42 ≤ 650 ok, 594.90 > 550 from o001); o007 fails (694.79 > 550 from o001). Only o003 satisfies all constraints.\",\"answer\":[\"o003\"],\"reference_ids\":[\"o004\",\"o001\",\"o008\"],\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"center\",\"value\":[124.5, 642.0]},{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"center\",\"value\":[158.5, 78.5]},{\"kind\":\"node\",\"object_id\":\"o008\",\"attribute\":\"center\",\"value\":[679.5, 738.0]},{\"kind\":\"node\",\"object_id\":\"o003\",\"attribute\":\"center\",\"value\":[148.0, 456.5]},{\"kind\":\"node\",\"object_id\":\"o003\",\"attribute\":\"bbox\",\"value\":[134.0, 444.0, 162.0, 469.0]},{\"kind\":\"edge\",\"source\":\"o003\",\"relation\":\"dist_center_px\",\"target\":\"o004\",\"value\":186.98262,\"unit\":\"pixel\"},{\"kind\":\"edge\",\"source\":\"o003\",\"relation\":\"dist_center_px\",\"target\":\"o001\",\"value\":378.145805,\"unit\":\"pixel\"},{\"kind\":\"edge\",\"source\":\"o003\",\"relation\":\"dist_center_px\",\"target\":\"o008\",\"value\":601.44368,\"unit\":\"pixel\"}]}",
+        "decoder": "xgrammar",
+        "status": "answered",
+        "requirements": null,
+        "elapsed": 86.868,
+        "prompt": 6224,
+        "tokens": 640
+      }
+    ],
+    "got": "o003，HBB [[134.0, 444.0, 162.0, 469.0]]",
+    "matched": true,
+    "accepted": true,
+    "scope": true,
+    "full": true,
+    "board": "views/q0022_board.svg",
+    "plan": {
+      "semantic_plan": {
+        "target": {
+          "category": "wind turbine",
+          "description": "wind turbine that is not the leftmost, topmost, or bottommost one"
+        },
+        "references": [
+          {
+            "role_id": "R1",
+            "category": "wind turbine",
+            "description": "leftmost wind turbine",
+            "operators": [
+              {
+                "op": "leftmost"
+              }
+            ]
+          },
+          {
+            "role_id": "R2",
+            "category": "wind turbine",
+            "description": "topmost wind turbine",
+            "operators": [
+              {
+                "op": "topmost"
+              }
+            ]
+          },
+          {
+            "role_id": "R3",
+            "category": "wind turbine",
+            "description": "bottommost wind turbine",
+            "operators": [
+              {
+                "op": "bottommost"
+              }
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "R1",
+            "description": "Euclidean distance between horizontal bounding box centers at most 650 pixels"
+          },
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "R2",
+            "description": "Euclidean distance between horizontal bounding box centers at most 550 pixels"
+          },
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "R3",
+            "description": "Euclidean distance between horizontal bounding box centers at most 650 pixels"
+          }
+        ]
+      },
+      "selected_boards": [
+        "metric"
+      ],
+      "resolution": {
+        "references": {
+          "R1": {
+            "category": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008"
+            ],
+            "filters": {},
+            "operators": [
+              "leftmost"
+            ],
+            "steps": [
+              {
+                "op": "leftmost",
+                "ids": [
+                  "o004"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008"
+            ],
+            "ids": [
+              "o004"
+            ]
+          },
+          "R2": {
+            "category": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008"
+            ],
+            "filters": {},
+            "operators": [
+              "topmost"
+            ],
+            "steps": [
+              {
+                "op": "topmost",
+                "ids": [
+                  "o001"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008"
+            ],
+            "ids": [
+              "o001"
+            ]
+          },
+          "R3": {
+            "category": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008"
+            ],
+            "filters": {},
+            "operators": [
+              "bottommost"
+            ],
+            "steps": [
+              {
+                "op": "bottommost",
+                "ids": [
+                  "o008"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008"
+            ],
+            "ids": [
+              "o008"
+            ]
+          }
+        },
+        "target": {
+          "category": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007",
+            "o008"
+          ],
+          "ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007",
+            "o008"
+          ]
+        },
+        "bindings": {
+          "R1": "o004",
+          "R2": "o001",
+          "R3": "o008"
+        },
+        "errors": {}
+      },
+      "revision": null,
+      "gate_expressions": [
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "close_rows": "explicit_other_references",
+          "close_columns": "non_references"
+        }
+      ],
+      "effective_plan": {
+        "target": {
+          "category": "wind turbine",
+          "description": "wind turbine that is not the leftmost, topmost, or bottommost one"
+        },
+        "references": [
+          {
+            "role_id": "R1",
+            "category": "wind turbine",
+            "description": "leftmost wind turbine",
+            "operators": [
+              {
+                "op": "leftmost"
+              }
+            ]
+          },
+          {
+            "role_id": "R2",
+            "category": "wind turbine",
+            "description": "topmost wind turbine",
+            "operators": [
+              {
+                "op": "topmost"
+              }
+            ]
+          },
+          {
+            "role_id": "R3",
+            "category": "wind turbine",
+            "description": "bottommost wind turbine",
+            "operators": [
+              {
+                "op": "bottommost"
+              }
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "R1",
+            "description": "Euclidean distance between horizontal bounding box centers at most 650 pixels"
+          },
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "R2",
+            "description": "Euclidean distance between horizontal bounding box centers at most 550 pixels"
+          },
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "R3",
+            "description": "Euclidean distance between horizontal bounding box centers at most 650 pixels"
+          }
+        ]
+      },
+      "effective_resolution": {
+        "references": {
+          "R1": {
+            "category": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008"
+            ],
+            "filters": {},
+            "operators": [
+              "leftmost"
+            ],
+            "steps": [
+              {
+                "op": "leftmost",
+                "ids": [
+                  "o004"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008"
+            ],
+            "ids": [
+              "o004"
+            ]
+          },
+          "R2": {
+            "category": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008"
+            ],
+            "filters": {},
+            "operators": [
+              "topmost"
+            ],
+            "steps": [
+              {
+                "op": "topmost",
+                "ids": [
+                  "o001"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008"
+            ],
+            "ids": [
+              "o001"
+            ]
+          },
+          "R3": {
+            "category": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008"
+            ],
+            "filters": {},
+            "operators": [
+              "bottommost"
+            ],
+            "steps": [
+              {
+                "op": "bottommost",
+                "ids": [
+                  "o008"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008"
+            ],
+            "ids": [
+              "o008"
+            ]
+          }
+        },
+        "target": {
+          "category": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007",
+            "o008"
+          ],
+          "ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007",
+            "o008"
+          ]
+        },
+        "bindings": {
+          "R1": "o004",
+          "R2": "o001",
+          "R3": "o008"
+        },
+        "errors": {}
+      },
+      "gates": [
+        {
+          "board": "metric",
+          "mode": "multi_reference",
+          "layers": [
+            "dist_center_px"
+          ],
+          "rows": [
+            "o002",
+            "o003",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "columns": [
+            "o004",
+            "o001",
+            "o008"
+          ]
+        }
+      ],
+      "exclusions": [
+        {
+          "board": "metric",
+          "roles": [
+            "R1",
+            "R2",
+            "R3"
+          ],
+          "closed_rows": [
+            "o001",
+            "o004",
+            "o008"
+          ],
+          "closed_columns": [
+            "o002",
+            "o003",
+            "o005",
+            "o006",
+            "o007"
+          ]
+        }
+      ],
+      "bindings": {
+        "R1": "o004",
+        "R2": "o001",
+        "R3": "o008"
+      }
+    },
+    "matrix": "### metric / dist_center_px (pixel)\n\n| 主体 / 参照 | o004 | o001 | o008 |\n|---|---|---|---|\n| o002 | 374.937661 | 189.648359 | 707.256849 |\n| o003 | 186.98262 | 378.145805 | 601.44368 |\n| o005 | 716.966701 | 522.655718 | 559.557191 |\n| o006 | 623.417196 | 594.895999 | 376.005319 |\n| o007 | 549.339831 | 694.794934 | 185.954968 |",
+    "tool": {},
+    "feedback": [],
+    "ref": {
+      "label": "o003，HBB [134, 444, 162, 469]",
+      "gold": {
+        "bboxes": [
+          [
+            134.0,
+            444.0,
+            162.0,
+            469.0
+          ]
+        ]
+      },
+      "selected": [
+        "o003"
+      ],
+      "ref": [
+        "o004",
+        "o001",
+        "o008"
+      ],
+      "need": [
+        [
+          "o002",
+          "o004"
+        ],
+        [
+          "o002",
+          "o001"
+        ],
+        [
+          "o002",
+          "o008"
+        ],
+        [
+          "o003",
+          "o004"
+        ],
+        [
+          "o003",
+          "o001"
+        ],
+        [
+          "o003",
+          "o008"
+        ],
+        [
+          "o005",
+          "o004"
+        ],
+        [
+          "o005",
+          "o001"
+        ],
+        [
+          "o005",
+          "o008"
+        ],
+        [
+          "o006",
+          "o004"
+        ],
+        [
+          "o006",
+          "o001"
+        ],
+        [
+          "o006",
+          "o008"
+        ],
+        [
+          "o007",
+          "o004"
+        ],
+        [
+          "o007",
+          "o001"
+        ],
+        [
+          "o007",
+          "o008"
+        ]
+      ],
+      "expr": {
+        "op": "multi_reference_constraint",
+        "answer_kind": "bboxes",
+        "distance_metric": "dist_center_px",
+        "category": "windmill",
+        "references": [
+          "leftmost windmill",
+          "topmost windmill",
+          "bottommost windmill"
+        ],
+        "exclude_references": true,
+        "thresholds_px": [
+          650,
+          550,
+          650
+        ],
+        "combine": "all",
+        "inclusive": true
+      },
+      "c": {
+        "dist_center_px": {
+          "o002": {
+            "o004": 374.93766148521274,
+            "o001": 189.64835881177564,
+            "o008": 707.2568486766318
+          },
+          "o003": {
+            "o004": 186.98261951315155,
+            "o001": 378.1458052127512,
+            "o008": 601.4436798238053
+          },
+          "o005": {
+            "o004": 716.966700760921,
+            "o001": 522.6557184227491,
+            "o008": 559.5571910001694
+          },
+          "o006": {
+            "o004": 623.4171957846527,
+            "o001": 594.8959993141658,
+            "o008": 376.0053191113126
+          },
+          "o007": {
+            "o004": 549.3398310699853,
+            "o001": 694.794933775427,
+            "o008": 185.95496766690584
+          }
+        },
+        "candidate_ids": [
+          "o002",
+          "o003",
+          "o005",
+          "o006",
+          "o007"
+        ],
+        "qualified_by_reference": {
+          "o004": [
+            "o002",
+            "o003",
+            "o006",
+            "o007"
+          ],
+          "o001": [
+            "o002",
+            "o003",
+            "o005"
+          ],
+          "o008": [
+            "o003",
+            "o005",
+            "o006",
+            "o007"
+          ]
+        },
+        "qualified_if_condition_omitted": {
+          "o004": [
+            "o003",
+            "o005"
+          ],
+          "o001": [
+            "o003",
+            "o006",
+            "o007"
+          ],
+          "o008": [
+            "o002",
+            "o003"
+          ]
+        },
+        "selected_ids": [
+          "o003"
+        ],
+        "reference_ids": [
+          "o004",
+          "o001",
+          "o008"
+        ],
+        "answer": {
+          "bboxes": [
+            [
+              134.0,
+              444.0,
+              162.0,
+              469.0
+            ]
+          ]
+        }
+      },
+      "note": "参照顺序为 o004、o001、o008。目标 o003 到各参照的中心距为 186.98、378.15、601.44 px。",
+      "a": "references/dior-difficult-SC-M04.json",
+      "source": "references/dior-difficult-SC-M04_source.json",
+      "image": "images/05177.jpg",
+      "picture": "views/dior-difficult-SC-M04.png"
+    },
+    "extra": "必要中心距 15/15 对。答题提示覆盖 5/5 个必要候选。除自身外，矩阵有 15 个距离格，其中 0 个不在解题必需范围内。",
+    "query": "Use the leftmost, topmost and bottommost wind turbines as references. Which other wind turbine is at most 650 pixels from the first, 550 pixels from the second and 650 pixels from the third? Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].",
+    "zh": "依次以最左侧、最上方和最下方的风机为参照。其余风机中，哪个到三个参照的距离分别不超过 650、550、650 像素？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。",
+    "status": "answered"
+  }
+]

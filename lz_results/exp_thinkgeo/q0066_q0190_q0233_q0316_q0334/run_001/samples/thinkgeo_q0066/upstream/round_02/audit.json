@@ -1,0 +1,37 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "container",
+        "attributes": [
+          "bbox",
+          "center"
+        ]
+      },
+      {
+        "category": "excavator",
+        "attributes": [
+          "bbox",
+          "center"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "container"
+      ],
+      "fallback_reason": "HBB有效调用未检出container，需要自身视觉补检"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB未检出container，使用自身视觉能力补检该类别候选"
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 2
+  },
+  "execution": "observed"
+}

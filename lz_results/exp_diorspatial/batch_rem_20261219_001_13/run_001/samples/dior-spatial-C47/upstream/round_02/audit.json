@@ -1,0 +1,65 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o005",
+        "o006",
+        "o007",
+        "o008",
+        "o009"
+      ],
+      "attributes": [
+        "color"
+      ],
+      "fallback_reason": "HBB 仅提供 category/bbox/center，题目以红色限定车辆，需对全部车辆候选取证颜色"
+    },
+    "evidence_sufficient": false,
+    "reason": "飞机与车辆框已有，但题目限定红色车辆，需对全部 5 个车辆候选批量取证 color 以定位红色目标"
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox",
+        "color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o005",
+      "o006",
+      "o007",
+      "o008",
+      "o009"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

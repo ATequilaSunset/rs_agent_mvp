@@ -1,0 +1,36 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "axis_orientation_deg"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "vehicle"
+      ],
+      "conf": 0.3
+    },
+    "evidence_sufficient": false,
+    "reason": "需要检测所有车辆并获取其轴向角度，以判断行驶方向是否为东南。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "vehicle",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

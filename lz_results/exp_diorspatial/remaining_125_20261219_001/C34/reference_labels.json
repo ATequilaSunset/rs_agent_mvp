@@ -1,0 +1,119 @@
+{
+  "sample_id": "dior-spatial-C34",
+  "task_id": "C34",
+  "image_id": "19963",
+  "source_dataset": "user_revision",
+  "answer_kind": "distance_m",
+  "task_type": "hbb",
+  "branches": [
+    "semantic",
+    "area",
+    "distance"
+  ],
+  "requires_masks": true,
+  "answer_available": true,
+  "answer_status": "computed_from_existing_geometry",
+  "human_review_status": "pending",
+  "image_categories": {
+    "storagetank": 6,
+    "vehicle": 5
+  },
+  "source_labels": {
+    "task_id": "C34",
+    "image_id": "19963",
+    "question": "Assuming a ground sampling distance of 0.5 meters per pixel, what is the center-to-center distance in meters between the smallest storage tank by area and its nearest vehicle? Round to two decimal places.",
+    "answer_kind": "distance_m",
+    "source_review_file": "provenance/question_reviews/20261218_candidate_questions_009/review.json",
+    "sample_id": "dior-spatial-C34",
+    "branches": [
+      "semantic",
+      "area",
+      "distance"
+    ],
+    "required_mask_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005",
+      "o011"
+    ],
+    "candidate_id": "C34",
+    "expression": {
+      "op": "pair_measurement",
+      "answer_kind": "distance_m",
+      "metric": "dist_center_px",
+      "first": {
+        "category": "storagetank",
+        "rank": [
+          "area_px2",
+          "smallest"
+        ]
+      },
+      "second": {
+        "category": "vehicle",
+        "reference": {
+          "category": "storagetank",
+          "rank": [
+            "area_px2",
+            "smallest"
+          ]
+        },
+        "rank": [
+          "dist_center_px",
+          "smallest"
+        ]
+      },
+      "scale": 0.5
+    },
+    "target_ids": [
+      "o004",
+      "o006"
+    ],
+    "reference_ids": [],
+    "expected_target_count": 2,
+    "distance_metric": "dist_center_px",
+    "reference_graph": "graphs/reviewed_hbb_obb_geometry_v4/graphs/19963.json",
+    "reference_quality": "existing_geometry"
+  },
+  "required_masks": [
+    {
+      "object_id": "o001",
+      "path": "masks/instance_gt/19963/o001.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o002",
+      "path": "masks/instance_gt/19963/o002.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o003",
+      "path": "masks/instance_gt/19963/o003.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o004",
+      "path": "masks/instance_gt/19963/o004.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o005",
+      "path": "masks/instance_gt/19963/o005.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o011",
+      "path": "masks/instance_gt/19963/o011.png",
+      "status": "approved"
+    }
+  ],
+  "independent_masks_available": 6,
+  "independent_masks_required": 6,
+  "id_semantics": "annotations/19963/id_semantics.json",
+  "label_origin": "Candidate question and independently annotated scene observations",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_candidate_questions_009/review.json"
+}

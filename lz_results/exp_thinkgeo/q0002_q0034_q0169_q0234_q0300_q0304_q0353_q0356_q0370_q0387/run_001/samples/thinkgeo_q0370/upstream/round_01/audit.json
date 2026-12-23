@@ -1,0 +1,36 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "axis_orientation_deg"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "vehicle"
+      ],
+      "conf": 0.2
+    },
+    "evidence_sufficient": false,
+    "reason": "Question asks how many vehicles are heading in the same direction. Need to detect all vehicles and obtain their axis orientation to determine heading direction. Using OBB to get axis_orientation_deg for each vehicle."
+  },
+  "normalized_requirements": [
+    {
+      "category": "vehicle",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

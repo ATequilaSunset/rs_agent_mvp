@@ -1,0 +1,36 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "domestic_garbage",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "waterbody",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "domestic garbage",
+        "waterbody"
+      ],
+      "fallback_reason": "HBB valid call returned no detections for both domestic garbage and waterbody"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB failed to detect both categories; using self-perception detect mode to locate domestic garbage and waterbody in the image."
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 3
+  },
+  "execution": "observed"
+}

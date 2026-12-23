@@ -1,0 +1,43 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "conf": 0.15
+    },
+    "evidence_sufficient": false,
+    "reason": "最上方飞机为 o005（中心约 600,365），其下方右侧存在小尺度车辆目标，全图 HBB 低置信度可能漏检；在当前放大切片（覆盖原图右侧中部）降低阈值复查车辆候选，补充 o005 下方车辆覆盖。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

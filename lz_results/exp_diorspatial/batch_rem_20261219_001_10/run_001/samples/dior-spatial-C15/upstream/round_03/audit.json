@@ -1,0 +1,42 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "ship",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o006"
+      ],
+      "attributes": [
+        "visible_condition",
+        "shape"
+      ],
+      "fallback_reason": "HBB/OBB 不提供颜色与形状；前轮 o006 颜色记为 white，但原图左下该船可见明显红色顶棚，需复核其自身外观以确认红色顶棚锚点船"
+    },
+    "evidence_sufficient": false,
+    "reason": "左下 o006 船体可见红色顶棚，与前轮 color=white 冲突；用最后一次机会复核该候选自身外观以定位红色顶棚锚点船"
+  },
+  "normalized_requirements": [
+    {
+      "category": "ship",
+      "attributes": [
+        "bbox",
+        "color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "error": "ValueError: Perception must address declared evidence requirements",
+  "error_code": "perception_validation_failed",
+  "error_stage": "perception_validation"
+}

@@ -1,0 +1,110 @@
+{
+  "tool": "hbb_detect",
+  "backend": "lae_dino",
+  "status": "ok",
+  "image_size": {
+    "width": 1160,
+    "height": 881
+  },
+  "model_path": "/data/lz/pythonProjects/LAE-DINO/weights/lae_dino_swint_lae1m-28ca3a15.pth",
+  "model_sha256": "f7eb68d62fc4e2f038ec247fb83ba8a4cf09f9a4703a284d82a1ad1260b7a96f",
+  "model_config": "/data/lz/pythonProjects/LAE-DINO/mmdetection_lae/configs/lae_dino/lae_dino_swin-t_pretrain_LAE-1M.py",
+  "config_sha256": "279c12cc37e917845d79a0b9bf380c4001bb956711fee0b228ca6f7c22183809",
+  "bert_dir": "/data/lz/pythonProjects/LAE-DINO/weights/bert-base-uncased",
+  "vocabulary_mode": "open_vocabulary",
+  "vocabulary_version": "dior20_plus_river_experimental_v1",
+  "vocabulary_sha256": "da88a85e8bf2ae555433cf44f3308a05f4cee2bac2e1dfc66ce93a0f072c7717",
+  "resize_policy": "model-config pipeline; no imgsz argument; return original-image xyxy",
+  "raw_names": {
+    "0": "playground",
+    "1": "swimming_pool"
+  },
+  "category_mapping": {
+    "0": "playground",
+    "1": "swimming_pool"
+  },
+  "text_prompt": "playground . swimming_pool .",
+  "custom_entities": true,
+  "request_vocabulary_sha256": "8955f97e24eebf58830446cc7fa3fe84dba223f54d4b5745d69b80b1771d64b3",
+  "supported_categories": [
+    "playground",
+    "swimming_pool"
+  ],
+  "hbb_planner_contract": "required_open_vocabulary_categories_v1",
+  "parameters": {
+    "categories": [
+      "playground",
+      "swimming_pool"
+    ],
+    "conf": 0.2,
+    "max_det": 300
+  },
+  "score_filter": "score > conf",
+  "detections": [
+    {
+      "source_id": "hbb_detect:0",
+      "raw_class_id": 1,
+      "raw_class_name": "swimming_pool",
+      "category": "swimming_pool",
+      "bbox": [
+        196.17532348632812,
+        414.2632141113281,
+        433.19305419921875,
+        653.1213989257812
+      ],
+      "confidence": 0.4885467290878296
+    },
+    {
+      "source_id": "hbb_detect:1",
+      "raw_class_id": 1,
+      "raw_class_name": "swimming_pool",
+      "category": "swimming_pool",
+      "bbox": [
+        348.2231750488281,
+        549.3931274414062,
+        627.2596435546875,
+        804.7752075195312
+      ],
+      "confidence": 0.44474026560783386
+    }
+  ],
+  "raw_prediction_count": 300,
+  "raw_predictions_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0066_q0190_q0233_q0316_q0334/run_001/samples/thinkgeo_q0316/upstream/round_01/tool/raw_predictions.json",
+  "worker_runtime": {
+    "python": "/data/wgq/anaconda3/envs/lae/bin/python3.8",
+    "python_version": "3.8.20",
+    "packages": {
+      "torch": "1.10.0+cu113",
+      "torchvision": "0.11.1+cu113",
+      "transformers": "4.46.3",
+      "numpy": "1.24.4",
+      "mmdet": "3.3.0",
+      "mmcv": "2.2.0",
+      "mmengine": "0.10.7"
+    },
+    "mmdet_source": "/data/lz/pythonProjects/LAE-DINO/mmdetection_lae/mmdet/__init__.py",
+    "cuda_visible_devices": "3,6,0,1,7,4",
+    "device": "cuda:1",
+    "seed": 0,
+    "model_type": "LAEDINO",
+    "resolved_config_sha256": "394cc1da6b46ca8bfbeafe5c4b44bfb18bdcf6d11fd0956301d8a586e69fd69d",
+    "resize_transforms": [
+      {
+        "type": "FixScaleResize",
+        "scale": [
+          800,
+          1333
+        ],
+        "keep_ratio": true
+      }
+    ],
+    "annotation_loading": false
+  },
+  "worker_log": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0066_q0190_q0233_q0316_q0334/run_001/samples/thinkgeo_q0066/upstream/round_01/tool/worker_stderr.log",
+  "warnings": [
+    "Requested open vocabulary does not certify detection accuracy or completeness.",
+    "HBB does not measure a rotated long axis, head/tail or semantic inside."
+  ],
+  "latency_seconds": 0.152648,
+  "image_sha256": "50866970192d22379c0ab6ddf5587e4790b4e75b1e7d0e18db12b1929918d46b"
+}

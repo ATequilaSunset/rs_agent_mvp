@@ -1,0 +1,51 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox",
+          "fuselage_color"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "vehicle"
+      ],
+      "fallback_reason": "HBB vehicle detection returned no detections; attempting self-detect to find vehicles near the red tail airplane"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB found no vehicles. Using self-detect as last chance to find vehicle candidates. The red tail airplane appears to be o004 (visually has a red tail marking at the rear). Need vehicle positions to assess 20m proximity."
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox",
+        "fuselage_color"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 0
+  },
+  "execution": "observed"
+}

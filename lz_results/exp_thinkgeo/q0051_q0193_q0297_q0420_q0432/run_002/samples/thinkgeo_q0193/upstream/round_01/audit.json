@@ -1,0 +1,27 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox",
+          "area_px2",
+          "axis_orientation_deg"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "airplane"
+      ]
+    },
+    "evidence_sufficient": false,
+    "reason": "Need to detect all airplanes to find the largest one and measure its orientation. OBB provides axis_orientation_deg and bbox for area estimation."
+  },
+  "slot_consumed": true,
+  "error": "ValueError: Unsupported arguments for obb_detect: ['categories']"
+}

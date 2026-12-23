@@ -1,0 +1,52 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "bridge",
+        "attributes": [
+          "bbox",
+          "mask"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "center",
+          "mask"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "segment_objects",
+    "arguments": {
+      "categories": [
+        "bridge",
+        "vehicle"
+      ]
+    },
+    "evidence_sufficient": false,
+    "reason": "题目判定需桥面掩膜与每辆车的掩膜重叠比例，HBB 已给出 bridge 与全部 vehicle 候选，现用 SAM3 绑定这些真实框取得 mask。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "bridge",
+      "attributes": [
+        "bbox",
+        "mask"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox",
+        "center",
+        "mask"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

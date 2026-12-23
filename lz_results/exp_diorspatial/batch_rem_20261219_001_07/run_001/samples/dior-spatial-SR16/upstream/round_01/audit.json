@@ -1,0 +1,36 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "ship",
+        "attributes": [
+          "bbox",
+          "axis_orientation_deg"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "ship"
+      ],
+      "conf": 0.3
+    },
+    "evidence_sufficient": false,
+    "reason": "题目需要比较船舶朝向，需对全部船舶候选取得 OBB 长轴角度；图中四艘船尺度较大、目标明确，直接全图 OBB 即可"
+  },
+  "normalized_requirements": [
+    {
+      "category": "ship",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

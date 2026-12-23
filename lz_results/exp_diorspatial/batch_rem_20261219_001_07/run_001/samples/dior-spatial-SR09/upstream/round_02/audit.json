@@ -1,0 +1,47 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "bridge",
+        "attributes": [
+          "bbox",
+          "mask"
+        ]
+      },
+      {
+        "category": "river_corridor",
+        "attributes": [
+          "bbox",
+          "mask"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "conf": 0.1
+    },
+    "evidence_sufficient": false,
+    "reason": "river_corridor 在默认 conf 下无检出，而坝右下方暗色河道明显；降低阈值重检全词表以取得 river_corridor 与 bridge 候选框，供下一轮 SAM3 绑定两类 mask 作为重叠证据"
+  },
+  "normalized_requirements": [
+    {
+      "category": "bridge",
+      "attributes": [
+        "bbox",
+        "mask"
+      ]
+    },
+    {
+      "category": "river_corridor",
+      "attributes": [
+        "bbox",
+        "mask"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

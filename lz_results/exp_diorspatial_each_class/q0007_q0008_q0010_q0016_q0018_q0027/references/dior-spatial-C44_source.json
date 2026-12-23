@@ -1,0 +1,158 @@
+{
+  "sample_id": "dior-spatial-C44",
+  "task_id": "C44",
+  "image_id": "18351",
+  "answer": {
+    "counts": {
+      "northeast": 2,
+      "southwest": 2,
+      "total": 4
+    }
+  },
+  "status": "reference_from_image_observations",
+  "answer_source": "image_supported_reference",
+  "human_review_status": "pending",
+  "evidence": {
+    "method": "candidate_expression",
+    "candidate_id": "C44",
+    "graph_path": "graphs/reviewed_hbb_obb_geometry_v4/graphs/18351.json",
+    "graph_sha256": "3330836b6fc9877a5498ae2c0d30b08e3146f33a29106cf91c1e80675053a24c",
+    "expression": {
+      "op": "count_by_group",
+      "answer_kind": "count_by_group",
+      "groups": {
+        "northeast": {
+          "category": "traffic_lane",
+          "where": [
+            [
+              "bridge_side",
+              "eq",
+              "northeast"
+            ]
+          ]
+        },
+        "southwest": {
+          "category": "traffic_lane",
+          "where": [
+            [
+              "bridge_side",
+              "eq",
+              "southwest"
+            ]
+          ]
+        }
+      },
+      "total": true
+    },
+    "calculation": {
+      "answer": {
+        "counts": {
+          "northeast": 2,
+          "southwest": 2,
+          "total": 4
+        }
+      },
+      "selected_ids": [
+        "l001",
+        "l002",
+        "l003",
+        "l004"
+      ],
+      "reference_ids": [],
+      "trace": [
+        {
+          "selector": {
+            "category": "traffic_lane",
+            "where": [
+              [
+                "bridge_side",
+                "eq",
+                "northeast"
+              ]
+            ]
+          },
+          "candidates": [
+            "l001",
+            "l002",
+            "l003",
+            "l004"
+          ],
+          "filters": [
+            {
+              "field": "bridge_side",
+              "comparison": "eq",
+              "expected": "northeast",
+              "values": {
+                "l001": "northeast",
+                "l002": "northeast",
+                "l003": "southwest",
+                "l004": "southwest"
+              },
+              "selected": [
+                "l001",
+                "l002"
+              ]
+            }
+          ],
+          "selected_ids": [
+            "l001",
+            "l002"
+          ]
+        },
+        {
+          "selector": {
+            "category": "traffic_lane",
+            "where": [
+              [
+                "bridge_side",
+                "eq",
+                "southwest"
+              ]
+            ]
+          },
+          "candidates": [
+            "l001",
+            "l002",
+            "l003",
+            "l004"
+          ],
+          "filters": [
+            {
+              "field": "bridge_side",
+              "comparison": "eq",
+              "expected": "southwest",
+              "values": {
+                "l001": "northeast",
+                "l002": "northeast",
+                "l003": "southwest",
+                "l004": "southwest"
+              },
+              "selected": [
+                "l003",
+                "l004"
+              ]
+            }
+          ],
+          "selected_ids": [
+            "l003",
+            "l004"
+          ]
+        }
+      ]
+    },
+    "image_sha256": "cf2c4fa062e9d7ac8944374eeb1feba0739bc6e3cfd99604d40274b8a506f404",
+    "annotation_files": {
+      "visual_attributes": {
+        "path": "annotations/18351/visual_attributes.json",
+        "sha256": "f802f373dc727f6ebf283c66d677784c8b937a7112c83309088062e75e91e7a4"
+      },
+      "supplemental_annotations": {
+        "path": "annotations/18351/supplemental_annotations.json",
+        "sha256": "145298bcb303817a7ced0b620ca97214a86f8b831b4a41d61a9fafe34359d622"
+      }
+    },
+    "mask_sources": {},
+    "reference_quality": "image_supported_reference"
+  },
+  "question_revision_record": "provenance/question_reviews/20261218_candidate_questions_009/review.json"
+}

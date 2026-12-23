@@ -1,0 +1,37 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "baseballfield",
+        "attributes": [
+          "area_px2",
+          "bbox",
+          "mask"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "segment_objects",
+    "arguments": {
+      "categories": [
+        "baseballfield"
+      ]
+    },
+    "evidence_sufficient": false,
+    "reason": "三个棒球场候选（左下、中下、右中）已有 bbox，但面积比较需实测 mask 与 area_px2，用 SAM3 绑定这些真实框分割。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "baseballfield",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "mask"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

@@ -1,0 +1,49 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "overpass",
+        "attributes": [
+          "bbox",
+          "mask",
+          "area_px2"
+        ]
+      },
+      {
+        "category": "road",
+        "attributes": [
+          "bbox",
+          "mask",
+          "area_px2"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {},
+    "evidence_sufficient": false,
+    "reason": "题目要求高架桥实例掩膜与道路区域掩膜的交叠面积，需要两者的实测 mask；先用全词表 HBB 取得 overpass 及可能的道路相关候选，road 不在词表内后续再补。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "overpass",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "mask"
+      ]
+    },
+    {
+      "category": "road",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "mask"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

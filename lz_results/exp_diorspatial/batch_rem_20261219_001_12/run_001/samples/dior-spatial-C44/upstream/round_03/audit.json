@@ -1,0 +1,43 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "bridge",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "conf": 0.2
+    },
+    "evidence_sufficient": false,
+    "reason": "桥面车道数需要桥面标线与桥上车辆分布证据；当前切片已放大桥面 o001，但尚未在切片上检测，先在该视图上补全桥上车辆候选，便于下游按车道归组"
+  },
+  "normalized_requirements": [
+    {
+      "category": "bridge",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

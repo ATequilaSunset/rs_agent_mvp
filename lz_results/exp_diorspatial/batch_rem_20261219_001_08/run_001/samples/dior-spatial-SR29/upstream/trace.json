@@ -1,0 +1,127 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "vehicle",
+            "attributes": [
+              "bbox"
+            ]
+          },
+          {
+            "category": "expressway-service-area",
+            "attributes": [
+              "bbox"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {
+          "conf": 0.15,
+          "max_det": 300
+        },
+        "evidence_sufficient": false,
+        "reason": "需要上下两处服务区自身的框以及其中全部车辆候选的框（中心由程序计算），先用全词表 HBB 一次取得两类候选"
+      },
+      "error": "ValueError: An explicitly requested mask/area calculation requires actual mask evidence",
+      "error_code": "decision_validation_failed",
+      "error_stage": "decision_validation",
+      "slot_consumed": true
+    },
+    {
+      "round": 2,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "expressway-service-area",
+            "attributes": [
+              "bbox"
+            ]
+          },
+          {
+            "category": "vehicle",
+            "attributes": [
+              "bbox"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {
+          "conf": 0.15,
+          "max_det": 300
+        },
+        "evidence_sufficient": false,
+        "reason": "需要上下两处服务区自身的框以及其中全部车辆候选的框（中心由程序计算），一次全词表 HBB 同时取得两类候选；本题只问中心距离，不需 mask 或长度。"
+      },
+      "error": "ValueError: An explicitly requested mask/area calculation requires actual mask evidence",
+      "error_code": "decision_validation_failed",
+      "error_stage": "decision_validation",
+      "slot_consumed": true
+    },
+    {
+      "round": 3,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "expressway-service-area",
+            "attributes": [
+              "bbox"
+            ]
+          },
+          {
+            "category": "vehicle",
+            "attributes": [
+              "bbox"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {
+          "conf": 0.15,
+          "max_det": 300
+        },
+        "evidence_sufficient": false,
+        "reason": "需要上下两处服务区自身的框以及其中全部车辆候选的框，中心距离只需 bbox/center，不需 mask 或长度；用一次全词表 HBB 同时取得两类候选，低 conf 以覆盖小目标车辆。"
+      },
+      "error": "ValueError: An explicitly requested mask/area calculation requires actual mask evidence",
+      "error_code": "decision_validation_failed",
+      "error_stage": "decision_validation",
+      "slot_consumed": true
+    },
+    {
+      "round": 4,
+      "read_only": true,
+      "decision": {
+        "requirements": [],
+        "action": "finish",
+        "evidence_sufficient": false,
+        "reason": "预算已用尽（used=3, remaining=0, read_only=true），三次机会均因决策校验失败未产生任何检测结果；当前无 expressway-service-area 与 vehicle 候选及其 bbox/center 证据，无法判断上方服务区内车辆与下方服务区的中心距离，证据不足。"
+      },
+      "normalized_requirements": [],
+      "failed_finish_accepted": true,
+      "termination_reason": "budget_exhausted_with_incomplete_evidence"
+    }
+  ],
+  "counters": {
+    "acquisition_slots_used": 3,
+    "action_attempts": 0,
+    "actions_executed": 0,
+    "main_decision_requests": 4,
+    "vision_generation_requests": 0,
+    "external_tool_calls": 0,
+    "processed_images": 4,
+    "input_tokens": 25072,
+    "output_tokens": 2752,
+    "zoom_slots_used": 0,
+    "backend_generation_requests": 4,
+    "backend_elapsed_seconds": 355.26854521408677
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "house",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "house"
+      ],
+      "fallback_reason": "HBB有效调用未检出house类别，需使用自身视觉能力补检"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB未检出house，且上一轮补检因格式错误失败，现重新尝试使用自身视觉能力检测house候选，以便后续判断停车位占用情况。"
+  },
+  "slot_consumed": true,
+  "error": "ValueError: Duplicate JSON key: bbox_1000"
+}

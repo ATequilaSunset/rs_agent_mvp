@@ -1,0 +1,51 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "axis_orientation_deg"
+        ]
+      },
+      {
+        "category": "tenniscourt",
+        "attributes": [
+          "bbox",
+          "axis_orientation_deg"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "vehicle",
+        "tenniscourt"
+      ],
+      "conf": 0.2
+    },
+    "evidence_sufficient": false,
+    "reason": "题目需比较车辆长轴与最右侧网球场长轴方向，两类均需 OBB 的 axis_orientation_deg；openrsd 缓存词表同时支持 vehicle 与 tenniscourt，一次调用取得全部候选轴向。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "tenniscourt",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

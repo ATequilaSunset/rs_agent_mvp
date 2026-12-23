@@ -1,0 +1,84 @@
+{
+  "sample_id": "dior-spatial-C42",
+  "task_id": "C42",
+  "image_id": "23259",
+  "source_dataset": "user_revision",
+  "answer_kind": "percentage",
+  "task_type": "extra",
+  "branches": [
+    "semantic",
+    "appearance",
+    "area",
+    "structure"
+  ],
+  "requires_masks": true,
+  "answer_available": true,
+  "answer_status": "reference_from_image_observations",
+  "human_review_status": "pending",
+  "image_categories": {
+    "baseballfield": 1,
+    "tenniscourt": 9
+  },
+  "source_labels": {
+    "task_id": "C42",
+    "image_id": "23259",
+    "question": "What percentage of the baseball field instance mask is covered by brown bare soil?",
+    "answer_kind": "percentage",
+    "source_review_file": "provenance/question_reviews/20261218_candidate_questions_009/review.json",
+    "sample_id": "dior-spatial-C42",
+    "branches": [
+      "semantic",
+      "appearance",
+      "area",
+      "structure"
+    ],
+    "required_mask_ids": [
+      "o001",
+      "r_bare_soil001"
+    ],
+    "candidate_id": "C42",
+    "expression": {
+      "op": "ratio",
+      "answer_kind": "percentage",
+      "first": {
+        "category": "bare_soil"
+      },
+      "second": {
+        "category": "baseballfield"
+      },
+      "metric": "area_px2",
+      "intersection": true
+    },
+    "target_ids": [
+      "r_bare_soil001"
+    ],
+    "reference_ids": [
+      "o001"
+    ],
+    "expected_target_count": 1,
+    "distance_metric": "dist_center_px",
+    "reference_graph": "graphs/reviewed_hbb_obb_geometry_v4/graphs/23259.json",
+    "reference_quality": "image_supported_reference",
+    "reference_id": "o001"
+  },
+  "required_masks": [
+    {
+      "object_id": "o001",
+      "path": "masks/instance_gt/23259/o001.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "r_bare_soil001",
+      "path": "annotations/23259/supplemental/bare_soil.png",
+      "status": "reference_available"
+    }
+  ],
+  "independent_masks_available": 2,
+  "independent_masks_required": 2,
+  "id_semantics": "annotations/23259/id_semantics.json",
+  "label_origin": "Candidate question and independently annotated scene observations",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "partial",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_candidate_questions_009/review.json"
+}

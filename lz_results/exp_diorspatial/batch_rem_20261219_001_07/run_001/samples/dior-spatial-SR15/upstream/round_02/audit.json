@@ -1,0 +1,37 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "ship",
+        "attributes": [
+          "area_px2",
+          "bbox",
+          "mask"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "segment_objects",
+    "arguments": {
+      "categories": [
+        "ship"
+      ]
+    },
+    "evidence_sufficient": false,
+    "reason": "已检出 5 艘船舶候选，但 mask 与 area_px2 均未知；“最大”需实测面积，故对全部 ship 候选执行 SAM3 分割。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "ship",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "mask"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

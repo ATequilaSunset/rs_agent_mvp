@@ -1,0 +1,42 @@
+{
+  "sample_id": "thinkgeo_q0329",
+  "question": "How many cars are currently on the road in this image?",
+  "scope": "upstream_only",
+  "intervention": {
+    "field": "upstream.perception_tokens",
+    "before": 384,
+    "after": 1024
+  },
+  "baseline": "lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001",
+  "physical_gpus": [
+    3,
+    6,
+    2,
+    7
+  ],
+  "command": [
+    "/data/wrj/sr_harness/bin/python",
+    "-u",
+    "-B",
+    "-m",
+    "rs_agent.upstream_cli",
+    "--config",
+    "configs/react_extraction.yaml",
+    "--input-jsonl",
+    "lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/inputs/inputs.jsonl",
+    "--sample-id",
+    "thinkgeo_q0329",
+    "--output-dir",
+    "lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/q0329_perception_tokens_1024/run_001"
+  ],
+  "cwd": "/data/lz/pythonProjects/RS_Agent_MVP",
+  "env": {
+    "PYTHONPATH": "/data/lz/pythonProjects/RS_Agent_MVP/src"
+  },
+  "road_reference_evidence": "deferred; no change in this experiment",
+  "downstream_called": false,
+  "historical_artifacts_policy": "preserved; new run only",
+  "driver_exit_code": 0,
+  "driver_exit_reason": "Normal single-case upstream completion; independent validation passed.",
+  "analysis_exit_code": 0
+}

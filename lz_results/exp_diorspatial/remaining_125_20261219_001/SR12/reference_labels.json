@@ -1,0 +1,110 @@
+{
+  "sample_id": "dior-spatial-SR12",
+  "task_id": "SR12",
+  "image_id": "12011",
+  "source_dataset": "pilot27",
+  "answer_kind": "bboxes",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "position",
+    "area",
+    "direction"
+  ],
+  "requires_masks": true,
+  "answer_available": true,
+  "answer_status": "computed_from_current_GT_pending_answer_review",
+  "human_review_status": "pending",
+  "image_categories": {
+    "baseballfield": 4,
+    "groundtrackfield": 1,
+    "tenniscourt": 8
+  },
+  "source_labels": {
+    "task_id": "SR12",
+    "image_id": "12011",
+    "question": "Find the largest baseball field by area above and to the left of the running track.",
+    "expression": {
+      "op": "bboxes",
+      "items": {
+        "op": "rank_area",
+        "items": {
+          "op": "filter_direction",
+          "items": {
+            "op": "category",
+            "category": "baseballfield"
+          },
+          "reference": {
+            "op": "unique",
+            "items": {
+              "op": "category",
+              "category": "groundtrackfield"
+            }
+          },
+          "direction": "left+above"
+        }
+      }
+    },
+    "answer_kind": "bboxes",
+    "source_review_file": "questions_modified.jsonl",
+    "sample_id": "dior-spatial-SR12",
+    "branches": [
+      "semantic",
+      "position",
+      "area",
+      "direction"
+    ],
+    "required_mask_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o005"
+    ],
+    "target_ids": [
+      "o001"
+    ],
+    "candidate_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o005"
+    ],
+    "area_rule": "foreground pixel count",
+    "area_ranking": [
+      "o001",
+      "o002",
+      "o003"
+    ],
+    "reference_id": "o004"
+  },
+  "required_masks": [
+    {
+      "object_id": "o001",
+      "path": "masks/instance_gt/12011/o001.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o002",
+      "path": "masks/instance_gt/12011/o002.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o003",
+      "path": "masks/instance_gt/12011/o003.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o005",
+      "path": "masks/instance_gt/12011/o005.png",
+      "status": "approved"
+    }
+  ],
+  "independent_masks_available": 4,
+  "independent_masks_required": 4,
+  "id_semantics": "annotations/12011/id_semantics.json",
+  "label_origin": "answer computed from approved instance mask pixels",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_002/review.json"
+}

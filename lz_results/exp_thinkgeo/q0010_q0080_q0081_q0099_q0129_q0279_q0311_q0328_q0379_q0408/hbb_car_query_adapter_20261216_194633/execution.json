@@ -1,0 +1,211 @@
+{
+  "finished_at": "2026-12-16T19:49:57.109179+08:00",
+  "cases": [
+    {
+      "case": "car",
+      "requested": [
+        "car"
+      ],
+      "resolved": [
+        "vehicle"
+      ],
+      "query_category_mapping": {
+        "car": "vehicle"
+      },
+      "text_prompt": "vehicle .",
+      "category_counts": {},
+      "objects": 0,
+      "searches": {
+        "vehicle": [
+          {
+            "observation_id": "obs_01",
+            "tool": "hbb_detect",
+            "status": "no_detections"
+          }
+        ],
+        "car": [
+          {
+            "observation_id": "obs_01",
+            "tool": "hbb_detect",
+            "status": "no_detections",
+            "queried_category": "vehicle",
+            "satisfies_subtype_requirements": false
+          }
+        ]
+      },
+      "missing_evidence": [
+        {
+          "code": "category_evidence_missing",
+          "category": "car",
+          "searches": [
+            {
+              "observation_id": "obs_01",
+              "tool": "hbb_detect",
+              "status": "no_detections",
+              "queried_category": "vehicle",
+              "satisfies_subtype_requirements": false
+            }
+          ]
+        }
+      ],
+      "observation_and_spatial_v2_validation": "passed",
+      "counters": {
+        "external_tool_calls": 1,
+        "actions_executed": 1,
+        "processed_images": 1
+      },
+      "elapsed_seconds": 67.46842164546251
+    },
+    {
+      "case": "car_vehicle",
+      "requested": [
+        "car",
+        "vehicle"
+      ],
+      "resolved": [
+        "vehicle"
+      ],
+      "query_category_mapping": {
+        "car": "vehicle",
+        "vehicle": "vehicle"
+      },
+      "text_prompt": "vehicle .",
+      "category_counts": {},
+      "objects": 0,
+      "searches": {
+        "vehicle": [
+          {
+            "observation_id": "obs_01",
+            "tool": "hbb_detect",
+            "status": "no_detections"
+          }
+        ],
+        "car": [
+          {
+            "observation_id": "obs_01",
+            "tool": "hbb_detect",
+            "status": "no_detections",
+            "queried_category": "vehicle",
+            "satisfies_subtype_requirements": false
+          }
+        ]
+      },
+      "missing_evidence": [
+        {
+          "code": "category_evidence_missing",
+          "category": "car",
+          "searches": [
+            {
+              "observation_id": "obs_01",
+              "tool": "hbb_detect",
+              "status": "no_detections",
+              "queried_category": "vehicle",
+              "satisfies_subtype_requirements": false
+            }
+          ]
+        },
+        {
+          "code": "category_evidence_missing",
+          "category": "vehicle",
+          "searches": [
+            {
+              "observation_id": "obs_01",
+              "tool": "hbb_detect",
+              "status": "no_detections"
+            }
+          ]
+        }
+      ],
+      "observation_and_spatial_v2_validation": "passed",
+      "counters": {
+        "external_tool_calls": 1,
+        "actions_executed": 1,
+        "processed_images": 1
+      },
+      "elapsed_seconds": 0.20913394540548325
+    },
+    {
+      "case": "car_truck",
+      "requested": [
+        "car",
+        "truck"
+      ],
+      "resolved": [
+        "vehicle",
+        "truck"
+      ],
+      "query_category_mapping": {
+        "car": "vehicle",
+        "truck": "truck"
+      },
+      "text_prompt": "vehicle . truck .",
+      "category_counts": {
+        "vehicle": 2
+      },
+      "objects": 2,
+      "searches": {
+        "truck": [
+          {
+            "observation_id": "obs_01",
+            "tool": "hbb_detect",
+            "status": "no_detections"
+          }
+        ],
+        "vehicle": [
+          {
+            "observation_id": "obs_01",
+            "tool": "hbb_detect",
+            "status": "detected"
+          }
+        ],
+        "car": [
+          {
+            "observation_id": "obs_01",
+            "tool": "hbb_detect",
+            "status": "coarse_candidates",
+            "queried_category": "vehicle",
+            "satisfies_subtype_requirements": false
+          }
+        ]
+      },
+      "missing_evidence": [
+        {
+          "code": "category_evidence_missing",
+          "category": "car",
+          "searches": [
+            {
+              "observation_id": "obs_01",
+              "tool": "hbb_detect",
+              "status": "coarse_candidates",
+              "queried_category": "vehicle",
+              "satisfies_subtype_requirements": false
+            }
+          ]
+        },
+        {
+          "code": "category_evidence_missing",
+          "category": "truck",
+          "searches": [
+            {
+              "observation_id": "obs_01",
+              "tool": "hbb_detect",
+              "status": "no_detections"
+            }
+          ]
+        }
+      ],
+      "observation_and_spatial_v2_validation": "passed",
+      "counters": {
+        "external_tool_calls": 1,
+        "actions_executed": 1,
+        "processed_images": 1
+      },
+      "elapsed_seconds": 0.20627830922603607
+    }
+  ],
+  "elapsed_seconds": 68.83740970119834,
+  "scope": "HBB adapter integration on fresh real detections; not a full Planner or downstream run",
+  "downstream_calls": 0,
+  "offline_tests": false,
+  "historical_replay": false
+}

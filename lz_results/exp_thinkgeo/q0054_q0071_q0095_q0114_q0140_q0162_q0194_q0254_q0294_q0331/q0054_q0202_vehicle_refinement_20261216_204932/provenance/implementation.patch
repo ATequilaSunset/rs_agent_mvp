@@ -1,0 +1,495 @@
+--- before/src/rs_agent/extraction.py
++++ after/src/rs_agent/extraction.py
+@@ -10,6 +10,7 @@
+ from .spatial_graph import SHAPE_VALUES, TOOL_ORDER, axis_attributes, mask_geometry, number, policy_values
+ from .trace import sha256
+ from .task_evidence import OCCUPANCY_VALUES, is_occupancy_host
++from .vehicle_refinement import refinement_context, validate_refinement_body
+ 
+ APPEARANCE = frozenset({"color", "fuselage_color", "material", "visible_condition", "shape"})
+ REQUIRED_ATTRIBUTES = APPEARANCE | {"bbox", "center", "mask", "area_px2", "axis_orientation_deg", "axis_length_px"}
+@@ -158,9 +159,18 @@
+             prepared.append(det)
+         prepared.sort(key=lambda d: (d["category"], sum(d["bbox"][::2]), sum(d["bbox"][1::2]), d["source_id"]))
+         pairs = []
++        refining_parent = observation.get("parent_binding", {}).get("object_id") if observation.get("kind") == "vehicle_refinement" else None
++        def same_refinement_parent(obj):
++            import json
++            for measurement in obj["measurements"]:
++                if measurement["tool"] == "vlm_perception":
++                    body = json.loads(Path(self.observations[measurement["observation_id"]]["path"]).read_text())
++                    if body.get("kind") == "vehicle_refinement" and body["parent_binding"]["object_id"] == refining_parent:
++                        return True
++            return False
+         for i, det in enumerate(prepared):
+             overlaps = [(j, _iou(det["bbox"], obj["bbox"])) for j, obj in enumerate(self.objects)
+-                        if obj["category"] == det["category"]]
++                        if obj["category"] == det["category"] and (not refining_parent or same_refinement_parent(obj))]
+             eligible = sorted([(j, score) for j, score in overlaps if score >= self.iou_threshold], key=lambda x: -x[1])
+             if len(eligible) > 1 and math.isclose(eligible[0][1], eligible[1][1], abs_tol=1e-9):
+                 raise ValueError("Ambiguous instance association; cannot silently relabel objects")
+@@ -245,6 +255,10 @@
+ 
+     def missing(self):
+         problems = []
++        for candidate in self.vehicle_refinement()["candidates"]:
++            if candidate["status"] != "available":
++                problems.append({"code": "vehicle_subtype_" + candidate["status"],
++                                 "object_id": candidate["object_id"]})
+         if not self.requirements:
+             problems.append({"code": "requirements_missing"})
+         if not self.observations:
+@@ -264,6 +278,9 @@
+                         problems.append({"code": "occupancy_value_invalid", "object_id": obj["id"]})
+         return problems
+ 
++    def vehicle_refinement(self):
++        return refinement_context(self, APPEARANCE)
++
+     def export(self):
+         return copy.deepcopy({"image": self.image, "objects": self.objects, "observations": self.observations})
+ 
+@@ -273,7 +290,8 @@
+              "attribute_sources": {name: [{"observation_id": c["observation_id"],
+                  "source": self.observations[c["observation_id"]]["source"]} for c in claims]
+                  for name, claims in obj["attribute_sources"].items()}}
+-            for obj in self.objects], "searches": copy.deepcopy(self.searches)}
++            for obj in self.objects], "searches": copy.deepcopy(self.searches),
++            "vehicle_refinement": self.vehicle_refinement()}
+ 
+ 
+ def validate_extractions(results, *, policy=None):
+@@ -303,8 +321,12 @@
+             decoded = parse_object(response["content"])
+             if response.get("complete") is not True or sha256(request["image_path"]) != request["image_sha256"]:
+                 raise ValueError("VLM generation is incomplete or image changed")
+-            if "attributes" in body:
+-                if decoded.get("attributes") != body["attributes"] or request["image_sha256"] != body["crop_sha256"]:
++            refinement = body.get("kind") == "vehicle_refinement"
++            if refinement:
++                validate_refinement_body(body, decoded, raw)
++            if "attributes" in body or refinement:
++                if ((not refinement and decoded.get("attributes") != body["attributes"])
++                        or request["image_sha256"] != body["crop_sha256"]):
+                     raise ValueError("Appearance differs from raw VLM generation")
+                 from PIL import Image
+                 with Image.open(image["path"]) as source, Image.open(request["image_path"]) as crop:
+@@ -319,6 +341,13 @@
+                     if box != normalized["bbox"] or category_name(predicted["category"]) != normalized["category"]:
+                         raise ValueError("VLM bbox differs from its raw generation")
+         raw[oid] = body
++    for body in raw.values():
++        if body.get("kind") == "vehicle_refinement":
++            binding = body["parent_binding"]
++            parents = [o for o in results["objects"] if o["id"] == binding["object_id"]]
++            if (len(parents) != 1 or parents[0]["category"] != "vehicle"
++                    or not any(m["bbox"] == binding["bbox"] for m in parents[0]["measurements"])):
++                raise ValueError("Refinement parent identity no longer matches the measured vehicle")
+     seen, consumed = set(), set()
+     for obj in results["objects"]:
+         if set(obj) != {"id", "category", "bbox", "center", "attributes", "attribute_status", "attribute_sources", "measurements"}:
+--- before/src/rs_agent/multimodal_planner.py
++++ after/src/rs_agent/multimodal_planner.py
+@@ -6,9 +6,10 @@
+ import math
+ from pathlib import Path
+ 
+-from .extraction import category_name, checked_bbox
++from .extraction import category_name, checked_bbox, validate_extractions
+ from .spatial_graph import SHAPE_VALUES
+-from .structured_generation import detection_response_schema, planner_decision_schema
++from .structured_generation import detection_response_schema, planner_decision_schema, vehicle_refinement_schema
++from .vehicle_refinement import REFINEMENT_LABELS, VEHICLE_TYPES, candidate_binding
+ from .trace import save_json, sha256
+ from .task_evidence import OCCUPANCY_VALUES, is_occupancy_host
+ 
+@@ -65,6 +66,8 @@
+         from PIL import Image
+         output = Path(output_dir)
+         output.mkdir(parents=True, exist_ok=False)
++        if arguments["mode"] == "refine_vehicle":
++            return self._refine_vehicles(state, arguments, output, counters)
+         if arguments["mode"] == "attributes":
+             summary = {"successful": [], "failed": []}
+             # One operator over multiple objects; each actual generation is counted.
+@@ -172,6 +175,82 @@
+                 self._detection_failures.pop(key, None)
+                 return result
+ 
++    def _refine_vehicles(self, state, arguments, output, counters):
++        from PIL import Image
++        attributes = arguments["attributes"]
++        schema = vehicle_refinement_schema(attributes)
++        summary = {"successful": [], "failed": [], "refined_objects": []}
++        for identifier in arguments["object_ids"]:
++            parent = state.object(identifier)
++            measured = copy.deepcopy(candidate_binding(parent))
++            item = output / identifier
++            item.mkdir()
++            x1, y1, x2, y2 = measured["bbox"]
++            dx, dy = (x2-x1)*.25, (y2-y1)*.25
++            region = [max(0, math.floor(x1-dx)), max(0, math.floor(y1-dy)),
++                      min(state.image["width"], math.ceil(x2+dx)), min(state.image["height"], math.ceil(y2+dy))]
++            with Image.open(state.image["path"]) as source:
++                source.convert("RGB").crop(region).save(item / "crop.png")
++            binding = {"bound_bbox": measured["bbox"], "crop_region_xyxy": region,
++                       "padding_fraction_per_side": .25, "crop_sha256": sha256(item / "crop.png")}
++            save_json(item / "binding.json", {"parent_binding": measured, **binding})
++            prompt = ("This is an overhead aerial crop of one detected vehicle. Examine the vehicle at the center "
++                "and report its subtype together with these appearance attributes: " + json.dumps(attributes) +
++                ". Choose vehicle_type from car, truck, bus, other, unknown. Passenger cars, SUVs and passenger "
++                "vans are car; cargo trucks, pickups and tractor-trailers are truck; passenger buses/coaches are bus. "
++                "Use visible overhead body/roof layout, cargo/cab/trailer shape and scene context. Ground-level "
++                "door or window details are not required. Use other for a clearly different object type, and unknown "
++                "when subtype cannot be determined. Judge the main body color INDEPENDENTLY of subtype: an unknown "
++                "subtype may still have a clear red, white, blue or other body color. Only an unreadable appearance "
++                "value should be JSON null. Keep vehicle_type consistent with the subtype described in visual_evidence. "
++                "Do not move the box, give scores, estimate area/axes, or select an answer. Return exactly vehicle_type, "
++                "attributes and a short visible explanation, using this schema: " + json.dumps(schema))
++            counters["vision_generation_requests"] += 1
++            counters["processed_images"] += 1
++            try:
++                response = self.backend.generate("You extract crop-bound vehicle subtype and appearance as JSON.",
++                    prompt, item / "crop.png", item / "generation", purpose="perceive_vehicle_refinement",
++                    max_tokens=self.perception_tokens, output_schema=schema)
++                if (set(response) != {"vehicle_type", "attributes", "visual_evidence"}
++                        or response["vehicle_type"] not in REFINEMENT_LABELS
++                        or not isinstance(response["attributes"], dict)
++                        or set(response["attributes"]) != set(attributes)
++                        or not isinstance(response["visual_evidence"], str) or not response["visual_evidence"].strip()):
++                    raise ValueError("Refinement requires a subtype, all requested appearance keys and visible evidence")
++                label = response["vehicle_type"]
++                audit = self._generation_audit(item / "generation")
++                common = {"tool": "vlm_perception", "status": "ok", "image_sha256": state.image["sha256"],
++                          "image_size": {k: state.image[k] for k in ("width", "height")}, **binding,
++                          "visual_evidence": response["visual_evidence"], **audit}
++                observation = {**common, "kind": "vehicle_refinement", "parent_binding": measured,
++                    "vehicle_type": label, "refinement_attributes": response["attributes"],
++                    "detections": ([] if label not in VEHICLE_TYPES else [{"source_id": "refined:0",
++                        "category": label, "bbox": measured["bbox"], "confidence": None}])}
++                path = item / "refinement_observation.json"
++                save_json(path, observation)
++                draft = copy.deepcopy(state)
++                oid = f"vlm_{len(draft.observations)+1:03d}"
++                draft.ingest_detections(oid, observation, path, [label] if label in VEHICLE_TYPES else [])
++                child = next((o for o in draft.objects if any(m["observation_id"] == oid for m in o["measurements"])), None)
++                if attributes:
++                    # Both coarse and confirmed fine facts keep their own IDs and
++                    # immutable provenance. No detector category/axis is relabeled.
++                    for target in [draft.object(identifier)] + ([child] if child else []):
++                        values = {**common, "object_id": target["id"], "bound_bbox": target["bbox"],
++                                  "attributes": response["attributes"], "refinement_observation_id": oid}
++                        attrpath = item / (target["id"] + "_attributes.json")
++                        save_json(attrpath, values)
++                        draft.ingest_attributes(f"vlm_{len(draft.observations)+1:03d}", values, attrpath)
++                validate_extractions(draft.export(), policy=draft.policy)
++                state.__dict__.update(draft.__dict__)
++                summary["successful"].append(identifier)
++                summary["refined_objects"].append({"parent_id": identifier, "vehicle_type": label,
++                                                   "fine_id": child["id"] if child else None})
++            except (ValueError, KeyError, TypeError) as error:
++                save_json(item / "normalization_error.json", {"error": f"{type(error).__name__}: {error}"})
++                summary["failed"].append({"object_id": identifier, "error": str(error)})
++        return summary
++
+     def _ingest_detection_response(self, state, categories, response, output):
+         if set(response) != {"detections", "visual_evidence"} or not isinstance(response["detections"], list):
+             raise ValueError("Invalid detection perception response")
+--- before/src/rs_agent/structured_generation.py
++++ after/src/rs_agent/structured_generation.py
+@@ -53,12 +53,24 @@
+             arguments = {"type": "object", "properties": {k: argument_types[k] for k in allowed},
+                          "required": capability.get("required_arguments", []), "additionalProperties": False}
+             branches.append(branch("call_tool", {"name": {"const": name}, "arguments": arguments}))
+-        for mode in ("detect", "attributes"):
++        objects = context["extraction_results"]["objects"]
++        refinement = context["self_perception"].get("vehicle_refinement", {})
++        coarse_ids = {c["object_id"] for c in refinement.get("candidates", [])}
++        attribute_ids = [o["id"] for o in objects if o["id"] not in coarse_ids]
++        for mode in ("detect", "attributes", "refine_vehicle"):
++            if mode == "attributes" and not attribute_ids:
++                continue
++            if mode == "refine_vehicle" and not refinement.get("pending_ids"):
++                continue
+             properties = {"mode": {"const": mode}}
+             if mode == "detect":
+                 properties["categories"] = names
++            elif mode == "refine_vehicle":
++                properties.update(object_ids={"const": refinement["pending_ids"]},
++                                  attributes={"const": refinement["attributes"]})
+             else:
+-                properties.update(object_ids=names, attributes={"type": "array", "minItems": 1,
++                properties.update(object_ids={"type": "array", "minItems": 1,
++                    "items": {"type": "string", "enum": attribute_ids}}, attributes={"type": "array", "minItems": 1,
+                     "items": {"type": "string", "enum": sorted(APPEARANCE)}})
+             properties["fallback_reason"] = text
+             arguments = {"type": "object", "properties": properties,
+@@ -66,6 +78,18 @@
+             branches.append(branch("perceive", {"arguments": arguments}))
+     # A false finish remains expressible: constraints must not fabricate sufficiency.
+     return {"anyOf": branches}
++
++
++def vehicle_refinement_schema(attributes):
++    from .spatial_graph import SHAPE_VALUES
++    values = {name: ({"enum": sorted(SHAPE_VALUES) + [None]} if name == "shape" else
++                     {"anyOf": [{"type": "string", "minLength": 1, "maxLength": 160},
++                                {"type": "null"}]}) for name in attributes}
++    return {"type": "object", "properties": {
++        "vehicle_type": {"type": "string", "enum": ["car", "truck", "bus", "other", "unknown"]},
++        "attributes": {"type": "object", "properties": values, "required": list(values), "additionalProperties": False},
++        "visual_evidence": {"type": "string", "minLength": 1}},
++        "required": ["vehicle_type", "attributes", "visual_evidence"], "additionalProperties": False}
+ 
+ 
+ def detection_response_schema(categories):
+--- before/src/rs_agent/upstream.py
++++ after/src/rs_agent/upstream.py
+@@ -13,6 +13,7 @@
+ from .semantic_categories import coarse_tool_category
+ from .trace import save_json, sha256
+ from .task_evidence import question_evidence_policy, validate_task_requirements
++from .vehicle_refinement import VEHICLE_TYPES, candidate_binding
+ 
+ 
+ def build_context(sample, state, capabilities, used, history):
+@@ -26,7 +27,8 @@
+             "missing_evidence": state.missing(), "tools": {name: {k: copy.deepcopy(v) for k, v in cap.items() if k in keys}
+                                                             for name, cap in capabilities.items()},
+             "budget": {"used": used, "remaining": max(0, 3-used), "read_only": used >= 3},
+-            "self_perception": {"modes": ["attributes", "detect"], "provided_attributes": sorted(APPEARANCE),
++            "self_perception": {"modes": ["attributes", "detect", "refine_vehicle"], "provided_attributes": sorted(APPEARANCE),
++                                "vehicle_refinement": state.vehicle_refinement(),
+                                 "shape_values": sorted(SHAPE_VALUES),
+                                 "unknown_value": None, "binding": "existing object IDs and executor-bound crops"},
+             "history": copy.deepcopy(history),
+@@ -42,6 +44,18 @@
+         raise ValueError("Decision needs requirements/action/reason/evidence_sufficient; no answer fields")
+     if type(decision["evidence_sufficient"]) is not bool or not isinstance(decision["reason"], str) or not decision["reason"].strip():
+         raise ValueError("Decision needs a boolean evidence assessment and short reason")
++    if decision["action"] == "finish" and not decision["evidence_sufficient"]:
++        if "arguments" in decision or "name" in decision:
++            raise ValueError("finish cannot supply tool arguments or new facts")
++        if not read_only:
++            raise ValueError("Evidence incomplete: continue acquisition before the budget is exhausted")
++        if not isinstance(decision["requirements"], list):
++            raise ValueError("Failure termination still requires an unchanged requirements list")
++        incoming = normalize_requirements(decision["requirements"]) if decision["requirements"] else []
++        if incoming != state.requirements:
++            raise ValueError("Read-only failure cannot modify requirements")
++        validate_extractions(state.export(), policy=state.policy)
++        return "finish_failed"
+     incoming = normalize_requirements(decision["requirements"])
+     validate_task_requirements(incoming, state.task_policy)
+     if read_only:
+@@ -74,7 +88,20 @@
+         raise ValueError("perceive needs fallback_reason")
+     mode = arguments.get("mode")
+     requested = {r["category"]: set(r["attributes"]) for r in state.requirements}
+-    if mode == "attributes":
++    if mode == "refine_vehicle":
++        if set(arguments) != {"mode", "object_ids", "attributes", "fallback_reason"}:
++            raise ValueError("Vehicle refinement accepts bound IDs and appearance names only")
++        plan = state.vehicle_refinement()
++        ids, attrs = arguments["object_ids"], arguments["attributes"]
++        if (not plan["required_types"] or not isinstance(ids, list) or not ids
++                or any(not isinstance(x, str) for x in ids) or len(set(ids)) != len(ids)
++                or set(ids) != set(plan["pending_ids"]) or not isinstance(attrs, list)
++                or any(not isinstance(x, str) for x in attrs) or len(set(attrs)) != len(attrs)
++                or set(attrs) != set(plan["attributes"])):
++            raise ValueError("Refine all pending vehicle candidates with the declared joint appearance requirements")
++        for identifier in ids:
++            candidate_binding(state.object(identifier))
++    elif mode == "attributes":
+         if set(arguments) != {"mode", "object_ids", "attributes", "fallback_reason"}:
+             raise ValueError("Attribute perception accepts bound IDs and appearance names only")
+         ids, attrs = arguments["object_ids"], arguments["attributes"]
+@@ -99,6 +126,8 @@
+             raise ValueError("Undeclared detection category")
+         hbb = capabilities.get("hbb_detect", {})
+         for category in cats:
++            if category in VEHICLE_TYPES and state.vehicle_refinement()["pending_ids"]:
++                raise ValueError("Existing vehicle candidates require refine_vehicle before global subtype re-detection")
+             if any(o["category"] == category for o in state.objects):
+                 raise ValueError("Detection fallback is for missing categories; use attribute mode for existing objects")
+             supported = (hbb.get("open_vocabulary") or category in hbb.get("supported_categories", [])
+@@ -156,9 +185,14 @@
+                 decision = planner.decide(context, folder / "decision")
+             entry["decision"] = copy.deepcopy(decision)
+             action = check_decision(decision, state, read_only=read_only)
+-            if action == "finish":
+-                status = "completed"
+-                entry["finish_accepted"] = True
++            if action in {"finish", "finish_failed"}:
++                status = "completed" if action == "finish" else "failed"
++                if action == "finish":
++                    entry["finish_accepted"] = True
++                else:
++                    failure = "budget_exhausted_with_incomplete_evidence"
++                    entry["failed_finish_accepted"] = True
++                    entry["termination_reason"] = failure
+                 decisions.append(entry)
+                 save_json(folder / "audit.json", entry)
+                 break
+--- before/src/rs_agent/upstream_cli.py
++++ after/src/rs_agent/upstream_cli.py
+@@ -147,13 +147,15 @@
+                 if entry["round"] != index+1 or entry["read_only"] != (slots >= 3):
+                     raise ValueError("Decision trace has inconsistent round/budget state")
+                 if entry.get("slot_consumed"):
+-                    if slots >= 3 or entry.get("finish_accepted"):
++                    if slots >= 3 or entry.get("finish_accepted") or entry.get("failed_finish_accepted"):
+                         raise ValueError("Read-only/accepted finish consumed an acquisition slot")
+                     slots += 1
+                 elif not entry["read_only"] and not entry.get("finish_accepted"):
+                     raise ValueError("Rejected decision did not consume its acquisition slot")
+-                if entry.get("finish_accepted") and index != len(trace["rounds"])-1:
++                if (entry.get("finish_accepted") or entry.get("failed_finish_accepted")) and index != len(trace["rounds"])-1:
+                     raise ValueError("Decisions continued after accepted finish")
++                if entry.get("failed_finish_accepted") and (not entry["read_only"] or entry.get("error")):
++                    raise ValueError("Normal failed finish must be read-only and have no validation error")
+             if slots != c["acquisition_slots_used"]:
+                 raise ValueError("Acquisition counter differs from its trace")
+             file = "extraction_results.json" if status["status"] == "completed" else "extraction_results.partial.json"
+@@ -178,8 +180,13 @@
+                                                iou_threshold=config.get("fusion_iou_threshold", .5))
+                 if actual != expected:
+                     raise ValueError("Graph differs from its extraction results")
+-            elif (root / "transition").exists():
+-                raise ValueError("Failed extraction entered normal transition")
++            else:
++                if (root / "transition").exists():
++                    raise ValueError("Failed extraction entered normal transition")
++                if trace["rounds"][-1].get("failed_finish_accepted"):
++                    if (status.get("failure") != "budget_exhausted_with_incomplete_evidence"
++                            or check_decision(trace["rounds"][-1]["decision"], state, read_only=True) != "finish_failed"):
++                        raise ValueError("Normal failure termination disagrees with its saved evidence")
+         except (ValueError, OSError, KeyError, TypeError) as error:
+             errors.append({"sample_id": status["sample_id"], "error": str(error)})
+     return {"passed": not errors, "errors": errors, "cases": len(report["cases"]),
+--- before/src/rs_agent/vehicle_refinement.py
++++ after/src/rs_agent/vehicle_refinement.py
+@@ -0,0 +1,83 @@
++"""Crop-bound vehicle subtype evidence within the existing extraction protocol."""
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++from .spatial_graph import TOOL_ORDER
++
++VEHICLE_TYPES = frozenset({"car", "truck", "bus"})
++REFINEMENT_LABELS = VEHICLE_TYPES | {"other", "unknown", None}
++KNOWN_REFINEMENTS = VEHICLE_TYPES | {"other"}
++REAL_GEOMETRY = frozenset({"hbb_detect", "obb_detect", "segment_objects"})
++
++
++def candidate_binding(obj):
++    sources = [m for m in obj["measurements"] if m["tool"] in REAL_GEOMETRY]
++    if obj["category"] != "vehicle" or not sources:
++        raise ValueError("Vehicle refinement requires an actual detector-bound vehicle candidate")
++    primary = max(sources, key=lambda m: TOOL_ORDER[m["tool"]])
++    if primary["bbox"] != obj["bbox"]:
++        raise ValueError("Refinement crop must match the current measured candidate bbox")
++    return {"object_id": obj["id"], "observation_id": primary["observation_id"],
++            "raw_source_id": primary["raw_source_id"], "bbox": obj["bbox"]}
++
++
++def refinement_context(state, appearance):
++    requested = {r["category"]: set(r["attributes"]) for r in state.requirements}
++    needed = VEHICLE_TYPES & set(requested)
++    attrs = sorted(set().union(*(requested[c] & appearance for c in needed | ({"vehicle"} & set(requested)))))
++    records = {}
++    for oid, ref in state.observations.items():
++        if ref["source"] != "vlm_perception":
++            continue
++        body = json.loads(Path(ref["path"]).read_text())
++        if body.get("kind") == "vehicle_refinement":
++            records.setdefault(body["parent_binding"]["object_id"], []).append((oid, body))
++    candidates = []
++    if needed:
++        for obj in state.objects:
++            if obj["category"] != "vehicle" or not any(m["tool"] in REAL_GEOMETRY for m in obj["measurements"]):
++                continue
++            claims = records.get(obj["id"], [])
++            labels = {b["vehicle_type"] for _, b in claims if b["vehicle_type"] in KNOWN_REFINEMENTS}
++            chosen = next(((oid, b) for oid, b in reversed(claims) if b["vehicle_type"] in KNOWN_REFINEMENTS),
++                          claims[-1] if claims else (None, None))
++            oid, body = chosen
++            children = [o for o in state.objects if any(m["observation_id"] == oid for m in o["measurements"])] if oid else []
++            status = "conflict" if len(labels) > 1 else "unknown" if not labels else "available"
++            if status == "available" and body["vehicle_type"] in VEHICLE_TYPES and not children:
++                status = "unknown"
++            pending = status != "available" or any(
++                obj["attribute_status"].get(a) != "available" for a in requested.get("vehicle", set()) & appearance) or any(
++                o["category"] in needed and any(o["attribute_status"].get(a) != "available"
++                                               for a in requested[o["category"]] & appearance)
++                for o in children)
++            candidates.append({"object_id": obj["id"], "status": status, "pending": pending,
++                               "vehicle_type": body["vehicle_type"] if body else None,
++                               "fine_object_ids": [o["id"] for o in children], "observation_id": oid})
++    return {"required_types": sorted(needed), "attributes": attrs, "candidates": candidates,
++            "pending_ids": [c["object_id"] for c in candidates if c["pending"]],
++            "allowed_types": sorted(VEHICLE_TYPES) + ["other", "unknown"]}
++
++
++def validate_refinement_body(body, decoded, raw):
++    """Prove the classification and unchanged box against its real parent."""
++    if (set(decoded) != {"vehicle_type", "attributes", "visual_evidence"}
++            or decoded["vehicle_type"] not in REFINEMENT_LABELS
++            or body["vehicle_type"] != decoded["vehicle_type"]
++            or body["refinement_attributes"] != decoded["attributes"]
++            or body["visual_evidence"] != decoded["visual_evidence"]):
++        raise ValueError("Vehicle refinement differs from the original VLM response")
++    binding = body["parent_binding"]
++    parent = raw.get(binding["observation_id"], {})
++    matches = [d for d in parent.get("detections", []) if d["source_id"] == binding["raw_source_id"]]
++    if (parent.get("tool") not in REAL_GEOMETRY or len(matches) != 1
++            or matches[0]["category"] != "vehicle" or matches[0]["bbox"] != binding["bbox"]
++            or body["bound_bbox"] != binding["bbox"]):
++        raise ValueError("Refinement has no matching real vehicle measurement")
++    expected = ([] if body["vehicle_type"] not in VEHICLE_TYPES else [
++        {"source_id": "refined:0", "category": body["vehicle_type"],
++         "bbox": binding["bbox"], "confidence": None}])
++    if body["detections"] != expected:
++        raise ValueError("Refinement cannot move boxes or fabricate detector scores/axes")
+--- before/src/rs_agent/vlm_backend.py
++++ after/src/rs_agent/vlm_backend.py
+@@ -222,8 +222,8 @@
+             "tensor_shapes": {k: list(v.shape) for k, v in inputs.items() if hasattr(v, "shape")},
+             "enable_thinking": False, "do_sample": False, "max_new_tokens": max_tokens}
+         if output_schema is not None:
+-            if purpose not in {"decision", "perceive_detection"}:
+-                raise ValueError("This upstream schema constraint is restricted to decisions and VLM detection")
++            if purpose not in {"decision", "perceive_detection", "perceive_vehicle_refinement"}:
++                raise ValueError("Upstream schema constraints require a planning, detection or bound refinement purpose")
+             request_audit["output_schema"] = output_schema
+         save_json(output / "request.json", request_audit)
+         if tokens + max_tokens > self.config.get("max_context_tokens", 16384):
+--- before/prompts/planner_extraction.txt
++++ after/prompts/planner_extraction.txt
+@@ -13,7 +13,7 @@
+ 
+ 类别语义：同义拼写可以规范化，例如 automobile/car、lorry/truck；car、truck、bus、small_vehicle、large_vehicle 是不同细类，不能为了统一名称合并成 vehicle。问题区分汽车和卡车时，在 requirements 分别声明 car 与 truck，优先用全词表 HBB 取得可支持的候选，再补取缺失细类。vehicle 是粗类别；只支持 vehicle 的工具不能证明某个对象是 car 或 truck。根据 tools 中 category_semantics/coarse_category_adapters 判断：若需要粗类几何，必须显式请求工具支持的 vehicle，返回结果仍为 vehicle，不会自动绑定到细类或满足细类属性需求。只需细类位置和中心距离时，HBB 的细类框即可，无须调用粗类 OBB。不得用框长宽或对象大小自行把 vehicle 改成 truck/car。
+ 
+-HBB 的 vehicle 仍为粗类别；car/truck 需求保持独立，不把 vehicle 自动改名成 car。每次全词表调用本就含 vehicle，无需传 car 或 vehicle 参数。searches.car.status="coarse_candidates" 表示真实调用 HBB 得到粗类候选，但仍缺 car 细类证据；此时允许自身 detect 模式补检 car。searches 中 unsupported 表示词表外类别，不是该类别不存在。不能为了 finish 用 vehicle 取代既有 car 要求，也不能因为全词表额外检出了别的类别就追加无关要求。
++HBB 的 vehicle 仍为粗类别；car/truck 需求保持独立，不把 vehicle 自动改名成 car。每次全词表调用本就含 vehicle，无需传 car 或 vehicle 参数。searches.car.status="coarse_candidates" 表示真实调用 HBB 得到粗类候选，但仍缺 car 细类证据；此时优先使用 refine_vehicle 在原候选框内联合确认细类和外观；不能先重跑全图 car 检测浪费机会。searches 中 unsupported 表示词表外类别，不是该类别不存在。不能为了 finish 用 vehicle 取代既有 car 要求，也不能因为全词表额外检出了别的类别就追加无关要求。
+ 
+ 动作只有三类，每次输出一个完整 JSON 对象，不添加解释或代码围栏。必含 requirements、action、reason、evidence_sufficient；可含 missing_evidence。reason 简短说明本次决策，不输出完整思维过程。
+ 
+@@ -23,6 +23,9 @@
+ SAM3 调用 name="segment_objects"，仅传 categories，推荐使用 extraction_results 中的规范类别名，执行器也会统一英文别名；不能给框。SAM3 接收 HBB 已检出的新类别，不限于 supported_categories 中的已知类别；必须先有同图成功 HBB，执行器绑定该类别全部真实框，不允许纯文本回退。开放词汇支持不保证检测或分割正确。
+ 
+ 2. 自身视觉取证，仍由执行器显式执行并保存原始输出：
++车辆候选细化：当 requirements 含 car/truck/bus，HBB 只给 vehicle 候选时，使用 action="perceive"、arguments={"mode":"refine_vehicle","object_ids":["全部待确认vehicle候选ID"],"attributes":["color"],"fallback_reason":"需要在检测候选框内联合确认细类和颜色"}。self_perception.vehicle_refinement 给出 pending_ids 与本次必须联合提取的 attributes；按此完整传入，不只检查猜测的红色车。若只需细类位置，attributes=[]。每个裁剪一次确认 car/truck/bus/other/unknown 并提取所需外观，执行器保留原始 vehicle 观测，增加带来源的细类证据；不会继承或臆造 OBB 轴向。细类看不清记 unknown，外观不清记 null，不能据此成功结束。普通 attributes 不用于给 vehicle 候选完成 car 的属性需求。只有没有可用 vehicle 框时，才考虑全图细类补检。
++同时需要车辆颜色和房屋位置时，三次取证路径为：HBB 全词表检测 → refine_vehicle（细类与颜色联合取证）→ detect house；之后只读 finish。不要将细类确认和颜色拆成两次动作，不要把不存在于 HBB 词表的 house 交给 HBB。只需要 car/truck 细类位置以供距离推理时：HBB → refine_vehicle(attributes=[]) → 检查完成；不能把两种细类合并。
++
+ 属性模式 arguments={"mode":"attributes","object_ids":["当前已有真实ID"],"attributes":["color"],"fallback_reason":"现有工具不提供颜色属性"}；action="perceive"，不传 name。对所有需要属性的候选取证，允许一次批处理多个对象，但不能只检查猜测的答案对象。框和裁剪由执行器绑定，不能传坐标。
+ 形状分类使用 attributes=["shape"]，必须在 requirements 声明 shape；若需求是 shape，不要改成 color。工具不输出形状类别时可直接对已有候选做 shape 取证，无须先执行不需要的分割调用。每个候选只交付自身形状、可见依据和来源，不组织整题答案。
+ 检测模式 arguments={"mode":"detect","categories":["所需类别"],"fallback_reason":"对应 HBB 有效调用未检出"}。只补充缺失类别的候选，不按问题中的颜色、最近或最大条件筛选。已存在候选的类别用属性模式，不能借补检重新选择答案。
+@@ -33,3 +36,5 @@
+ finish 不含 name/arguments，不重写对象列表。仅当程序 missing_evidence 为空，且你认为没有明显缺失时才 finish。没有对象、空检测、有未知属性或冲突均不能草率当作证据齐全。
+ 
+ 最多三次取证机会，错误也消耗机会。budget.read_only=true 时只能判断结束，不能发起第四个取证动作，不能改变需求或补写事实。不足时可说明不足，但本轮最终会记录失败。不得反复执行相同调用凑满次数。只有你明确要求的动作才会执行；执行器不会替你决定调用 HBB、OBB 或 SAM3。
++
++预算耗尽的正常失败：只有 budget.read_only=true 时，若证据不足，输出 action="finish"、evidence_sufficient=false，完整原样保留当前 requirements，并在 reason 简述缺失。这是合法 failed 终止，保存部分证据，不进入图转换或下游。此时不要尝试第四次取证，也不要假报 true。预算未耗尽时仍须继续取证，不能提前用 false 退出。

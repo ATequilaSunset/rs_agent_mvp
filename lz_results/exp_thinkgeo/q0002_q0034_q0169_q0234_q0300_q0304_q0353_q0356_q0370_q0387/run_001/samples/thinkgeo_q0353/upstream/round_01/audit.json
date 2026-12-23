@@ -1,0 +1,31 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "area_px2"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {},
+    "evidence_sufficient": false,
+    "reason": "需要先检测所有车辆候选，获取bbox，后续通过SAM3获取area_px2以比较占用面积"
+  },
+  "normalized_requirements": [
+    {
+      "category": "vehicle",
+      "attributes": [
+        "area_px2",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

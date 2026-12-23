@@ -1,0 +1,36 @@
+{
+  "round": 4,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "storagetank",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "storagetank"
+      ],
+      "fallback_reason": "HBB 在底部切片有效调用后仍未检出切片底部中央的深色圆形区域，疑似被下边缘截断的储油罐，需自身检测补查该区域候选。"
+    },
+    "evidence_sufficient": false,
+    "reason": "底部中央深色圆形区域可能是被下边缘截断的储油罐，影响最下方候选判定；在现有底部切片上补检 storagetank。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "storagetank",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "error": "ValueError: HBB supports this category; a valid HBB attempt must precede VLM fallback",
+  "error_code": "perception_validation_failed",
+  "error_stage": "perception_validation"
+}

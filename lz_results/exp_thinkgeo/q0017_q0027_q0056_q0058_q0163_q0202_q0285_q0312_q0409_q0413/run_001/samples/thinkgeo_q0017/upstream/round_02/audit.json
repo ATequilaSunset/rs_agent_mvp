@@ -1,0 +1,35 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "parking_slot",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "parking_slot"
+      ],
+      "fallback_reason": "HBB有效调用未检出parking_slot类别，需要自身视觉能力补检停车位"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB未检出parking_slot，使用自身视觉检测补检停车位位置"
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 0
+  },
+  "execution": "observed"
+}

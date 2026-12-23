@@ -1,0 +1,23 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {},
+    "evidence_sufficient": false,
+    "reason": "题目只需车辆框中心做象限统计，本轮按题意声明 vehicle+bbox（不声明 mask/面积/颜色），HBB 全词表含 vehicle，一次取得全部车辆候选框，中心由程序从 bbox 计算。"
+  },
+  "error": "ValueError: An explicitly requested mask/area calculation requires actual mask evidence",
+  "error_code": "decision_validation_failed",
+  "error_stage": "decision_validation",
+  "slot_consumed": true
+}

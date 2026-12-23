@@ -1,0 +1,107 @@
+{
+  "sample_id": "dior-difficult-A2-05",
+  "image_id": "01999",
+  "answer_kind": "bboxes",
+  "answer": {
+    "bboxes": [
+      [
+        232.0,
+        355.0,
+        279.0,
+        448.0
+      ]
+    ]
+  },
+  "status": "computed_from_existing_geometry",
+  "human_review_status": "pending",
+  "question_revision_record": "provenance/question_reviews/1220/review.json",
+  "task_id": "A2-05",
+  "answer_source": "DIOR_HBB",
+  "evidence": {
+    "method": "HBB_midpoint_euclidean",
+    "image_sha256": "eee49d7d8d74734f662a88cb8e140bff5f9d954dc8b6058eeb863e5f3d269c3e",
+    "graph_path": "graphs/annotation_hbb_obb_geometry_v4/graphs/01999.json",
+    "graph_sha256": "8b668a749c47784271feaa991aeb53bce1478c52b090b5e982d0bc864df57bee",
+    "expression": {
+      "op": "dual_reference_constraint",
+      "answer_kind": "bboxes",
+      "distance_metric": "dist_center_px",
+      "references": [
+        "topmost ship",
+        "bottommost ship"
+      ],
+      "exclude_references": true,
+      "threshold_px": 400,
+      "inclusive": true,
+      "combine": "all"
+    },
+    "calculation": {
+      "dist_center_px": {
+        "o001": {
+          "o005": 430.09882585284976,
+          "o004": 330.4137557669172
+        },
+        "o002": {
+          "o005": 148.44611817087034,
+          "o004": 464.30701050059537
+        },
+        "o003": {
+          "o005": 365.4014915131026,
+          "o004": 246.84002916869053
+        }
+      },
+      "threshold_inclusive_px": 400,
+      "qualified_by_reference": {
+        "o005": [
+          "o002",
+          "o003"
+        ],
+        "o004": [
+          "o001",
+          "o003"
+        ]
+      },
+      "selected_ids": [
+        "o003"
+      ],
+      "reference_ids": [
+        "o005",
+        "o004"
+      ],
+      "answer": {
+        "bboxes": [
+          [
+            232.0,
+            355.0,
+            279.0,
+            448.0
+          ]
+        ]
+      }
+    },
+    "explanation_zh": "黄色框为参照船 o005、o004。只有绿色框 o003 同时满足约束，中心距离分别为 365.40 和 246.84 像素。",
+    "hbb_centers": {
+      "o001": [
+        459.5,
+        476.0
+      ],
+      "o002": [
+        333.5,
+        198.5
+      ],
+      "o003": [
+        255.5,
+        401.5
+      ],
+      "o004": [
+        168.5,
+        632.5
+      ],
+      "o005": [
+        371.5,
+        55.0
+      ]
+    },
+    "distance_metric": "dist_center_px"
+  }
+}

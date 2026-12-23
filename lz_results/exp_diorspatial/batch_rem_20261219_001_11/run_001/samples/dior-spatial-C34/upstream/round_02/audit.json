@@ -1,0 +1,47 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "storagetank",
+        "attributes": [
+          "area_px2",
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "segment_objects",
+    "arguments": {
+      "categories": [
+        "storagetank"
+      ]
+    },
+    "evidence_sufficient": false,
+    "reason": "面积比较需实测 mask，已有同图 HBB 检出的 6 个储油罐真实框，用 SAM3 绑定这些框取得 mask 与 area_px2"
+  },
+  "normalized_requirements": [
+    {
+      "category": "storagetank",
+      "attributes": [
+        "area_px2",
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

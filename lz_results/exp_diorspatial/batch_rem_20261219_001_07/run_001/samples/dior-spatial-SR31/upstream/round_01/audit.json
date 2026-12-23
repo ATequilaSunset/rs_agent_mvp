@@ -1,0 +1,32 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "conf": 0.15,
+      "max_det": 300
+    },
+    "evidence_sufficient": false,
+    "reason": "题目为左下服务区内车辆计数，需要全部 vehicle 候选的 bbox；先用全词表 HBB 在原图取得车辆候选基线，稍后可对左下服务区放大复查。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

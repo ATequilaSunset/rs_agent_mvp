@@ -1,0 +1,105 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "tenniscourt",
+            "attributes": [
+              "bbox",
+              "center"
+            ]
+          },
+          {
+            "category": "basketballcourt",
+            "attributes": [
+              "bbox",
+              "center"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {},
+        "evidence_sufficient": false,
+        "reason": "需要全部网球场与篮球场候选的位置证据，HBB 全词表同时覆盖这两类"
+      },
+      "normalized_requirements": [
+        {
+          "category": "basketballcourt",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        },
+        {
+          "category": "tenniscourt",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        }
+      ],
+      "slot_consumed": true,
+      "execution": "observed"
+    },
+    {
+      "round": 2,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "basketballcourt",
+            "attributes": [
+              "bbox",
+              "center"
+            ]
+          },
+          {
+            "category": "tenniscourt",
+            "attributes": [
+              "bbox",
+              "center"
+            ]
+          }
+        ],
+        "action": "finish",
+        "evidence_sufficient": true,
+        "reason": "全图 HBB 已给出唯一篮球场候选 o001 与全部 6 个网球场候选（左侧两块 o002/o003，中块四块 o004–o007），bbox 与 center 均有来源明确的证据，与画面中球场布局一致，无明显漏检；距离与右侧筛选由下游完成。"
+      },
+      "normalized_requirements": [
+        {
+          "category": "basketballcourt",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        },
+        {
+          "category": "tenniscourt",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        }
+      ],
+      "finish_accepted": true
+    }
+  ],
+  "counters": {
+    "acquisition_slots_used": 1,
+    "action_attempts": 1,
+    "actions_executed": 1,
+    "main_decision_requests": 2,
+    "vision_generation_requests": 0,
+    "external_tool_calls": 1,
+    "processed_images": 3,
+    "input_tokens": 15889,
+    "output_tokens": 1070,
+    "zoom_slots_used": 0,
+    "backend_generation_requests": 2,
+    "backend_elapsed_seconds": 147.48914835229516
+  }
+}

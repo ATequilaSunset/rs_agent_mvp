@@ -1,0 +1,37 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "car",
+        "attributes": [
+          "bbox",
+          "center"
+        ]
+      },
+      {
+        "category": "truck",
+        "attributes": [
+          "bbox",
+          "center"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "car"
+      ],
+      "fallback_reason": "HBB有效调用未检出car类别，需要通过自身视觉能力补充检测"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB检测car类别返回no_detections，但图像中明显有多辆汽车，需要使用自身视觉检测能力补充car候选"
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 4
+  },
+  "execution": "observed"
+}

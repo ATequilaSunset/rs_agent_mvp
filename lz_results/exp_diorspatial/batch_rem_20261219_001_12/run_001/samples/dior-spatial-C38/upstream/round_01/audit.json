@@ -1,0 +1,50 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "center",
+          "mask"
+        ]
+      },
+      {
+        "category": "bridge",
+        "attributes": [
+          "bbox",
+          "mask"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "conf": 0.15,
+      "max_det": 300
+    },
+    "evidence_sufficient": false,
+    "reason": "题目需统计全部车辆并判断其是否位于桥面内，需先取得全图 vehicle 与 bridge 候选框，再据此绑定分割掩膜。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "bridge",
+      "attributes": [
+        "bbox",
+        "mask"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox",
+        "center",
+        "mask"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

@@ -1,0 +1,103 @@
+{
+  "sample_id": "dior-spatial-C11",
+  "task_id": "C11",
+  "image_id": "12996",
+  "source_dataset": "user_revision",
+  "answer_kind": "percentage",
+  "task_type": "color",
+  "branches": [
+    "semantic",
+    "appearance",
+    "area"
+  ],
+  "requires_masks": true,
+  "answer_available": true,
+  "answer_status": "reference_from_image_observations",
+  "human_review_status": "pending",
+  "image_categories": {
+    "storagetank": 5
+  },
+  "source_labels": {
+    "task_id": "C11",
+    "image_id": "12996",
+    "question": "What percentage of the sum of all storage tank instance-mask areas is contributed by the tanks with white tops? Round to two decimal places.",
+    "answer_kind": "percentage",
+    "source_review_file": "provenance/question_reviews/20261218_candidate_questions_009/review.json",
+    "sample_id": "dior-spatial-C11",
+    "branches": [
+      "semantic",
+      "appearance",
+      "area"
+    ],
+    "required_mask_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005"
+    ],
+    "candidate_id": "C11",
+    "expression": {
+      "op": "ratio",
+      "answer_kind": "percentage",
+      "first": {
+        "category": "storagetank",
+        "where": [
+          [
+            "part_colors.top",
+            "eq",
+            "white"
+          ]
+        ]
+      },
+      "second": {
+        "category": "storagetank"
+      },
+      "metric": "area_px2"
+    },
+    "target_ids": [
+      "o001",
+      "o002"
+    ],
+    "reference_ids": [],
+    "expected_target_count": 2,
+    "distance_metric": "dist_center_px",
+    "reference_graph": "graphs/reviewed_hbb_obb_geometry_v4/graphs/12996.json",
+    "reference_quality": "image_supported_reference"
+  },
+  "required_masks": [
+    {
+      "object_id": "o001",
+      "path": "masks/instance_gt/12996/o001.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o002",
+      "path": "masks/instance_gt/12996/o002.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o003",
+      "path": "masks/instance_gt/12996/o003.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o004",
+      "path": "masks/instance_gt/12996/o004.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o005",
+      "path": "masks/instance_gt/12996/o005.png",
+      "status": "approved"
+    }
+  ],
+  "independent_masks_available": 5,
+  "independent_masks_required": 5,
+  "id_semantics": "annotations/12996/id_semantics.json",
+  "label_origin": "Candidate question and independently annotated scene observations",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_candidate_questions_009/review.json"
+}

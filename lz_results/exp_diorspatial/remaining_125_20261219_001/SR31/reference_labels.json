@@ -1,0 +1,87 @@
+{
+  "sample_id": "dior-spatial-SR31",
+  "task_id": "SR31",
+  "image_id": "06113",
+  "source_dataset": "user_revision",
+  "answer_kind": "count",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "position",
+    "containment"
+  ],
+  "requires_masks": true,
+  "answer_available": true,
+  "answer_status": "computed_from_current_GT_pending_answer_review",
+  "human_review_status": "pending",
+  "image_categories": {
+    "expressway-service-area": 2,
+    "overpass": 1,
+    "vehicle": 6
+  },
+  "source_labels": {
+    "task_id": "SR31",
+    "image_id": "06113",
+    "question": "How many vehicles are in the service area at the lower left?",
+    "answer_kind": "count",
+    "source_review_file": "provenance/question_reviews/20261218_001/review.json",
+    "sample_id": "dior-spatial-SR31",
+    "branches": [
+      "semantic",
+      "position",
+      "containment"
+    ],
+    "required_mask_ids": [
+      "o002"
+    ],
+    "expression": {
+      "op": "count",
+      "items": {
+        "op": "filter_center_in_mask",
+        "items": {
+          "op": "category",
+          "category": "vehicle"
+        },
+        "region": {
+          "op": "extreme",
+          "items": {
+            "op": "category",
+            "category": "expressway-service-area"
+          },
+          "side": "bottom"
+        }
+      }
+    },
+    "reference_id": "o002",
+    "target_ids": [
+      "o004",
+      "o005",
+      "o006"
+    ],
+    "candidate_ids": [
+      "o004",
+      "o005",
+      "o006",
+      "o007",
+      "o008",
+      "o009"
+    ],
+    "membership_rule": "HBB center pixel inside the lower-left service-area GT mask",
+    "expected_target_count": 3
+  },
+  "required_masks": [
+    {
+      "object_id": "o002",
+      "path": "masks/instance_gt/06113/o002.png",
+      "status": "approved"
+    }
+  ],
+  "independent_masks_available": 1,
+  "independent_masks_required": 1,
+  "id_semantics": "annotations/06113/id_semantics.json",
+  "label_origin": "user question, derived from current GT",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_001/review.json"
+}

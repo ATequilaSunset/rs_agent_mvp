@@ -1,0 +1,166 @@
+--- before/src/rs_agent/multimodal_planner.py
++++ after/src/rs_agent/multimodal_planner.py
+@@ -8,7 +8,7 @@
+ 
+ from .extraction import category_name, checked_bbox
+ from .spatial_graph import SHAPE_VALUES
+-from .structured_generation import detection_response_schema
++from .structured_generation import detection_response_schema, planner_decision_schema
+ from .trace import save_json, sha256
+ 
+ 
+@@ -19,18 +19,35 @@
+         self.decision_tokens, self.perception_tokens = decision_tokens, perception_tokens
+         self._usage_before = copy.deepcopy(backend.usage)
+         self._detection_failures = {}
++        self._decision_failure = None
+ 
+     def start_sample(self):
+         self._usage_before = copy.deepcopy(self.backend.usage)
+         self._detection_failures = {}
++        self._decision_failure = None
+ 
+     def usage(self):
+         return {k: v-self._usage_before.get(k, 0) for k, v in self.backend.usage.items()}
+ 
+     def decide(self, context, output_dir):
+-        return self.backend.generate(self.system_prompt, json.dumps(context, ensure_ascii=False),
+-            context["extraction_results"]["image"]["path"], output_dir,
+-            purpose="decision", max_tokens=self.decision_tokens)
++        prompt_context = copy.deepcopy(context)
++        if self._decision_failure:
++            prompt_context["previous_decision_failure"] = self._decision_failure
++        schema = planner_decision_schema(context)
++        try:
++            decision = self.backend.generate(self.system_prompt, json.dumps(prompt_context, ensure_ascii=False),
++                context["extraction_results"]["image"]["path"], output_dir,
++                purpose="decision", max_tokens=self.decision_tokens, output_schema=schema)
++        except (ValueError, KeyError, TypeError) as error:
++            path = Path(output_dir) / "response.json"
++            raw = json.loads(path.read_text()).get("content") if path.exists() else None
++            self._decision_failure = {"validation_error": f"{type(error).__name__}: {error}",
++                "previous_output": raw, "source_generation": str(output_dir),
++                "instruction": "Diagnostic data only. Return one valid decision; do not invent evidence or remove unmet requirements."}
++            save_json(Path(output_dir) / "validation_error.json", self._decision_failure)
++            raise
++        self._decision_failure = None
++        return decision
+ 
+     def _generation_audit(self, directory):
+         records = {}
+--- before/src/rs_agent/structured_generation.py
++++ after/src/rs_agent/structured_generation.py
+@@ -1,4 +1,4 @@
+-"""JSON constraints for the existing upstream VLM detection response.
++"""JSON constraints for existing upstream decisions and VLM detections.
+ 
+ This describes an acquisition payload, not a graph or an answer protocol.
+ Geometry, provenance and completeness still use the existing validators.
+@@ -8,6 +8,64 @@
+ import hashlib
+ import importlib.metadata
+ import json
++
++
++def planner_decision_schema(context):
++    """Constrain action syntax; evidence and tool validators remain authoritative."""
++    from .extraction import APPEARANCE, EXTERNAL_TOOLS, REQUIRED_ATTRIBUTES
++
++    text = {"type": "string", "minLength": 1}
++    names = {"type": "array", "items": text, "minItems": 1}
++    requirements = {"type": "array", "minItems": 1, "items": {
++        "type": "object", "properties": {
++            "category": text,
++            "attributes": {"type": "array", "minItems": 1,
++                           "items": {"type": "string", "enum": sorted(REQUIRED_ATTRIBUTES)}}},
++        "required": ["category", "attributes"], "additionalProperties": False}}
++    if context["budget"]["read_only"]:
++        requirements = {"const": context["requirements"]}
++
++    def branch(action, extra):
++        properties = {"requirements": requirements, "action": {"const": action}, **extra,
++                      "evidence_sufficient": {"type": "boolean"} if action == "finish" else {"const": False},
++                      "reason": text}
++        return {"type": "object", "properties": {**properties, "missing_evidence": {}},
++                "required": list(properties), "additionalProperties": False}
++
++    branches = [branch("finish", {})]
++    if not context["budget"]["read_only"]:
++        for name, capability in context["tools"].items():
++            if name not in EXTERNAL_TOOLS:
++                continue
++            argument_types = {
++                "categories": names,
++                "conf": {"type": "number", "minimum": 0, "maximum": 1},
++                "max_det": {"type": "integer", "minimum": 1,
++                            "maximum": 300 if capability.get("backend") in {"lae_dino", "openrsd"} else 1000},
++                "imgsz": {"type": "integer", "minimum": 32, "maximum": 2048}}
++            allowed = capability.get("allowed_arguments", [])
++            if set(allowed) - set(argument_types):
++                raise ValueError("Missing generation schema for tool arguments: " + name)
++            # Cached OBB categories are an allowlist; HBB remains open vocabulary.
++            if capability.get("backend") == "openrsd":
++                argument_types["categories"] = {"type": "array", "minItems": 1,
++                    "items": {"type": "string", "enum": capability["supported_categories"]}}
++            arguments = {"type": "object", "properties": {k: argument_types[k] for k in allowed},
++                         "required": capability.get("required_arguments", []), "additionalProperties": False}
++            branches.append(branch("call_tool", {"name": {"const": name}, "arguments": arguments}))
++        for mode in ("detect", "attributes"):
++            properties = {"mode": {"const": mode}}
++            if mode == "detect":
++                properties["categories"] = names
++            else:
++                properties.update(object_ids=names, attributes={"type": "array", "minItems": 1,
++                    "items": {"type": "string", "enum": sorted(APPEARANCE)}})
++            properties["fallback_reason"] = text
++            arguments = {"type": "object", "properties": properties,
++                         "required": list(properties), "additionalProperties": False}
++            branches.append(branch("perceive", {"arguments": arguments}))
++    # A false finish remains expressible: constraints must not fabricate sufficiency.
++    return {"anyOf": branches}
+ 
+ 
+ def detection_response_schema(categories):
+@@ -50,7 +108,7 @@
+                       "tokenizer_hook": "init_xgrammar", "vocab_size": info.vocab_size,
+                       "stop_token_ids": list(stop_ids), "model_eos_token_ids": eos_ids}
+ 
+-    def processor(self, schema):
++    def processor(self, schema, *, purpose):
+         from xgrammar.contrib.hf import LogitsProcessor
+ 
+         encoded = json.dumps(schema, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+@@ -58,8 +116,9 @@
+         if key not in self.compiled:
+             self.compiled[key] = self.compiler.compile_json_schema(
+                 schema, any_whitespace=False, separators=(",", ":"), strict_mode=True)
+-        return LogitsProcessor(self.compiled[key]), {**self.audit, "schema_sha256": key,
+-            "strict_mode": True, "coordinate_validation": "existing checked_bbox; no numeric repair",
++        return LogitsProcessor(self.compiled[key]), {**self.audit, "schema_sha256": key, "purpose": purpose,
++            "strict_mode": True, "semantic_validation": ("existing action/tool/evidence validators" if purpose == "decision"
++                else "existing checked_bbox/category/provenance validators; no numeric repair"),
+             "post_generation_repair": False}
+ 
+     @staticmethod
+--- before/src/rs_agent/vlm_backend.py
++++ after/src/rs_agent/vlm_backend.py
+@@ -222,8 +222,8 @@
+             "tensor_shapes": {k: list(v.shape) for k, v in inputs.items() if hasattr(v, "shape")},
+             "enable_thinking": False, "do_sample": False, "max_new_tokens": max_tokens}
+         if output_schema is not None:
+-            if purpose != "perceive_detection":
+-                raise ValueError("This upstream schema constraint is restricted to VLM detection")
++            if purpose not in {"decision", "perceive_detection"}:
++                raise ValueError("This upstream schema constraint is restricted to decisions and VLM detection")
+             request_audit["output_schema"] = output_schema
+         save_json(output / "request.json", request_audit)
+         if tokens + max_tokens > self.config.get("max_context_tokens", 16384):
+@@ -258,7 +258,7 @@
+                 if self._schema_decoder is None:
+                     self._schema_decoder = JsonSchemaDecoder(self.processor.tokenizer,
+                         self.model.get_output_embeddings().weight.shape[0], generation.eos_token_id)
+-                constraint, constraint_audit = self._schema_decoder.processor(output_schema)
++                constraint, constraint_audit = self._schema_decoder.processor(output_schema, purpose=purpose)
+                 save_json(output / "structured_output.json", constraint_audit)
+                 generation_args["logits_processor"] = [constraint]
+             with self.torch.inference_mode():

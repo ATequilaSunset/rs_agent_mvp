@@ -1,0 +1,732 @@
+{
+  "scope": "five fixed random upstream tests and deterministic spatial_v2 transition; no final QA accuracy claim",
+  "updated_at": "2026-12-12T23:51:54.507738+08:00",
+  "samples": 5,
+  "completed": 2,
+  "failed": 3,
+  "selection_seed": 3850931012333087342,
+  "selection_seed_decimal": "3850931012333087342",
+  "cases": [
+    {
+      "sample_id": "thinkgeo_q0051",
+      "status": "completed",
+      "requirements": [
+        {
+          "category": "bridge",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": [],
+      "failure": null,
+      "counters": {
+        "acquisition_slots_used": 1,
+        "action_attempts": 1,
+        "actions_executed": 1,
+        "main_decision_requests": 2,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 1,
+        "processed_images": 3,
+        "input_tokens": 6827,
+        "output_tokens": 140,
+        "backend_generation_requests": 2,
+        "backend_elapsed_seconds": 39.4719446785748
+      },
+      "elapsed_seconds": 104.748,
+      "objects": 2,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "question": "Determine the number of lanes for all bridges in the image.",
+      "question_zh": "判断图中所有桥梁各自的车道数量。",
+      "transition_passed": true,
+      "graph_entities": 2,
+      "graph_relations": 8,
+      "category_counts": {
+        "bridge": 2
+      },
+      "successful_tool_observations": 1,
+      "actions": [
+        {
+          "round": 1,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "bridge",
+                "attributes": [
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "hbb_detect",
+            "arguments": {
+              "categories": [
+                "bridge"
+              ]
+            },
+            "evidence_sufficient": false,
+            "reason": "Need to detect all bridges in the image to count their lanes."
+          },
+          "slot_consumed": true,
+          "execution": "observed"
+        },
+        {
+          "round": 2,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "bridge",
+                "attributes": [
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "finish",
+            "evidence_sufficient": true,
+            "reason": "HBB detected two bridges with bboxes. The question asks for lane counts which can be determined by visually inspecting the road markings within the bridge bboxes. No additional attributes like mask or color are needed for lane counting."
+          },
+          "finish_accepted": true
+        }
+      ],
+      "trajectory": "hbb_detect → finish",
+      "saved_generation_requests": 2,
+      "complete_generation_responses": 2,
+      "reference_gt_answer": [
+        "Both bridges in the image have 2 lanes each."
+      ],
+      "reference_evaluation": [
+        {
+          "question": "Do both bridges in the image have 2 lanes each?",
+          "answer": "Yes"
+        }
+      ]
+    },
+    {
+      "sample_id": "thinkgeo_q0193",
+      "status": "failed",
+      "requirements": [
+        {
+          "category": "airplane",
+          "attributes": [
+            "area_px2",
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": [
+        {
+          "code": "attribute_missing",
+          "object_id": "o001",
+          "attribute": "axis_orientation_deg",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o002",
+          "attribute": "axis_orientation_deg",
+          "status": "unknown"
+        }
+      ],
+      "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 3,
+        "actions_executed": 3,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 3,
+        "processed_images": 7,
+        "input_tokens": 15350,
+        "output_tokens": 365,
+        "backend_generation_requests": 4,
+        "backend_elapsed_seconds": 92.80372685194016
+      },
+      "elapsed_seconds": 147.956,
+      "objects": 2,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "question": "Detect the largest plane on the runway, and estimate the orientation (tail-to-nose heading in degrees relative to the north).",
+      "question_zh": "检测跑道上最大的飞机，并估计其相对于正北方向的尾部至机头朝向角，单位为度。",
+      "transition_passed": false,
+      "graph_entities": null,
+      "graph_relations": null,
+      "category_counts": {
+        "airplane": 2
+      },
+      "successful_tool_observations": 2,
+      "actions": [
+        {
+          "round": 1,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "airplane",
+                "attributes": [
+                  "bbox",
+                  "area_px2",
+                  "axis_orientation_deg"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "obb_detect",
+            "arguments": {
+              "categories": [
+                "airplane"
+              ]
+            },
+            "evidence_sufficient": false,
+            "reason": "Need to detect all airplanes to find the largest one and measure its orientation. OBB provides axis_orientation_deg and bbox for area estimation."
+          },
+          "slot_consumed": true,
+          "error": "ValueError: Unsupported arguments for obb_detect: ['categories']"
+        },
+        {
+          "round": 2,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "airplane",
+                "attributes": [
+                  "area_px2",
+                  "axis_orientation_deg",
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "hbb_detect",
+            "arguments": {
+              "categories": [
+                "airplane"
+              ]
+            },
+            "evidence_sufficient": false,
+            "reason": "Need to detect all airplanes first. HBB provides bbox for area estimation and is required before SAM3 segmentation for area_px2."
+          },
+          "slot_consumed": true,
+          "execution": "observed"
+        },
+        {
+          "round": 3,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "airplane",
+                "attributes": [
+                  "area_px2",
+                  "axis_orientation_deg",
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "segment_objects",
+            "arguments": {
+              "categories": [
+                "airplane"
+              ]
+            },
+            "evidence_sufficient": false,
+            "reason": "Need mask and area_px2 for both detected airplanes to determine the largest one. SAM3 is now available since HBB has already detected airplanes."
+          },
+          "slot_consumed": true,
+          "execution": "observed"
+        },
+        {
+          "round": 4,
+          "read_only": true,
+          "decision": {
+            "requirements": [
+              {
+                "category": "airplane",
+                "attributes": [
+                  "area_px2",
+                  "axis_orientation_deg",
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "finish",
+            "evidence_sufficient": false,
+            "reason": "Budget exhausted (read_only=true). Area evidence obtained for both airplanes (o001: 1472 px², o002: 1548 px²), but axis_orientation_deg remains unknown for both due to OBB call failure in round 1. Cannot acquire orientation evidence."
+          },
+          "error": "ValueError: finish must only declare evidence sufficiency, not supply new facts"
+        }
+      ],
+      "trajectory": "obb_detect（拒绝/异常） → hbb_detect → segment_objects → finish（拒绝/异常）",
+      "saved_generation_requests": 4,
+      "complete_generation_responses": 4,
+      "reference_gt_answer": [
+        "The largest airplane on the runway has an orientation of approximately 45 degrees clockwise from the north (tail-to-nose heading)."
+      ],
+      "reference_evaluation": [
+        {
+          "question": "Is the tail-to-nose heading of the largest airplane on the runway approximately between 40 and 50 degrees clockwise from north?",
+          "answer": "Yes"
+        }
+      ]
+    },
+    {
+      "sample_id": "thinkgeo_q0297",
+      "status": "failed",
+      "requirements": [
+        {
+          "category": "building_structure",
+          "attributes": [
+            "bbox"
+          ]
+        },
+        {
+          "category": "domestic_garbage",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": [
+        {
+          "code": "category_evidence_missing",
+          "category": "domestic_garbage",
+          "searches": [
+            {
+              "observation_id": "obs_01",
+              "tool": "hbb_detect",
+              "status": "no_detections"
+            }
+          ]
+        }
+      ],
+      "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 3,
+        "actions_executed": 3,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 2,
+        "external_tool_calls": 1,
+        "processed_images": 7,
+        "input_tokens": 21099,
+        "output_tokens": 887,
+        "backend_generation_requests": 6,
+        "backend_elapsed_seconds": 213.502965323627
+      },
+      "elapsed_seconds": 214.369,
+      "objects": 4,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "question": "Detect the domestic garbage and the nearest building structure in the image, and estimate the centroid-to-centroid distance between them assuming a GSD of 0.5 meters per pixel.",
+      "question_zh": "检测图中的生活垃圾及距其最近的建筑物，并按 0.5 米/像素估计两者质心之间的距离。",
+      "transition_passed": false,
+      "graph_entities": null,
+      "graph_relations": null,
+      "category_counts": {
+        "building_structure": 4
+      },
+      "successful_tool_observations": 1,
+      "actions": [
+        {
+          "round": 1,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "domestic_garbage",
+                "attributes": [
+                  "bbox"
+                ]
+              },
+              {
+                "category": "building_structure",
+                "attributes": [
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "hbb_detect",
+            "arguments": {
+              "categories": [
+                "domestic garbage",
+                "building structure"
+              ]
+            },
+            "evidence_sufficient": false,
+            "reason": "Need to detect domestic garbage and building structure candidates to find the nearest pair and calculate distance."
+          },
+          "slot_consumed": true,
+          "execution": "observed"
+        },
+        {
+          "round": 2,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "building_structure",
+                "attributes": [
+                  "bbox"
+                ]
+              },
+              {
+                "category": "domestic_garbage",
+                "attributes": [
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "perceive",
+            "arguments": {
+              "mode": "detect",
+              "categories": [
+                "domestic garbage"
+              ],
+              "fallback_reason": "HBB有效调用未检出domestic garbage类别，需要自身视觉能力补检"
+            },
+            "evidence_sufficient": false,
+            "reason": "HBB对domestic_garbage返回no_detections，需要用自身视觉检测能力补充检出该类别候选"
+          },
+          "slot_consumed": true,
+          "error": "ValueError: VLM detection contains forbidden fields"
+        },
+        {
+          "round": 3,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "building_structure",
+                "attributes": [
+                  "bbox"
+                ]
+              },
+              {
+                "category": "domestic_garbage",
+                "attributes": [
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "perceive",
+            "arguments": {
+              "mode": "detect",
+              "categories": [
+                "domestic garbage"
+              ],
+              "fallback_reason": "HBB有效调用未检出domestic garbage类别，需要自身视觉能力补检该类别候选"
+            },
+            "evidence_sufficient": false,
+            "reason": "HBB未检出domestic garbage，round 2因错误消耗，用自身视觉检测能力补检该类别"
+          },
+          "slot_consumed": true,
+          "error": "ValueError: VLM detection contains forbidden fields"
+        },
+        {
+          "round": 4,
+          "read_only": true,
+          "decision": {
+            "requirements": [
+              {
+                "category": "building_structure",
+                "attributes": [
+                  "bbox"
+                ]
+              },
+              {
+                "category": "domestic_garbage",
+                "attributes": [
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "finish",
+            "evidence_sufficient": false,
+            "reason": "Budget exhausted (read_only=true). HBB detected 4 building_structure candidates but returned no_detections for domestic_garbage. Two subsequent self-perception detect attempts for domestic_garbage failed with errors, consuming all budget. No domestic_garbage candidates were successfully obtained. Cannot compute centroid-to-centroid distance without both object categories."
+          },
+          "error": "ValueError: finish must only declare evidence sufficiency, not supply new facts"
+        }
+      ],
+      "trajectory": "hbb_detect → perceive:detect（拒绝/异常） → perceive:detect（拒绝/异常） → finish（拒绝/异常）",
+      "saved_generation_requests": 6,
+      "complete_generation_responses": 6,
+      "reference_gt_answer": [
+        "The estimated distance between the domestic garbage and the nearby building is approximately 141.65 meters based on centroid positions."
+      ],
+      "reference_evaluation": [
+        {
+          "question": "Is the estimated centroid-to-centroid distance between the domestic garbage and the nearest building structure approximately between 127.49 and 155.82 meters?",
+          "answer": "Yes"
+        }
+      ]
+    },
+    {
+      "sample_id": "thinkgeo_q0420",
+      "status": "failed",
+      "requirements": [
+        {
+          "category": "ship",
+          "attributes": [
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": [],
+      "failure": "ValueError: Full multimodal context exceeds budget; candidates were not truncated",
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 2,
+        "actions_executed": 2,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 2,
+        "processed_images": 6,
+        "input_tokens": 6415,
+        "output_tokens": 149,
+        "backend_generation_requests": 2,
+        "backend_elapsed_seconds": 40.66263730823994
+      },
+      "elapsed_seconds": 43.671,
+      "objects": 26,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "question": "Detect all vessels in the water, are they on same direction with respect to the north side?",
+      "question_zh": "检测水中的所有船只，判断它们相对于图像北向是否朝向相同。",
+      "transition_passed": false,
+      "graph_entities": null,
+      "graph_relations": null,
+      "category_counts": {
+        "harbor": 4,
+        "ship": 3,
+        "storagetank": 19
+      },
+      "successful_tool_observations": 1,
+      "actions": [
+        {
+          "round": 1,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "ship",
+                "attributes": [
+                  "bbox",
+                  "axis_orientation_deg"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "obb_detect",
+            "arguments": {
+              "categories": [
+                "ship"
+              ]
+            },
+            "evidence_sufficient": false,
+            "reason": "Question asks about vessel direction relative to north. Need to detect all ships and obtain their axis orientation to determine heading."
+          },
+          "slot_consumed": true,
+          "error": "ValueError: Unsupported arguments for obb_detect: ['categories']"
+        },
+        {
+          "round": 2,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "ship",
+                "attributes": [
+                  "axis_orientation_deg",
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "obb_detect",
+            "arguments": {},
+            "evidence_sufficient": false,
+            "reason": "Previous OBB call failed due to invalid argument 'categories'. Retrying with no arguments to detect ships and obtain axis_orientation_deg."
+          },
+          "slot_consumed": true,
+          "execution": "observed"
+        },
+        {
+          "round": 3,
+          "read_only": false,
+          "error": "ValueError: Full multimodal context exceeds budget; candidates were not truncated",
+          "slot_consumed": true
+        },
+        {
+          "round": 4,
+          "read_only": true,
+          "error": "ValueError: Full multimodal context exceeds budget; candidates were not truncated"
+        }
+      ],
+      "trajectory": "obb_detect（拒绝/异常） → obb_detect → context_limit（拒绝/异常） → context_limit（拒绝/异常）",
+      "saved_generation_requests": 4,
+      "complete_generation_responses": 2,
+      "reference_gt_answer": [
+        "No, the detected ships are oriented at 90 , 180, and 150 relative to the north, so they are not aligned in the same direction."
+      ],
+      "reference_evaluation": [
+        {
+          "question": "Are the detected ships oriented in different directions relative to north, with orientations including approximately 90°, 180°, and 150°?",
+          "answer": "Yes"
+        }
+      ]
+    },
+    {
+      "sample_id": "thinkgeo_q0432",
+      "status": "completed",
+      "requirements": [
+        {
+          "category": "vehicle",
+          "attributes": [
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": [],
+      "failure": null,
+      "counters": {
+        "acquisition_slots_used": 2,
+        "action_attempts": 2,
+        "actions_executed": 2,
+        "main_decision_requests": 3,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 2,
+        "processed_images": 5,
+        "input_tokens": 14276,
+        "output_tokens": 243,
+        "backend_generation_requests": 3,
+        "backend_elapsed_seconds": 70.78062535822392
+      },
+      "elapsed_seconds": 71.491,
+      "objects": 7,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "question": "How many cars are moving northwest in the image?",
+      "question_zh": "图中有多少辆汽车正向西北方向行驶？",
+      "transition_passed": true,
+      "graph_entities": 7,
+      "graph_relations": 189,
+      "category_counts": {
+        "vehicle": 7
+      },
+      "successful_tool_observations": 1,
+      "actions": [
+        {
+          "round": 1,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "car",
+                "attributes": [
+                  "bbox",
+                  "axis_orientation_deg"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "obb_detect",
+            "arguments": {
+              "categories": [
+                "vehicle"
+              ]
+            },
+            "evidence_sufficient": false,
+            "reason": "Need to detect vehicles and obtain their axis orientation to determine movement direction (northwest)."
+          },
+          "slot_consumed": true,
+          "error": "ValueError: Unsupported arguments for obb_detect: ['categories']"
+        },
+        {
+          "round": 2,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "vehicle",
+                "attributes": [
+                  "axis_orientation_deg",
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "obb_detect",
+            "arguments": {},
+            "evidence_sufficient": false,
+            "reason": "Previous call failed due to invalid argument 'categories'. Calling obb_detect with no arguments to detect vehicles and obtain their axis_orientation_deg, which is required to determine movement direction."
+          },
+          "slot_consumed": true,
+          "execution": "observed"
+        },
+        {
+          "round": 3,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "vehicle",
+                "attributes": [
+                  "axis_orientation_deg",
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "finish",
+            "evidence_sufficient": true,
+            "reason": "All 7 vehicle candidates have been detected with valid axis_orientation_deg and bbox from obb_detect. No missing evidence. Downstream can determine which vehicles are moving northwest based on orientation angles."
+          },
+          "finish_accepted": true
+        }
+      ],
+      "trajectory": "obb_detect（拒绝/异常） → obb_detect → finish",
+      "saved_generation_requests": 3,
+      "complete_generation_responses": 3,
+      "reference_gt_answer": [
+        "There are 3 cars moving northwest in the image."
+      ],
+      "reference_evaluation": [
+        {
+          "question": "Are there exactly 3 cars moving northwest in the image?",
+          "answer": "Yes"
+        }
+      ]
+    }
+  ],
+  "counters_total": {
+    "acquisition_slots_used": 12,
+    "main_decision_requests": 17,
+    "vision_generation_requests": 2,
+    "external_tool_calls": 9,
+    "backend_generation_requests": 17,
+    "input_tokens": 63967,
+    "output_tokens": 1784
+  },
+  "validation": {
+    "passed": true,
+    "errors": [],
+    "cases": 5,
+    "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+  },
+  "runtime_source_prompts_configs_unchanged": true,
+  "source_changed_files": [],
+  "downstream_model_calls": 0,
+  "graph_protocol": "spatial_v2",
+  "answer_protocol": "spatial_answers_v2",
+  "original_dataset_sha256": "21f2f90eef2c984dfec44fee13245c83fb893fc5371ab826c7afab8033200f1c",
+  "source_dataset_unchanged": true,
+  "task_coverage_review": "task_coverage_review.json",
+  "final_qa_accuracy_measured": false
+}

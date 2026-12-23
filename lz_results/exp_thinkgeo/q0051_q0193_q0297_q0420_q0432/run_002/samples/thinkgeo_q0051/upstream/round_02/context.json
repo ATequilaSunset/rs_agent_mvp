@@ -1,0 +1,326 @@
+{
+  "request": {
+    "sample_id": "thinkgeo_q0051",
+    "question": "Determine the number of lanes for all bridges in the image."
+  },
+  "requirements": [
+    {
+      "category": "bridge",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "extraction_results": {
+    "image": {
+      "path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0051_q0193_q0297_q0420_q0432/inputs/images/q0051.jpg",
+      "sha256": "cdc17177327231b47eddb20e144692aa91cdb4d6d42494d36362a9eae2cd0040",
+      "width": 800,
+      "height": 800
+    },
+    "objects": [
+      {
+        "id": "o001",
+        "category": "bridge",
+        "bbox": [
+          249.56007385253906,
+          255.04324340820312,
+          573.5821533203125,
+          401.46282958984375
+        ],
+        "center": [
+          411.5711135864258,
+          328.25303649902344
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.2501496970653534
+        },
+        "attribute_status": {
+          "category": "available",
+          "bbox": "available",
+          "center": "available",
+          "mask": "unknown",
+          "area_px2": "unknown",
+          "axis_orientation_deg": "unknown"
+        },
+        "attribute_sources": {
+          "category": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ],
+          "bbox": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ],
+          "center": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ]
+        }
+      },
+      {
+        "id": "o002",
+        "category": "bridge",
+        "bbox": [
+          281.43572998046875,
+          439.2831726074219,
+          616.5565795898438,
+          590.1954345703125
+        ],
+        "center": [
+          448.99615478515625,
+          514.7393035888672
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.21658264100551605
+        },
+        "attribute_status": {
+          "category": "available",
+          "bbox": "available",
+          "center": "available",
+          "mask": "unknown",
+          "area_px2": "unknown",
+          "axis_orientation_deg": "unknown"
+        },
+        "attribute_sources": {
+          "category": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ],
+          "bbox": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ],
+          "center": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ]
+        }
+      }
+    ],
+    "searches": {
+      "bridge": [
+        {
+          "observation_id": "obs_01",
+          "tool": "hbb_detect",
+          "status": "detected"
+        }
+      ]
+    }
+  },
+  "missing_evidence": [],
+  "tools": {
+    "hbb_detect": {
+      "backend": "lae_dino",
+      "task": "detect",
+      "vocabulary_mode": "open_vocabulary",
+      "open_vocabulary": true,
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "overpass",
+        "river_corridor",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "parameters": {
+        "conf": 0.2,
+        "max_det": 300
+      },
+      "allowed_arguments": [
+        "categories",
+        "conf",
+        "max_det"
+      ],
+      "required_arguments": [
+        "categories"
+      ],
+      "parameter_constraints": {
+        "categories": "required nonempty unique list of English noun phrases; new categories allowed; only these categories are detected; no spatial/ranking conditions",
+        "conf": "finite number in [0,1]; retain score > conf",
+        "max_det": "integer in [1,300]"
+      },
+      "coverage_note": "Open-vocabulary text-conditioned detection. supported_categories lists known canonical aliases, not an allowlist; novel English categories are accepted. Availability does not certify detection accuracy or completeness. SAM3 requires matching real HBB box guidance; OBB retains its own fixed vocabulary.",
+      "provided_attributes": [
+        "category",
+        "bbox",
+        "center"
+      ]
+    },
+    "obb_detect": {
+      "backend": "ultralytics",
+      "task": "obb",
+      "supported_categories": [
+        "airplane",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "groundtrackfield",
+        "harbor",
+        "helicopter",
+        "roundabout",
+        "ship",
+        "storagetank",
+        "tenniscourt",
+        "vehicle"
+      ],
+      "parameters": {
+        "conf": 0.25,
+        "imgsz": 1024,
+        "max_det": 300
+      },
+      "allowed_arguments": [
+        "conf",
+        "imgsz",
+        "max_det"
+      ],
+      "parameter_constraints": {
+        "conf": "finite number in [0,1]",
+        "imgsz": "multiple of 32 in [32,2048]",
+        "max_det": "integer in [1,1000]"
+      },
+      "provided_attributes": [
+        "category",
+        "bbox",
+        "center",
+        "axis_orientation_deg"
+      ]
+    },
+    "segment_objects": {
+      "backend": "sam3",
+      "task": "segment",
+      "vocabulary_mode": "category_text_prompts",
+      "open_vocabulary": true,
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "overpass",
+        "river_corridor",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "allowed_arguments": [
+        "categories"
+      ],
+      "parameters": {},
+      "requires_tools": [
+        "hbb_detect"
+      ],
+      "required_arguments": [
+        "categories"
+      ],
+      "box_prompt_binding": "executor alone binds all matching detections from the latest successful HBB call on the same unchanged image with full-precision coordinates; do not supply box_prompts",
+      "fixed_parameters": {
+        "confidence_threshold": 0.5,
+        "mask_threshold": 0.5,
+        "resolution": 1008,
+        "seed": 0
+      },
+      "parameter_constraints": {
+        "categories": "unique English category names, including novel HBB categories; aliases are canonicalized; all matching HBB instances required; no spatial/ranking prompts; no text-only fallback"
+      },
+      "coverage_note": "Open-vocabulary HBB-guided segmentation. supported_categories lists known aliases, not an allowlist. Novel categories use their canonical noun phrase and all matching real HBB boxes. Correct and complete segmentation is not certified.",
+      "provided_attributes": [
+        "category",
+        "bbox",
+        "center",
+        "mask",
+        "area_px2"
+      ]
+    }
+  },
+  "budget": {
+    "used": 1,
+    "remaining": 2,
+    "read_only": false
+  },
+  "self_perception": {
+    "modes": [
+      "attributes",
+      "detect"
+    ],
+    "provided_attributes": [
+      "color",
+      "fuselage_color",
+      "material",
+      "shape",
+      "visible_condition"
+    ],
+    "shape_values": [
+      "circular",
+      "irregular",
+      "other",
+      "oval",
+      "rectangular",
+      "triangular"
+    ],
+    "unknown_value": null,
+    "binding": "existing object IDs and executor-bound crops"
+  },
+  "history": [
+    {
+      "round": 1,
+      "read_only": false,
+      "slot_consumed": true,
+      "execution": "observed",
+      "action": {
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {
+          "categories": [
+            "bridge"
+          ]
+        },
+        "reason": "Need to detect all bridges in the image to count their lanes."
+      },
+      "audit_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0051_q0193_q0297_q0420_q0432/run_002/samples/thinkgeo_q0051/upstream/round_01/audit.json"
+    }
+  ],
+  "contract": "Object facts only; preserve all candidates; no final answer or pairwise relations"
+}

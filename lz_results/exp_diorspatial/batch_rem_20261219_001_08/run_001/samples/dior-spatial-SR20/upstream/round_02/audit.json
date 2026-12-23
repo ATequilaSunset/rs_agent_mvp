@@ -1,0 +1,37 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "storagetank",
+        "attributes": [
+          "area_px2",
+          "bbox",
+          "center"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "segment_objects",
+    "arguments": {
+      "categories": [
+        "storagetank"
+      ]
+    },
+    "evidence_sufficient": false,
+    "reason": "五个储油罐候选已有 bbox/center，但缺少实测面积；用 SAM3 分割取得 mask 与 area_px2 以支持大小比较"
+  },
+  "normalized_requirements": [
+    {
+      "category": "storagetank",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "center"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

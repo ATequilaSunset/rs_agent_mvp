@@ -1,0 +1,365 @@
+{
+  "sample_count": 10,
+  "graphs": 9,
+  "evidence_matches": 5,
+  "conditional_matches": 2,
+  "downstream_calls": 0,
+  "model_requests": 62,
+  "validation": {
+    "passed": true,
+    "errors": [],
+    "cases": 10,
+    "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+  },
+  "execution": {
+    "start": "2026-12-17T16:50:11.486336+08:00",
+    "command": [
+      "/data/wrj/sr_harness/bin/python",
+      "-B",
+      "-u",
+      "-m",
+      "rs_agent.upstream_cli",
+      "--config",
+      "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0057_q0083_q0090_q0189_q0196_q0208_q0218_q0335_q0388_q0417/config.yaml",
+      "--input-jsonl",
+      "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0057_q0083_q0090_q0189_q0196_q0208_q0218_q0335_q0388_q0417/inputs/inputs.jsonl",
+      "--output-dir",
+      "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0057_q0083_q0090_q0189_q0196_q0208_q0218_q0335_q0388_q0417/run_001"
+    ],
+    "cwd": "/data/lz/pythonProjects/RS_Agent_MVP",
+    "physical_gpus": "3,7,1,5,6,4",
+    "pid": 312314,
+    "end": "2026-12-17T17:12:52.266571+08:00",
+    "elapsed_seconds": 1360.7802471369505,
+    "returncode": 1
+  },
+  "gpu": [
+    {
+      "physical_gpu": 3,
+      "weights_GiB": 16.07,
+      "sampled_peak_GiB": 21.8
+    },
+    {
+      "physical_gpu": 7,
+      "weights_GiB": 15.84,
+      "sampled_peak_GiB": 26.39
+    },
+    {
+      "physical_gpu": 1,
+      "weights_GiB": 17.41,
+      "sampled_peak_GiB": 21.63
+    },
+    {
+      "physical_gpu": 5,
+      "weights_GiB": 16.78,
+      "sampled_peak_GiB": 22.68
+    },
+    {
+      "physical_gpu": 6,
+      "weights_GiB": 19.07,
+      "sampled_peak_GiB": 19.68
+    },
+    {
+      "physical_gpu": 4,
+      "weights_GiB": 19.07,
+      "sampled_peak_GiB": 19.58
+    }
+  ],
+  "cases": [
+    {
+      "id": "q0057",
+      "question": "Within this aerial image, describe the directional orientation (yaw/heading) of all plane instances?",
+      "gt_answer": [
+        "Three planes are facing west, and two planes are facing north."
+      ],
+      "evaluation": [
+        {
+          "question": "Are there three planes facing west and two planes facing north in the aerial image?",
+          "answer": "Yes"
+        }
+      ],
+      "objects": {
+        "airplane": 5
+      },
+      "actions": [
+        "obb_detect",
+        "finish"
+      ],
+      "folder": "run_001/samples/thinkgeo_q0057",
+      "transition": true,
+      "generation_requests": 2,
+      "elapsed_seconds": 87.761,
+      "brief": "全部飞机航向",
+      "verdict": "证据不足",
+      "result": "已构图，检出 5 架飞机，数量与题库一致。图中没有可区分机头和机尾的方向证据，无法验证 3 架朝西、2 架朝北。",
+      "cause": "规划在第 1 轮只调用旋转框检测，第 2 轮据此结束。图中轴角按 180° 取模，反向的机头会给出相同轴角，另有两个框被工具标记为轴向歧义。协议校验通过，但取证要求遗漏了机头指向。未进入下游。"
+    },
+    {
+      "id": "q0083",
+      "question": "Count red vehicle within a 50 m radius of the basketball courts using GSD 0.9",
+      "gt_answer": [
+        "There are no red vehicles within a 50 meter radius of any basketball court."
+      ],
+      "evaluation": [
+        {
+          "question": "Is the count of red vehicles within a 50 meter radius of the basketball courts zero?",
+          "answer": "Yes"
+        }
+      ],
+      "objects": {
+        "basketballcourt": 2,
+        "vehicle": 13
+      },
+      "actions": [
+        "hbb_detect",
+        "perceive",
+        "finish"
+      ],
+      "folder": "run_001/samples/thinkgeo_q0083",
+      "transition": true,
+      "generation_requests": 16,
+      "elapsed_seconds": 239.521,
+      "brief": "篮球场 50 米内红车",
+      "verdict": "相符",
+      "result": "已构图，检出 2 个篮球场框和 13 辆车，逐车获取颜色。26 对球场与车辆中心距中最小值为 138.26 米。唯一标红的 o008 距最近球场约 187.40 米，半径内红车为 0，符合参考答案。"
+    },
+    {
+      "id": "q0090",
+      "question": "Count the total distance between two zebra crossing using GSD 0.55 m/px.",
+      "gt_answer": [
+        "The total distance between the two zebra crossings is approximately 121.47 meters."
+      ],
+      "evaluation": [
+        {
+          "question": "Is the total distance between the two zebra crossings approximately between 109.32 meters and 133.62 meters?",
+          "answer": "Yes"
+        }
+      ],
+      "objects": {
+        "zebra_crossing": 2
+      },
+      "actions": [
+        "perceive",
+        "finish"
+      ],
+      "folder": "run_001/samples/thinkgeo_q0090",
+      "transition": true,
+      "generation_requests": 3,
+      "elapsed_seconds": 52.302,
+      "brief": "两处斑马线间距",
+      "verdict": "相符",
+      "result": "常规检测词表不含斑马线，模型直接在图像中定位两处斑马线。中心距 220.11 像素，按 0.55 米/像素折算为 121.06 米，落在题库的 109.32–133.62 米范围内。"
+    },
+    {
+      "id": "q0189",
+      "question": "Detect all small-vehicles. Compute the centroid distance for every pair in pixels, convert those distances to metres (GSD = 0.125083119972 m/px), and state the minimum gap between any two vehicles.",
+      "gt_answer": [
+        "The minimum centroid distance between any two small vehicles is approximately **60.13 pixels**, which corresponds to **7.52 metres**."
+      ],
+      "evaluation": [
+        {
+          "question": "Is the minimum centroid distance between any two small vehicles approximately between 54 and 66 pixels?",
+          "answer": "Yes"
+        },
+        {
+          "question": "Is the minimum centroid distance between any two small vehicles approximately between 6.77 and 8.27 metres?",
+          "answer": "Yes"
+        }
+      ],
+      "objects": {
+        "harbor": 17,
+        "vehicle": 4
+      },
+      "actions": [
+        "hbb_detect",
+        "finish"
+      ],
+      "folder": "run_001/samples/thinkgeo_q0189",
+      "transition": true,
+      "generation_requests": 2,
+      "elapsed_seconds": 33.707,
+      "brief": "小型车辆最小间距",
+      "verdict": "相符",
+      "result": "从图中 21 个对象内选出 4 个 vehicle 候选，另 17 个港口框不参与测量。6 对车距由近至远为 7.52、13.57、13.99、277.66、281.66、285.16 米。最小值来自 o019 与 o021，60.11 像素，符合 54–66 像素及 6.77–8.27 米两项判据。判据只检验最小值，未验证所有小型车辆是否检全。"
+    },
+    {
+      "id": "q0196",
+      "question": "How many cars are parked within a 50-meter perimeter around the house using gsd 1.29325097?",
+      "gt_answer": [
+        "There are 2 cars parked within a 50-meter perimeter around the house."
+      ],
+      "evaluation": [
+        {
+          "question": "Are there exactly 2 cars parked within a 50-meter perimeter around the house?",
+          "answer": "Yes"
+        }
+      ],
+      "objects": {
+        "harbor": 3,
+        "ship": 9,
+        "vehicle": 7,
+        "house": 1
+      },
+      "actions": [
+        "hbb_detect",
+        "perceive",
+        "finish"
+      ],
+      "folder": "run_001/samples/thinkgeo_q0196",
+      "transition": true,
+      "generation_requests": 4,
+      "elapsed_seconds": 65.653,
+      "brief": "房屋周边 50 米内停车数",
+      "verdict": "相符",
+      "result": "第 1 轮水平框检测未找到房屋，第 2 轮模型补检得到房屋 o020，随后成功构图。按原题 perimeter 取车中心至房屋框的最短距离，o013、o014 分别为 16.66、12.29 米，其余均超过 255 米。原图中这两辆车停在屋旁，与参考 2 辆一致。房屋框是外缘的近似，若改用房屋中心会得到 0 辆，图中未单独标注停车状态。"
+    },
+    {
+      "id": "q0208",
+      "question": "How many airplanes are present on the large aircraft carrier visible in the harbor?",
+      "gt_answer": [
+        "There are 5 airplanes present on the large aircraft carrier."
+      ],
+      "evaluation": [
+        {
+          "question": "Are there 5 airplanes present on the large aircraft carrier visible in the harbor?",
+          "answer": "Yes"
+        }
+      ],
+      "objects": {
+        "ship": 11,
+        "airplane": 2
+      },
+      "actions": [
+        "hbb_detect",
+        "perceive",
+        "obb_detect",
+        "finish"
+      ],
+      "folder": "run_001/samples/thinkgeo_q0208",
+      "transition": false,
+      "generation_requests": 5,
+      "elapsed_seconds": 86.605,
+      "brief": "航母甲板飞机计数",
+      "verdict": "未构图",
+      "result": "保留 11 个船只框和 2 个低置信度飞机候选。上游明确判定证据不足，未能支持参考计数 5 架。",
+      "cause": "主要问题在感知识别。第 1 轮水平框检测和第 2 轮模型补检均未发现飞机。第 3 轮将旋转框阈值降至 0.1 后，两个候选置信度仅 0.107 和 0.115，长宽比 8.25 和 12.27，疑似船体结构误检。三次取证用尽，第 4 轮按协议结束，未进入下游。"
+    },
+    {
+      "id": "q0218",
+      "question": "Detect the swimming pool in the image, and estimate the distance from parked car assuming GSD 0.7 m/px.",
+      "gt_answer": [
+        "The estimated distance between the swimming pool and the parked car is approximately 118.66 meters."
+      ],
+      "evaluation": [
+        {
+          "question": "Is the estimated distance between the swimming pool and the parked car within the range of 106.79 to 130.53 meters?",
+          "answer": "Yes"
+        }
+      ],
+      "objects": {
+        "vehicle": 3,
+        "swimming_pool": 1
+      },
+      "actions": [
+        "hbb_detect",
+        "perceive",
+        "finish"
+      ],
+      "folder": "run_001/samples/thinkgeo_q0218",
+      "transition": true,
+      "generation_requests": 4,
+      "elapsed_seconds": 66.496,
+      "brief": "泳池与停放汽车的距离",
+      "verdict": "证据不足",
+      "result": "已构图。泳池 o004 到 o001、o002、o003 的中心距依次为 91.08、117.29、102.81 米。只有 o002 落在参考区间 106.79–130.53 米内，图中没有确定题指车辆。",
+      "cause": "规划在第 2 轮补检泳池成功后，第 3 轮仅凭位置齐全便结束。3 个候选均标为 vehicle，缺少区分停放汽车与其他候选的证据。按最近距离会取到 o001，按参考区间反选 o002 会引入答案信息，因此仅记为候选覆盖。未进入下游。"
+    },
+    {
+      "id": "q0335",
+      "question": "How many empty airplane parking spots are there in the image?",
+      "gt_answer": [
+        "There are 19 empty airplane parking spots in the image."
+      ],
+      "evaluation": [
+        {
+          "question": "Are there between 17 and 21 empty airplane parking spots in the image?",
+          "answer": "Yes"
+        }
+      ],
+      "objects": {
+        "airplane": 4,
+        "parking_spot": 17
+      },
+      "actions": [
+        "hbb_detect",
+        "perceive",
+        "perceive",
+        "finish"
+      ],
+      "folder": "run_001/samples/thinkgeo_q0335",
+      "transition": true,
+      "generation_requests": 22,
+      "elapsed_seconds": 299.812,
+      "brief": "空闲停机位数量",
+      "verdict": "条件相符",
+      "result": "图中 4 个飞机框与 17 个停机位框均不相交。若把未与任何飞机框重叠的停机位视为空闲，可得到 17 个，处于题库允许的 17–21 个范围下限。参考值为 19。",
+      "cause": "第 3 轮对 17 个停机位逐一取证，但 visible_condition 全部返回 intact（完好），没有明确表达是否空闲。第 4 轮按属性已填结束，构图校验通过。原图左上还有未覆盖的标线，可能存在漏检。空闲数依赖框不重叠的假设，未进入下游。"
+    },
+    {
+      "id": "q0388",
+      "question": "How many commercial aircraft are currently parked at the main passenger terminal located at the bottom-center of the image?",
+      "gt_answer": [
+        "There are 3 commercial aircraft currently parked at the main passenger terminal located at the bottom-center of the image."
+      ],
+      "evaluation": [
+        {
+          "question": "Are there exactly 3 commercial aircraft currently parked at the main passenger terminal located at the bottom-center of the image?",
+          "answer": "Yes"
+        }
+      ],
+      "objects": {
+        "airplane": 14
+      },
+      "actions": [
+        "hbb_detect",
+        "finish"
+      ],
+      "folder": "run_001/samples/thinkgeo_q0388",
+      "transition": true,
+      "generation_requests": 2,
+      "elapsed_seconds": 33.338,
+      "brief": "主航站楼停靠的商业飞机",
+      "verdict": "条件相符",
+      "result": "图中有 14 架飞机。若将图像按宽高各三等分，底部中央格内仅有 o004、o006、o007，原图也显示三者停在该航站楼旁，与参考 3 架一致。",
+      "cause": "第 1 轮只检测飞机，第 2 轮即结束。图中缺少航站楼位置、机型用途和停靠关系。按位置分区可以得到参考数，但无法仅凭图中属性确认商业用途和停靠归属。未进入下游。"
+    },
+    {
+      "id": "q0417",
+      "question": "Compute distance between detected ships (using 0.3 GSD).",
+      "gt_answer": [
+        "The distance between the two detected ships is approximately 92.37 meters."
+      ],
+      "evaluation": [
+        {
+          "question": "Is the distance between the two detected ships within the range of 83.13 to 101.61 meters?",
+          "answer": "Yes"
+        }
+      ],
+      "objects": {
+        "airplane": 1,
+        "ship": 2
+      },
+      "actions": [
+        "hbb_detect",
+        "finish"
+      ],
+      "folder": "run_001/samples/thinkgeo_q0417",
+      "transition": true,
+      "generation_requests": 2,
+      "elapsed_seconds": 28.186,
+      "brief": "两船间距",
+      "verdict": "相符",
+      "result": "图中有 2 艘船和 1 架飞机。两船 o002、o003 的中心相距 307.37 像素，按 0.3 米/像素换算为 92.21 米，符合题库的 83.13–101.61 米范围。"
+    }
+  ]
+}

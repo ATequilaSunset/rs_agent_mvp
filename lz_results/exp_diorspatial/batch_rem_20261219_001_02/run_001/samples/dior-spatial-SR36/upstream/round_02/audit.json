@@ -1,0 +1,35 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "mask"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "segment_objects",
+    "arguments": {
+      "categories": [
+        "vehicle"
+      ]
+    },
+    "evidence_sufficient": false,
+    "reason": "紧凑度需成员并集面积，必须取得每个车辆候选的实测 mask；SAM3 绑定本轮 HBB 检出的全部 vehicle 真实框，可一次性补齐 o013–o019 的 mask。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox",
+        "mask"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

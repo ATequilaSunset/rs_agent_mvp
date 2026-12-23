@@ -1,0 +1,51 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "storagetank",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004"
+      ],
+      "attributes": [
+        "color"
+      ],
+      "fallback_reason": "HBB 仅提供 category/bbox/center，不提供顶盖颜色，需对全部储油罐候选取证颜色以区分蓝灰色顶与白色顶"
+    },
+    "evidence_sufficient": false,
+    "reason": "四个储油罐候选已有 bbox/center，但题目以顶盖颜色限定对象，需批量补取 color 属性。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "storagetank",
+      "attributes": [
+        "bbox",
+        "color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o001",
+      "o002",
+      "o003",
+      "o004"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

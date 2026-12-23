@@ -1,0 +1,34 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "car",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      },
+      {
+        "category": "house",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "car",
+        "house"
+      ],
+      "fallback_reason": "HBB does not support house category and only returned coarse vehicle candidates; refine_vehicle failed in round 2; need VLM detection for both car (with color) and house"
+    },
+    "evidence_sufficient": false,
+    "reason": "This is the last remaining action. refine_vehicle failed previously. Need to detect both car (to identify the red car with color) and house (unsupported by HBB) via VLM detection to provide downstream with candidates for distance calculation."
+  },
+  "slot_consumed": true,
+  "error": "ValueError: Existing vehicle candidates require refine_vehicle before global subtype re-detection"
+}

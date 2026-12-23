@@ -1,0 +1,80 @@
+{
+  "sample_id": "dior-spatial-C46",
+  "task_id": "C46",
+  "image_id": "17390",
+  "source_dataset": "user_revision",
+  "answer_kind": "boolean",
+  "task_type": "hbb",
+  "branches": [
+    "semantic",
+    "appearance",
+    "distance"
+  ],
+  "requires_masks": false,
+  "answer_available": true,
+  "answer_status": "reference_from_image_observations",
+  "human_review_status": "pending",
+  "image_categories": {
+    "airplane": 4,
+    "vehicle": 5
+  },
+  "source_labels": {
+    "task_id": "C46",
+    "image_id": "17390",
+    "question": "Assuming a ground sampling distance of 0.5 meters per pixel, is there an airplane center within 60 meters of the red vehicle center?",
+    "answer_kind": "boolean",
+    "source_review_file": "provenance/question_reviews/20261218_candidate_questions_009/review.json",
+    "sample_id": "dior-spatial-C46",
+    "branches": [
+      "semantic",
+      "appearance",
+      "distance"
+    ],
+    "required_mask_ids": [],
+    "candidate_id": "C46",
+    "expression": {
+      "op": "exists",
+      "answer_kind": "boolean",
+      "items": {
+        "category": "airplane",
+        "reference": {
+          "category": "vehicle",
+          "where": [
+            [
+              "color",
+              "eq",
+              "red"
+            ]
+          ]
+        },
+        "relations": [
+          [
+            "dist_center_px",
+            "le",
+            120.0
+          ]
+        ]
+      }
+    },
+    "target_ids": [
+      "o004"
+    ],
+    "reference_ids": [
+      "o006"
+    ],
+    "expected_target_count": 1,
+    "distance_metric": "dist_center_px",
+    "reference_graph": "graphs/reviewed_hbb_obb_geometry_v4/graphs/17390.json",
+    "reference_quality": "image_supported_reference",
+    "reference_id": "o006"
+  },
+  "required_masks": [],
+  "independent_masks_available": 0,
+  "independent_masks_required": 0,
+  "id_semantics": "annotations/17390/id_semantics.json",
+  "label_origin": "Candidate question and independently annotated scene observations",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_candidate_questions_009/review.json"
+}

@@ -1,0 +1,50 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "overpass",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "windmill",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "overpass"
+      ],
+      "fallback_reason": "HBB 全词表有效调用未检出 overpass，需自身检测补检高架桥候选位置"
+    },
+    "evidence_sufficient": false,
+    "reason": "风力机已有 4 个候选框，但参考物 overpass 缺失；图中下部道路立交处疑似高架结构，HBB 未检出，改用自身 detect 在全图补检 overpass 候选。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "overpass",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "windmill",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 1,
+    "visual_evidence": "The image shows a highway interchange in a rural landscape. The specific instance identified is the bridge structure where the main highway crosses over the intersecting road and railway tracks, located in the lower central portion of the image."
+  },
+  "execution": "observed"
+}

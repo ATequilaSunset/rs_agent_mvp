@@ -1,0 +1,32 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "expressway-service-area",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "conf": 0.15,
+      "max_det": 300
+    },
+    "evidence_sufficient": false,
+    "reason": "需要上下两处服务区自身的框以及其中全部车辆候选的框，中心距离只需 bbox/center，不需 mask 或长度；用一次全词表 HBB 同时取得两类候选，低 conf 以覆盖小目标车辆。"
+  },
+  "error": "ValueError: An explicitly requested mask/area calculation requires actual mask evidence",
+  "error_code": "decision_validation_failed",
+  "error_stage": "decision_validation",
+  "slot_consumed": true
+}

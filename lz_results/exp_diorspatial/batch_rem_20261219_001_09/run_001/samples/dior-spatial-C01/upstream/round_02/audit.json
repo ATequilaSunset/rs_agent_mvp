@@ -1,0 +1,51 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004"
+      ],
+      "attributes": [
+        "color"
+      ],
+      "fallback_reason": "现有工具不提供颜色属性，需对全部飞机候选取证外观颜色以判断机翼近机身处是否有明显红色部件"
+    },
+    "evidence_sufficient": false,
+    "reason": "四架飞机候选已有 bbox，但题目以红色部件限定，需对全部候选批量取证 color"
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox",
+        "color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o001",
+      "o002",
+      "o003",
+      "o004"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

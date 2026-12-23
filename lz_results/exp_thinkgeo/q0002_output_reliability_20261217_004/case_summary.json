@@ -1,0 +1,225 @@
+{
+  "status": {
+    "sample_id": "thinkgeo_q0002",
+    "status": "failed",
+    "requirements": [
+      {
+        "category": "helicopter",
+        "attributes": [
+          "bbox",
+          "center"
+        ]
+      }
+    ],
+    "category_policy": {
+      "mapping": {
+        "car": "vehicle",
+        "truck": "vehicle",
+        "bus": "vehicle"
+      },
+      "fine_classification": false,
+      "requirement_merge": "union_of_required_attributes",
+      "appearance": "only_when_required_by_question",
+      "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+    },
+    "missing_evidence": [
+      {
+        "code": "category_evidence_missing",
+        "category": "helicopter",
+        "searches": [
+          {
+            "observation_id": "obs_01",
+            "tool": "hbb_detect",
+            "status": "unsupported",
+            "reason": "category_outside_fixed_full_vocabulary"
+          },
+          {
+            "observation_id": "vlm_002",
+            "tool": "vlm_perception",
+            "status": "no_detections"
+          }
+        ]
+      }
+    ],
+    "failure": "budget_exhausted_with_incomplete_evidence",
+    "counters": {
+      "acquisition_slots_used": 3,
+      "action_attempts": 3,
+      "actions_executed": 2,
+      "main_decision_requests": 4,
+      "vision_generation_requests": 1,
+      "external_tool_calls": 1,
+      "processed_images": 6,
+      "input_tokens": 37797,
+      "output_tokens": 473,
+      "backend_generation_requests": 5,
+      "backend_elapsed_seconds": 90.4263700991869
+    },
+    "elapsed_seconds": 164.871,
+    "objects": 9,
+    "coverage": "unknown",
+    "downstream_called": false,
+    "transition_passed": false
+  },
+  "object_counts": {
+    "airplane": 5,
+    "vehicle": 4
+  },
+  "trajectory": [
+    {
+      "round": 1,
+      "action": "hbb_detect",
+      "error": null
+    },
+    {
+      "round": 2,
+      "action": "perceive:detect",
+      "error": null
+    },
+    {
+      "round": 3,
+      "action": "tool_execution_failed",
+      "error": "ValueError: Undeclared SAM3 category"
+    },
+    {
+      "round": 4,
+      "action": "finish_failed",
+      "error": null
+    }
+  ],
+  "observations": [
+    {
+      "source": "run_001/samples/thinkgeo_q0002/upstream/round_01/observation.json",
+      "tool": "hbb_detect",
+      "detections": {
+        "airplane": 5,
+        "vehicle": 4
+      },
+      "visual_evidence": null
+    },
+    {
+      "source": "run_001/samples/thinkgeo_q0002/upstream/round_02/perception/observation.json",
+      "tool": "vlm_perception",
+      "detections": {},
+      "visual_evidence": "The image displays an aerial view of an airport tarmac. Visible aircraft include three large, four-engine fixed-wing airplanes (likely maritime patrol aircraft) and two smaller aircraft at the bottom which appear to be fixed-wing planes or possibly tiltrotors, but none are clearly identifiable as helicopters (which would typically have a main rotor and tail rotor configuration). Therefore, no instances of the category 'helicopter' are detected."
+    }
+  ],
+  "reliability": {
+    "first_decision_accepted": true,
+    "first_requirements_nonempty": true,
+    "all_acquisition_requirements_nonempty": true,
+    "first_schema_excludes_finish": true,
+    "first_requirements_have_structural_prefix": true,
+    "rejected_round_count": 1,
+    "decision_grammar_terminated": true,
+    "decision_decoder_audits": [
+      {
+        "engine": "xgrammar",
+        "version": "0.1.18",
+        "tokenizer_hook": "init_xgrammar",
+        "vocab_size": 248320,
+        "stop_token_ids": [
+          248044,
+          248046
+        ],
+        "model_eos_token_ids": [
+          248046,
+          248044
+        ],
+        "lookahead_optimization": "array_closing_bracket_preserved_xgrammar_0.1.18",
+        "array_tail_lookaheads_corrected": 15,
+        "compiled_grammar_sha256": "28944b4c3fffc93cb4eaac080f00f73a871ca2595fbfbd3157411326d3ef3ea1",
+        "schema_sha256": "e31f19ccd2c1ab02aaaf4e272243dd3a06d4aaa5a47298d1828165b7bb17b5bf",
+        "purpose": "decision",
+        "strict_mode": true,
+        "semantic_validation": "existing action/tool/evidence validators",
+        "post_generation_repair": false,
+        "grammar_terminated": true
+      },
+      {
+        "engine": "xgrammar",
+        "version": "0.1.18",
+        "tokenizer_hook": "init_xgrammar",
+        "vocab_size": 248320,
+        "stop_token_ids": [
+          248044,
+          248046
+        ],
+        "model_eos_token_ids": [
+          248046,
+          248044
+        ],
+        "lookahead_optimization": "array_closing_bracket_preserved_xgrammar_0.1.18",
+        "array_tail_lookaheads_corrected": 15,
+        "compiled_grammar_sha256": "28944b4c3fffc93cb4eaac080f00f73a871ca2595fbfbd3157411326d3ef3ea1",
+        "schema_sha256": "e31f19ccd2c1ab02aaaf4e272243dd3a06d4aaa5a47298d1828165b7bb17b5bf",
+        "purpose": "decision",
+        "strict_mode": true,
+        "semantic_validation": "existing action/tool/evidence validators",
+        "post_generation_repair": false,
+        "grammar_terminated": true
+      },
+      {
+        "engine": "xgrammar",
+        "version": "0.1.18",
+        "tokenizer_hook": "init_xgrammar",
+        "vocab_size": 248320,
+        "stop_token_ids": [
+          248044,
+          248046
+        ],
+        "model_eos_token_ids": [
+          248046,
+          248044
+        ],
+        "lookahead_optimization": "array_closing_bracket_preserved_xgrammar_0.1.18",
+        "array_tail_lookaheads_corrected": 15,
+        "compiled_grammar_sha256": "28944b4c3fffc93cb4eaac080f00f73a871ca2595fbfbd3157411326d3ef3ea1",
+        "schema_sha256": "e31f19ccd2c1ab02aaaf4e272243dd3a06d4aaa5a47298d1828165b7bb17b5bf",
+        "purpose": "decision",
+        "strict_mode": true,
+        "semantic_validation": "existing action/tool/evidence validators",
+        "post_generation_repair": false,
+        "grammar_terminated": true
+      },
+      {
+        "engine": "xgrammar",
+        "version": "0.1.18",
+        "tokenizer_hook": "init_xgrammar",
+        "vocab_size": 248320,
+        "stop_token_ids": [
+          248044,
+          248046
+        ],
+        "model_eos_token_ids": [
+          248046,
+          248044
+        ],
+        "lookahead_optimization": "array_closing_bracket_preserved_xgrammar_0.1.18",
+        "array_tail_lookaheads_corrected": 0,
+        "compiled_grammar_sha256": "159e3960af0d177adadcb15721148eaaaad0689507c945d7566cc8b714e0e8ac",
+        "schema_sha256": "29d3a2a7fe6a297ed14a9dbdcf6c03ee3ee04df721572278861d30b33a803672",
+        "purpose": "decision",
+        "strict_mode": true,
+        "semantic_validation": "existing action/tool/evidence validators",
+        "post_generation_repair": false,
+        "grammar_terminated": true
+      }
+    ],
+    "native_validation": {
+      "passed": true,
+      "errors": [],
+      "cases": 1,
+      "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+    },
+    "upstream_status": "failed",
+    "helicopter_count": 0,
+    "downstream_calls": 0,
+    "scope": "one fresh real case; decision reliability and perception outcomes reported separately",
+    "decision_reliability_passed": false,
+    "targeted_first_round_fix_passed": true,
+    "premature_finish_count": 0,
+    "empty_requirements_count": 0,
+    "generation_truncated_count": 0
+  }
+}

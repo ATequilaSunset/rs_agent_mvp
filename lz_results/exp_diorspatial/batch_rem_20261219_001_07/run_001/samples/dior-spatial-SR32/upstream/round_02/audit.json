@@ -1,0 +1,50 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "bridge",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "dam",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "bridge"
+      ],
+      "fallback_reason": "HBB 全词表有效调用未检出 bridge，需对自身检测补充 bridge 候选；dam 候选已有来源明确的 bbox"
+    },
+    "evidence_sufficient": false,
+    "reason": "missing_evidence 显示 bridge 类别无证据；图中上方有一条细长线性跨越结构（约从左上水面延伸至右下），HBB 未检出，先用自身 detect 在全图补检 bridge 候选。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "bridge",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "dam",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 1,
+    "visual_evidence": "The image shows a long, linear bridge structure extending diagonally from the upper-left to the lower-right. It crosses over a large body of water on the left and continues over a vegetated, marshy area on the right. The bridge appears as a continuous, dark-colored path with a consistent width, connecting the two land masses."
+  },
+  "execution": "observed"
+}

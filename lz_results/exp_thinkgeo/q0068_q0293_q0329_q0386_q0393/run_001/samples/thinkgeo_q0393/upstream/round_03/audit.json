@@ -1,0 +1,31 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "above_ground_swimming_pool",
+        "attributes": [
+          "area_px2",
+          "bbox",
+          "mask"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001"
+      ],
+      "attributes": [
+        "color"
+      ],
+      "fallback_reason": "现有工具不提供颜色属性，且SAM3不支持该类别分割，需通过视觉取证辅助判断形状"
+    },
+    "evidence_sufficient": false,
+    "reason": "SAM3不支持该类别分割，无法获取mask和area_px2。通过视觉取证获取对象属性，辅助下游推断形状。"
+  },
+  "slot_consumed": true,
+  "error": "ValueError: Perception must address declared evidence requirements"
+}

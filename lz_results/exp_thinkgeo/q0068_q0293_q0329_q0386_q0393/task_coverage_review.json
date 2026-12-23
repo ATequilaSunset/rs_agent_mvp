@@ -1,0 +1,70 @@
+{
+  "scope": "post-run task coverage review; does not change canonical statuses, requirements or graphs",
+  "updated_at": "2026-12-12T20:52:10.597103+08:00",
+  "controller_completed": 3,
+  "controller_failed": 2,
+  "final_qa_accuracy_measured": false,
+  "model_or_tool_retries_added_after_run": false,
+  "cases": {
+    "thinkgeo_q0068": {
+      "controller_status": "completed",
+      "review": "mask_and_bbox_present_but_wingspan_not_explicitly_measured",
+      "objects": 5,
+      "diagnostic_object_id": "o003",
+      "horizontal_bbox_span_px": 334,
+      "horizontal_span_m_if_wings_horizontal": 46.92700000000001,
+      "qualification": "Horizontal bbox width is an offline proxy, not a measured wingtip-to-wingtip distance; native graph has no valid orientation/wingtip endpoints."
+    },
+    "thinkgeo_q0293": {
+      "controller_status": "completed",
+      "review": "missing_runway_reference_geometry",
+      "objects": 6,
+      "requirements": [
+        {
+          "category": "airplane",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "qualification": "Six airplane boxes match the reference count, but no runway object/region was extracted to verify runway membership."
+    },
+    "thinkgeo_q0329": {
+      "controller_status": "failed",
+      "review": "detection_recall_and_truncated_visual_fallback",
+      "vision_output_tokens": 384,
+      "vision_complete": false,
+      "planner_chosen_retry_parameters": {
+        "categories": [
+          "vehicle",
+          "car"
+        ],
+        "conf": 0.1
+      },
+      "final_evidence_sufficient": false,
+      "final_reason": "取证预算已用尽(read_only=true)。HBB仅检出一个低置信度车辆(o001)，位于停车场区域，明显遗漏了道路上可见的红色车辆和深色车辆。自身视觉补检因模型截断失败。当前证据不足以覆盖所有道路上的车辆。",
+      "qualification": "The generic final error does not mean new facts were supplied. The finish was rejected because evidence_sufficient=false; the agent explicitly recognized missing road cars."
+    },
+    "thinkgeo_q0386": {
+      "controller_status": "completed",
+      "review": "positions_present_with_reference_unit_conflict",
+      "objects": 2,
+      "pixel_distance": 226.612391,
+      "meters_if_question_px_per_m": 377.68731833333334,
+      "meters_if_reference_m_per_px": 135.9674346,
+      "reference_expression": "round((((1137 - 1070) ** 2 + (246 - 464) ** 2) ** 0.5) * 0.6)",
+      "qualification": "Question says 0.6 px/meter while reference multiplies by 0.6 as m/pixel. No downstream numerical answer was generated."
+    },
+    "thinkgeo_q0393": {
+      "controller_status": "failed",
+      "review": "category_binding_rejected_and_shape_acquisition_path_missing",
+      "objects": 1,
+      "sam3_binding_error": "ValueError: HBB has no boxes for requested categories: ['above-ground swimming pool']; segmentation cannot start",
+      "perception_error": "ValueError: Perception must address declared evidence requirements",
+      "vision_generation_requests": 0,
+      "qualification": "Raw category name and normalized HBB category did not match for guidance. SAM3 vocabulary also lacks this category. Requested color was undeclared and would not resolve missing mask/area/shape; no attribute perception reached the VLM."
+    }
+  },
+  "pipeline_source_unchanged": true,
+  "downstream_model_calls": 0
+}

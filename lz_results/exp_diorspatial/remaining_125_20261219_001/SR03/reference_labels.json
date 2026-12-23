@@ -1,0 +1,63 @@
+{
+  "sample_id": "dior-spatial-SR03",
+  "task_id": "SR03",
+  "image_id": "06113",
+  "source_dataset": "pilot27",
+  "answer_kind": "bboxes",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "position",
+    "direction"
+  ],
+  "requires_masks": false,
+  "answer_available": true,
+  "answer_status": "computed_draft_pending_review",
+  "human_review_status": "pending",
+  "image_categories": {
+    "expressway-service-area": 2,
+    "overpass": 1,
+    "vehicle": 6
+  },
+  "source_labels": {
+    "task_id": "SR03",
+    "image_id": "06113",
+    "question": "Which service area is above and to the right of the overpass?",
+    "expression": {
+      "op": "bboxes",
+      "items": {
+        "op": "filter_direction",
+        "items": {
+          "op": "category",
+          "category": "expresswayservicearea"
+        },
+        "reference": {
+          "op": "unique",
+          "items": {
+            "op": "category",
+            "category": "overpass"
+          }
+        },
+        "direction": "right+above"
+      }
+    },
+    "answer_kind": "bboxes",
+    "source_review_file": "questions_modified.jsonl",
+    "expected_target_count": 1,
+    "sample_id": "dior-spatial-SR03",
+    "branches": [
+      "semantic",
+      "position",
+      "direction"
+    ],
+    "required_mask_ids": []
+  },
+  "required_masks": [],
+  "independent_masks_available": 0,
+  "independent_masks_required": 0,
+  "id_semantics": "annotations/06113/id_semantics.json",
+  "label_origin": "existing annotation reference; not a new model prediction",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json"
+}

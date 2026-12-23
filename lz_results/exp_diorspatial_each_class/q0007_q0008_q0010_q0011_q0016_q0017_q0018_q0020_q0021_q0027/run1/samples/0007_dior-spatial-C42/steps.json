@@ -1,0 +1,1049 @@
+[
+  {
+    "stage": "board_selection",
+    "prompt_tokens": 2058,
+    "request": {
+      "model": "Qwen4-35B-A3B",
+      "messages": [
+        {
+          "role": "system",
+          "content": "# 选板前先分清定位描述与待比较关系\n\n先写被查询的主体 target，再按题目指代顺序列出独立参照 references，最后为每一项需要读取的对象间关系写一条 relations。不要回答原题。\n\n**定位描述**　把只用于识别某个对象的类别、颜色、部件、掩码面积、位置极值、图像区域或角落写入该对象的 description。最左、最右、最上、左下角等可由 E 的中心属性定位。多个极值参照各建角色，极值本身不产生方向关系。OBB 长轴夹角属于度量。\n\n**待比较关系**　将已经定位的对象临时替换为符号。若仍然需要比较“谁在谁的哪侧”，才选 direction。距离、夹角选 metric。像素集合包含、相交、中心落入选 topology。只需节点自身属性时 references 和 relations 均为空。不要为了说明如何定位参照而多选一块板。\n\n| 问法 | 角色与关系 |\n|---|---|\n| 标出最右侧的码头 | 主体为最右侧码头。无关系。 |\n| 离最右侧码头最近的船 | R1 为最右侧码头。船到 R1 的距离，metric。 |\n| 最右侧码头上方的船 | R1 相同。船相对 R1 的上下关系，direction。 |\n| 最右侧码头上方最近的船 | 船与 R1 既比较上下又比较距离，direction 和 metric 各一项。 |\n| 右上角场地内的目标数量 | R1 为右上角场地。只判断目标是否在 R1 内，topology。 |\n| 水平方向最左与最右两座塔之间的间距 | 主体为最左塔，R1 为最右塔。仅需 metric。 |\n| 哪一对仓库相距最远 | 主体为全部仓库，无固定参照。target 与 target 间的 metric。 |\n| 除最北与最南两个站点外，到两者均不超过指定半径的站点 | 主体为其他站点。R1 和 R2 分别记录定位条件。两条 metric 分别指向 R1 和 R2。 |\n\n同一参照可被多条关系复用。一个条件涉及多个参照时逐个列出，保留各自的距离阈值、单位和先后顺序。未指定的关系不要补充。\n\n**定位与比较的顺序**　先判断极值是否依赖关系。最左侧船与桥的夹角，只需定位最左船和桥。与桥夹角最小的船，需要所有船。问某区域内最大的船，面积排名依赖包含判断，主体也应保留全部船。只有“其他、剩余”等排除参照的要求才用 exclude。\n\n**独立参照**　即使一个区域只出现在定语里，也要单独给它角色。例如在西侧港口内、离东侧港口最近的船，主体为所有船，R1 是西侧港口，R2 是东侧港口。拓扑指向 R1，度量指向 R2。\n\n**有序定位**　“最上方一个”与“最上一排中某一个”要区分。排内比较先取整排，再按条件筛选，最后取极值。比如“最下排中最靠左的竖直船只”用 `[{\"op\":\"bottom_row\"},{\"op\":\"vertical_axis\"},{\"op\":\"leftmost\"}]`。“最右列中最上方的仓库”用 `[{\"op\":\"right_column\"},{\"op\":\"topmost\"}]`。不要遗漏排、列、长轴条件。单个物体的水平或竖直长轴属于节点属性，两个物体是否垂直或平行则需要度量板。\n\n## 集合计算和像素工具\n\n没有对象间关系也能求解。以下问法优先使用 aggregate。只提交工具 JSON，不另写普通关系计划。category 填英文单数类别。首轮看不到节点和掩码，是否缺测由程序检查，不要提前判为 unsupported。\n\n- 两类数量差用 `{\"tool\":\"aggregate\",\"operation\":\"count_difference\",\"category\":\"ship\",\"other_category\":\"airplane\"}`，前者减后者。\n- 按桥侧分组统计机动车道数及总数用 `{\"tool\":\"aggregate\",\"operation\":\"group_count\",\"category\":\"traffic_lane\",\"attribute\":\"attributes.bridge_side\"}`。支持按颜色、朝向分组。\n- 以图像中线为界，某半图内对象中心所占百分比用 `{\"tool\":\"aggregate\",\"operation\":\"half_share\",\"category\":\"ship\",\"side\":\"upper\"}`。side 可为 left、right、upper、lower。\n- 按给定坐标或中线分四象限，比较哪区中心最多用 `{\"tool\":\"aggregate\",\"operation\":\"quadrant_max\",\"category\":\"ship\"}`。坐标直接从题干提取。\n- 绿色内场的形状可按可见性条件读取，使用 `{\"tool\":\"aggregate\",\"operation\":\"visible_shape\",\"category\":\"baseballfield\"}`。\n- 两个同类对象的 OBB 长轴长度差用 `{\"tool\":\"aggregate\",\"operation\":\"axis_length_difference_px\",\"category\":\"airplane\"}`，不要用 read 的 max。\n- 掩码被另一对象或材质区域覆盖的百分比用 `{\"tool\":\"aggregate\",\"operation\":\"coverage\",\"category\":\"baseballfield\",\"other_category\":\"bare_soil\",\"color\":\"brown\"}`。category 是分母，color 表示覆盖物颜色，没指定时填空字符串。裸土是可独立读取的区域。\n- 连续停靠船排按掩码并集面积与完整组凸包面积之比比较紧凑度，使用 `{\"tool\":\"aggregate\",\"operation\":\"compact_groups\",\"category\":\"ship\"}`。\n- 两个像素坐标能否经可见水面上下左右移动到达，使用 `{\"tool\":\"aggregate\",\"operation\":\"connected\",\"category\":\"water_surface\"}`。工具会读取已观测的水面掩码。\n\n每个角色写英文单数 category、description 和有序数组 operators。参照加 role_id。先按类别和可选 filters 筛选，再依次执行每项 {\"op\":\"算子名\"}，每步仅作用于前一步的结果。\nfilters 只允许 subtype、color、part_colors.top 等值筛选。卡车用 vehicle 和 {\"subtype\":\"truck\"}。方向和排布写入 operators。\n排或列用 top_row、bottom_row、left_column、right_column 先取整组。水平或竖直长轴用 horizontal_axis、vertical_axis。组内再用 leftmost、rightmost、topmost、bottommost 取位置极值。角落 top_left/top_right/bottom_left/bottom_right 要同时满足两个全局极值。掩码面积用 largest_area、smallest_area。唯一对象用 unique。\n主体可用 all 取全部，或 exclude 排除参照。关系决定的排名留给答题阶段。参照按出现顺序编号 R1、R2 等。\n普通关系计划只返回 JSON，字段为 target、references、relations。以第一对象为主体。每项关系的 subject 固定为 target，reference 是角色名，同集合配对填 target。纯属性两个数组为空。先检查所有工具和集合运算，仅当全部不适用时返回 {\"unsupported\":\"原因\"}。不输出对象 ID 或答案。\n例如“与最右侧码头距离最近的船”：\n{\"target\":{\"category\":\"ship\",\"description\":\"全部船\",\"operators\":[{\"op\":\"all\"}]},\"references\":[{\"role_id\":\"R1\",\"category\":\"harbor\",\"description\":\"最右码头\",\"operators\":[{\"op\":\"rightmost\"}]}],\"relations\":[{\"board\":\"metric\",\"subject\":\"target\",\"reference\":\"R1\",\"description\":\"中心距离最近\"}]}\n下列情况优先只返回一条工具调用 JSON，替代上述计划，不要同时写 target 或 references。\n单类对象仅凭朝向等属性筛选用 read，例如 {\"tool\":\"read\",\"category\":\"airplane\",\"attribute\":\"attributes.heading\",\"mode\":\"values\"}。\n求同类对象最大或最小 OBB 长轴长度必须调用 read，attribute 为 attributes.axis_length_px，mode 为 max 或 min。其他属性只能用 values。\n假设平移一个对象后统计同类中有邻居的对象数（含半径边界）必须调用 edit。移动对象不用 R1。示例：最左的车辆向上平移 80 像素，计数半径 100 像素，输出 {\"tool\":\"edit\",\"category\":\"vehicle\",\"selector\":\"leftmost\",\"direction\":\"up\",\"pixels\":80,\"radius_px\":100}。\nselector 取 leftmost/rightmost/topmost/bottommost，direction 取 left/right/up/down。严格按原题提取两个像素量。其他关系题继续用原计划。\n实际停靠归属涉及船集合与码头集合，优先返回一个操作。问哪个码头停靠船最多只返回 {\"operation\":\"berth_rank\"}。问全部码头共停靠几艘船只返回 {\"operation\":\"berth_count\"}。不要将一个集合写成 unique。船组紧凑度不使用停靠归属。\n集合统计、覆盖率、分组、两对象长轴差、四邻域、内场形状优先使用上文 aggregate，无需关系板也可以调用工具。"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"What percentage of the baseball field instance mask is covered by brown bare soil?\",\"summaries\":{\"metric\":\"度量关系包括两对象间的中心距离、最近或最远、距离阈值和 OBB 长轴无向夹角（含平行与垂直）。\",\"direction\":\"方向关系比较主体相对参照的左、右、上、下或组合方位。仅按坐标极值定位一个对象无需此板。\",\"topology\":\"拓扑关系包括中心落入、掩码包含、掩码相交、掩码覆盖率和船与码头集合之间的实际停靠归属（berthed_at）。单对象掩码面积比较无需此板。\"}}"
+        }
+      ],
+      "max_tokens": 1024,
+      "temperature": 0.0,
+      "top_p": 0.95,
+      "seed": 42,
+      "extra_body": {
+        "top_k": 20,
+        "min_p": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "planning_schema": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "type": "object",
+                  "properties": {
+                    "category": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "operators": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "all",
+                              "bottom_left",
+                              "bottom_right",
+                              "bottom_row",
+                              "bottommost",
+                              "exclude",
+                              "horizontal_axis",
+                              "largest_area",
+                              "left_column",
+                              "leftmost",
+                              "right_column",
+                              "rightmost",
+                              "smallest_area",
+                              "top_left",
+                              "top_right",
+                              "top_row",
+                              "topmost",
+                              "unique",
+                              "vertical_axis"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "op"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "filters": {
+                      "type": "object",
+                      "properties": {
+                        "color": {
+                          "type": "string"
+                        },
+                        "part_colors.top": {
+                          "type": "string"
+                        },
+                        "subtype": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "category",
+                    "description",
+                    "operators"
+                  ],
+                  "additionalProperties": false
+                },
+                "references": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "role_id": {
+                        "type": "string"
+                      },
+                      "category": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "operators": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "op": {
+                              "type": "string",
+                              "enum": [
+                                "bottom_left",
+                                "bottom_right",
+                                "bottom_row",
+                                "bottommost",
+                                "horizontal_axis",
+                                "largest_area",
+                                "left_column",
+                                "leftmost",
+                                "right_column",
+                                "rightmost",
+                                "smallest_area",
+                                "top_left",
+                                "top_right",
+                                "top_row",
+                                "topmost",
+                                "unique",
+                                "vertical_axis"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "op"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "filters": {
+                        "type": "object",
+                        "properties": {
+                          "color": {
+                            "type": "string"
+                          },
+                          "part_colors.top": {
+                            "type": "string"
+                          },
+                          "subtype": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "role_id",
+                      "category",
+                      "description",
+                      "operators"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "relations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "board": {
+                        "type": "string",
+                        "enum": [
+                          "direction",
+                          "metric",
+                          "topology"
+                        ]
+                      },
+                      "subject": {
+                        "type": "string",
+                        "enum": [
+                          "target"
+                        ]
+                      },
+                      "reference": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "board",
+                      "subject",
+                      "reference",
+                      "description"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "target",
+                "references",
+                "relations"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "enum": [
+                    "aggregate"
+                  ]
+                },
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "count_difference"
+                  ]
+                },
+                "category": {
+                  "type": "string"
+                },
+                "other_category": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tool",
+                "operation",
+                "category",
+                "other_category"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "enum": [
+                    "aggregate"
+                  ]
+                },
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "group_count"
+                  ]
+                },
+                "category": {
+                  "type": "string"
+                },
+                "attribute": {
+                  "type": "string",
+                  "enum": [
+                    "attributes.bridge_side",
+                    "attributes.color",
+                    "attributes.heading"
+                  ]
+                }
+              },
+              "required": [
+                "tool",
+                "operation",
+                "category",
+                "attribute"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "enum": [
+                    "aggregate"
+                  ]
+                },
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "half_share"
+                  ]
+                },
+                "category": {
+                  "type": "string"
+                },
+                "side": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "lower",
+                    "right",
+                    "upper"
+                  ]
+                }
+              },
+              "required": [
+                "tool",
+                "operation",
+                "category",
+                "side"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "enum": [
+                    "aggregate"
+                  ]
+                },
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "quadrant_max"
+                  ]
+                },
+                "category": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tool",
+                "operation",
+                "category"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "enum": [
+                    "aggregate"
+                  ]
+                },
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "visible_shape"
+                  ]
+                },
+                "category": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tool",
+                "operation",
+                "category"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "enum": [
+                    "aggregate"
+                  ]
+                },
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "axis_length_difference_px"
+                  ]
+                },
+                "category": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tool",
+                "operation",
+                "category"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "enum": [
+                    "aggregate"
+                  ]
+                },
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "coverage"
+                  ]
+                },
+                "category": {
+                  "type": "string"
+                },
+                "other_category": {
+                  "type": "string"
+                },
+                "color": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tool",
+                "operation",
+                "category",
+                "other_category",
+                "color"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "enum": [
+                    "aggregate"
+                  ]
+                },
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "compact_groups"
+                  ]
+                },
+                "category": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tool",
+                "operation",
+                "category"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "enum": [
+                    "aggregate"
+                  ]
+                },
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "connected"
+                  ]
+                },
+                "category": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tool",
+                "operation",
+                "category"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "enum": [
+                    "read"
+                  ]
+                },
+                "category": {
+                  "type": "string"
+                },
+                "attribute": {
+                  "type": "string",
+                  "enum": [
+                    "attributes.area_px2",
+                    "attributes.axis_length_px",
+                    "attributes.axis_orientation_deg",
+                    "attributes.bridge_side",
+                    "attributes.color",
+                    "attributes.green_infield_visible",
+                    "attributes.heading",
+                    "attributes.infield_shape",
+                    "bbox",
+                    "category",
+                    "center"
+                  ]
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "max",
+                    "min",
+                    "values"
+                  ]
+                }
+              },
+              "required": [
+                "tool",
+                "category",
+                "attribute",
+                "mode"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "enum": [
+                    "edit"
+                  ]
+                },
+                "category": {
+                  "type": "string"
+                },
+                "selector": {
+                  "type": "string",
+                  "enum": [
+                    "bottommost",
+                    "leftmost",
+                    "rightmost",
+                    "topmost"
+                  ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "down",
+                    "left",
+                    "right",
+                    "up"
+                  ]
+                },
+                "pixels": {
+                  "type": "number"
+                },
+                "radius_px": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "tool",
+                "category",
+                "selector",
+                "direction",
+                "pixels",
+                "radius_px"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "enum": [
+                    "berth_count",
+                    "berth_rank"
+                  ]
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "unsupported": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "unsupported"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      }
+    },
+    "model_called": true,
+    "status": "selected",
+    "response": {
+      "planning_decoder": "xgrammar",
+      "model": "Qwen4-35B-A3B",
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "{\"tool\":\"aggregate\",\"operation\":\"coverage\",\"category\":\"baseballfield\",\"other_category\":\"bare_soil\",\"color\":\"brown\"}",
+            "reasoning_content": null
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2058,
+        "completion_tokens": 27,
+        "total_tokens": 2085
+      },
+      "prefill_chunk_size": null,
+      "output_token_ids": [
+        4754,
+        13766,
+        3147,
+        57592,
+        2129,
+        8987,
+        3147,
+        52426,
+        2129,
+        5298,
+        3147,
+        3051,
+        3826,
+        2482,
+        2129,
+        1520,
+        11508,
+        3147,
+        52287,
+        38512,
+        319,
+        2129,
+        3313,
+        3147,
+        62284,
+        8934,
+        248046
+      ]
+    },
+    "elapsed_seconds": 4.188
+  },
+  {
+    "stage": "board_gating",
+    "prompt_tokens": 6790,
+    "request": {
+      "model": "Qwen4-35B-A3B",
+      "messages": [
+        {
+          "role": "system",
+          "content": "只输出一个 JSON 对象，首字符 {，末字符 }。只决定读取哪些关系，不计算距离、夹角、阈值或答案，不写分析、解释前缀或代码围栏。\n{\"revision\":null,\"gates\":[{\"board\":\"metric\",\"layers\":[\"dist_center_px\"],\"mode\":\"multi_reference\",\"rows\":\"target\",\"columns\":[\"R1\",\"R2\"]}]}\n按已选板与 resolution 的角色选择知识库中的层和模式。rows 用 target，必要时可用 category、filtered 或 others，必须覆盖所有候选。columns 按序写角色名数组，配对或全局写 [\"target\"]。各板分别覆盖其参照。\n原计划正确时 revision 必须为 null。确需修改时用 {\"reason\":\"修改依据\",\"plan\":完整修订版语义计划}，保留全部板和比较。无法定位时只返回 {\"needs_evidence\":\"原因\"}。\n修订时沿用以下角色语法。\n每个角色写英文单数 category、description 和有序数组 operators。参照加 role_id。先按类别和可选 filters 筛选，再依次执行每项 {\"op\":\"算子名\"}，每步仅作用于前一步的结果。\nfilters 只允许 subtype、color、part_colors.top 等值筛选。卡车用 vehicle 和 {\"subtype\":\"truck\"}。方向和排布写入 operators。\n排或列用 top_row、bottom_row、left_column、right_column 先取整组。水平或竖直长轴用 horizontal_axis、vertical_axis。组内再用 leftmost、rightmost、topmost、bottommost 取位置极值。角落 top_left/top_right/bottom_left/bottom_right 要同时满足两个全局极值。掩码面积用 largest_area、smallest_area。唯一对象用 unique。\n主体可用 all 取全部，或 exclude 排除参照。关系决定的排名留给答题阶段。参照按出现顺序编号 R1、R2 等。\n## topology\n拓扑关系包括中心落入、掩码包含、掩码相交、掩码覆盖率和船与码头集合之间的实际停靠归属（berthed_at）。单对象掩码面积比较无需此板。\n\n## 选择拓扑层\n\n- center_in_mask 用于按中心判断区域归属，例如统计某区域内的交通工具。行是待判断对象，列是具有掩码的区域。\n- mask_inside 用于整个掩码被包含。行是内部对象，列是容器。问某对象包含哪些目标时同样遵循此顺序。\n- mask_intersects 用于两个掩码是否有共同像素。交集面积证据由投影阶段随原边保留，无需另选层。\n- mask_coverage_fraction 为有向覆盖比例，分母对象放在行，覆盖物放在列。按原始边的 fraction 值提交。\n- 真实停靠归属不能用掩码或中心落入替代。不得用边框交叠猜测掩码关系。\n\n## 停靠归属\n\nberth_rank 和 berth_count 都用船集合为行，码头集合 R1 为列。集合角色可以绑定多个 ID。只提交以下 Gate，不改写角色。程序根据 HBB 正面积交集列出几何候选，逐项检查原图 V 中的真实停靠观测。零候选或多个候选不能强行分配。\n\n```json\n{\"revision\":null,\"gates\":[{\"board\":\"topology\",\"layers\":[\"berthed_at\"],\"mode\":\"set_reference\",\"rows\":\"target\",\"columns\":[\"R1\"]}]}\n```\n\n## 选择行列\n\n单个区域用 single_reference。不同板各自引用所需角色，多个区域用 multi_reference，按题目顺序列出区域。候选集合内两两比较用 candidate_pair，行列集合相同。全部相关对象间比较用 global。\n保留全部候选，不能按猜测的包含、相交或计数结果关闭候选行。\n\n覆盖率只用 topology，唯一一层 mask_coverage_fraction，single_reference，rows 为 target，columns 为 [\"R1\"]，revision=null。分母对象在行。\n直接输出 Gate JSON，禁止计算或解释。"
+        },
+        {
+          "role": "user",
+          "content": "{\"query\":\"What percentage of the baseball field instance mask is covered by brown bare soil?\",\"semantic_plan\":{\"target\":{\"category\":\"baseballfield\",\"description\":\"全部同类候选\",\"operator\":\"unique\"},\"references\":[{\"role_id\":\"R1\",\"category\":\"bare_soil\",\"description\":\"覆盖物\",\"operator\":\"unique\",\"filters\":{\"color\":\"brown\"}}],\"relations\":[{\"board\":\"topology\",\"subject\":\"target\",\"reference\":\"R1\",\"description\":\"主体被覆盖的面积比例\"}]},\"selected_boards\":[\"topology\"],\"resolution\":{\"references\":{\"R1\":{\"category\":[\"r_bare_soil001\"],\"filters\":{\"color\":\"brown\"},\"operators\":[\"unique\"],\"steps\":[{\"op\":\"unique\",\"ids\":[\"r_bare_soil001\"]}],\"filtered\":[\"r_bare_soil001\"],\"ids\":[\"r_bare_soil001\"]}},\"target\":{\"category\":[\"o001\"],\"filters\":{},\"operators\":[\"unique\"],\"steps\":[{\"op\":\"unique\",\"ids\":[\"o001\"]}],\"filtered\":[\"o001\"],\"ids\":[\"o001\"]},\"bindings\":{\"R1\":\"r_bare_soil001\"},\"errors\":{}},\"E\":[{\"id\":\"o001\",\"category\":\"baseballfield\",\"bbox\":[393.0,281.0,634.0,512.0],\"center\":[513.5,396.5],\"attributes\":{\"obb_corners\":[[403.0,278.0],[638.0,285.0],[631.0,517.0],[395.0,509.0]],\"axis_orientation_deg\":1.9414863909143776,\"axis_length_px\":236.13555429032706,\"minor_axis_length_px\":231.1384866265244,\"axis_aspect_ratio\":1.0216193665396667,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":44151,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial_each_class/graphs/reviewed_hbb_obb_geometry_v4/masks/23259/o001.npz\",\"mask_sha256\":\"bf344597812399d4d51ffcd2b4c69acab8305b71b08cb4b143e494525d09a87a\",\"mask_bbox\":[397,282,634,514],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o001\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o001\",\"bbox\":[393.0,281.0,634.0,512.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:1\",\"bbox\":[395.0,278.0,638.0,517.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o001\",\"bbox\":[397,282,634,514],\"confidence\":1.0}]}},{\"id\":\"o002\",\"category\":\"tenniscourt\",\"bbox\":[17.0,427.0,78.0,549.0],\"center\":[47.5,488.0],\"attributes\":{\"obb_corners\":[[21.0,426.0],[79.0,429.0],[73.0,550.0],[15.0,547.0]],\"axis_orientation_deg\":92.83878784100538,\"axis_length_px\":121.1486689980538,\"minor_axis_length_px\":58.077534382926416,\"axis_aspect_ratio\":2.0859816155292736,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":7036,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial_each_class/graphs/reviewed_hbb_obb_geometry_v4/masks/23259/o002.npz\",\"mask_sha256\":\"d88148a82e4e9dd05b7a0cc18f83690218facb40a4d4ae720363611c9de7a8b7\",\"mask_bbox\":[15,426,79,550],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o002\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o002\",\"bbox\":[17.0,427.0,78.0,549.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:10\",\"bbox\":[15.0,426.0,79.0,550.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o002\",\"bbox\":[15,426,79,550],\"confidence\":1.0}]}},{\"id\":\"o003\",\"category\":\"tenniscourt\",\"bbox\":[207.0,250.0,268.0,372.0],\"center\":[237.5,311.0],\"attributes\":{\"obb_corners\":[[215.0,249.0],[273.0,252.0],[266.0,375.0],[208.0,372.0]],\"axis_orientation_deg\":93.25722194066697,\"axis_length_px\":123.1990259701756,\"minor_axis_length_px\":58.077534382926416,\"axis_aspect_ratio\":2.1212854037135838,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":7156,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial_each_class/graphs/reviewed_hbb_obb_geometry_v4/masks/23259/o003.npz\",\"mask_sha256\":\"0cf624d3e1f62d6fee69b686e75e60e0018a55e27abdba3a3ef026263de882fb\",\"mask_bbox\":[208,249,273,375],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o003\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o003\",\"bbox\":[207.0,250.0,268.0,372.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:5\",\"bbox\":[208.0,249.0,273.0,375.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o003\",\"bbox\":[208,249,273,375],\"confidence\":1.0}]}},{\"id\":\"o004\",\"category\":\"tenniscourt\",\"bbox\":[119.0,246.0,180.0,368.0],\"center\":[149.5,307.0],\"attributes\":{\"obb_corners\":[[123.0,245.0],[181.0,248.0],[175.0,370.0],[117.0,367.0]],\"axis_orientation_deg\":92.81555668421123,\"axis_length_px\":122.14745187681976,\"minor_axis_length_px\":58.077534382926416,\"axis_aspect_ratio\":2.103179020504847,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":7096,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial_each_class/graphs/reviewed_hbb_obb_geometry_v4/masks/23259/o004.npz\",\"mask_sha256\":\"4d4cd8c844f7c9eb827a252ab9be614f461fadc11b252baa25d9d5b1dbeeb052\",\"mask_bbox\":[117,245,181,370],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o004\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o004\",\"bbox\":[119.0,246.0,180.0,368.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:6\",\"bbox\":[117.0,245.0,181.0,370.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o004\",\"bbox\":[117,245,181,370],\"confidence\":1.0}]}},{\"id\":\"o005\",\"category\":\"tenniscourt\",\"bbox\":[27.0,241.0,88.0,363.0],\"center\":[57.5,302.0],\"attributes\":{\"obb_corners\":[[32.0,241.0],[89.0,244.0],[83.0,365.0],[25.0,362.0]],\"axis_orientation_deg\":93.31094151461144,\"axis_length_px\":121.2023102090055,\"minor_axis_length_px\":57.07889277132134,\"axis_aspect_ratio\":2.1234173321228518,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":6979,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial_each_class/graphs/reviewed_hbb_obb_geometry_v4/masks/23259/o005.npz\",\"mask_sha256\":\"ee3c00fc315bbf86ec2aca8cf94c24f33cdcad11736fc78b30858bb5b3f113f6\",\"mask_bbox\":[25,241,89,365],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o005\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o005\",\"bbox\":[27.0,241.0,88.0,363.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:7\",\"bbox\":[25.0,241.0,89.0,365.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o005\",\"bbox\":[25,241,89,365],\"confidence\":1.0}]}},{\"id\":\"o006\",\"category\":\"tenniscourt\",\"bbox\":[200.0,436.0,261.0,558.0],\"center\":[230.5,497.0],\"attributes\":{\"obb_corners\":[[205.0,435.0],[263.0,438.0],[256.0,560.0],[199.0,557.0]],\"axis_orientation_deg\":93.28386228790636,\"axis_length_px\":122.20065466273084,\"minor_axis_length_px\":57.07889277132134,\"axis_aspect_ratio\":2.140907938636981,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":7037,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial_each_class/graphs/reviewed_hbb_obb_geometry_v4/masks/23259/o006.npz\",\"mask_sha256\":\"9af992b61a5af5a2dfaef60bc751e3637a4acfe584d811e63f952c7482390100\",\"mask_bbox\":[199,435,263,560],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o006\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o006\",\"bbox\":[200.0,436.0,261.0,558.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:8\",\"bbox\":[199.0,435.0,263.0,560.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o006\",\"bbox\":[199,435,263,560],\"confidence\":1.0}]}},{\"id\":\"o007\",\"category\":\"tenniscourt\",\"bbox\":[109.0,432.0,170.0,554.0],\"center\":[139.5,493.0],\"attributes\":{\"obb_corners\":[[114.0,431.0],[171.0,434.0],[165.0,556.0],[107.0,553.0]],\"axis_orientation_deg\":93.28386228790636,\"axis_length_px\":122.20065466273084,\"minor_axis_length_px\":57.07889277132134,\"axis_aspect_ratio\":2.140907938636981,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":7037,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial_each_class/graphs/reviewed_hbb_obb_geometry_v4/masks/23259/o007.npz\",\"mask_sha256\":\"d8d48bf1f00c0a9e868a888454cd3b66e09fdc5986d2fae1cdb326803063d32e\",\"mask_bbox\":[107,431,171,556],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o007\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o007\",\"bbox\":[109.0,432.0,170.0,554.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:9\",\"bbox\":[107.0,431.0,171.0,556.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o007\",\"bbox\":[107,431,171,556],\"confidence\":1.0}]}},{\"id\":\"o008\",\"category\":\"tenniscourt\",\"bbox\":[220.0,67.0,281.0,189.0],\"center\":[250.5,128.0],\"attributes\":{\"obb_corners\":[[225.0,67.0],[282.0,70.0],[276.0,191.0],[218.0,188.0]],\"axis_orientation_deg\":93.31094151461144,\"axis_length_px\":121.2023102090055,\"minor_axis_length_px\":57.07889277132134,\"axis_aspect_ratio\":2.1234173321228518,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":6979,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial_each_class/graphs/reviewed_hbb_obb_geometry_v4/masks/23259/o008.npz\",\"mask_sha256\":\"7edf086008a2508a99b266d14e131fb766bdefce9cdb8255fa3a3f91f0f92711\",\"mask_bbox\":[218,67,282,191],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o008\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o008\",\"bbox\":[220.0,67.0,281.0,189.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:2\",\"bbox\":[218.0,67.0,282.0,191.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o008\",\"bbox\":[218,67,282,191],\"confidence\":1.0}]}},{\"id\":\"o009\",\"category\":\"tenniscourt\",\"bbox\":[128.0,63.0,189.0,185.0],\"center\":[158.5,124.0],\"attributes\":{\"obb_corners\":[[134.0,62.0],[190.0,65.0],[184.0,186.0],[128.0,183.0]],\"axis_orientation_deg\":92.83878784100538,\"axis_length_px\":121.1486689980538,\"minor_axis_length_px\":56.08029957123981,\"axis_aspect_ratio\":2.160271430864175,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":6794,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial_each_class/graphs/reviewed_hbb_obb_geometry_v4/masks/23259/o009.npz\",\"mask_sha256\":\"c30b25c0544a87a6f7d82b0481f44e86d65c71a39432bcb44997dd6f7a5e4014\",\"mask_bbox\":[128,62,190,186],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o009\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o009\",\"bbox\":[128.0,63.0,189.0,185.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:3\",\"bbox\":[128.0,62.0,190.0,186.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o009\",\"bbox\":[128,62,190,186],\"confidence\":1.0}]}},{\"id\":\"o010\",\"category\":\"tenniscourt\",\"bbox\":[37.0,58.0,98.0,180.0],\"center\":[67.5,119.0],\"attributes\":{\"obb_corners\":[[42.0,58.0],[99.0,61.0],[93.0,181.0],[36.0,178.0]],\"axis_orientation_deg\":92.86240522611175,\"axis_length_px\":120.14990636700472,\"minor_axis_length_px\":57.07889277132134,\"axis_aspect_ratio\":2.104979626153027,\"axis_status\":\"valid\",\"axis_reason\":null,\"tool_axis_ambiguous\":false,\"area_px2\":6861,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial_each_class/graphs/reviewed_hbb_obb_geometry_v4/masks/23259/o010.npz\",\"mask_sha256\":\"03736e5a5e900b654fdfb2882c7ce8f4c7e201d3928cbc1a5ab133a5ab19dfef\",\"mask_bbox\":[36,58,99,181],\"confidence\":1.0},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"o010\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"o010\",\"bbox\":[37.0,58.0,98.0,180.0],\"confidence\":1.0},{\"tool\":\"obb_detect\",\"source_id\":\"native_obb:4\",\"bbox\":[36.0,58.0,99.0,181.0],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"o010\",\"bbox\":[36,58,99,181],\"confidence\":1.0}]}},{\"id\":\"r_road001\",\"category\":\"road_surface\",\"bbox\":[0,656,800,800],\"center\":[400.0,728.0],\"attributes\":{\"axis_status\":\"missing\",\"axis_reason\":\"obb_corners_missing\",\"area_px2\":43006,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial_each_class/graphs/reviewed_hbb_obb_geometry_v4/masks/23259/r_road001.npz\",\"mask_sha256\":\"7abff1b47389394efe66c1a8678b6cf1166bde6d078cc727269c5844574909b9\",\"mask_bbox\":[0,656,800,800],\"confidence\":1.0},\"provenance\":{\"tool\":\"segment_objects\",\"source_id\":\"r_road001\",\"measurements\":[{\"tool\":\"segment_objects\",\"source_id\":\"r_road001\",\"bbox\":[0,656,800,800],\"confidence\":1.0}]}},{\"id\":\"r_bare_soil001\",\"category\":\"bare_soil\",\"bbox\":[397,282,634,512],\"center\":[515.5,397.0],\"attributes\":{\"axis_status\":\"missing\",\"axis_reason\":\"obb_corners_missing\",\"area_px2\":29511,\"area_unit\":\"pixel^2\",\"mask_path\":\"/data/lz/Bench/DIOR_Spatial_each_class/graphs/reviewed_hbb_obb_geometry_v4/masks/23259/r_bare_soil001.npz\",\"mask_sha256\":\"07dd5992a2d9a784df9892ae8f59f94a9ad21203c17292b3b7e795a168bb0a09\",\"mask_bbox\":[397,282,634,512],\"confidence\":1.0,\"parent_id\":\"o001\",\"color\":\"brown\",\"annotation_source\":\"image_supported_supplemental_reference\"},\"provenance\":{\"tool\":\"hbb_detect\",\"source_id\":\"r_bare_soil001\",\"measurements\":[{\"tool\":\"hbb_detect\",\"source_id\":\"r_bare_soil001\",\"bbox\":[397,282,634,512],\"confidence\":1.0},{\"tool\":\"segment_objects\",\"source_id\":\"r_bare_soil001\",\"bbox\":[397,282,634,512],\"confidence\":1.0}]}}]}"
+        }
+      ],
+      "max_tokens": 1024,
+      "temperature": 0.0,
+      "top_p": 0.95,
+      "seed": 42,
+      "extra_body": {
+        "top_k": 20,
+        "min_p": 0.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "planning_schema": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "revision": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "reason": {
+                          "type": "string"
+                        },
+                        "plan": {
+                          "type": "object",
+                          "properties": {
+                            "target": {
+                              "type": "object",
+                              "properties": {
+                                "category": {
+                                  "type": "string"
+                                },
+                                "description": {
+                                  "type": "string"
+                                },
+                                "operators": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "op": {
+                                        "type": "string",
+                                        "enum": [
+                                          "all",
+                                          "bottom_left",
+                                          "bottom_right",
+                                          "bottom_row",
+                                          "bottommost",
+                                          "exclude",
+                                          "horizontal_axis",
+                                          "largest_area",
+                                          "left_column",
+                                          "leftmost",
+                                          "right_column",
+                                          "rightmost",
+                                          "smallest_area",
+                                          "top_left",
+                                          "top_right",
+                                          "top_row",
+                                          "topmost",
+                                          "unique",
+                                          "vertical_axis"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "op"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "filters": {
+                                  "type": "object",
+                                  "properties": {
+                                    "color": {
+                                      "type": "string"
+                                    },
+                                    "part_colors.top": {
+                                      "type": "string"
+                                    },
+                                    "subtype": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "category",
+                                "description",
+                                "operators"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "references": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "role_id": {
+                                    "type": "string"
+                                  },
+                                  "category": {
+                                    "type": "string"
+                                  },
+                                  "description": {
+                                    "type": "string"
+                                  },
+                                  "operators": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "op": {
+                                          "type": "string",
+                                          "enum": [
+                                            "bottom_left",
+                                            "bottom_right",
+                                            "bottom_row",
+                                            "bottommost",
+                                            "horizontal_axis",
+                                            "largest_area",
+                                            "left_column",
+                                            "leftmost",
+                                            "right_column",
+                                            "rightmost",
+                                            "smallest_area",
+                                            "top_left",
+                                            "top_right",
+                                            "top_row",
+                                            "topmost",
+                                            "unique",
+                                            "vertical_axis"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "op"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "filters": {
+                                    "type": "object",
+                                    "properties": {
+                                      "color": {
+                                        "type": "string"
+                                      },
+                                      "part_colors.top": {
+                                        "type": "string"
+                                      },
+                                      "subtype": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "role_id",
+                                  "category",
+                                  "description",
+                                  "operators"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "relations": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "board": {
+                                    "type": "string",
+                                    "enum": [
+                                      "direction",
+                                      "metric",
+                                      "topology"
+                                    ]
+                                  },
+                                  "subject": {
+                                    "type": "string",
+                                    "enum": [
+                                      "target"
+                                    ]
+                                  },
+                                  "reference": {
+                                    "type": "string"
+                                  },
+                                  "description": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "board",
+                                  "subject",
+                                  "reference",
+                                  "description"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "target",
+                            "references",
+                            "relations"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "reason",
+                        "plan"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "gates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "board": {
+                        "type": "string",
+                        "enum": [
+                          "direction",
+                          "metric",
+                          "topology"
+                        ]
+                      },
+                      "layers": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "axis_angle_difference",
+                            "berthed_at",
+                            "center_in_mask",
+                            "dist_center_px",
+                            "horizontal",
+                            "mask_coverage_fraction",
+                            "mask_inside",
+                            "mask_intersects",
+                            "vertical"
+                          ]
+                        }
+                      },
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "candidate_pair",
+                          "global",
+                          "multi_reference",
+                          "set_reference",
+                          "single_reference"
+                        ]
+                      },
+                      "rows": {
+                        "type": "string",
+                        "enum": [
+                          "category",
+                          "filtered",
+                          "others",
+                          "target"
+                        ]
+                      },
+                      "columns": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "board",
+                      "layers",
+                      "mode",
+                      "rows",
+                      "columns"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "revision",
+                "gates"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "needs_evidence": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "needs_evidence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      }
+    },
+    "model_called": true,
+    "status": "planned",
+    "response": {
+      "planning_decoder": "xgrammar",
+      "model": "Qwen4-35B-A3B",
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "{\"revision\":null,\"gates\":[{\"board\":\"topology\",\"layers\":[\"mask_coverage_fraction\"],\"mode\":\"single_reference\",\"rows\":\"target\",\"columns\":[\"R1\"]}]}",
+            "reasoning_content": null
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 6790,
+        "completion_tokens": 35,
+        "total_tokens": 6825
+      },
+      "prefill_chunk_size": 4096,
+      "output_token_ids": [
+        4754,
+        27420,
+        763,
+        2827,
+        1288,
+        70,
+        942,
+        64331,
+        2402,
+        3147,
+        3369,
+        2369,
+        2129,
+        42728,
+        35580,
+        10931,
+        70886,
+        57028,
+        66550,
+        8255,
+        3147,
+        14892,
+        24628,
+        2129,
+        1748,
+        3147,
+        5480,
+        2129,
+        15888,
+        35580,
+        49,
+        16,
+        89254,
+        13587,
+        248046
+      ]
+    },
+    "elapsed_seconds": 6.522
+  }
+]

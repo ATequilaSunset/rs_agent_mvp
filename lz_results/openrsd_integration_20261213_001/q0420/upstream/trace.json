@@ -1,0 +1,60 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "ship",
+            "attributes": [
+              "bbox",
+              "axis_orientation_deg"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "obb_detect",
+        "arguments": {
+          "categories": [
+            "ship"
+          ]
+        },
+        "evidence_sufficient": false,
+        "reason": "Controlled integration smoke: acquire OBB candidates and axes"
+      },
+      "slot_consumed": true,
+      "execution": "observed"
+    },
+    {
+      "round": 2,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "ship",
+            "attributes": [
+              "bbox",
+              "axis_orientation_deg"
+            ]
+          }
+        ],
+        "action": "finish",
+        "evidence_sufficient": true,
+        "reason": "Controlled integration smoke: verify recorded evidence only"
+      },
+      "finish_accepted": true
+    }
+  ],
+  "counters": {
+    "acquisition_slots_used": 1,
+    "action_attempts": 1,
+    "actions_executed": 1,
+    "main_decision_requests": 2,
+    "vision_generation_requests": 0,
+    "external_tool_calls": 1,
+    "processed_images": 3,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

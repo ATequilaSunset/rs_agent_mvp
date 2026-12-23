@@ -1,0 +1,148 @@
+{
+  "sample_id": "thinkgeo_q0329",
+  "created_at": "2026-12-12T21:53:21.442223+08:00",
+  "intervention": {
+    "field": "upstream.perception_tokens",
+    "before": 384,
+    "after": 1024
+  },
+  "baseline": {
+    "status": {
+      "sample_id": "thinkgeo_q0329",
+      "status": "failed",
+      "requirements": [
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": [],
+      "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 3,
+        "actions_executed": 3,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 1,
+        "external_tool_calls": 2,
+        "processed_images": 7,
+        "input_tokens": 15674,
+        "output_tokens": 661,
+        "backend_generation_requests": 5,
+        "backend_elapsed_seconds": 150.47020661830902
+      },
+      "elapsed_seconds": 151.487,
+      "objects": 1,
+      "coverage": "unknown",
+      "downstream_called": false
+    },
+    "perceptions": [
+      {
+        "request": "lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0329/upstream/round_02/perception/generation/request.json",
+        "purpose": "perceive_detection",
+        "max_new_tokens": 384,
+        "input_tokens": 1387,
+        "actual_output_tokens": 384,
+        "complete": false,
+        "elapsed_seconds": 79.52004797384143,
+        "error": "ValueError('Model response was truncated or did not stop normally')"
+      }
+    ],
+    "normalized_vlm_observations": 0,
+    "observation_sources": [
+      "hbb_detect",
+      "hbb_detect"
+    ],
+    "transition_exists": false
+  },
+  "rerun": {
+    "status": {
+      "sample_id": "thinkgeo_q0329",
+      "status": "completed",
+      "requirements": [
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": [],
+      "failure": null,
+      "counters": {
+        "acquisition_slots_used": 2,
+        "action_attempts": 2,
+        "actions_executed": 2,
+        "main_decision_requests": 3,
+        "vision_generation_requests": 1,
+        "external_tool_calls": 1,
+        "processed_images": 5,
+        "input_tokens": 15288,
+        "output_tokens": 932,
+        "backend_generation_requests": 4,
+        "backend_elapsed_seconds": 218.78495197370648
+      },
+      "elapsed_seconds": 279.477,
+      "objects": 16,
+      "coverage": "unknown",
+      "downstream_called": false
+    },
+    "perceptions": [
+      {
+        "request": "lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/q0329_perception_tokens_1024/run_001/samples/thinkgeo_q0329/upstream/round_02/perception/generation/request.json",
+        "purpose": "perceive_detection",
+        "max_new_tokens": 1024,
+        "input_tokens": 1387,
+        "actual_output_tokens": 764,
+        "complete": true,
+        "elapsed_seconds": 165.29062701389194,
+        "error": null
+      }
+    ],
+    "normalized_vlm_observations": 1,
+    "observation_sources": [
+      "hbb_detect",
+      "vlm_perception"
+    ],
+    "transition_exists": true
+  },
+  "road_reference_evidence": "deferred; no changes",
+  "accuracy_assessed_by_downstream": false,
+  "validation": {
+    "passed": true,
+    "errors": [],
+    "cases": 1,
+    "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+  },
+  "integrity": {
+    "config_diff": [
+      {
+        "field": "upstream.perception_tokens",
+        "before": 384,
+        "after": 1024
+      }
+    ],
+    "changed_project_files": [
+      "configs/react_extraction.yaml"
+    ],
+    "source_and_prompts_unchanged": true,
+    "historical_artifacts_unchanged": true,
+    "protected_historical_files": 43,
+    "same_public_inputs": true,
+    "downstream_unchanged": true,
+    "downstream_called": false,
+    "perception_request_comparison": [
+      {
+        "old_request": "lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0329/upstream/round_02/perception/generation/request.json",
+        "new_request": "lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/q0329_perception_tokens_1024/run_001/samples/thinkgeo_q0329/upstream/round_02/perception/generation/request.json",
+        "changed_request_fields": [
+          "max_new_tokens"
+        ],
+        "shared_output_token_prefix": 384,
+        "baseline_output_tokens": 384
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "storagetank",
+        "attributes": [
+          "bbox",
+          "mask",
+          "area_px2",
+          "color"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {},
+    "evidence_sufficient": false,
+    "reason": "题目需要全部储罐实例掩膜面积与顶盖颜色，先用全词表 HBB 取得所有储罐候选框，再绑定分割与颜色取证"
+  },
+  "normalized_requirements": [
+    {
+      "category": "storagetank",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "color",
+        "mask"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

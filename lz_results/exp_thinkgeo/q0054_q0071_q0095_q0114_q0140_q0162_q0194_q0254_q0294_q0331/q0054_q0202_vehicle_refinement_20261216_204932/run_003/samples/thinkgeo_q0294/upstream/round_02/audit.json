@@ -1,0 +1,75 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "bridge",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "car",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "refine_vehicle",
+      "object_ids": [
+        "o002",
+        "o003",
+        "o004",
+        "o005",
+        "o006"
+      ],
+      "attributes": [],
+      "fallback_reason": "Need to confirm vehicle subtypes (car vs truck vs bus) for all candidates on the bridge to count cars specifically."
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB/OBB detected 5 vehicle candidates but did not distinguish car from truck/bus. Must refine all 5 to identify which are cars before counting."
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o002",
+      "o003",
+      "o004",
+      "o005",
+      "o006"
+    ],
+    "failed": [],
+    "refined_objects": [
+      {
+        "parent_id": "o002",
+        "vehicle_type": "unknown",
+        "fine_id": null
+      },
+      {
+        "parent_id": "o003",
+        "vehicle_type": "car",
+        "fine_id": "o007"
+      },
+      {
+        "parent_id": "o004",
+        "vehicle_type": "car",
+        "fine_id": "o008"
+      },
+      {
+        "parent_id": "o005",
+        "vehicle_type": "unknown",
+        "fine_id": null
+      },
+      {
+        "parent_id": "o006",
+        "vehicle_type": "unknown",
+        "fine_id": null
+      }
+    ]
+  },
+  "execution": "observed"
+}

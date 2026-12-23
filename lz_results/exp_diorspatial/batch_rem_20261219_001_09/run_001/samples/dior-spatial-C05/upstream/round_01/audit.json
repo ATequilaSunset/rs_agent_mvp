@@ -1,0 +1,40 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox",
+          "center",
+          "axis_orientation_deg",
+          "fuselage_color"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "airplane"
+      ],
+      "conf": 0.3
+    },
+    "evidence_sufficient": false,
+    "reason": "题目需要飞机机头朝向（轴向）与颜色，先用支持 airplane 的 OBB 取得全部候选的 bbox/center/长轴方向"
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox",
+        "center",
+        "fuselage_color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

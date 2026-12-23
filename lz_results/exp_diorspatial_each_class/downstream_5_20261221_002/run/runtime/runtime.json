@@ -1,0 +1,115 @@
+{
+  "model_path": "/data/Qwen4-35B-A3B",
+  "config_sha256": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+  "backend": "transformers_reference",
+  "physical_gpus": "3,1,7,0,4,5",
+  "planned_placement": {
+    "split_layers": [
+      9,
+      19,
+      30
+    ],
+    "weight_gib": [
+      16.067881673574448,
+      15.835065841674805,
+      17.41090726852417,
+      16.780577778816223,
+      19.07391357421875,
+      19.07391357421875
+    ],
+    "ngram_device": "row_sharded",
+    "ngram_module": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding",
+    "ngram_shard_devices": [
+      "cuda:4",
+      "cuda:5"
+    ],
+    "ngram_weight_gib": 38.1478271484375,
+    "ngram_staging_device": "cpu",
+    "backbone_gpu_count": 4
+  },
+  "dtype": "bfloat16",
+  "attention": "sdpa",
+  "use_kernels": false,
+  "packages": {
+    "torch": "2.6.0",
+    "transformers": "5.26.0",
+    "accelerate": "1.16.0",
+    "tokenizers": "0.23.3",
+    "huggingface-hub": "2.7.0"
+  },
+  "ngram_shards": [
+    {
+      "module": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.parts.0",
+      "device": "cuda:4",
+      "row_start": 0,
+      "row_stop": 80001792,
+      "shape": [
+        80001792,
+        128
+      ],
+      "weight_gib": 19.07391357421875
+    },
+    {
+      "module": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.parts.1",
+      "device": "cuda:5",
+      "row_start": 80001792,
+      "row_stop": 160003584,
+      "shape": [
+        80001792,
+        128
+      ],
+      "weight_gib": 19.07391357421875
+    }
+  ],
+  "device_map": {
+    "model.visual": "cuda:0",
+    "model.language_model.embed_tokens": "cuda:0",
+    "model.language_model.rotary_emb": "cuda:0",
+    "lm_head": "cuda:3",
+    "model.language_model.hyper_connection_mixer": "cuda:3",
+    "model.language_model.layers.0": "cuda:0",
+    "model.language_model.layers.1": "cuda:0",
+    "model.language_model.layers.2": "cuda:0",
+    "model.language_model.layers.3": "cuda:0",
+    "model.language_model.layers.4": "cuda:0",
+    "model.language_model.layers.5": "cuda:0",
+    "model.language_model.layers.6": "cuda:0",
+    "model.language_model.layers.7": "cuda:0",
+    "model.language_model.layers.8": "cuda:0",
+    "model.language_model.layers.9": "cuda:1",
+    "model.language_model.layers.10": "cuda:1",
+    "model.language_model.layers.11": "cuda:1",
+    "model.language_model.layers.12": "cuda:1",
+    "model.language_model.layers.13": "cuda:1",
+    "model.language_model.layers.14": "cuda:1",
+    "model.language_model.layers.15": "cuda:1",
+    "model.language_model.layers.16": "cuda:1",
+    "model.language_model.layers.17": "cuda:1",
+    "model.language_model.layers.18": "cuda:1",
+    "model.language_model.layers.19": "cuda:2",
+    "model.language_model.layers.20": "cuda:2",
+    "model.language_model.layers.21": "cuda:2",
+    "model.language_model.layers.22": "cuda:2",
+    "model.language_model.layers.23": "cuda:2",
+    "model.language_model.layers.24": "cuda:2",
+    "model.language_model.layers.25": "cuda:2",
+    "model.language_model.layers.26": "cuda:2",
+    "model.language_model.layers.27": "cuda:2",
+    "model.language_model.layers.28": "cuda:2",
+    "model.language_model.layers.29": "cuda:2",
+    "model.language_model.layers.30": "cuda:3",
+    "model.language_model.layers.31": "cuda:3",
+    "model.language_model.layers.32": "cuda:3",
+    "model.language_model.layers.33": "cuda:3",
+    "model.language_model.layers.34": "cuda:3",
+    "model.language_model.layers.35": "cuda:3",
+    "model.language_model.layers.36": "cuda:3",
+    "model.language_model.layers.37": "cuda:3",
+    "model.language_model.layers.38": "cuda:3",
+    "model.language_model.layers.39": "cuda:3",
+    "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.parts.0": "cuda:4",
+    "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.parts.1": "cuda:5"
+  },
+  "load_seconds": 347.14850068837404,
+  "dispatch": "load-time parameter placement plus input-only decoder hooks"
+}

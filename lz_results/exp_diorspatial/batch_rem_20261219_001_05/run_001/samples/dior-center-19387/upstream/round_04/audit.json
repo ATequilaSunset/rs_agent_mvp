@@ -1,0 +1,31 @@
+{
+  "round": 4,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "conf": 0.1
+    },
+    "evidence_sufficient": false,
+    "reason": "当前放大切片（原图 x80-400,y280-624）中航站楼下方有一架深色飞机及最左白机，全图 HBB 未覆盖该深色机；在切片上以更低阈值重跑全词表检测以保留全部飞机候选 bbox"
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

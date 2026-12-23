@@ -1,0 +1,613 @@
+{
+  "scope": "Post-run reference review only; never used for inference",
+  "source_snapshot": "provenance/ThinkGeoBench.snapshot.json",
+  "samples": {
+    "thinkgeo_q0068": {
+      "question_id": "68",
+      "gt_answer": [
+        "The wingspan of the large airplane located at the top of the image is approximately 47 meters."
+      ],
+      "evaluation": [
+        {
+          "question": "Is the wingspan of the large airplane located at the top of the image approximately between 42 and 52 meters?",
+          "answer": "Yes"
+        }
+      ],
+      "reference_tool_calls": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "TextToBbox",
+                "arguments": {
+                  "image": "image/P1492.png",
+                  "text": "large airplane at the top of the image",
+                  "top1": true
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "TextToBbox",
+          "content": {
+            "type": "text",
+            "content": "(529,241,863,487) score:94"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/P1492.png",
+                  "bbox": "(529,241,863,487)",
+                  "attribute": "nose direction"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "Facing north"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "Calculator",
+                "arguments": {
+                  "expression": "round((863-529) * 0.1405)"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "Calculator",
+          "content": {
+            "type": "text",
+            "content": "47"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": null,
+          "name": null,
+          "content": "The wingspan of the large airplane located at the top of the image is approximately 47 meters."
+        }
+      ]
+    },
+    "thinkgeo_q0293": {
+      "question_id": "293",
+      "gt_answer": [
+        "There are 6 planes in total, and 2 of them are on the same runway."
+      ],
+      "evaluation": [
+        {
+          "question": "Are there a total of 6 planes detected in the image?",
+          "answer": "Yes"
+        },
+        {
+          "question": "Are 2 of the detected planes on the same runway?",
+          "answer": "Yes"
+        }
+      ],
+      "reference_tool_calls": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "CountGivenObject",
+                "arguments": {
+                  "image": "image/P0085.png",
+                  "text": "plane"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "CountGivenObject",
+          "content": {
+            "type": "text",
+            "content": "6"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "TextToBbox",
+                "arguments": {
+                  "image": "image/P0085.png",
+                  "text": "runway"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "TextToBbox",
+          "content": {
+            "type": "text",
+            "content": "(0.0, 350.0, 1280.0, 659.0)"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "CountGivenObject",
+                "arguments": {
+                  "image": "image/P0085.png",
+                  "text": "plane",
+                  "bbox": "(0.0, 350.0, 1280.0, 659.0)"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "CountGivenObject",
+          "content": {
+            "type": "text",
+            "content": "2"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": null,
+          "name": null,
+          "content": "There are 6 planes in total, and 2 of them are on the same runway."
+        }
+      ]
+    },
+    "thinkgeo_q0329": {
+      "question_id": "329",
+      "gt_answer": [
+        "There are 2 cars currently on the road in this image."
+      ],
+      "evaluation": [
+        {
+          "question": "Are there exactly 2 cars currently on the road in this image?",
+          "answer": "Yes"
+        }
+      ],
+      "reference_tool_calls": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "TextToBbox",
+                "arguments": {
+                  "image": "image/P0327.png",
+                  "text": "car",
+                  "top1": false
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "TextToBbox",
+          "content": {
+            "type": "text",
+            "content": "(552, 116, 581, 168), score 95; (80, 374, 136, 425), score 94; (374, 146, 409, 187), score 94; (358, 156, 393, 197), score 93; (328, 168, 365, 213), score 93; (745, 736, 785, 787), score 95"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/P0327.png",
+                  "bbox": "(552, 116, 581, 168)",
+                  "attribute": "is the car on the road"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "yes"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/P0327.png",
+                  "bbox": "(80, 374, 136, 425)",
+                  "attribute": "is the car on the road"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "no"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/P0327.png",
+                  "bbox": "(374, 146, 409, 187)",
+                  "attribute": "is the car on the road"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "no"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/P0327.png",
+                  "bbox": "(358, 156, 393, 197)",
+                  "attribute": "is the car on the road"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "no"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/P0327.png",
+                  "bbox": "(328, 168, 365, 213)",
+                  "attribute": "is the car on the road"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "no"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/P0327.png",
+                  "bbox": "(745, 736, 785, 787)",
+                  "attribute": "is the car on the road"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "yes"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": null,
+          "name": null,
+          "content": "There are 2 cars currently on the road in this image."
+        }
+      ]
+    },
+    "thinkgeo_q0386": {
+      "question_id": "386",
+      "gt_answer": [
+        "The estimated distance between the two aircrafts is approximately 137 meters."
+      ],
+      "evaluation": [
+        {
+          "question": "Is the estimated distance between the two aircrafts in the scene between 123.3 meters and 150.7 meters?",
+          "answer": "Yes"
+        }
+      ],
+      "reference_tool_calls": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "TextToBbox",
+                "arguments": {
+                  "image": "image/P0009.png",
+                  "text": "aircraft",
+                  "top1": false
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "TextToBbox",
+          "content": {
+            "type": "text",
+            "content": "(1090, 198, 1184, 295), score 90; (1010, 407, 1129, 521), score 95"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "Calculator",
+                "arguments": {
+                  "expression": "round((1090 + 1184) / 2), round((198 + 295) / 2)"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "Calculator",
+          "content": {
+            "type": "text",
+            "content": "1137, 246"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "Calculator",
+                "arguments": {
+                  "expression": "round((1010 + 1129) / 2), round((407 + 521) / 2)"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "Calculator",
+          "content": {
+            "type": "text",
+            "content": "1070, 464"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "Calculator",
+                "arguments": {
+                  "expression": "round((((1137 - 1070) ** 2 + (246 - 464) ** 2) ** 0.5) * 0.6)"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "Calculator",
+          "content": {
+            "type": "text",
+            "content": "137"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": null,
+          "name": null,
+          "content": "The estimated distance between the two aircrafts is approximately 137 meters."
+        }
+      ]
+    },
+    "thinkgeo_q0393": {
+      "question_id": "393",
+      "gt_answer": [
+        "There is 1 above-ground swimming pool, and its shape is oval."
+      ],
+      "evaluation": [
+        {
+          "question": "Is there exactly 1 above-ground swimming pool detected, and is its shape oval?",
+          "answer": "Yes"
+        }
+      ],
+      "reference_tool_calls": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "TextToBbox",
+                "arguments": {
+                  "image": "image/72.png",
+                  "text": "above-ground swimming pool",
+                  "top1": false
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "TextToBbox",
+          "content": {
+            "type": "text",
+            "content": "[(371, 223, 418, 277), score 0.92]"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/72.png",
+                  "bbox": "(371, 223, 418, 277)",
+                  "attribute": "shape"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "oval"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": null,
+          "name": null,
+          "content": "There is 1 above-ground swimming pool, and its shape is oval."
+        }
+      ]
+    }
+  }
+}

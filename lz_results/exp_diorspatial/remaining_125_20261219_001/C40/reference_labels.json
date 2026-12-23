@@ -1,0 +1,88 @@
+{
+  "sample_id": "dior-spatial-C40",
+  "task_id": "C40",
+  "image_id": "12938",
+  "source_dataset": "user_revision",
+  "answer_kind": "area_difference_px2",
+  "task_type": "mask",
+  "branches": [
+    "semantic",
+    "position",
+    "area"
+  ],
+  "requires_masks": true,
+  "answer_available": true,
+  "answer_status": "computed_from_existing_geometry",
+  "human_review_status": "pending",
+  "image_categories": {
+    "storagetank": 13,
+    "vehicle": 2,
+    "baseballfield": 3
+  },
+  "source_labels": {
+    "task_id": "C40",
+    "image_id": "12938",
+    "question": "By how many square pixels is the instance-mask area of the lower-left baseball field larger than that of the rightmost baseball field?",
+    "answer_kind": "area_difference_px2",
+    "source_review_file": "provenance/question_reviews/20261218_candidate_questions_009/review.json",
+    "sample_id": "dior-spatial-C40",
+    "branches": [
+      "semantic",
+      "position",
+      "area"
+    ],
+    "required_mask_ids": [
+      "o016",
+      "o017"
+    ],
+    "candidate_id": "C40",
+    "expression": {
+      "op": "difference",
+      "answer_kind": "area_difference_px2",
+      "first": {
+        "category": "baseballfield",
+        "rank": [
+          "x",
+          "smallest"
+        ]
+      },
+      "second": {
+        "category": "baseballfield",
+        "rank": [
+          "x",
+          "largest"
+        ]
+      },
+      "metric": "area_px2"
+    },
+    "target_ids": [
+      "o016",
+      "o017"
+    ],
+    "reference_ids": [],
+    "expected_target_count": 2,
+    "distance_metric": "dist_center_px",
+    "reference_graph": "graphs/reviewed_hbb_obb_geometry_v4/graphs/12938.json",
+    "reference_quality": "existing_geometry"
+  },
+  "required_masks": [
+    {
+      "object_id": "o016",
+      "path": "masks/instance_gt/12938/o016.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o017",
+      "path": "masks/instance_gt/12938/o017.png",
+      "status": "approved"
+    }
+  ],
+  "independent_masks_available": 2,
+  "independent_masks_required": 2,
+  "id_semantics": "annotations/12938/id_semantics.json",
+  "label_origin": "Candidate question and independently annotated scene observations",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_candidate_questions_009/review.json"
+}

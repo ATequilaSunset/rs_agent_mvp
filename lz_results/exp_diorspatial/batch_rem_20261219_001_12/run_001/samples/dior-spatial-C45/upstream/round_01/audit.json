@@ -1,0 +1,32 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "storagetank",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "conf": 0.15,
+      "max_det": 300
+    },
+    "evidence_sufficient": false,
+    "reason": "题目要求统计全部储罐（含边缘可辨识者），storagetank 在 HBB 词表中，先用较低置信度全词表检测取得全部候选框"
+  },
+  "normalized_requirements": [
+    {
+      "category": "storagetank",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

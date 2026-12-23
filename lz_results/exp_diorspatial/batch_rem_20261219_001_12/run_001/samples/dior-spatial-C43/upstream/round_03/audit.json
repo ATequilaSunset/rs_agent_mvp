@@ -1,0 +1,29 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "parking space",
+        "attributes": [
+          "bbox",
+          "visible_condition"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "parking space"
+      ],
+      "fallback_reason": "parking space is outside the HBB full vocabulary; direct self-detection is needed to obtain individual space candidates before per-space visible_condition"
+    },
+    "evidence_sufficient": false,
+    "reason": "目标为左上球场正下方那一排白色划线车位；host 占用取证要求每个车位候选具备 bbox+visible_condition，车位不在 HBB 词表中，先自身 detect 获取候选。"
+  },
+  "error": "ValueError: Host occupancy requires bbox and visible_condition for every requested court/pool host category",
+  "error_code": "decision_validation_failed",
+  "error_stage": "decision_validation",
+  "slot_consumed": true
+}

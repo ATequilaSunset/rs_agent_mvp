@@ -1,0 +1,358 @@
+{
+  "launch": {
+    "commit": "f56c0e3746ec4343da5b6b9610fb9cb913c6c0bc",
+    "source": "lz_results/exp_diorspatial_each_class/downstream_5_20261221_001/inputs.jsonl",
+    "input_sha256": "7422310298217d45b75cb8263c947e07bf384324fe75468715535fc857668ffb",
+    "sample_ids": [
+      "dior-center-15624",
+      "dior-spatial-SR31",
+      "dior-spatial-C03",
+      "dior-spatial-SR01",
+      "dior-difficult-A2"
+    ],
+    "command": "env PYTHONUNBUFFERED=1 ./rs-downstream run --input lz_results/exp_diorspatial_each_class/downstream_5_20261221_001/inputs.jsonl --output-dir lz_results/exp_diorspatial_each_class/downstream_5_20261221_004/run --config lz_results/exp_diorspatial_each_class/downstream_5_20261221_004/profile.yaml --condition C_optimized --no-thinking --temperature 0 --max-tokens 2048 --locator-max-tokens 1024",
+    "created": "2026-12-21T13:46:33.342014+08:00",
+    "interrupted_attempt": {
+      "folder": "lz_results/exp_diorspatial_each_class/downstream_5_20261221_003",
+      "completed_answers": 0
+    }
+  },
+  "totals": {
+    "finished": 5,
+    "correct": 5,
+    "raw_match": 5,
+    "pass_evidence": 5,
+    "source_edges": 1343,
+    "edges": 55,
+    "input_tokens": 49839,
+    "output_tokens": 2203,
+    "full_prompt_estimate": 69910,
+    "calls": 8,
+    "generation_seconds": 346.65
+  },
+  "cases": [
+    {
+      "sample_id": "dior-center-15624",
+      "label": "篮球场距离排序",
+      "query": "Find the two basketball courts below and to the right of the leftmost basketball court that are closest to it.",
+      "query_zh": "在最左侧的篮球场右下方，找出与它中心距离最近的 2 个篮球场。",
+      "reference": "[211, 78, 337, 240]、[309, 101, 435, 263]",
+      "review_status": "pending",
+      "actual": "[211, 78, 337, 240]、[309, 101, 435, 263]",
+      "raw_output": [
+        "o007",
+        "o006"
+      ],
+      "raw_ids": [
+        "o007",
+        "o006"
+      ],
+      "raw_unit": null,
+      "bindings": {
+        "L1": "o008"
+      },
+      "route": "single_landmark",
+      "pass_evidence": true,
+      "raw_match": true,
+      "correct": true,
+      "status": "answered",
+      "reason": "o008 is the leftmost basketball court (center x=178, minimum). Courts below and to the right of o008 (center x>178 and center y>132) are o007, o006, o005, o004, o001. Ranking by dist_center_px from o008: o007 (99.72), o006 (200.34), o005 (301.48), o004 (402.62), o001 (503.04). The two nearest are o007 and o006.",
+      "feedback": [],
+      "finished": true,
+      "records": "run/samples/0001_dior-center-15624",
+      "image": "images/15624.jpg",
+      "stages": [
+        {
+          "no": 1,
+          "action": "定位参照",
+          "nodes": 8,
+          "edges": 0,
+          "result": "L1=o008",
+          "status": "found",
+          "prompt": 5967,
+          "completion": 22,
+          "requirements": null,
+          "elapsed": 7.925,
+          "finish": "stop",
+          "figure": "views/01_round_1.svg"
+        },
+        {
+          "no": 2,
+          "action": "回答原题",
+          "nodes": 8,
+          "edges": 21,
+          "result": "[211, 78, 337, 240]、[309, 101, 435, 263]",
+          "status": "answered",
+          "prompt": 8794,
+          "completion": 707,
+          "requirements": null,
+          "elapsed": 100.524,
+          "finish": "stop",
+          "figure": "views/01_round_2.svg"
+        }
+      ],
+      "nodes": 8,
+      "edges": 21,
+      "source_edges": 448,
+      "input_tokens": 14761,
+      "output_tokens": 729,
+      "full_prompt_estimate": 20545,
+      "reviewed_relations": 21,
+      "required_relations": 21,
+      "missing_in_source": [],
+      "restored": [],
+      "report_review": "定位轮确定参照 o008 的中心为 (178, 132)。答题轮保留另外 7 个球场到参照的方向与距离，共 21 条边。按 x > 178 且 y > 132 筛选，5 个候选符合方位。最近的 o007 与 o006 分别相距 99.724621 和 200.339711 像素，第三名 o005 为 301.478026 像素。"
+    },
+    {
+      "sample_id": "dior-spatial-SR31",
+      "label": "服务区车辆计数",
+      "query": "How many vehicles are in the service area at the lower left?",
+      "query_zh": "左下方服务区内有多少辆车？",
+      "reference": "3 辆",
+      "review_status": "pending",
+      "actual": "3 辆",
+      "raw_output": [
+        "o004",
+        "o005",
+        "o006"
+      ],
+      "raw_ids": [
+        "o004",
+        "o005",
+        "o006"
+      ],
+      "raw_unit": null,
+      "bindings": {
+        "L1": "o002"
+      },
+      "route": "single_landmark",
+      "pass_evidence": true,
+      "raw_match": true,
+      "correct": true,
+      "status": "answered",
+      "reason": "The lower-left service area is o002 (center [345.5,517.5], the service area with the lowest x and highest y center). Among all 6 vehicles, center_in_mask edges confirm that o004, o005, and o006 have their centers inside o002's mask, while o007, o008, and o009 do not. Count = 3.",
+      "feedback": [],
+      "finished": true,
+      "records": "run/samples/0002_dior-spatial-SR31",
+      "image": "images/06113.jpg",
+      "stages": [
+        {
+          "no": 1,
+          "action": "定位参照",
+          "nodes": 10,
+          "edges": 0,
+          "result": "L1=o002",
+          "status": "found",
+          "prompt": 6741,
+          "completion": 22,
+          "requirements": null,
+          "elapsed": 5.509,
+          "finish": "stop",
+          "figure": "views/02_round_1.svg"
+        },
+        {
+          "no": 2,
+          "action": "回答原题",
+          "nodes": 10,
+          "edges": 6,
+          "result": "3 辆",
+          "status": "answered",
+          "prompt": 9203,
+          "completion": 360,
+          "requirements": null,
+          "elapsed": 59.699,
+          "finish": "stop",
+          "figure": "views/02_round_2.svg"
+        }
+      ],
+      "nodes": 10,
+      "edges": 6,
+      "source_edges": 713,
+      "input_tokens": 15944,
+      "output_tokens": 382,
+      "full_prompt_estimate": 28830,
+      "reviewed_relations": 6,
+      "required_relations": 6,
+      "missing_in_source": [],
+      "restored": [],
+      "report_review": "两处服务区的中心分别为 (378, 359) 和 (345.5, 517.5)。o002 的 x 更小、y 更大，符合左下描述。6 条车辆指向该区域的 center_in_mask 测量中，o004、o005、o006 为真，o007、o008、o009 为假。全部 6 条均进入模型引用，数量按入选车辆 ID 计算。"
+    },
+    {
+      "sample_id": "dior-spatial-C03",
+      "label": "飞机间距换算",
+      "query": "Assuming a ground sampling distance of 0.5 meters per pixel, what is the center-to-center distance between the two airplanes with clearly visible red wing markings, in meters? Round to two decimal places.",
+      "query_zh": "假设地面采样距离为 0.5 米/像素，两架机翼上有明显红色标记的飞机的中心相距多少米？结果保留两位小数。",
+      "reference": "150.03 米",
+      "review_status": "pending",
+      "actual": "150.03 米",
+      "raw_output": 150.03,
+      "raw_ids": [
+        "o003",
+        "o004"
+      ],
+      "raw_unit": "meter",
+      "bindings": null,
+      "route": "candidate_pairs",
+      "pass_evidence": true,
+      "raw_match": true,
+      "correct": true,
+      "status": "answered",
+      "reason": "Only o003 and o004 have red_wing_markings_visible=true. The center-to-center pixel distance between them is 300.050412 px. Multiplying by the given GSD of 0.5 m/px yields 150.025206 m, rounded to 150.03 m.",
+      "feedback": [],
+      "finished": true,
+      "records": "run/samples/0003_dior-spatial-C03",
+      "image": "images/20899.jpg",
+      "stages": [
+        {
+          "no": 1,
+          "action": "回答原题",
+          "nodes": 4,
+          "edges": 6,
+          "result": "150.03 米",
+          "status": "answered",
+          "prompt": 6148,
+          "completion": 364,
+          "requirements": null,
+          "elapsed": 61.918,
+          "finish": "stop",
+          "figure": "views/03_round_1.svg"
+        }
+      ],
+      "nodes": 4,
+      "edges": 6,
+      "source_edges": 96,
+      "input_tokens": 6148,
+      "output_tokens": 364,
+      "full_prompt_estimate": 8546,
+      "reviewed_relations": 6,
+      "required_relations": 6,
+      "missing_in_source": [],
+      "restored": [],
+      "report_review": "4 架飞机的 6 个无序对象对各保留一条中心距离边。模型完整引用 attributes.red_wing_markings_visible，只有 o003 与 o004 为真。图中这对飞机相距 300.050412 像素，乘以题给的 0.5 米/像素，得到 150.025206 米，按要求保留两位小数为 150.03 米。"
+    },
+    {
+      "sample_id": "dior-spatial-SR01",
+      "label": "储罐面积差",
+      "query": "By how many square pixels is the lower storage tank larger than the upper storage tank?",
+      "query_zh": "下方储罐的面积比上方储罐大多少平方像素？",
+      "reference": "11953 平方像素",
+      "review_status": "pending",
+      "actual": "11953 平方像素",
+      "raw_output": 11953,
+      "raw_ids": [
+        "o002",
+        "o001"
+      ],
+      "raw_unit": "pixel^2",
+      "bindings": null,
+      "route": "full",
+      "pass_evidence": true,
+      "raw_match": true,
+      "correct": true,
+      "status": "answered",
+      "reason": "L1 (lower storage tank) is o002 with center y=699.5 (max y), area 17027 px². L2 (upper storage tank) is o001 with center y=231.5 (min y), area 5074 px². The area difference is 17027 − 5074 = 11953 pixel².",
+      "feedback": [],
+      "finished": true,
+      "records": "run/samples/0004_dior-spatial-SR01",
+      "image": "images/03308.jpg",
+      "stages": [
+        {
+          "no": 1,
+          "action": "回答原题",
+          "nodes": 2,
+          "edges": 16,
+          "result": "11953 平方像素",
+          "status": "answered",
+          "prompt": 5012,
+          "completion": 283,
+          "requirements": null,
+          "elapsed": 49.904,
+          "finish": "stop",
+          "figure": "views/04_round_1.svg"
+        }
+      ],
+      "nodes": 2,
+      "edges": 16,
+      "source_edges": 16,
+      "input_tokens": 5012,
+      "output_tokens": 283,
+      "full_prompt_estimate": 5012,
+      "reviewed_relations": null,
+      "required_relations": null,
+      "missing_in_source": [],
+      "restored": [],
+      "report_review": "自动路由使用一次全图请求完成本题。按原图中心纵坐标，o002（699.5）在 o001（231.5）下方。图中两者的掩码面积分别为 17,027 和 5,074 平方像素。下方减上方等于 11,953 平方像素，与模型给出的操作数顺序及数值一致。"
+    },
+    {
+      "sample_id": "dior-difficult-A2",
+      "label": "双参照船只定位",
+      "query": "Use the rightmost boat in the upper half (center y < 400) and the bottommost boat in the entire image as references. Which other boat is at most 350 pixels from each reference? Use Euclidean distances between horizontal bounding box centers. Return its horizontal bounding box as [xmin, ymin, xmax, ymax].",
+      "query_zh": "以上半幅（中心 y < 400）最右侧的船和全图最下方的船为参照。其余船中，哪艘船到两个参照的水平框中心欧氏距离均不超过 350 像素？返回其水平框 [xmin, ymin, xmax, ymax]。",
+      "reference": "[536, 409, 602, 471]",
+      "review_status": "pending",
+      "actual": "[536, 409, 602, 471]",
+      "raw_output": [
+        "o003"
+      ],
+      "raw_ids": [
+        "o003"
+      ],
+      "raw_unit": null,
+      "bindings": {
+        "L1": "o002",
+        "L2": "o005"
+      },
+      "route": "multi_landmark",
+      "pass_evidence": true,
+      "raw_match": true,
+      "correct": true,
+      "status": "answered",
+      "reason": "L1 is o002 (rightmost ship with center y<400, center x=537.5). L2 is o005 (bottommost ship, center y=701.5). Checking remaining ships: o001 is 673.05 px from o005 (>350), o004 is 537.90 px from o002 (>350). Only o003 satisfies both constraints: 306.62 px from o002 and 261.50 px from o005, both ≤350. Its HBB is [536,409,602,471].",
+      "feedback": [],
+      "finished": true,
+      "records": "run/samples/0005_dior-difficult-A2",
+      "image": "images/08776.jpg",
+      "stages": [
+        {
+          "no": 1,
+          "action": "定位参照",
+          "nodes": 5,
+          "edges": 0,
+          "result": "L1=o002、L2=o005",
+          "status": "found",
+          "prompt": 2697,
+          "completion": 30,
+          "requirements": null,
+          "elapsed": 4.768,
+          "finish": "stop",
+          "figure": "views/05_round_1.svg"
+        },
+        {
+          "no": 2,
+          "action": "回答原题",
+          "nodes": 5,
+          "edges": 6,
+          "result": "[536, 409, 602, 471]",
+          "status": "answered",
+          "prompt": 5277,
+          "completion": 415,
+          "requirements": null,
+          "elapsed": 56.405,
+          "finish": "stop",
+          "figure": "views/05_round_2.svg"
+        }
+      ],
+      "nodes": 5,
+      "edges": 6,
+      "source_edges": 70,
+      "input_tokens": 7974,
+      "output_tokens": 445,
+      "full_prompt_estimate": 6977,
+      "reviewed_relations": 6,
+      "required_relations": 6,
+      "missing_in_source": [],
+      "restored": [],
+      "report_review": "上半幅两艘船中，o002 的横坐标更大。全图最下方为 o005。答题图保留 3 个候选到两个参照的全部 6 条距离。o003 到参照分别为 306.622325 与 261.500478 像素，都不超过 350。o001 到 o005、o004 到 o002 则分别为 673.046247 和 537.901710 像素，超出阈值。这道题计入定位轮后，比本轮全图输入估算多用 997 个 token。"
+    }
+  ]
+}

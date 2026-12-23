@@ -1,0 +1,31 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "basketballcourt",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "conf": 0.15
+    },
+    "evidence_sufficient": false,
+    "reason": "图中球场集群目视可见约六块场地，而当前仅检出四块，疑似漏检；降低置信度阈值重跑全词表检测以提高召回，保留全部候选供下游空间判断"
+  },
+  "normalized_requirements": [
+    {
+      "category": "basketballcourt",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

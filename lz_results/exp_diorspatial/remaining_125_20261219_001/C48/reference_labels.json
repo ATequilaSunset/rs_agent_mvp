@@ -1,0 +1,116 @@
+{
+  "sample_id": "dior-spatial-C48",
+  "task_id": "C48",
+  "image_id": "12996",
+  "source_dataset": "user_revision",
+  "answer_kind": "direction",
+  "task_type": "mask",
+  "branches": [
+    "semantic",
+    "area",
+    "appearance",
+    "position",
+    "direction"
+  ],
+  "requires_masks": true,
+  "answer_available": true,
+  "answer_status": "reference_from_image_observations",
+  "human_review_status": "pending",
+  "image_categories": {
+    "storagetank": 5
+  },
+  "source_labels": {
+    "task_id": "C48",
+    "image_id": "12996",
+    "question": "In which direction is the center of the storage tank with the smallest instance-mask area relative to the center of the leftmost white-topped storage tank?",
+    "answer_kind": "direction",
+    "source_review_file": "provenance/question_reviews/20261218_candidate_questions_009/review.json",
+    "sample_id": "dior-spatial-C48",
+    "branches": [
+      "semantic",
+      "area",
+      "appearance",
+      "position",
+      "direction"
+    ],
+    "required_mask_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005"
+    ],
+    "candidate_id": "C48",
+    "expression": {
+      "op": "direction",
+      "answer_kind": "direction",
+      "first": {
+        "category": "storagetank",
+        "rank": [
+          "area_px2",
+          "smallest"
+        ]
+      },
+      "second": {
+        "category": "storagetank",
+        "where": [
+          [
+            "part_colors.top",
+            "eq",
+            "white"
+          ]
+        ],
+        "rank": [
+          "x",
+          "smallest"
+        ]
+      }
+    },
+    "target_ids": [
+      "o003"
+    ],
+    "reference_ids": [
+      "o001"
+    ],
+    "expected_target_count": 1,
+    "distance_metric": "dist_center_px",
+    "reference_graph": "graphs/reviewed_hbb_obb_geometry_v4/graphs/12996.json",
+    "reference_quality": "image_supported_reference",
+    "reference_id": "o001"
+  },
+  "required_masks": [
+    {
+      "object_id": "o001",
+      "path": "masks/instance_gt/12996/o001.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o002",
+      "path": "masks/instance_gt/12996/o002.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o003",
+      "path": "masks/instance_gt/12996/o003.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o004",
+      "path": "masks/instance_gt/12996/o004.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o005",
+      "path": "masks/instance_gt/12996/o005.png",
+      "status": "approved"
+    }
+  ],
+  "independent_masks_available": 5,
+  "independent_masks_required": 5,
+  "id_semantics": "annotations/12996/id_semantics.json",
+  "label_origin": "Candidate question and independently annotated scene observations",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_candidate_questions_009/review.json"
+}

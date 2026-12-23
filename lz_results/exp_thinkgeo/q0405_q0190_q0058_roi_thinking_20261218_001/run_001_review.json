@@ -1,0 +1,798 @@
+{
+  "0405": {
+    "status": "completed",
+    "failure": null,
+    "rounds": [
+      {
+        "round": 1,
+        "action": "obb_detect",
+        "args": {
+          "categories": [
+            "airplane"
+          ],
+          "conf": 0.15
+        },
+        "reason": "题目需要飞行甲板上飞机的位置与朝向，OBB 支持 airplane 且提供无向长轴角度；甲板目标较小，先用较低置信度获取全部候选。",
+        "error": null,
+        "thinking": true,
+        "thinking_tokens": 432,
+        "complete": true,
+        "image_count": 1,
+        "counts": {},
+        "local": false
+      },
+      {
+        "round": 2,
+        "action": "zoom_in",
+        "args": {
+          "mode": "region",
+          "roi": [
+            150,
+            60,
+            720,
+            480
+          ]
+        },
+        "reason": "全图 OBB 未检出飞机；甲板上可见一架小型舰载机位于前部甲板（约归一化 0.34,0.33），目标尺度小，先放大该区域以便后续 OBB 取得轴向。",
+        "error": null,
+        "thinking": true,
+        "thinking_tokens": 985,
+        "complete": true,
+        "image_count": 1,
+        "roi": [
+          212,
+          65,
+          1019,
+          528
+        ],
+        "zoom_size": [
+          1024,
+          587
+        ],
+        "region_coverage": [
+          1.0
+        ]
+      },
+      {
+        "round": 3,
+        "action": "obb_detect",
+        "args": {
+          "categories": [
+            "airplane"
+          ],
+          "conf": 0.1
+        },
+        "reason": "当前切片已放大前部飞行甲板，可见一架小型舰载机；全图 OBB 曾空检，现用更低置信度在切片上直接取 airplane 的 OBB 以获得 bbox 与无向长轴角度。",
+        "error": null,
+        "thinking": true,
+        "thinking_tokens": 222,
+        "complete": true,
+        "image_count": 2,
+        "counts": {
+          "airplane": 1
+        },
+        "local": true
+      },
+      {
+        "round": 4,
+        "action": "invalid",
+        "args": null,
+        "reason": null,
+        "error": "ValueError: Planner did not terminate thinking before the generation limit or EOS",
+        "thinking": true,
+        "thinking_tokens": 4096,
+        "complete": null,
+        "image_count": 2,
+        "thinking_closed": false
+      },
+      {
+        "round": 5,
+        "action": "finish",
+        "args": null,
+        "reason": "预算已用尽且 read_only；声明的 airplane 需求（bbox、axis_orientation_deg）在唯一候选 o001 上均有 obb_detect 来源，axis_status=valid，无向长轴 31.37°、置信度 0.10 与来源一并保留供下游解释，不再补证。",
+        "error": null,
+        "thinking": true,
+        "thinking_tokens": 479,
+        "complete": true,
+        "image_count": 2
+      }
+    ],
+    "counters": {
+      "acquisition_slots_used": 3,
+      "action_attempts": 2,
+      "actions_executed": 2,
+      "main_decision_requests": 5,
+      "vision_generation_requests": 0,
+      "external_tool_calls": 2,
+      "processed_images": 10,
+      "input_tokens": 36582,
+      "output_tokens": 6628,
+      "zoom_slots_used": 1,
+      "backend_generation_requests": 5,
+      "backend_elapsed_seconds": 833.6110683605075
+    },
+    "references": [
+      [
+        459,
+        236,
+        535,
+        285
+      ]
+    ],
+    "match_boxes": [
+      [
+        459,
+        236,
+        535,
+        285
+      ]
+    ],
+    "matches": {},
+    "best_iou_per_reference": [
+      0.0108
+    ],
+    "candidate_count": 1,
+    "all_categories": {
+      "airplane": 1
+    },
+    "candidates": [
+      {
+        "id": "o001",
+        "bbox": [
+          273.2381951659918,
+          65.0,
+          1019.0,
+          528.0
+        ],
+        "attributes": {
+          "obb_corners": [
+            [
+              1041.9509826898575,
+              682.4195233268673
+            ],
+            [
+              1141.2151781320572,
+              519.3547312331971
+            ],
+            [
+              372.502318456769,
+              50.61161081551287
+            ],
+            [
+              273.2381951659918,
+              213.6763788382483
+            ]
+          ],
+          "axis_orientation_deg": 31.373861804715006,
+          "axis_length_px": 900.3552485375242,
+          "minor_axis_length_px": 190.90176726001027,
+          "axis_aspect_ratio": 4.7163274675777656,
+          "axis_status": "valid",
+          "axis_reason": null,
+          "tool_axis_ambiguous": false,
+          "confidence": 0.10058174282312393
+        }
+      }
+    ]
+  },
+  "0190": {
+    "status": "completed",
+    "failure": null,
+    "rounds": [
+      {
+        "round": 1,
+        "action": "zoom_in",
+        "args": {
+          "mode": "region",
+          "roi": [
+            500,
+            780,
+            820,
+            1000
+          ]
+        },
+        "reason": "题目限定右下角停车场内的车辆，该处车辆尺度很小（约20像素），先放大该区域以便后续检测与颜色取证",
+        "error": null,
+        "thinking": true,
+        "thinking_tokens": 1677,
+        "complete": true,
+        "image_count": 1,
+        "roi": [
+          580,
+          687,
+          952,
+          881
+        ],
+        "zoom_size": [
+          1024,
+          534
+        ],
+        "region_coverage": [
+          1.0
+        ]
+      },
+      {
+        "round": 2,
+        "action": "hbb_detect",
+        "args": {},
+        "reason": "当前切片覆盖右下角停车场，车辆尺度已放大，先用全词表 HBB 取得全部车辆候选框",
+        "error": null,
+        "thinking": true,
+        "thinking_tokens": 27,
+        "complete": true,
+        "image_count": 2,
+        "counts": {
+          "vehicle": 9,
+          "storagetank": 1,
+          "tenniscourt": 1
+        },
+        "local": true
+      },
+      {
+        "round": 3,
+        "action": "perceive",
+        "args": {
+          "mode": "attributes",
+          "object_ids": [
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007",
+            "o008",
+            "o009",
+            "o010",
+            "o011"
+          ],
+          "attributes": [
+            "color"
+          ],
+          "fallback_reason": "HBB 仅提供 category/bbox/center，题目要求按深浅颜色统计，需对全部车辆候选做自身颜色取证"
+        },
+        "reason": "右下角停车场切片已检出 9 个车辆候选，但全部缺少题目所需的 color 属性，一次性批量取证",
+        "error": null,
+        "thinking": true,
+        "thinking_tokens": 147,
+        "complete": true,
+        "image_count": 2
+      },
+      {
+        "round": 4,
+        "action": "finish",
+        "args": null,
+        "reason": "右下角停车场切片内 9 个车辆候选均已取得 bbox 与 color 证据，声明的必要属性齐全；剩余预算不足以对可能漏检实例同时补检并取证颜色，故以现有完整证据结束",
+        "error": null,
+        "thinking": true,
+        "thinking_tokens": 1452,
+        "complete": true,
+        "image_count": 2
+      }
+    ],
+    "counters": {
+      "acquisition_slots_used": 2,
+      "action_attempts": 2,
+      "actions_executed": 2,
+      "main_decision_requests": 4,
+      "vision_generation_requests": 9,
+      "external_tool_calls": 1,
+      "processed_images": 17,
+      "input_tokens": 38399,
+      "output_tokens": 4171,
+      "zoom_slots_used": 1,
+      "backend_generation_requests": 13,
+      "backend_elapsed_seconds": 545.2492320388556
+    },
+    "references": [
+      [
+        664,
+        737,
+        860,
+        880
+      ]
+    ],
+    "match_boxes": [
+      [
+        740,
+        758,
+        779,
+        788
+      ],
+      [
+        708,
+        793,
+        746,
+        823
+      ],
+      [
+        753,
+        805,
+        791,
+        843
+      ],
+      [
+        699,
+        815,
+        738,
+        848
+      ],
+      [
+        682,
+        830,
+        724,
+        861
+      ],
+      [
+        667,
+        847,
+        707,
+        881
+      ],
+      [
+        795,
+        835,
+        839,
+        868
+      ],
+      [
+        783,
+        853,
+        821,
+        881
+      ]
+    ],
+    "matches": {
+      "3": [
+        "o005",
+        0.8739
+      ],
+      "1": [
+        "o006",
+        0.8495
+      ],
+      "4": [
+        "o004",
+        0.8392
+      ],
+      "0": [
+        "o007",
+        0.7989
+      ],
+      "2": [
+        "o008",
+        0.7647
+      ],
+      "5": [
+        "o003",
+        0.7633
+      ],
+      "6": [
+        "o011",
+        0.7595
+      ],
+      "7": [
+        "o010",
+        0.6576
+      ]
+    },
+    "best_iou_per_reference": [
+      0.7989,
+      0.8495,
+      0.7647,
+      0.8739,
+      0.8392,
+      0.7633,
+      0.7595,
+      0.6576
+    ],
+    "candidate_count": 9,
+    "all_categories": {
+      "storagetank": 1,
+      "tenniscourt": 1,
+      "vehicle": 9
+    },
+    "candidates": [
+      {
+        "id": "o003",
+        "bbox": [
+          670.9470917582512,
+          847.9101845959153,
+          705.9856559038162,
+          877.5371144041139
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.3670712113380432,
+          "color": "white"
+        }
+      },
+      {
+        "id": "o004",
+        "bbox": [
+          684.1130825281143,
+          830.9682546322712,
+          720.6034024953842,
+          861.1054594918583
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.3614192008972168,
+          "color": "white"
+        }
+      },
+      {
+        "id": "o005",
+        "bbox": [
+          700.9711706638336,
+          815.6086041739818,
+          737.7036522626877,
+          846.2280563754535
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.35532906651496887,
+          "color": "white"
+        }
+      },
+      {
+        "id": "o006",
+        "bbox": [
+          711.4703180789948,
+          794.7248008242261,
+          745.824609041214,
+          823.1014153984156
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.3534761965274811,
+          "color": "black"
+        }
+      },
+      {
+        "id": "o007",
+        "bbox": [
+          741.8288035392761,
+          759.4561248093509,
+          776.0182609558105,
+          786.7961520648628
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.3420712649822235,
+          "color": "dark blue"
+        }
+      },
+      {
+        "id": "o008",
+        "bbox": [
+          755.8278810977936,
+          807.270759725392,
+          789.5707314014435,
+          839.9958601247952
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.35438957810401917,
+          "color": "dark blue"
+        }
+      },
+      {
+        "id": "o009",
+        "bbox": [
+          772.0660696029663,
+          874.2192234225041,
+          803.5111837387085,
+          880.9802874733
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.2890227437019348,
+          "color": "dark blue"
+        }
+      },
+      {
+        "id": "o010",
+        "bbox": [
+          786.1693820953369,
+          856.5118309906807,
+          816.4218587875366,
+          879.6411217393054
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.36508908867836,
+          "color": "dark"
+        }
+      },
+      {
+        "id": "o011",
+        "bbox": [
+          798.2706565856934,
+          836.9160716310423,
+          834.8948788642883,
+          869.2793174486482
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.361093133687973,
+          "color": "dark blue"
+        }
+      }
+    ]
+  },
+  "0058": {
+    "status": "completed",
+    "failure": null,
+    "rounds": [
+      {
+        "round": 1,
+        "action": "hbb_detect",
+        "args": {
+          "conf": 0.15,
+          "max_det": 300
+        },
+        "reason": "题目要求识别所有停放车辆，按归并策略只需 vehicle 的 bbox；图中车辆尺度很小（车道上约十余像素），先用较低置信度全词表检测取得全部候选。",
+        "error": null,
+        "thinking": true,
+        "thinking_tokens": 706,
+        "complete": true,
+        "image_count": 1,
+        "counts": {
+          "vehicle": 5,
+          "basketballcourt": 3,
+          "house": 1
+        },
+        "local": false
+      },
+      {
+        "round": 2,
+        "action": "zoom_in",
+        "args": {
+          "mode": "region",
+          "roi": [
+            250,
+            20,
+            1000,
+            1000
+          ]
+        },
+        "reason": "题目要求找出所有停放车辆，车辆目标仅约15像素，全图HBB只得到5个候选；住宅与车道集中在原图右侧及下半部，先放大该建成区视图，以便在更高有效分辨率下复查是否有遗漏的停放车辆。",
+        "error": null,
+        "thinking": true,
+        "thinking_tokens": 2643,
+        "complete": true,
+        "image_count": 1,
+        "roi": [
+          150,
+          12,
+          600,
+          600
+        ],
+        "zoom_size": [
+          784,
+          1024
+        ],
+        "region_coverage": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "round": 3,
+        "action": "hbb_detect",
+        "args": {
+          "conf": 0.12,
+          "max_det": 300
+        },
+        "reason": "题目要求找出所有停放车辆（车型细类按策略不可用，仍为 vehicle+bbox）。当前切片覆盖原图右侧建成区，车道与住宅旁车辆仅十余像素，全图检测只得5个候选；在更高分辨率切片上以更低置信度重跑全词表检测，补查可能遗漏的停放车辆。",
+        "error": null,
+        "thinking": true,
+        "thinking_tokens": 433,
+        "complete": true,
+        "image_count": 2,
+        "counts": {
+          "vehicle": 6,
+          "house": 12
+        },
+        "local": true
+      },
+      {
+        "round": 4,
+        "action": "invalid",
+        "args": null,
+        "reason": null,
+        "error": "ValueError: Planner did not terminate thinking before the generation limit or EOS",
+        "thinking": true,
+        "thinking_tokens": 4096,
+        "complete": null,
+        "image_count": 2,
+        "thinking_closed": false
+      },
+      {
+        "round": 5,
+        "action": "finish",
+        "args": null,
+        "reason": "预算已耗尽且 read_only；已声明的 vehicle+bbox 需求在全图与放大切片两次全词表 HBB 中均有来源明确的候选（o005、o006、o007、o008、o009、o021 等，含框与置信度），missing_evidence 为空；sedan/SUV/truck 细类按归并策略不可交付，保留原始检测标签供下游使用。",
+        "error": null,
+        "thinking": true,
+        "thinking_tokens": 289,
+        "complete": true,
+        "image_count": 2
+      }
+    ],
+    "counters": {
+      "acquisition_slots_used": 3,
+      "action_attempts": 2,
+      "actions_executed": 2,
+      "main_decision_requests": 5,
+      "vision_generation_requests": 0,
+      "external_tool_calls": 2,
+      "processed_images": 10,
+      "input_tokens": 55517,
+      "output_tokens": 8627,
+      "zoom_slots_used": 1,
+      "backend_generation_requests": 5,
+      "backend_elapsed_seconds": 1129.3133633546531
+    },
+    "references": [
+      [
+        279,
+        261,
+        297,
+        277
+      ],
+      [
+        221,
+        75,
+        247,
+        95
+      ],
+      [
+        246,
+        52,
+        263,
+        71
+      ]
+    ],
+    "match_boxes": [
+      [
+        279,
+        261,
+        297,
+        277
+      ],
+      [
+        221,
+        75,
+        247,
+        95
+      ],
+      [
+        246,
+        52,
+        263,
+        71
+      ]
+    ],
+    "matches": {
+      "0": [
+        "o007",
+        0.657
+      ],
+      "1": [
+        "o005",
+        0.6538
+      ],
+      "2": [
+        "o006",
+        0.5803
+      ]
+    },
+    "best_iou_per_reference": [
+      0.657,
+      0.6538,
+      0.5803
+    ],
+    "candidate_count": 6,
+    "all_categories": {
+      "basketballcourt": 3,
+      "house": 12,
+      "vehicle": 6
+    },
+    "candidates": [
+      {
+        "id": "o005",
+        "bbox": [
+          224.4931464292565,
+          74.7201241850853,
+          241.68711779068929,
+          94.95591151714325
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.3913796842098236
+        }
+      },
+      {
+        "id": "o006",
+        "bbox": [
+          244.3505316364522,
+          54.815960973501205,
+          258.8231184044663,
+          71.54910680651665
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.3847365379333496
+        }
+      },
+      {
+        "id": "o007",
+        "bbox": [
+          281.58137068456534,
+          262.3093271255493,
+          295.12237918620207,
+          278.09298276901245
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.36728930473327637
+        }
+      },
+      {
+        "id": "o008",
+        "bbox": [
+          307.273648709667,
+          48.983035415410995,
+          320.5909982019541,
+          61.695318192243576
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.1333765685558319
+        }
+      },
+      {
+        "id": "o009",
+        "bbox": [
+          585.7879794373805,
+          515.3696401119232,
+          599.9032390360929,
+          531.8562791347504
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.20068174600601196
+        }
+      },
+      {
+        "id": "o021",
+        "bbox": [
+          594.1199322136081,
+          518.8301982879639,
+          599.9985986826371,
+          540.813271522522
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.1428738534450531
+        }
+      }
+    ]
+  }
+}

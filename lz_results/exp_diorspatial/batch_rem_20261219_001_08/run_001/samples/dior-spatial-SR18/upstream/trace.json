@@ -1,0 +1,245 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "basketballcourt",
+            "attributes": [
+              "bbox"
+            ]
+          },
+          {
+            "category": "vehicle",
+            "attributes": [
+              "bbox"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {},
+        "evidence_sufficient": false,
+        "reason": "需要球场与车辆的位置证据（车辆中心由程序计算），HBB 全词表一次覆盖两类"
+      },
+      "normalized_requirements": [
+        {
+          "category": "basketballcourt",
+          "attributes": [
+            "bbox"
+          ]
+        },
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "slot_consumed": true,
+      "execution": "observed"
+    },
+    {
+      "round": 2,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "basketballcourt",
+            "attributes": [
+              "bbox"
+            ]
+          },
+          {
+            "category": "vehicle",
+            "attributes": [
+              "bbox"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "zoom_in",
+        "arguments": {
+          "mode": "region",
+          "roi": [
+            150,
+            85,
+            900,
+            875
+          ]
+        },
+        "evidence_sufficient": false,
+        "reason": "首轮仅检出4个球场候选且置信度偏低，画面中部球场标线密集、疑似有漏检，放大球场群区域以便复查完整性；车辆最下方候选已有明确框"
+      },
+      "normalized_requirements": [
+        {
+          "category": "basketballcourt",
+          "attributes": [
+            "bbox"
+          ]
+        },
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "zoom_slot_consumed": true,
+      "view": {
+        "path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_diorspatial/batch_rem_20261219_001_08/run_001/samples/dior-spatial-SR18/upstream/round_02/zoom.png",
+        "sha256": "b1d83b5752ed1b2a7f7444753bcb43c85c5f9569a898bd90023f3ee4387bd52f",
+        "original_sha256": "15904010d87e205c7132925dfa6d690a16be7da1d8adfdd2ad8a1892fec9f364",
+        "width": 972,
+        "height": 1024,
+        "original_xyxy": [
+          120,
+          68,
+          720,
+          700
+        ]
+      },
+      "execution": "observed"
+    },
+    {
+      "round": 3,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "basketballcourt",
+            "attributes": [
+              "bbox"
+            ]
+          },
+          {
+            "category": "vehicle",
+            "attributes": [
+              "bbox"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {
+          "conf": 0.25
+        },
+        "evidence_sufficient": false,
+        "reason": "放大切片中可见约6块球场标线（两列三行），首轮全图仅得4个低置信候选，需在切片上复查球场完整性；车辆最下方候选已有明确框"
+      },
+      "normalized_requirements": [
+        {
+          "category": "basketballcourt",
+          "attributes": [
+            "bbox"
+          ]
+        },
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "slot_consumed": true,
+      "execution": "observed"
+    },
+    {
+      "round": 4,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "basketballcourt",
+            "attributes": [
+              "bbox"
+            ]
+          },
+          {
+            "category": "vehicle",
+            "attributes": [
+              "bbox"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {
+          "conf": 0.15
+        },
+        "evidence_sufficient": false,
+        "reason": "放大切片中可辨识约6块球场标线（两列三行），当前仅4个球场候选，疑似漏检2块；用更低置信度在最新切片上复查以补全球场候选，车辆最下方候选已有明确框"
+      },
+      "normalized_requirements": [
+        {
+          "category": "basketballcourt",
+          "attributes": [
+            "bbox"
+          ]
+        },
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "slot_consumed": true,
+      "execution": "observed"
+    },
+    {
+      "round": 5,
+      "read_only": true,
+      "decision": {
+        "requirements": [
+          {
+            "category": "basketballcourt",
+            "attributes": [
+              "bbox"
+            ]
+          },
+          {
+            "category": "vehicle",
+            "attributes": [
+              "bbox"
+            ]
+          }
+        ],
+        "action": "finish",
+        "evidence_sufficient": true,
+        "reason": "预算已用尽且 read_only；两类候选的 bbox 与 center 均有 hbb_detect 来源，球场候选含高低置信度重复框，全部保留供下游筛选"
+      },
+      "normalized_requirements": [
+        {
+          "category": "basketballcourt",
+          "attributes": [
+            "bbox"
+          ]
+        },
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "finish_accepted": true
+    }
+  ],
+  "counters": {
+    "acquisition_slots_used": 3,
+    "action_attempts": 3,
+    "actions_executed": 3,
+    "main_decision_requests": 5,
+    "vision_generation_requests": 0,
+    "external_tool_calls": 3,
+    "processed_images": 11,
+    "input_tokens": 50630,
+    "output_tokens": 13067,
+    "zoom_slots_used": 1,
+    "backend_generation_requests": 5,
+    "backend_elapsed_seconds": 1771.8377690836787
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "tool": "obb_detect",
+  "backend": "openrsd",
+  "status": "ok",
+  "image": "/data/lz/Bench/DIOR_Spatial77_20261217/images/07674.jpg",
+  "image_sha256": "5dcdcb3f797b5ea89f3876a1ca54ae79b5866136ccdc5435f1fee96da37c79cc",
+  "image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "model_path": "/data/lz/models/OpenRSD/epoch_24.pth",
+  "model_sha256": "097585080a4c95f23370840da546acfdcb85093480454133ad2a34876cc20bd6",
+  "model_config": "/data/lz/pythonProjects/OpenRSD/M_configs/Step3_A12_SelfTrain/A12_flex_rtm_v3_1_self_training_Labelver5.py",
+  "config_sha256": "096f172bad01c25a8864bac2a08eb1ba45fc1dbf2ec0666d81712922a616f6c0",
+  "support_path": "/data/lz/models/OpenRSD/Step5_3_Prepare_Visual_Text_DINOv2_support.pkl",
+  "support_sha256": "2110d4c329ff01995c71f0dde63351af322f1218101cbb7a391cad2ce21ac5f8",
+  "entry_sha256": "651ef98cc3c2974d371a975287ef5696362df90d0bedbf74ff4cfe246af38f6a",
+  "vocabulary_mode": "cached_text_prompts",
+  "raw_names": {
+    "0": "bridge"
+  },
+  "category_mapping": {
+    "0": "bridge"
+  },
+  "supported_categories": [
+    "bridge"
+  ],
+  "parameters": {
+    "categories": [
+      "bridge"
+    ],
+    "conf": 0.3,
+    "max_det": 300
+  },
+  "fixed_parameters": {
+    "imgsz": 800,
+    "head": "align",
+    "prompt_type": "text",
+    "support_shot": 8,
+    "seed": 42
+  },
+  "score_filter": "score > conf",
+  "raw_prediction_stage": "model NMS with requested score threshold and max_per_img; before adapter filtering",
+  "raw_prediction_count": 1,
+  "detections": [
+    {
+      "source_id": "obb_detect:0",
+      "raw_class_id": 0,
+      "raw_class_name": "bridge",
+      "category": "bridge",
+      "confidence": 0.47454050183296204,
+      "bbox": [
+        352.9493408203125,
+        626.8231201171875,
+        473.14501953125,
+        730.50927734375
+      ],
+      "raw_rbox": [
+        413.04718017578125,
+        678.6661987304688,
+        143.23159790039062,
+        15.744604110717773,
+        -0.6936994791030884
+      ],
+      "obb_corners": [
+        [
+          473.14501953125,
+          638.928955078125
+        ],
+        [
+          463.078125,
+          626.8231201171875
+        ],
+        [
+          352.9493408203125,
+          718.4034423828125
+        ],
+        [
+          363.0162353515625,
+          730.50927734375
+        ]
+      ],
+      "axis_orientation_deg": 140.2539430518301,
+      "axis_length_px": 143.23164640250394,
+      "minor_axis_length_px": 15.744637360217853,
+      "axis_orientation_ambiguous": false
+    }
+  ],
+  "raw_predictions_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_diorspatial/batch_010_20261218_001/run_001/samples/dior-spatial-SR10/upstream/round_01/tool/raw_predictions.json",
+  "raw_predictions_sha256": "c0961855c5a28b66f6bec33d9c7d2cdcb99b3d83c09a1fd9a46d848fac898695",
+  "worker_runtime": {
+    "python": "/data/wrj/sr_harness/bin/python3.11",
+    "torch": "2.6.0+cu124",
+    "torch_cuda": "12.4",
+    "device": "cuda:1",
+    "cuda_visible_devices": "3,7,1,5,6,4",
+    "cuda_current_device": 1,
+    "checkpoint_load": "strict",
+    "annotation_loading": false,
+    "sources": {
+      "mmcv": "/data/wrj/sr_harness/lib/python3.11/site-packages/mmcv/__init__.py",
+      "mmengine": "/data/lz/pythonProjects/OpenRSD/mmengine/__init__.py",
+      "mmdet": "/data/lz/pythonProjects/OpenRSD/mmdet/__init__.py",
+      "mmrotate": "/data/lz/pythonProjects/OpenRSD/mmrotate/__init__.py"
+    }
+  },
+  "worker_log": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_diorspatial/batch_010_20261218_001/run_001/samples/dior-spatial-C26/upstream/round_01/tool/worker_stderr.log",
+  "warnings": [
+    "OpenRSD with cached text prompts only. supported_categories is an allowlist in this integration; no online new-category encoder. Requires categories. Returns original-pixel OBB corners, axis_length_px measured from the OBB major side and an undirected 0..180 degree long axis, not head/tail heading, masks or measured area. The major side is an image-plane extent, not a guaranteed semantic fuselage length. Detection completeness/accuracy is not guaranteed."
+  ],
+  "latency_seconds": 0.193801
+}

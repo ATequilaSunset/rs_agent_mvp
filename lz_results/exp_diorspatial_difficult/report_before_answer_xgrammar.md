@@ -1,0 +1,2524 @@
+# DIOR Spatial Difficult 1220 · Graph-Board 下游测试
+
+**运行完成情况**　33/33 题完成一次下游运行，共 91 次真实模型调用。31 题进入答题轮，27 题通过程序校验。
+
+**证据复核结论**　答案值命中 19/33（57.6%），结合程序校验与证据复核后完整通过 **19/33（57.6%）**。本次使用题库提供的标注图，参考答案均待人工审核。水面轮廓为候选标注，连通结论仅适用于图中可见水面。
+
+**主要失分点**　14 道未通过题中有 8 道在排除参照物后，对剩余候选再次取极值，导致每题只打开一行，正确目标均未进入 Board。这 8 题合计保留了 18/79 条必要中心距。从程序校验看，27 道被接受的题中有 8 道未通过答案复核。
+
+## 分类索引
+
+| 题型 | 题号 | 程序通过 | 答案值命中 | 完整通过 | 平均耗时（秒） |
+|---|---|---:|---:|---:|---:|
+| 双参照距离约束 | [A2](#q0001) [A2-01](#q0002) [A2-02](#q0003) [A2-03](#q0004) [A2-04](#q0005) [A2-05](#q0006) | 6/6 | 3/6 | 3/6（50.0%） | 140.186 |
+| 平移后计数 | [C2](#q0007) [C2-01](#q0008) [C2-02](#q0009) [C2-03](#q0010) [C2-04](#q0011) [C2-05](#q0012) | 5/6 | 4/6 | 4/6（66.7%） | 62.284 |
+| 可见水面四连通 | [D1](#q0013) [D1-01](#q0014) [D1-02](#q0015) [D1-03](#q0016) [D1-04](#q0017) [D1-05](#q0018) | 6/6 | 6/6 | 6/6（100.0%） | 34.783 |
+| 三参照距离约束 | [SC-M01](#q0019) [SC-M02](#q0020) [SC-M03](#q0021) [SC-M04](#q0022) [SC-M05](#q0023) | 3/5 | 1/5 | 1/5（20.0%） | 113.100 |
+| 近似等距约束 | [SC-E01](#q0024) [SC-E02](#q0025) [SC-E03](#q0026) [SC-E04](#q0027) [SC-E05](#q0028) | 5/5 | 4/5 | 4/5（80.0%） | 114.634 |
+| 距离排除约束 | [SC-X01](#q0029) [SC-X02](#q0030) [SC-X03](#q0031) [SC-X04](#q0032) [SC-X05](#q0033) | 2/5 | 1/5 | 1/5（20.0%） | 234.037 |
+
+逐题总耗时合计 3732.378 秒，平均 113.102 秒。计时从下游接收单题至该题写盘，含模型调用、工具和校验。加载、释放、报告复核另计。各阶段耗时仅统计该轮模型调用。详见[逐题 CSV](timings.csv)和[分组 CSV](groups.csv)。
+
+### 未通过题目
+
+- **提交漏选 · 1 题**　[A2-02](#q0003)
+- **候选过早缩减 · 8 题**　[A2-03](#q0004)、[A2-04](#q0005)、[SC-M01](#q0019)、[SC-M03](#q0021)、[SC-E05](#q0028)、[SC-X03](#q0031)、[SC-X04](#q0032)、[SC-X05](#q0033)
+- **移动对象错误 · 1 题**　[C2](#q0007)
+- **阈值筛选错误 · 1 题**　[C2-02](#q0009)
+- **类别匹配失败 · 1 题**　[SC-M04](#q0022)
+- **误选面积算子 · 1 题**　[SC-M05](#q0023)
+- **答案格式错误 · 1 题**　[SC-X02](#q0030)
+
+**读表说明**　模型提交按本轮正式 answer 字段统计。定位题将对象 ID 映射到原图 HBB 并精确核对，计数题按提交的去重 ID 数量核对，连通题按布尔值核对。仅出现在解释里的答案不计命中。完整通过还需程序接受，定位题绑定正确的参照集合并保留候选至各参照的全部必要中心距，平移题移动对象、新中心、半径与入选集合正确，水面题两点的四邻域分量与记录一致。原始边和保留边只统计 V。横线表示该步没有记录。
+
+**看图说明**　点击图片可放大。左图为原图，中图为实际 Board，行是主体，列是参照。绿色为打开的关系单元格，灰蓝为自身，浅灰为关闭。格内距离按原图 HBB 中心距显示到一位小数，复核使用原始精度。平移题的 Board 展示原始距离，临时中心见工具结果。水面连通仅使用节点掩码，无需开启关系格。右图为题库证据图，仅用于复核。
+
+<details>
+<summary>运行配置与原始记录</summary>
+
+使用 67337def 的 D_graph_board 下游，模型 Qwen4-35B-A3B，六张 A100，seed 42，温度 0，关闭思考。上下文上限 40,960，规划和 Gate 各 1,024，答题上限 2,048。未调用上游或回放旧响应。题库指定的 graphs/annotation_hbb_obb_geometry_v4/inputs.jsonl 按原顺序整体复制，模型只接收当前阶段的题干、知识库、节点、定位计划与按需投影或工具结果。
+
+采用 spatial_v2 和 spatial_answers_v2。逐项核对输入 SHA-256、源码哈希、各轮用户输入和投影中完整的节点、原始关系字典及元数据。规划轮中 60/60 次使用 XGrammar。逐轮保留原始顺序及 requirements，缺省时标横线。
+
+[题目与哈希](selection.json) · [固定图输入](inputs.jsonl) · [设备配置](profile.yaml) · [计时脚本](timed_downstream.py) · [复核脚本](review_run.py) · [复核明细](review.json)
+
+**run1**　后端加载 280.115 秒，完成 33 题。[时间记录](run1_time.jsonl) · [日志](run1.log) · [源码哈希](run1_launch.json) · [设备](run1/runtime/runtime.json) · [汇总](run1/summary.json) · [提交记录](run1/answers.jsonl)
+
+</details>
+
+## 逐题耗时与结果
+
+| 题号 | 选板（秒） | Gate（秒） | 答题（秒） | 总计（秒） | 原始边 → 保留边 | 状态 | 答案值 | 复核 |
+|---|---:|---:|---:|---:|---:|---|---|---|
+| [q0001 · A2](#q0001) | 41.999 | 48.246 | 119.057 | 209.371 | 70 → 6 | answered | 命中 | 通过 |
+| [q0002 · A2-01](#q0002) | 26.781 | 8.401 | 102.759 | 137.995 | 147 → 10 | answered | 命中 | 通过 |
+| [q0003 · A2-02](#q0003) | 21.930 | 7.898 | 151.514 | 181.374 | 105 → 8 | answered | 未命中 | 提交漏选 |
+| [q0004 · A2-03](#q0004) | 27.109 | 8.367 | 62.903 | 98.419 | 147 → 2 | answered | 未命中 | 候选过早缩减 |
+| [q0005 · A2-04](#q0005) | 24.668 | 6.952 | 48.896 | 80.540 | 70 → 2 | answered | 未命中 | 候选过早缩减 |
+| [q0006 · A2-05](#q0006) | 19.719 | 33.600 | 80.076 | 133.419 | 70 → 6 | answered | 命中 | 通过 |
+| [q0007 · C2](#q0007) | 5.002 | 5.255 | 50.959 | 61.240 | 42 → 12 | answered | 未命中 | 移动对象错误 |
+| [q0008 · C2-01](#q0008) | 4.993 | 4.975 | 54.199 | 64.188 | 68 → 20 | answered | 命中 | 通过 |
+| [q0009 · C2-02](#q0009) | 5.039 | 4.972 | 43.692 | 53.724 | 70 → 20 | answer_conflict | 未命中 | 阈值筛选错误 |
+| [q0010 · C2-03](#q0010) | 5.331 | 5.051 | 53.264 | 63.668 | 105 → 30 | answered | 命中 | 通过 |
+| [q0011 · C2-04](#q0011) | 4.879 | 4.945 | 51.106 | 60.956 | 42 → 12 | answered | 命中 | 通过 |
+| [q0012 · C2-05](#q0012) | 4.874 | 5.160 | 59.872 | 69.929 | 147 → 42 | answered | 命中 | 通过 |
+| [q0013 · D1](#q0013) | 2.687 | — | 40.153 | 43.066 | 1069 → 0 | answered | 命中 | 通过 |
+| [q0014 · D1-01](#q0014) | 3.046 | — | 26.142 | 29.238 | 7 → 0 | answered | 命中 | 通过 |
+| [q0015 · D1-02](#q0015) | 3.224 | — | 26.212 | 29.493 | 7 → 0 | answered | 命中 | 通过 |
+| [q0016 · D1-03](#q0016) | 3.703 | — | 37.263 | 41.019 | 42 → 0 | answered | 命中 | 通过 |
+| [q0017 · D1-04](#q0017) | 3.666 | — | 20.897 | 24.609 | 21 → 0 | answered | 命中 | 通过 |
+| [q0018 · D1-05](#q0018) | 3.292 | — | 37.909 | 41.274 | 7 → 0 | answered | 命中 | 通过 |
+| [q0019 · SC-M01](#q0019) | 38.085 | 8.307 | 73.953 | 120.392 | 196 → 3 | answered | 未命中 | 候选过早缩减 |
+| [q0020 · SC-M02](#q0020) | 34.020 | 8.752 | 143.408 | 186.213 | 147 → 12 | answered | 命中 | 通过 |
+| [q0021 · SC-M03](#q0021) | 39.834 | 8.474 | 75.425 | 123.770 | 147 → 3 | answered | 未命中 | 候选过早缩减 |
+| [q0022 · SC-M04](#q0022) | 38.232 | 7.700 | — | 45.957 | 196 → — | needs_evidence | 未命中 | 类别匹配失败 |
+| [q0023 · SC-M05](#q0023) | 34.150 | 54.990 | — | 89.169 | 313 → — | needs_evidence | 未命中 | 误选面积算子 |
+| [q0024 · SC-E01](#q0024) | 24.608 | 7.157 | 98.887 | 130.675 | 70 → 6 | answered | 命中 | 通过 |
+| [q0025 · SC-E02](#q0025) | 24.335 | 7.302 | 83.279 | 114.953 | 70 → 6 | answered | 命中 | 通过 |
+| [q0026 · SC-E03](#q0026) | 22.454 | 6.589 | 65.558 | 94.641 | 145 → 12 | answered | 命中 | 通过 |
+| [q0027 · SC-E04](#q0027) | 25.767 | 7.662 | 67.406 | 100.860 | 70 → 6 | answered | 命中 | 通过 |
+| [q0028 · SC-E05](#q0028) | 29.055 | 34.931 | 68.028 | 132.040 | 105 → 2 | answered | 未命中 | 候选过早缩减 |
+| [q0029 · SC-X01](#q0029) | 31.386 | 7.312 | 143.509 | 182.238 | 70 → 6 | answered | 命中 | 通过 |
+| [q0030 · SC-X02](#q0030) | 23.730 | 5.759 | 140.271 | 169.784 | 70 → 6 | invalid_response | 未命中 | 答案格式错误 |
+| [q0031 · SC-X03](#q0031) | 29.136 | 7.128 | 327.848 | 364.139 | 70 → 2 | invalid_response | 未命中 | 候选过早缩减 |
+| [q0032 · SC-X04](#q0032) | 25.769 | 8.042 | 78.094 | 111.938 | 196 → 2 | answered | 未命中 | 候选过早缩减 |
+| [q0033 · SC-X05](#q0033) | 27.861 | 6.833 | 307.358 | 342.087 | 147 → 2 | invalid_response | 未命中 | 候选过早缩减 |
+
+<a id="q0001"></a>
+
+## q0001 · A2 · 双参照距离约束
+
+**原题**　Use the rightmost boat in the upper half (center y &lt; 400) and the bottommost boat in the entire image as references. Which other boat is at most 350 pixels from each reference? Use Euclidean distances between horizontal bounding box centers. Return its horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　以上半幅（中心 y &lt; 400）最右侧的船和全图最下方的船为参照。其余船中，哪艘船到两个参照的水平框中心欧氏距离均不超过 350 像素？返回其水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/08776.jpg"><img src="images/08776.jpg" alt="原图" width="300"></a> | <a href="views/q0001_board.svg"><img src="views/q0001_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-A2.png"><img src="views/dior-difficult-A2.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-A2.json)**　o003，HBB [536, 409, 602, 471]
+- **[模型提交](run1/samples/0001_dior-difficult-A2/steps.json)**　["o003"]
+- **[实际结果](run1/samples/0001_dior-difficult-A2/answer.json)**　answered。o003，HBB [[536.0, 409.0, 602.0, 471.0]]。完整通过。
+
+**报告复核**　参照顺序为 o002、o005。目标 o003 到各参照的中心距为 306.62、261.50 px。上半图的候选为 o001、o002。所需候选与参照中心距离保留 6/6 对。 [参考计算记录](references/dior-difficult-A2_source.json)
+
+**定位局限**　Gate 修订以最上一排代替上半图。本图 top_row 与 y < 400 恰好都得到 o001、o002，随后选中的最右参照正确。若上半图包含多排船，两个条件可能给出不同候选。
+
+**实际参照绑定**　{"R1": "o002", "R2": "o005"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0001_dior-difficult-A2/steps.json) | 选板与定位计划 | — | xgrammar | 2127 / 169 | 41.999 | selected |
+| [第 2 轮](run1/samples/0001_dior-difficult-A2/steps.json) | Gate 提案 | — | xgrammar | 2937 / 240 | 48.246 | planned |
+| [第 3 轮](run1/samples/0001_dior-difficult-A2/steps.json) | 提交答案 | — | — | 5272 / 630 | 119.057 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o002 | o005 |
+|---|---|---|
+| o001 | 314.675229 | 673.046247 |
+| o003 | 306.622325 | 261.500478 |
+| o004 | 537.90171 | 256.602806 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0001_dior-difficult-A2/steps.json) · [定位与投影](run1/samples/0001_dior-difficult-A2/prepared.json) · [实际答案](run1/samples/0001_dior-difficult-A2/answer.json) · [配置](run1/samples/0001_dior-difficult-A2/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;全部船，排除两个参照&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;上半部分（中心y&lt;400）中最右侧的船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;rightmost&quot;}],&quot;filters&quot;:{&quot;subtype&quot;:&quot;,max_y&lt;400&quot;}},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;整幅图中最下方的船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;bottommost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;到R1中心的欧氏距离 ≤ 350像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;到R2中心的欧氏距离 ≤ 350像素&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:{&quot;reason&quot;:&quot;R1 filter used invalid syntax &#x27;max_y&lt;400&#x27;; replaced with top_row to select upper-half boats, then rightmost. Target exclude needs role_id references.&quot;,&quot;plan&quot;:{&quot;target&quot;:{&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;全部船，排除两个参照&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;上半部分（中心y&lt;400）中最右侧的船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;top_row&quot;},{&quot;op&quot;:&quot;rightmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;整幅图中最下方的船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;bottom_row&quot;},{&quot;op&quot;:&quot;bottommost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;到R1中心的欧氏距离 ≤ 350像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;到R2中心的欧氏距离 ≤ 350像素&quot;}]}},&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>```json
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o003&quot;],
+  &quot;reference_ids&quot;: [&quot;o002&quot;, &quot;o005&quot;],
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o002&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [537.5, 135.0]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o005&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [569.5, 701.5]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o003&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [569.0, 440.0]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o003&quot;, &quot;attribute&quot;: &quot;bbox&quot;, &quot;value&quot;: [536.0, 409.0, 602.0, 471.0]},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o003&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o002&quot;, &quot;value&quot;: 306.622325, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o003&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o005&quot;, &quot;value&quot;: 261.500478, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o001&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o005&quot;, &quot;value&quot;: 673.046247, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o004&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o002&quot;, &quot;value&quot;: 537.90171, &quot;unit&quot;: &quot;pixel&quot;}
+  ],
+  &quot;reason&quot;: &quot;R1 is o002 (rightmost boat with center y&lt;400, center x=537.5). R2 is o005 (bottommost boat, center y=701.5). Checking candidates: o003 is 306.62 px from o002 and 261.50 px from o005, both ≤350. o001 is 673.05 px from o005 (&gt;350). o004 is 537.90 px from o002 (&gt;350). Only o003 satisfies both constraints. Its HBB is [536, 409, 602, 471].&quot;
+}
+```</pre>
+
+</details>
+
+
+<a id="q0002"></a>
+
+## q0002 · A2-01 · 双参照距离约束
+
+**原题**　Use the leftmost boat and the rightmost boat as references. Which other boat is within 400 pixels of both references (inclusive)? Determine positions and Euclidean distances using horizontal bounding box centers. Return its horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　以最左侧和最右侧的两艘船为参照。哪艘其他船到两个参照的距离均不超过 400 像素？按水平框中心判断位置并计算欧氏距离，返回水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/15254.jpg"><img src="images/15254.jpg" alt="原图" width="300"></a> | <a href="views/q0002_board.svg"><img src="views/q0002_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-A2-01.png"><img src="views/dior-difficult-A2-01.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-A2-01.json)**　o004，HBB [497, 557, 554, 726]
+- **[模型提交](run1/samples/0002_dior-difficult-A2-01/steps.json)**　["o004"]
+- **[实际结果](run1/samples/0002_dior-difficult-A2-01/answer.json)**　answered。o004，HBB [[497.0, 557.0, 554.0, 726.0]]。完整通过。
+
+**报告复核**　参照顺序为 o002、o007。目标 o004 到各参照的中心距为 346.32、232.64 px。所需候选与参照中心距离保留 10/10 对。 [参考计算记录](references/dior-difficult-A2-01_source.json)
+
+**实际参照绑定**　{"R1": "o002", "R2": "o007"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0002_dior-difficult-A2-01/steps.json) | 选板与定位计划 | — | xgrammar | 2113 / 138 | 26.781 | selected |
+| [第 2 轮](run1/samples/0002_dior-difficult-A2-01/steps.json) | Gate 提案 | — | xgrammar | 3484 / 37 | 8.401 | planned |
+| [第 3 轮](run1/samples/0002_dior-difficult-A2-01/steps.json) | 提交答案 | — | — | 5776 / 564 | 102.759 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o002 | o007 |
+|---|---|---|
+| o001 | 603.775621 | 625.633279 |
+| o003 | 85.571607 | 488.715152 |
+| o004 | 346.317773 | 232.641355 |
+| o005 | 478.618846 | 108.673824 |
+| o006 | 525.019047 | 67.26812 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0002_dior-difficult-A2-01/steps.json) · [定位与投影](run1/samples/0002_dior-difficult-A2-01/prepared.json) · [实际答案](run1/samples/0002_dior-difficult-A2-01/answer.json) · [配置](run1/samples/0002_dior-difficult-A2-01/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;除最左船和最右船以外的其他船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;exclude&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;最左船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;leftmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;最右船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;rightmost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;中心距离不超过400像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;中心距离不超过400像素&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>```json
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o004&quot;],
+  &quot;reference_ids&quot;: [&quot;o002&quot;, &quot;o007&quot;],
+  &quot;relation&quot;: null,
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o002&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [181.5, 681.5]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o007&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [754.5, 682.5]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o004&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [525.5, 641.5]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o004&quot;, &quot;attribute&quot;: &quot;bbox&quot;, &quot;value&quot;: [497.0, 557.0, 554.0, 726.0]},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o004&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o002&quot;, &quot;value&quot;: 346.317773, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o004&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o007&quot;, &quot;value&quot;: 232.641355, &quot;unit&quot;: &quot;pixel&quot;}
+  ],
+  &quot;reason&quot;: &quot;Leftmost boat is o002 (center x=181.5), rightmost boat is o007 (center x=754.5). Among the other boats, only o004 is within 400 pixels of both references: distance to o002 is 346.32 px and distance to o007 is 232.64 px, both ≤ 400. All other candidates fail at least one condition (o001: 603.78 to o002; o003: 488.72 to o007; o005: 478.62 to o002; o006: 525.02 to o002). The answer is o004 with bbox [497, 557, 554, 726].&quot;
+}
+```</pre>
+
+</details>
+
+
+<a id="q0003"></a>
+
+## q0003 · A2-02 · 双参照距离约束
+
+**原题**　Use the topmost boat and the bottommost boat as references. Which other boat is within 500 pixels of both references (inclusive)? Determine positions and Euclidean distances using horizontal bounding box centers. Return its horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　以最上方和最下方的两艘船为参照。哪艘其他船到两个参照的距离均不超过 500 像素？按水平框中心判断位置并计算欧氏距离，返回水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/01482.jpg"><img src="images/01482.jpg" alt="原图" width="300"></a> | <a href="views/q0003_board.svg"><img src="views/q0003_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-A2-02.png"><img src="views/dior-difficult-A2-02.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-A2-02.json)**　o004，HBB [427, 464, 491, 522]
+- **[模型提交](run1/samples/0003_dior-difficult-A2-02/steps.json)**　[]
+- **[实际结果](run1/samples/0003_dior-difficult-A2-02/answer.json)**　answered。未得到可比较的答案。未通过。
+
+**错误原因概述**　参照定位及 8 条必要距离边均正确。模型说明已判断 o004 到两参照的距离分别为 455.88 和 224.03 px，满足 500 px 的双重上限，却在正式 answer 中提交了空数组。程序接受了空集合，实际未返回目标框。
+
+**报告复核**　参照顺序为 o002、o006。目标 o004 到各参照的中心距为 455.88、224.03 px。所需候选与参照中心距离保留 8/8 对。 [参考计算记录](references/dior-difficult-A2-02_source.json)
+
+**实际参照绑定**　{"R1": "o002", "R2": "o006"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0003_dior-difficult-A2-02/steps.json) | 选板与定位计划 | — | xgrammar | 2113 / 137 | 21.930 | selected |
+| [第 2 轮](run1/samples/0003_dior-difficult-A2-02/steps.json) | Gate 提案 | — | xgrammar | 3374 / 37 | 7.898 | planned |
+| [第 3 轮](run1/samples/0003_dior-difficult-A2-02/steps.json) | 提交答案 | — | — | 5685 / 799 | 151.514 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o002 | o006 |
+|---|---|---|
+| o001 | 341.28031 | 587.097309 |
+| o003 | 663.735075 | 360.205844 |
+| o004 | 455.884031 | 224.027342 |
+| o005 | 586.541772 | 126.831581 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0003_dior-difficult-A2-02/steps.json) · [定位与投影](run1/samples/0003_dior-difficult-A2-02/prepared.json) · [实际答案](run1/samples/0003_dior-difficult-A2-02/answer.json) · [配置](run1/samples/0003_dior-difficult-A2-02/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;除最上方和最下方船以外的其他船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;exclude&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;最上方的船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;topmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;最下方的船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;bottommost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;中心距离不超过500像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;中心距离不超过500像素&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>```json
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [],
+  &quot;reference_ids&quot;: [&quot;o002&quot;, &quot;o006&quot;],
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o002&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [609.0, 62.5]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o006&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [462.5, 717.0]},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o001&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o002&quot;, &quot;value&quot;: 341.28031, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o001&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o006&quot;, &quot;value&quot;: 587.097309, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o003&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o002&quot;, &quot;value&quot;: 663.735075, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o003&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o006&quot;, &quot;value&quot;: 360.205844, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o004&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o002&quot;, &quot;value&quot;: 455.884031, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o004&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o006&quot;, &quot;value&quot;: 224.027342, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o005&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o002&quot;, &quot;value&quot;: 586.541772, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o005&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o006&quot;, &quot;value&quot;: 126.831581, &quot;unit&quot;: &quot;pixel&quot;}
+  ],
+  &quot;reason&quot;: &quot;Topmost boat is o002 (center y=62.5), bottommost is o006 (center y=717.0). Checking each other boat for distance ≤500 px to both: o001 has 341.28 to o002 (≤500) but 587.10 to o006 (&gt;500) — fails. o003 has 663.74 to o002 (&gt;500) — fails. o004 has 455.88 to o002 (≤500) and 224.03 to o006 (≤500) — passes both. o005 has 586.54 to o002 (&gt;500) — fails. Only o004 satisfies both conditions. Its HBB is [427, 464, 491, 522].&quot;
+}
+```</pre>
+
+</details>
+
+
+<a id="q0004"></a>
+
+## q0004 · A2-03 · 双参照距离约束
+
+**原题**　Use the topmost boat and the bottommost boat as references. Which other boat is within 325 pixels of both references (inclusive)? Determine positions and Euclidean distances using horizontal bounding box centers. Return its horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　以最上方和最下方的两艘船为参照。哪艘其他船到两个参照的距离均不超过 325 像素？按水平框中心判断位置并计算欧氏距离，返回水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/20809.jpg"><img src="images/20809.jpg" alt="原图" width="300"></a> | <a href="views/q0004_board.svg"><img src="views/q0004_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-A2-03.png"><img src="views/dior-difficult-A2-03.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-A2-03.json)**　o005，HBB [280, 476, 381, 503]
+- **[模型提交](run1/samples/0004_dior-difficult-A2-03/steps.json)**　["o002"]
+- **[实际结果](run1/samples/0004_dior-difficult-A2-03/answer.json)**　answered。o002，HBB [[264.0, 247.0, 383.0, 278.0]]。未通过。
+
+**错误原因概述**　选板时在排除两艘参照船后又对主体执行 topmost 和 bottommost，把 5 个候选缩成 o002 一行，Gate 漏掉含正确目标 o005 在内的 8 条距离边。答题说明还指出 o002 超过 325 px，却提交了它的 ID。
+
+**报告复核**　参照顺序为 o001、o007。目标 o005 到各参照的中心距为 292.65、261.55 px。所需候选与参照中心距离保留 2/10 对。 [参考计算记录](references/dior-difficult-A2-03_source.json)
+
+**实际参照绑定**　{"R1": "o001", "R2": "o007"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0004_dior-difficult-A2-03/steps.json) | 选板与定位计划 | — | xgrammar | 2113 / 147 | 27.109 | selected |
+| [第 2 轮](run1/samples/0004_dior-difficult-A2-03/steps.json) | Gate 提案 | — | xgrammar | 3716 / 37 | 8.367 | planned |
+| [第 3 轮](run1/samples/0004_dior-difficult-A2-03/steps.json) | 提交答案 | — | — | 5865 / 383 | 62.903 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o001 | o007 |
+|---|---|---|
+| o002 | 65.547693 | 488.589808 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0004_dior-difficult-A2-03/steps.json) · [定位与投影](run1/samples/0004_dior-difficult-A2-03/prepared.json) · [实际答案](run1/samples/0004_dior-difficult-A2-03/answer.json) · [配置](run1/samples/0004_dior-difficult-A2-03/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;除最上方和最下方船以外的其他船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;topmost&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;bottommost&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;最上方的船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;topmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;最下方的船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;bottommost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;中心距离不超过325像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;中心距离不超过325像素&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>{&quot;answer_type&quot;:&quot;objects&quot;,&quot;answer&quot;:[&quot;o002&quot;],&quot;reference_ids&quot;:[&quot;o001&quot;,&quot;o007&quot;],&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o001&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[321.0,197.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o007&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[347.5,750.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o002&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[323.5,262.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o002&quot;,&quot;attribute&quot;:&quot;bbox&quot;,&quot;value&quot;:[264.0,247.0,383.0,278.0]},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o002&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o001&quot;,&quot;value&quot;:65.547693,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o002&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o007&quot;,&quot;value&quot;:488.589808,&quot;unit&quot;:&quot;pixel&quot;}],&quot;reason&quot;:&quot;Topmost boat is o001 (center y=197), bottommost is o007 (center y=750.5). For o002: distance to o001 is 65.55 px (≤325 ✓), but distance to o007 is 488.59 px (&gt;325 ✗). No other boat satisfies both conditions simultaneously. The provided distance matrix only includes o002 as a candidate, and it fails the o007 constraint. No boat meets the requirement of being within 325 px of both references.&quot;}</pre>
+
+</details>
+
+
+<a id="q0005"></a>
+
+## q0005 · A2-04 · 双参照距离约束
+
+**原题**　Use the leftmost boat and the rightmost boat as references. Which other boat is within 350 pixels of both references (inclusive)? Determine positions and Euclidean distances using horizontal bounding box centers. Return its horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　以最左侧和最右侧的两艘船为参照。哪艘其他船到两个参照的距离均不超过 350 像素？按水平框中心判断位置并计算欧氏距离，返回水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/17895.jpg"><img src="images/17895.jpg" alt="原图" width="300"></a> | <a href="views/q0005_board.svg"><img src="views/q0005_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-A2-04.png"><img src="views/dior-difficult-A2-04.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-A2-04.json)**　o001，HBB [440, 195, 497, 549]
+- **[模型提交](run1/samples/0005_dior-difficult-A2-04/steps.json)**　[]
+- **[实际结果](run1/samples/0005_dior-difficult-A2-04/answer.json)**　answered。未得到可比较的答案。未通过。
+
+**错误原因概述**　主体计划先排除两端参照，又对剩余对象执行 leftmost 和 rightmost。原有三行只剩 o005，漏掉正确目标 o001 及其两条必要距离边，模型据此提交空集合。
+
+**报告复核**　参照顺序为 o004、o003。目标 o001 到各参照的中心距为 312.56、255.73 px。所需候选与参照中心距离保留 2/6 对。 [参考计算记录](references/dior-difficult-A2-04_source.json)
+
+**实际参照绑定**　{"R1": "o004", "R2": "o003"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0005_dior-difficult-A2-04/steps.json) | 选板与定位计划 | — | xgrammar | 2113 / 162 | 24.668 | selected |
+| [第 2 轮](run1/samples/0005_dior-difficult-A2-04/steps.json) | Gate 提案 | — | xgrammar | 3033 / 37 | 6.952 | planned |
+| [第 3 轮](run1/samples/0005_dior-difficult-A2-04/steps.json) | 提交答案 | — | — | 5244 / 317 | 48.896 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o004 | o003 |
+|---|---|---|
+| o005 | 155.500804 | 416.192263 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0005_dior-difficult-A2-04/steps.json) · [定位与投影](run1/samples/0005_dior-difficult-A2-04/prepared.json) · [实际答案](run1/samples/0005_dior-difficult-A2-04/answer.json) · [配置](run1/samples/0005_dior-difficult-A2-04/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;all boats excluding the leftmost and rightmost ones&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;leftmost&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;rightmost&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;leftmost boat&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;leftmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;rightmost boat&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;rightmost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;Euclidean distance between horizontal bounding box centers ≤ 350 pixels&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;Euclidean distance between horizontal bounding box centers ≤ 350 pixels&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>{&quot;answer_type&quot;:&quot;objects&quot;,&quot;answer&quot;:[],&quot;reference_ids&quot;:[&quot;o004&quot;,&quot;o003&quot;],&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o004&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[161.0,316.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o003&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[720.5,415.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o005&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[316.5,315.5]},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o005&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o004&quot;,&quot;value&quot;:155.500804,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o005&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o003&quot;,&quot;value&quot;:416.192263,&quot;unit&quot;:&quot;pixel&quot;}],&quot;reason&quot;:&quot;The leftmost boat is o004 (center x=161.0) and the rightmost boat is o003 (center x=720.5). The only other boat is o005. Its distance to o004 is 155.50 px (within 350), but its distance to o003 is 416.19 px (exceeds 350). No other boat is within 350 pixels of both references.&quot;}</pre>
+
+</details>
+
+
+<a id="q0006"></a>
+
+## q0006 · A2-05 · 双参照距离约束
+
+**原题**　Use the topmost boat and the bottommost boat as references. Which other boat is within 400 pixels of both references (inclusive)? Determine positions and Euclidean distances using horizontal bounding box centers. Return its horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　以最上方和最下方的两艘船为参照。哪艘其他船到两个参照的距离均不超过 400 像素？按水平框中心判断位置并计算欧氏距离，返回水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/01999.jpg"><img src="images/01999.jpg" alt="原图" width="300"></a> | <a href="views/q0006_board.svg"><img src="views/q0006_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-A2-05.png"><img src="views/dior-difficult-A2-05.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-A2-05.json)**　o003，HBB [232, 355, 279, 448]
+- **[模型提交](run1/samples/0006_dior-difficult-A2-05/steps.json)**　["o003"]
+- **[实际结果](run1/samples/0006_dior-difficult-A2-05/answer.json)**　answered。o003，HBB [[232.0, 355.0, 279.0, 448.0]]。完整通过。
+
+**报告复核**　参照顺序为 o005、o004。目标 o003 到各参照的中心距为 365.40、246.84 px。所需候选与参照中心距离保留 6/6 对。 [参考计算记录](references/dior-difficult-A2-05_source.json)
+
+**实际参照绑定**　{"R1": "o005", "R2": "o004"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0006_dior-difficult-A2-05/steps.json) | 选板与定位计划 | — | xgrammar | 2113 / 142 | 19.719 | selected |
+| [第 2 轮](run1/samples/0006_dior-difficult-A2-05/steps.json) | Gate 提案 | — | xgrammar | 2984 / 257 | 33.600 | planned |
+| [第 3 轮](run1/samples/0006_dior-difficult-A2-05/steps.json) | 提交答案 | — | — | 5299 / 633 | 80.076 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o005 | o004 |
+|---|---|---|
+| o001 | 430.098826 | 330.413756 |
+| o002 | 148.446118 | 464.307011 |
+| o003 | 365.401492 | 246.840029 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0006_dior-difficult-A2-05/steps.json) · [定位与投影](run1/samples/0006_dior-difficult-A2-05/prepared.json) · [实际答案](run1/samples/0006_dior-difficult-A2-05/answer.json) · [配置](run1/samples/0006_dior-difficult-A2-05/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;除最上方和最下方以外的其他船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;exclude&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;最上方的船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;topmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;最下方的船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;bottommost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;到R1中心距离不超过400像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;到R2中心距离不超过400像素&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:{&quot;reason&quot;:&quot;Target resolution incorrectly excluded o001,o002,o003 instead of R1(o005) and R2(o004). The exclude steps should remove the reference IDs, leaving o001,o002,o003 as targets. Also, the semantic plan&#x27;s target operators need to reference the resolved reference IDs for exclusion.&quot;,&quot;plan&quot;:{&quot;target&quot;:{&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;除最上方和最下方以外的其他船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;exclude&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;最上方的船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;topmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;最下方的船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;bottommost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;到R1中心距离不超过400像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;到R2中心距离不超过400像素&quot;}]}},&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>```json
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o003&quot;],
+  &quot;reference_ids&quot;: [&quot;o005&quot;, &quot;o004&quot;],
+  &quot;relation&quot;: null,
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o005&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [371.5, 55.0]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o004&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [168.5, 632.5]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o003&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [255.5, 401.5]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o003&quot;, &quot;attribute&quot;: &quot;bbox&quot;, &quot;value&quot;: [232.0, 355.0, 279.0, 448.0]},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o003&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o005&quot;, &quot;value&quot;: 365.401492, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o003&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o004&quot;, &quot;value&quot;: 246.840029, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o001&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o005&quot;, &quot;value&quot;: 430.098826, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o002&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o004&quot;, &quot;value&quot;: 464.307011, &quot;unit&quot;: &quot;pixel&quot;}
+  ],
+  &quot;reason&quot;: &quot;Topmost boat is o005 (center y=55.0), bottommost is o004 (center y=632.5). Among the other three boats: o001 has dist to o005=430.10 (&gt;400, fails); o002 has dist to o004=464.31 (&gt;400, fails); o003 has dist to o005=365.40 (≤400) and dist to o004=246.84 (≤400), satisfying both conditions. o003&#x27;s HBB is [232, 355, 279, 448].&quot;
+}
+```</pre>
+
+</details>
+
+
+<a id="q0007"></a>
+
+## q0007 · C2 · 平移后计数
+
+**原题**　Move only the upper-left storage tank 200 pixels to the right. After the move, how many tanks have at least one other tank at a center-to-center distance of 300 pixels or less? Use horizontal bounding box centers and Euclidean distance. Count each qualifying tank once, including the moved tank if it qualifies.
+
+**中文译文**　仅把左上方储罐向右平移 200 像素。平移后，有几个储罐到至少一个其他储罐的水平框中心欧氏距离不超过 300 像素？包含符合条件的移动储罐，每个储罐只计一次。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/07403.jpg"><img src="images/07403.jpg" alt="原图" width="300"></a> | <a href="views/q0007_board.svg"><img src="views/q0007_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-C2.png"><img src="views/dior-difficult-C2.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-C2.json)**　2 个，o001、o002
+- **[模型提交](run1/samples/0007_dior-difficult-C2/steps.json)**　[]
+- **[实际结果](run1/samples/0007_dior-difficult-C2/answer.json)**　answered。0 个，无。未通过。
+
+**错误原因概述**　题目指定左上角的 o001，模型把复合方位简化为 topmost，edit 实际移动了更靠上的 o002。解释中虽然写的是 o001，却仍以平移前的约 431 px 比较两罐。正确平移后两者相距 231.02 px，应计 2 个，模型返回 0 个。
+
+**报告复核**　o001 的中心由 [235.5, 201.5] 移至 [435.5, 201.5]。符合阈值的配对为 o001 与 o002（231.02 px）。实际临时视图 o002 → [866.5, 198.5]。 [参考计算记录](references/dior-difficult-C2_source.json)
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0007_dior-difficult-C2/steps.json) | 选板与定位计划 | — | xgrammar | 2124 / 34 | 5.002 | selected |
+| [第 2 轮](run1/samples/0007_dior-difficult-C2/steps.json) | Gate 提案 | — | xgrammar | 2245 / 33 | 5.255 | planned |
+| [第 3 轮](run1/samples/0007_dior-difficult-C2/steps.json) | 提交答案 | — | — | 4976 / 398 | 50.959 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o001 | o002 | o003 | o004 |
+|---|---|---|---|---|
+| o001 | 自身 | 431.010441 | 588.421618 | 410.010975 |
+| o002 | 431.010441 | 自身 | 411.059606 | 599.103497 |
+| o003 | 588.421618 | 411.059606 | 自身 | 427.004684 |
+| o004 | 410.010975 | 599.103497 | 427.004684 | 自身 |
+
+
+```json
+{
+  "moved_id": "o002",
+  "original_center": [
+    666.5,
+    198.5
+  ],
+  "translated_center": [
+    866.5,
+    198.5
+  ],
+  "nearest_dist_center_px": {
+    "o001": 410.0109754628527,
+    "o002": 460.1847455098876,
+    "o003": 427.00468381506073,
+    "o004": 410.0109754628527
+  }
+}
+```
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0007_dior-difficult-C2/steps.json) · [定位与投影](run1/samples/0007_dior-difficult-C2/prepared.json) · [实际答案](run1/samples/0007_dior-difficult-C2/answer.json) · [配置](run1/samples/0007_dior-difficult-C2/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;tool&quot;:&quot;edit&quot;,&quot;category&quot;:&quot;storagetank&quot;,&quot;selector&quot;:&quot;topmost&quot;,&quot;direction&quot;:&quot;right&quot;,&quot;pixels&quot;:200,&quot;radius_px&quot;:300}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;candidate_pair&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;target&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>```json
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [],
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o001&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [235.5, 201.5]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o002&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [666.5, 198.5]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o003&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [659.5, 609.5]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o004&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [232.5, 611.5]}
+  ],
+  &quot;reason&quot;: &quot;The upper-left storage tank is o001 (center [235.5, 201.5]). After moving it 200 px right, its new center is [435.5, 201.5]. Pairwise Euclidean distances: o001–o002 ≈ 431.0, o001–o003 ≈ 477.5, o001–o004 ≈ 410.0, o002–o003 ≈ 411.0, o002–o004 ≈ 637.5, o003–o004 ≈ 427.5. All six pairwise distances exceed 300 px, so no tank has at least one other tank within 300 px. Count = 0.&quot;
+}
+```</pre>
+
+</details>
+
+
+<a id="q0008"></a>
+
+## q0008 · C2-01 · 平移后计数
+
+**原题**　Move only the bottommost storage tank 200 pixels upward. After the move, how many tanks have at least one other tank within 225 pixels (inclusive)? Use horizontal bounding box centers for position and Euclidean distance. Count each qualifying tank once, including the moved tank if it qualifies.
+
+**中文译文**　仅把最下方的储罐向上平移 200 像素。平移后，有多少个储罐到至少一个其他储罐的距离不超过 225 像素？位置及欧氏距离均按水平框中心计算。符合条件的移动储罐也计入，每个储罐只计一次。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/12933.jpg"><img src="images/12933.jpg" alt="原图" width="300"></a> | <a href="views/q0008_board.svg"><img src="views/q0008_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-C2-01.png"><img src="views/dior-difficult-C2-01.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-C2-01.json)**　2 个，o003、o004
+- **[模型提交](run1/samples/0008_dior-difficult-C2-01/steps.json)**　["o003", "o004"]
+- **[实际结果](run1/samples/0008_dior-difficult-C2-01/answer.json)**　answered。2 个，o003、o004。完整通过。
+
+**报告复核**　o004 的中心由 [612.0, 734.5] 移至 [612.0, 534.5]。符合阈值的配对为 o003 与 o004（118.50 px）。实际临时视图 o004 → [612.0, 534.5]。 [参考计算记录](references/dior-difficult-C2-01_source.json)
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0008_dior-difficult-C2-01/steps.json) | 选板与定位计划 | — | xgrammar | 2118 / 34 | 4.993 | selected |
+| [第 2 轮](run1/samples/0008_dior-difficult-C2-01/steps.json) | Gate 提案 | — | xgrammar | 2545 / 33 | 4.975 | planned |
+| [第 3 轮](run1/samples/0008_dior-difficult-C2-01/steps.json) | 提交答案 | — | — | 5283 / 440 | 54.199 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o001 | o002 | o003 | o004 | o005 |
+|---|---|---|---|---|---|
+| o001 | 自身 | 345.013043 | 470.613429 | 724.866367 | 546.877043 |
+| o002 | 345.013043 | 自身 | 316.001582 | 634.5 | 683.845377 |
+| o003 | 470.613429 | 316.001582 | 自身 | 318.50157 | 477.506544 |
+| o004 | 724.866367 | 634.5 | 318.50157 | 自身 | 432.294171 |
+| o005 | 546.877043 | 683.845377 | 477.506544 | 432.294171 | 自身 |
+
+
+```json
+{
+  "moved_id": "o004",
+  "original_center": [
+    612.0,
+    734.5
+  ],
+  "translated_center": [
+    612.0,
+    534.5
+  ],
+  "nearest_dist_center_px": {
+    "o001": 345.0130432317016,
+    "o002": 316.00158227451965,
+    "o003": 118.50421933416548,
+    "o004": 118.50421933416548,
+    "o005": 434.14081816848324
+  }
+}
+```
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0008_dior-difficult-C2-01/steps.json) · [定位与投影](run1/samples/0008_dior-difficult-C2-01/prepared.json) · [实际答案](run1/samples/0008_dior-difficult-C2-01/answer.json) · [配置](run1/samples/0008_dior-difficult-C2-01/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;tool&quot;:&quot;edit&quot;,&quot;category&quot;:&quot;storagetank&quot;,&quot;selector&quot;:&quot;bottommost&quot;,&quot;direction&quot;:&quot;up&quot;,&quot;pixels&quot;:200,&quot;radius_px&quot;:225}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;candidate_pair&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;target&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>{&quot;answer_type&quot;:&quot;objects&quot;,&quot;answer&quot;:[&quot;o003&quot;,&quot;o004&quot;],&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o001&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[267.0,97.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o002&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[612.0,100.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o003&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[613.0,416.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o004&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[612.0,734.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o005&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[190.5,638.5]}],&quot;reference_ids&quot;:[],&quot;reason&quot;:&quot;The bottommost tank is o004 (center y=734.5). After moving it 200 px upward, its translated center is (612, 534.5). Using translated positions, pairwise distances: o003–o004 = 118.5 px (≤225), o001–o002 = 345.0 px (&gt;225), o001–o003 = 345.0 px (&gt;225), o002–o003 = 316.0 px (&gt;225), o001–o004 = 437.8 px (&gt;225), o002–o004 = 434.5 px (&gt;225), o005–o004 = 434.1 px (&gt;225), o005–o003 = 434.1 px (&gt;225). Only o003 and o004 have at least one other tank within 225 px. Count = 2.&quot;}</pre>
+
+</details>
+
+
+<a id="q0009"></a>
+
+## q0009 · C2-02 · 平移后计数
+
+**原题**　Move only the bottommost storage tank 150 pixels to the right. After the move, how many tanks have at least one other tank within 325 pixels (inclusive)? Use horizontal bounding box centers for position and Euclidean distance. Count each qualifying tank once, including the moved tank if it qualifies.
+
+**中文译文**　仅把最下方的储罐向右平移 150 像素。平移后，有多少个储罐到至少一个其他储罐的距离不超过 325 像素？位置及欧氏距离均按水平框中心计算。符合条件的移动储罐也计入，每个储罐只计一次。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/19350.jpg"><img src="images/19350.jpg" alt="原图" width="300"></a> | <a href="views/q0009_board.svg"><img src="views/q0009_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-C2-02.png"><img src="views/dior-difficult-C2-02.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-C2-02.json)**　3 个，o001、o002、o003
+- **[模型提交](run1/samples/0009_dior-difficult-C2-02/steps.json)**　["o001", "o002", "o003", "o004"]
+- **[实际结果](run1/samples/0009_dior-difficult-C2-02/answer.json)**　answer_conflict。4 个，o001、o002、o003、o004。未通过。
+
+**错误原因概述**　edit 正确移动 o005 并算出 o004 的最近邻距离为 393.21 px，超过 325 px。模型在解释中已标记它不合格，提交时却把它计入，导致 3 个变成 4 个，集合校验拒绝了该结果。
+
+**报告复核**　o005 的中心由 [544.0, 686.0] 移至 [694.0, 686.0]。符合阈值的配对为 o001 与 o002（182.39 px）、o002 与 o003（163.08 px）。实际临时视图 o005 → [694.0, 686.0]。 [参考计算记录](references/dior-difficult-C2-02_source.json)
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0009_dior-difficult-C2-02/steps.json) | 选板与定位计划 | — | xgrammar | 2120 / 34 | 5.039 | selected |
+| [第 2 轮](run1/samples/0009_dior-difficult-C2-02/steps.json) | Gate 提案 | — | xgrammar | 2552 / 33 | 4.972 | planned |
+| [第 3 轮](run1/samples/0009_dior-difficult-C2-02/steps.json) | 提交答案 | — | — | 5295 / 339 | 43.692 | answer_conflict |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o001 | o002 | o003 | o004 | o005 |
+|---|---|---|---|---|---|
+| o001 | 自身 | 182.385581 | 345.459838 | 464.077849 | 637.049841 |
+| o002 | 182.385581 | 自身 | 163.082801 | 393.211457 | 498.823616 |
+| o003 | 345.459838 | 163.082801 | 自身 | 393.524142 | 403.8626 |
+| o004 | 464.077849 | 393.211457 | 393.524142 | 自身 | 264.649296 |
+| o005 | 637.049841 | 498.823616 | 403.8626 | 264.649296 | 自身 |
+
+
+```json
+{
+  "moved_id": "o005",
+  "original_center": [
+    544.0,
+    686.0
+  ],
+  "translated_center": [
+    694.0,
+    686.0
+  ],
+  "nearest_dist_center_px": {
+    "o001": 182.38558057039486,
+    "o002": 163.0828010551695,
+    "o003": 163.0828010551695,
+    "o004": 393.21145710673284,
+    "o005": 403.03752926991797
+  }
+}
+```
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0009_dior-difficult-C2-02/steps.json) · [定位与投影](run1/samples/0009_dior-difficult-C2-02/prepared.json) · [实际答案](run1/samples/0009_dior-difficult-C2-02/answer.json) · [配置](run1/samples/0009_dior-difficult-C2-02/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;tool&quot;:&quot;edit&quot;,&quot;category&quot;:&quot;storage_tank&quot;,&quot;selector&quot;:&quot;bottommost&quot;,&quot;direction&quot;:&quot;right&quot;,&quot;pixels&quot;:150,&quot;radius_px&quot;:325}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;candidate_pair&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;target&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>{&quot;answer_type&quot;:&quot;objects&quot;,&quot;answer&quot;:[&quot;o001&quot;,&quot;o002&quot;,&quot;o003&quot;,&quot;o004&quot;],&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o001&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[302.5,96.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o002&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[456.0,195.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o003&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[592.0,285.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o004&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[311.0,560.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o005&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[544.0,686.0]}],&quot;reason&quot;:&quot;o005 is the bottommost tank (center y=686). After moving it 150px right, its translated center is (694,686). Using the tool-provided nearest_dist_center_px for each tank: o001 nearest=182.39≤325 ✓, o002 nearest=163.08≤325 ✓, o003 nearest=163.08≤325 ✓, o004 nearest=393.21&gt;325 ✗, o005 nearest=403.04&gt;325 ✗. 4 tanks qualify.&quot;}</pre>
+
+
+```json
+[
+  {
+    "stage": "spatial_evidence",
+    "code": "translated_count_conflict",
+    "message": "平移后符合半径的对象集合与提交不符。"
+  }
+]
+```
+
+</details>
+
+
+<a id="q0010"></a>
+
+## q0010 · C2-03 · 平移后计数
+
+**原题**　Move only the rightmost storage tank 150 pixels to the left. After the move, how many tanks have at least one other tank within 225 pixels (inclusive)? Use horizontal bounding box centers for position and Euclidean distance. Count each qualifying tank once, including the moved tank if it qualifies.
+
+**中文译文**　仅把最右侧的储罐向左平移 150 像素。平移后，有多少个储罐到至少一个其他储罐的距离不超过 225 像素？位置及欧氏距离均按水平框中心计算。符合条件的移动储罐也计入，每个储罐只计一次。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/18935.jpg"><img src="images/18935.jpg" alt="原图" width="300"></a> | <a href="views/q0010_board.svg"><img src="views/q0010_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-C2-03.png"><img src="views/dior-difficult-C2-03.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-C2-03.json)**　4 个，o002、o003、o005、o006
+- **[模型提交](run1/samples/0010_dior-difficult-C2-03/steps.json)**　["o002", "o003", "o005", "o006"]
+- **[实际结果](run1/samples/0010_dior-difficult-C2-03/answer.json)**　answered。4 个，o002、o003、o005、o006。完整通过。
+
+**报告复核**　o006 的中心由 [723.0, 611.5] 移至 [573.0, 611.5]。符合阈值的配对为 o002 与 o003（153.76 px）、o005 与 o006（152.87 px）。实际临时视图 o006 → [573.0, 611.5]。 [参考计算记录](references/dior-difficult-C2-03_source.json)
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0010_dior-difficult-C2-03/steps.json) | 选板与定位计划 | — | xgrammar | 2120 / 34 | 5.331 | selected |
+| [第 2 轮](run1/samples/0010_dior-difficult-C2-03/steps.json) | Gate 提案 | — | xgrammar | 2863 / 33 | 5.051 | planned |
+| [第 3 轮](run1/samples/0010_dior-difficult-C2-03/steps.json) | 提交答案 | — | — | 5615 / 416 | 53.264 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o001 | o002 | o003 | o004 | o005 | o006 |
+|---|---|---|---|---|---|---|
+| o001 | 自身 | 332.545486 | 484.070759 | 309.003641 | 445.545172 | 702.8444 |
+| o002 | 332.545486 | 自身 | 153.759553 | 456.58652 | 326.810343 | 450.676436 |
+| o003 | 484.070759 | 153.759553 | 自身 | 560.209113 | 344.216502 | 349.968927 |
+| o004 | 309.003641 | 456.58652 | 560.209113 | 自身 | 308.214617 | 609.380833 |
+| o005 | 445.545172 | 326.810343 | 344.216502 | 308.214617 | 自身 | 301.446927 |
+| o006 | 702.8444 | 450.676436 | 349.968927 | 609.380833 | 301.446927 | 自身 |
+
+
+```json
+{
+  "moved_id": "o006",
+  "original_center": [
+    723.0,
+    611.5
+  ],
+  "translated_center": [
+    573.0,
+    611.5
+  ],
+  "nearest_dist_center_px": {
+    "o001": 309.0036407552507,
+    "o002": 153.7595525487766,
+    "o003": 153.7595525487766,
+    "o004": 308.21461678512264,
+    "o005": 152.87331356387878,
+    "o006": 152.87331356387878
+  }
+}
+```
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0010_dior-difficult-C2-03/steps.json) · [定位与投影](run1/samples/0010_dior-difficult-C2-03/prepared.json) · [实际答案](run1/samples/0010_dior-difficult-C2-03/answer.json) · [配置](run1/samples/0010_dior-difficult-C2-03/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;tool&quot;:&quot;edit&quot;,&quot;category&quot;:&quot;storage_tank&quot;,&quot;selector&quot;:&quot;rightmost&quot;,&quot;direction&quot;:&quot;left&quot;,&quot;pixels&quot;:150,&quot;radius_px&quot;:225}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;candidate_pair&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;target&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>{&quot;answer_type&quot;:&quot;objects&quot;,&quot;answer&quot;:[&quot;o002&quot;,&quot;o003&quot;,&quot;o005&quot;,&quot;o006&quot;],&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o001&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[113.5,261.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o002&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[446.0,256.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o003&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[597.0,285.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o004&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[115.0,570.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o005&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[423.0,582.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o006&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[723.0,611.5]}],&quot;reference_ids&quot;:[],&quot;relation&quot;:null,&quot;reason&quot;:&quot;The rightmost tank is o006 (center x=723). After moving it 150 px left, its new center is (573, 611.5). Using the tool-provided nearest_dist_center_px values (which reflect post-move distances to the nearest other tank): o001=309.0 (&gt;225, fails), o002=153.8 (≤225, qualifies), o003=153.8 (≤225, qualifies), o004=308.2 (&gt;225, fails), o005=152.9 (≤225, qualifies), o006=152.9 (≤225, qualifies). 4 tanks have at least one other tank within 225 pixels.&quot;}</pre>
+
+</details>
+
+
+<a id="q0011"></a>
+
+## q0011 · C2-04 · 平移后计数
+
+**原题**　Move only the leftmost storage tank 250 pixels to the left. After the move, how many tanks have at least one other tank within 225 pixels (inclusive)? Use horizontal bounding box centers for position and Euclidean distance. Count each qualifying tank once, including the moved tank if it qualifies.
+
+**中文译文**　仅把最左侧的储罐向左平移 250 像素。平移后，有多少个储罐到至少一个其他储罐的距离不超过 225 像素？位置及欧氏距离均按水平框中心计算。符合条件的移动储罐也计入，每个储罐只计一次。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/17282.jpg"><img src="images/17282.jpg" alt="原图" width="300"></a> | <a href="views/q0011_board.svg"><img src="views/q0011_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-C2-04.png"><img src="views/dior-difficult-C2-04.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-C2-04.json)**　3 个，o002、o003、o004
+- **[模型提交](run1/samples/0011_dior-difficult-C2-04/steps.json)**　["o002", "o003", "o004"]
+- **[实际结果](run1/samples/0011_dior-difficult-C2-04/answer.json)**　answered。3 个，o002、o003、o004。完整通过。
+
+**报告复核**　o001 的中心由 [416.5, 482.5] 移至 [166.5, 482.5]。符合阈值的配对为 o002 与 o003（110.78 px）、o002 与 o004（220.79 px）、o003 与 o004（114.01 px）。实际临时视图 o001 → [166.5, 482.5]。 [参考计算记录](references/dior-difficult-C2-04_source.json)
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0011_dior-difficult-C2-04/steps.json) | 选板与定位计划 | — | xgrammar | 2120 / 33 | 4.879 | selected |
+| [第 2 轮](run1/samples/0011_dior-difficult-C2-04/steps.json) | Gate 提案 | — | xgrammar | 2235 / 33 | 4.945 | planned |
+| [第 3 轮](run1/samples/0011_dior-difficult-C2-04/steps.json) | 提交答案 | — | — | 4960 / 401 | 51.106 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o001 | o002 | o003 | o004 |
+|---|---|---|---|---|
+| o001 | 自身 | 81.506135 | 188.963621 | 301.2806 |
+| o002 | 81.506135 | 自身 | 110.781316 | 220.794588 |
+| o003 | 188.963621 | 110.781316 | 自身 | 114.009868 |
+| o004 | 301.2806 | 220.794588 | 114.009868 | 自身 |
+
+
+```json
+{
+  "moved_id": "o001",
+  "original_center": [
+    416.5,
+    482.5
+  ],
+  "translated_center": [
+    166.5,
+    482.5
+  ],
+  "nearest_dist_center_px": {
+    "o001": 331.50150829219467,
+    "o002": 110.78131611422569,
+    "o003": 110.78131611422569,
+    "o004": 114.00986799395919
+  }
+}
+```
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0011_dior-difficult-C2-04/steps.json) · [定位与投影](run1/samples/0011_dior-difficult-C2-04/prepared.json) · [实际答案](run1/samples/0011_dior-difficult-C2-04/answer.json) · [配置](run1/samples/0011_dior-difficult-C2-04/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;tool&quot;:&quot;edit&quot;,&quot;category&quot;:&quot;storage-tank&quot;,&quot;selector&quot;:&quot;leftmost&quot;,&quot;direction&quot;:&quot;left&quot;,&quot;pixels&quot;:250,&quot;radius_px&quot;:225}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;candidate_pair&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;target&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>```json
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o002&quot;, &quot;o003&quot;, &quot;o004&quot;],
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o001&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [416.5, 482.5]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o002&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [498.0, 483.5]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o003&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [601.5, 444.0]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o004&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [715.5, 445.5]}
+  ],
+  &quot;reason&quot;: &quot;o001 is the leftmost tank (center x=416.5). After moving it 250 px left, its translated center is (166.5, 482.5). The tool provides nearest_dist_center_px for each tank in the translated view: o001=331.50, o002=110.78, o003=110.78, o004=114.01. With a 225 px threshold, o002, o003, and o004 each have a nearest neighbor within 225 px and qualify. o001&#x27;s nearest distance is 331.50 &gt; 225, so it does not qualify. 3 tanks qualify.&quot;
+}
+```</pre>
+
+</details>
+
+
+<a id="q0012"></a>
+
+## q0012 · C2-05 · 平移后计数
+
+**原题**　Move only the topmost storage tank 250 pixels upward. After the move, how many tanks have at least one other tank within 200 pixels (inclusive)? Use horizontal bounding box centers for position and Euclidean distance. Count each qualifying tank once, including the moved tank if it qualifies.
+
+**中文译文**　仅把最上方的储罐向上平移 250 像素。平移后，有多少个储罐到至少一个其他储罐的距离不超过 200 像素？位置及欧氏距离均按水平框中心计算。符合条件的移动储罐也计入，每个储罐只计一次。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/12799.jpg"><img src="images/12799.jpg" alt="原图" width="300"></a> | <a href="views/q0012_board.svg"><img src="views/q0012_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-C2-05.png"><img src="views/dior-difficult-C2-05.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-C2-05.json)**　6 个，o001、o002、o003、o004、o006、o007
+- **[模型提交](run1/samples/0012_dior-difficult-C2-05/steps.json)**　["o001", "o002", "o003", "o004", "o006", "o007"]
+- **[实际结果](run1/samples/0012_dior-difficult-C2-05/answer.json)**　answered。6 个，o001、o002、o003、o004、o006、o007。完整通过。
+
+**报告复核**　o005 的中心由 [646.0, 360.0] 移至 [646.0, 110.0]。符合阈值的配对为 o001 与 o002（66.49 px）、o001 与 o003（127.48 px）、o001 与 o004（194.55 px）、o002 与 o003（61.00 px）、o002 与 o004（128.08 px）、o003 与 o004（67.08 px）、o006 与 o007（74.84 px）。实际临时视图 o005 → [646.0, 110.0]。 [参考计算记录](references/dior-difficult-C2-05_source.json)
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0012_dior-difficult-C2-05/steps.json) | 选板与定位计划 | — | xgrammar | 2118 / 33 | 4.874 | selected |
+| [第 2 轮](run1/samples/0012_dior-difficult-C2-05/steps.json) | Gate 提案 | — | xgrammar | 3163 / 33 | 5.160 | planned |
+| [第 3 轮](run1/samples/0012_dior-difficult-C2-05/steps.json) | 提交答案 | — | — | 5890 / 466 | 59.872 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o001 | o002 | o003 | o004 | o005 | o006 | o007 |
+|---|---|---|---|---|---|---|---|
+| o001 | 自身 | 66.490601 | 127.475488 | 194.550765 | 583.287451 | 536.147834 | 594.884232 |
+| o002 | 66.490601 | 自身 | 61.0 | 128.082005 | 538.002091 | 495.905737 | 558.977862 |
+| o003 | 127.475488 | 61.0 | 自身 | 67.082039 | 502.194434 | 465.998391 | 532.974906 |
+| o004 | 194.550765 | 128.082005 | 67.082039 | 自身 | 468.949091 | 440.672781 | 511.396373 |
+| o005 | 583.287451 | 538.002091 | 502.194434 | 468.949091 | 自身 | 69.528771 | 102.774024 |
+| o006 | 536.147834 | 495.905737 | 465.998391 | 440.672781 | 69.528771 | 自身 | 74.841499 |
+| o007 | 594.884232 | 558.977862 | 532.974906 | 511.396373 | 102.774024 | 74.841499 | 自身 |
+
+
+```json
+{
+  "moved_id": "o005",
+  "original_center": [
+    646.0,
+    360.0
+  ],
+  "translated_center": [
+    646.0,
+    110.0
+  ],
+  "nearest_dist_center_px": {
+    "o001": 66.49060083951716,
+    "o002": 61.0,
+    "o003": 61.0,
+    "o004": 67.08203932499369,
+    "o005": 318.3304101087422,
+    "o006": 74.84149918327398,
+    "o007": 74.84149918327398
+  }
+}
+```
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0012_dior-difficult-C2-05/steps.json) · [定位与投影](run1/samples/0012_dior-difficult-C2-05/prepared.json) · [实际答案](run1/samples/0012_dior-difficult-C2-05/answer.json) · [配置](run1/samples/0012_dior-difficult-C2-05/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;tool&quot;:&quot;edit&quot;,&quot;category&quot;:&quot;storage-tank&quot;,&quot;selector&quot;:&quot;topmost&quot;,&quot;direction&quot;:&quot;up&quot;,&quot;pixels&quot;:250,&quot;radius_px&quot;:200}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;candidate_pair&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;target&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>{&quot;answer_type&quot;:&quot;objects&quot;,&quot;answer&quot;:[&quot;o001&quot;,&quot;o002&quot;,&quot;o003&quot;,&quot;o004&quot;,&quot;o006&quot;,&quot;o007&quot;],&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o005&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[646.0,360.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o001&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[158.0,679.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o002&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[172.0,614.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o003&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[183.0,554.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o004&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[195.0,488.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o006&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[631.5,428.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o007&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[704.5,444.5]}],&quot;reason&quot;:&quot;o005 is the topmost tank (center y=360). After moving it 250 px upward to (646,110), I compute pairwise Euclidean distances among all 7 tanks. o005&#x27;s nearest is o006 at ~318.3 px (&gt;200), so it does not qualify. The left cluster (o001–o004) has consecutive distances ~61–67 px, all ≤200. The right cluster (o006, o007) are ~74.8 px apart, ≤200. o006 is also ~67.1 px from o004. Thus 6 tanks (o001, o002, o003, o004, o006, o007) each have at least one other tank within 200 px.&quot;}</pre>
+
+</details>
+
+
+<a id="q0013"></a>
+
+## q0013 · D1 · 可见水面四连通
+
+**原题**　Can you get from A (295, 240) to B (254, 580) through the central bridge opening by stepping only on visible water pixels? Move only up, down, left or right. Exclude bridge decks, boats and posts. Do not infer water under occlusions. Coordinates are zero-based (x, y) from the top left, with x increasing rightward and y downward.
+
+**中文译文**　从 A (295, 240) 到 B (254, 580)，能否仅沿可见水面穿过中央桥口？只能上下左右移动，排除桥面、船体、挡桩及遮挡下的水域。坐标 (x, y) 从左上角 (0, 0) 起，向右、向下递增。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/14811.jpg"><img src="images/14811.jpg" alt="原图" width="300"></a> | <a href="views/q0013_board.svg"><img src="views/q0013_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-D1.png"><img src="views/dior-difficult-D1.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-D1.json)**　可达（true）
+- **[模型提交](run1/samples/0013_dior-difficult-D1/steps.json)**　true
+- **[实际结果](run1/samples/0013_dior-difficult-D1/answer.json)**　answered。true。完整通过。
+
+**报告复核**　题库水面记录中 A 属于分量 1，B 属于分量 1。只比较上下左右四邻域的可见水面。工具返回的坐标与分量为 [[[295, 240], 1], [[254, 580], 1]]。 [参考计算记录](references/dior-difficult-D1_source.json)
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0013_dior-difficult-D1/steps.json) | 选板与定位计划 | — | xgrammar | 2145 / 15 | 2.687 | selected |
+| [第 2 轮](run1/samples/0013_dior-difficult-D1/steps.json) | 提交答案 | — | — | 10222 / 266 | 40.153 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+无成对关系矩阵。
+
+
+```json
+{
+  "region": "r_water001",
+  "points_xy": [
+    [
+      295,
+      240
+    ],
+    [
+      254,
+      580
+    ]
+  ],
+  "connectivity": 4,
+  "components": [
+    1,
+    1
+  ],
+  "area_px2": 202349
+}
+```
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0013_dior-difficult-D1/steps.json) · [定位与投影](run1/samples/0013_dior-difficult-D1/prepared.json) · [实际答案](run1/samples/0013_dior-difficult-D1/answer.json) · [配置](run1/samples/0013_dior-difficult-D1/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;tool&quot;:&quot;aggregate&quot;,&quot;operation&quot;:&quot;connected&quot;,&quot;category&quot;:&quot;water_surface&quot;}</pre>
+
+**提交答案**
+
+<pre>```json
+{
+  &quot;answer_type&quot;: &quot;boolean&quot;,
+  &quot;answer&quot;: true,
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;r_water001&quot;, &quot;attribute&quot;: &quot;attributes.area_px2&quot;, &quot;value&quot;: 202349}
+  ],
+  &quot;reason&quot;: &quot;Both point A (295,240) and point B (254,580) fall within the water surface mask r_water001. The 4-connected component analysis assigns both points to component 1 (the sole component of the mask, area 202349 px²). Since both points share the same non-zero component label, a 4-connected path exists entirely on visible water pixels. The bridge (o001, bbox [53,379,521,441]) and all ships are excluded from the water mask, and the central opening between the two bridge deck segments (roughly x≈248–309 at the bridge&#x27;s y-range) provides a water corridor connecting the north and south sides. No inference under occlusions is needed because the mask already excludes bridge decks, boats, and posts.&quot;
+}
+```</pre>
+
+</details>
+
+
+<a id="q0014"></a>
+
+## q0014 · D1-01 · 可见水面四连通
+
+**原题**　Can you reach B (570, 267) from A (235, 410) by moving only through visible water pixels? Move only up, down, left or right. Exclude land, vegetation, bridge decks, boats and posts. Do not infer water under occlusions. Coordinates are zero-based (x, y) from the top left, with x increasing rightward and y downward.
+
+**中文译文**　从 A (235, 410) 出发，能否仅沿可见水面到达 B (570, 267)？只能上下左右移动，排除陆地、植被、桥面、船体和挡桩，不补全遮挡下的水面。坐标 (x, y) 从左上角 (0, 0) 起，向右、向下递增。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/05211.jpg"><img src="images/05211.jpg" alt="原图" width="300"></a> | <a href="views/q0014_board.svg"><img src="views/q0014_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-D1-01.png"><img src="views/dior-difficult-D1-01.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-D1-01.json)**　不可达（false）
+- **[模型提交](run1/samples/0014_dior-difficult-D1-01/steps.json)**　false
+- **[实际结果](run1/samples/0014_dior-difficult-D1-01/answer.json)**　answered。false。完整通过。
+
+**报告复核**　题库水面记录中 A 属于分量 2，B 属于分量 1。只比较上下左右四邻域的可见水面。工具返回的坐标与分量为 [[[570, 267], 1], [[235, 410], 2]]。 [参考计算记录](references/dior-difficult-D1-01_source.json)
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0014_dior-difficult-D1-01/steps.json) | 选板与定位计划 | — | xgrammar | 2143 / 15 | 3.046 | selected |
+| [第 2 轮](run1/samples/0014_dior-difficult-D1-01/steps.json) | 提交答案 | — | — | 4785 / 171 | 26.142 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+无成对关系矩阵。
+
+
+```json
+{
+  "region": "r_water001",
+  "points_xy": [
+    [
+      570,
+      267
+    ],
+    [
+      235,
+      410
+    ]
+  ],
+  "connectivity": 4,
+  "components": [
+    1,
+    2
+  ],
+  "area_px2": 427289
+}
+```
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0014_dior-difficult-D1-01/steps.json) · [定位与投影](run1/samples/0014_dior-difficult-D1-01/prepared.json) · [实际答案](run1/samples/0014_dior-difficult-D1-01/answer.json) · [配置](run1/samples/0014_dior-difficult-D1-01/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;tool&quot;:&quot;aggregate&quot;,&quot;operation&quot;:&quot;connected&quot;,&quot;category&quot;:&quot;water_surface&quot;}</pre>
+
+**提交答案**
+
+<pre>```json
+{
+  &quot;answer_type&quot;: &quot;boolean&quot;,
+  &quot;answer&quot;: false,
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;r_water001&quot;, &quot;attribute&quot;: &quot;attributes.area_px2&quot;, &quot;value&quot;: 427289}
+  ],
+  &quot;reason&quot;: &quot;Point A (235,410) falls in component 2 and point B (570,267) falls in component 1 of the water mask&#x27;s 4-connected components. Since the two points belong to different components (1 ≠ 2), there is no 4-connected water path between them. The bridge (o001) diagonally crosses the water body, splitting it into two disconnected water regions.&quot;
+}
+```</pre>
+
+</details>
+
+
+<a id="q0015"></a>
+
+## q0015 · D1-02 · 可见水面四连通
+
+**原题**　Can you reach B (510, 490) from A (180, 712) by moving only through visible water pixels? Move only up, down, left or right. Exclude land, vegetation, bridge decks, boats and posts. Do not infer water under occlusions. Coordinates are zero-based (x, y) from the top left, with x increasing rightward and y downward.
+
+**中文译文**　从 A (180, 712) 出发，能否仅沿可见水面到达 B (510, 490)？只能上下左右移动，排除陆地、植被、桥面、船体和挡桩，不补全遮挡下的水面。坐标 (x, y) 从左上角 (0, 0) 起，向右、向下递增。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/15741.jpg"><img src="images/15741.jpg" alt="原图" width="300"></a> | <a href="views/q0015_board.svg"><img src="views/q0015_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-D1-02.png"><img src="views/dior-difficult-D1-02.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-D1-02.json)**　可达（true）
+- **[模型提交](run1/samples/0015_dior-difficult-D1-02/steps.json)**　true
+- **[实际结果](run1/samples/0015_dior-difficult-D1-02/answer.json)**　answered。true。完整通过。
+
+**报告复核**　题库水面记录中 A 属于分量 2，B 属于分量 2。只比较上下左右四邻域的可见水面。工具返回的坐标与分量为 [[[510, 490], 2], [[180, 712], 2]]。 [参考计算记录](references/dior-difficult-D1-02_source.json)
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0015_dior-difficult-D1-02/steps.json) | 选板与定位计划 | — | xgrammar | 2143 / 15 | 3.224 | selected |
+| [第 2 轮](run1/samples/0015_dior-difficult-D1-02/steps.json) | 提交答案 | — | — | 4904 / 171 | 26.212 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+无成对关系矩阵。
+
+
+```json
+{
+  "region": "r_water001",
+  "points_xy": [
+    [
+      510,
+      490
+    ],
+    [
+      180,
+      712
+    ]
+  ],
+  "connectivity": 4,
+  "components": [
+    2,
+    2
+  ],
+  "area_px2": 321701
+}
+```
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0015_dior-difficult-D1-02/steps.json) · [定位与投影](run1/samples/0015_dior-difficult-D1-02/prepared.json) · [实际答案](run1/samples/0015_dior-difficult-D1-02/answer.json) · [配置](run1/samples/0015_dior-difficult-D1-02/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;tool&quot;:&quot;aggregate&quot;,&quot;operation&quot;:&quot;connected&quot;,&quot;category&quot;:&quot;water_surface&quot;}</pre>
+
+**提交答案**
+
+<pre>```json
+{&quot;answer_type&quot;:&quot;boolean&quot;,&quot;answer&quot;:true,&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;r_water001&quot;,&quot;attribute&quot;:&quot;attributes.area_px2&quot;,&quot;value&quot;:321701}],&quot;reason&quot;:&quot;Both point A (180,712) and point B (510,490) fall within the water surface mask r_water001. The 4-connected component analysis assigns both points to component 2 (area 170555 px², mask_bbox [0,368,745,800]). Since both points share the same non-zero component ID (2), a path exists using only up/down/left/right moves through visible water pixels without crossing land, vegetation, bridge decks, boats, or posts.&quot;}
+```</pre>
+
+</details>
+
+
+<a id="q0016"></a>
+
+## q0016 · D1-03 · 可见水面四连通
+
+**原题**　Can you reach B (395, 524) from A (380, 354) by moving only through visible water pixels? Move only up, down, left or right. Exclude land, vegetation, bridge decks, boats and posts. Do not infer water under occlusions. Coordinates are zero-based (x, y) from the top left, with x increasing rightward and y downward.
+
+**中文译文**　从 A (380, 354) 出发，能否仅沿可见水面到达 B (395, 524)？只能上下左右移动，排除陆地、植被、桥面、船体和挡桩，不补全遮挡下的水面。坐标 (x, y) 从左上角 (0, 0) 起，向右、向下递增。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/18753.jpg"><img src="images/18753.jpg" alt="原图" width="300"></a> | <a href="views/q0016_board.svg"><img src="views/q0016_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-D1-03.png"><img src="views/dior-difficult-D1-03.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-D1-03.json)**　不可达（false）
+- **[模型提交](run1/samples/0016_dior-difficult-D1-03/steps.json)**　false
+- **[实际结果](run1/samples/0016_dior-difficult-D1-03/answer.json)**　answered。false。完整通过。
+
+**报告复核**　题库水面记录中 A 属于分量 2，B 属于分量 3。只比较上下左右四邻域的可见水面。工具返回的坐标与分量为 [[[395, 524], 3], [[380, 354], 2]]。 [参考计算记录](references/dior-difficult-D1-03_source.json)
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0016_dior-difficult-D1-03/steps.json) | 选板与定位计划 | — | xgrammar | 2143 / 15 | 3.703 | selected |
+| [第 2 轮](run1/samples/0016_dior-difficult-D1-03/steps.json) | 提交答案 | — | — | 5690 / 229 | 37.263 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+无成对关系矩阵。
+
+
+```json
+{
+  "region": "r_water001",
+  "points_xy": [
+    [
+      395,
+      524
+    ],
+    [
+      380,
+      354
+    ]
+  ],
+  "connectivity": 4,
+  "components": [
+    3,
+    2
+  ],
+  "area_px2": 139068
+}
+```
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0016_dior-difficult-D1-03/steps.json) · [定位与投影](run1/samples/0016_dior-difficult-D1-03/prepared.json) · [实际答案](run1/samples/0016_dior-difficult-D1-03/answer.json) · [配置](run1/samples/0016_dior-difficult-D1-03/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;tool&quot;:&quot;aggregate&quot;,&quot;operation&quot;:&quot;connected&quot;,&quot;category&quot;:&quot;water_surface&quot;}</pre>
+
+**提交答案**
+
+<pre>```json
+{
+  &quot;answer_type&quot;: &quot;boolean&quot;,
+  &quot;answer&quot;: false,
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;r_water001&quot;, &quot;attribute&quot;: &quot;attributes.area_px2&quot;, &quot;value&quot;: 139068}
+  ],
+  &quot;reason&quot;: &quot;Point A (380, 354) falls in water component 2 (bbox [257,300,557,414]) and point B (395, 524) falls in water component 3 (bbox [271,496,562,567]). The 4-connected component labels are 2 and 3, which are different and non-zero. The two water regions are separated by bridge o002 (bbox [226,388,594,517]) whose vertical extent covers the gap between the two components. No 4-connected water path exists between A and B.&quot;
+}
+```</pre>
+
+</details>
+
+
+<a id="q0017"></a>
+
+## q0017 · D1-04 · 可见水面四连通
+
+**原题**　Can you reach B (605, 565) from A (555, 277) by moving only through visible water pixels? Move only up, down, left or right. Exclude land, vegetation, bridge decks, boats and posts. Do not infer water under occlusions. Coordinates are zero-based (x, y) from the top left, with x increasing rightward and y downward.
+
+**中文译文**　从 A (555, 277) 出发，能否仅沿可见水面到达 B (605, 565)？只能上下左右移动，排除陆地、植被、桥面、船体和挡桩，不补全遮挡下的水面。坐标 (x, y) 从左上角 (0, 0) 起，向右、向下递增。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/13951.jpg"><img src="images/13951.jpg" alt="原图" width="300"></a> | <a href="views/q0017_board.svg"><img src="views/q0017_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-D1-04.png"><img src="views/dior-difficult-D1-04.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-D1-04.json)**　可达（true）
+- **[模型提交](run1/samples/0017_dior-difficult-D1-04/steps.json)**　true
+- **[实际结果](run1/samples/0017_dior-difficult-D1-04/answer.json)**　answered。true。完整通过。
+
+**报告复核**　题库水面记录中 A 属于分量 1，B 属于分量 1。只比较上下左右四邻域的可见水面。工具返回的坐标与分量为 [[[605, 565], 1], [[555, 277], 1]]。 [参考计算记录](references/dior-difficult-D1-04_source.json)
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0017_dior-difficult-D1-04/steps.json) | 选板与定位计划 | — | xgrammar | 2143 / 15 | 3.666 | selected |
+| [第 2 轮](run1/samples/0017_dior-difficult-D1-04/steps.json) | 提交答案 | — | — | 5623 / 134 | 20.897 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+无成对关系矩阵。
+
+
+```json
+{
+  "region": "r_water001",
+  "points_xy": [
+    [
+      605,
+      565
+    ],
+    [
+      555,
+      277
+    ]
+  ],
+  "connectivity": 4,
+  "components": [
+    1,
+    1
+  ],
+  "area_px2": 360383
+}
+```
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0017_dior-difficult-D1-04/steps.json) · [定位与投影](run1/samples/0017_dior-difficult-D1-04/prepared.json) · [实际答案](run1/samples/0017_dior-difficult-D1-04/answer.json) · [配置](run1/samples/0017_dior-difficult-D1-04/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;tool&quot;:&quot;aggregate&quot;,&quot;operation&quot;:&quot;connected&quot;,&quot;category&quot;:&quot;water_surface&quot;}</pre>
+
+**提交答案**
+
+<pre>{&quot;answer_type&quot;:&quot;boolean&quot;,&quot;answer&quot;:true,&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;r_water001&quot;,&quot;attribute&quot;:&quot;attributes.area_px2&quot;,&quot;value&quot;:360383}],&quot;reason&quot;:&quot;Both points A (555,277) and B (605,565) fall within the water surface mask r_water001. The 4-connected component analysis assigns both points to component 1 (non-zero), confirming they belong to the same connected water region. A 4-connected path exists through visible water pixels only, excluding land, vegetation, bridge decks, boats, and posts.&quot;}</pre>
+
+</details>
+
+
+<a id="q0018"></a>
+
+## q0018 · D1-05 · 可见水面四连通
+
+**原题**　Can you reach B (482, 573) from A (364, 286) by moving only through visible water pixels? Move only up, down, left or right. Exclude land, vegetation, bridge decks, boats and posts. Do not infer water under occlusions. Coordinates are zero-based (x, y) from the top left, with x increasing rightward and y downward.
+
+**中文译文**　从 A (364, 286) 出发，能否仅沿可见水面到达 B (482, 573)？只能上下左右移动，排除陆地、植被、桥面、船体和挡桩，不补全遮挡下的水面。坐标 (x, y) 从左上角 (0, 0) 起，向右、向下递增。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/15983.jpg"><img src="images/15983.jpg" alt="原图" width="300"></a> | <a href="views/q0018_board.svg"><img src="views/q0018_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-D1-05.png"><img src="views/dior-difficult-D1-05.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-D1-05.json)**　不可达（false）
+- **[模型提交](run1/samples/0018_dior-difficult-D1-05/steps.json)**　false
+- **[实际结果](run1/samples/0018_dior-difficult-D1-05/answer.json)**　answered。false。完整通过。
+
+**报告复核**　题库水面记录中 A 属于分量 1，B 属于分量 2。只比较上下左右四邻域的可见水面。工具返回的坐标与分量为 [[[482, 573], 2], [[364, 286], 1]]。 [参考计算记录](references/dior-difficult-D1-05_source.json)
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0018_dior-difficult-D1-05/steps.json) | 选板与定位计划 | — | xgrammar | 2143 / 15 | 3.292 | selected |
+| [第 2 轮](run1/samples/0018_dior-difficult-D1-05/steps.json) | 提交答案 | — | — | 4840 / 235 | 37.909 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+无成对关系矩阵。
+
+
+```json
+{
+  "region": "r_water001",
+  "points_xy": [
+    [
+      482,
+      573
+    ],
+    [
+      364,
+      286
+    ]
+  ],
+  "connectivity": 4,
+  "components": [
+    2,
+    1
+  ],
+  "area_px2": 496661
+}
+```
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0018_dior-difficult-D1-05/steps.json) · [定位与投影](run1/samples/0018_dior-difficult-D1-05/prepared.json) · [实际答案](run1/samples/0018_dior-difficult-D1-05/answer.json) · [配置](run1/samples/0018_dior-difficult-D1-05/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;tool&quot;:&quot;aggregate&quot;,&quot;operation&quot;:&quot;connected&quot;,&quot;category&quot;:&quot;water_surface&quot;}</pre>
+
+**提交答案**
+
+<pre>```json
+{
+  &quot;answer_type&quot;: &quot;boolean&quot;,
+  &quot;answer&quot;: false,
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;r_water001&quot;, &quot;attribute&quot;: &quot;attributes.area_px2&quot;, &quot;value&quot;: 496661}
+  ],
+  &quot;reason&quot;: &quot;Point A (364,286) belongs to water component 1 (bbox [0,0,800,387], the water body above the bridge) and point B (482,573) belongs to water component 2 (bbox [47,435,763,800], the water body below the bridge). The two points have different 4-connected component IDs (1 vs 2), so they are not reachable from each other by moving only through visible water pixels. The bridge (o001, bbox [1,382,800,439]) separates the two water regions, and no water path exists around it within the image.&quot;
+}
+```</pre>
+
+</details>
+
+
+<a id="q0019"></a>
+
+## q0019 · SC-M01 · 三参照距离约束
+
+**原题**　Use the leftmost, rightmost and topmost airplanes as references. Which other airplane is at most 425 pixels from the first, 400 pixels from the second and 425 pixels from the third? Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　依次以最左侧、最右侧和最上方的飞机为参照。其余飞机中，哪个到三个参照的距离分别不超过 425、400、425 像素？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/19103.jpg"><img src="images/19103.jpg" alt="原图" width="300"></a> | <a href="views/q0019_board.svg"><img src="views/q0019_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-SC-M01.png"><img src="views/dior-difficult-SC-M01.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-SC-M01.json)**　o003，HBB [363, 288, 519, 429]
+- **[模型提交](run1/samples/0019_dior-difficult-SC-M01/steps.json)**　["o006"]
+- **[实际结果](run1/samples/0019_dior-difficult-SC-M01/answer.json)**　answered。o006，HBB [[98.0, 506.0, 292.0, 690.0]]。未通过。
+
+**错误原因概述**　三个参照均定位正确。主体先排除参照，再取 leftmost，将 5 个候选缩成 o006，遗漏正确的 o003。Gate 只保留 3/15 条必要距离边。模型说明已判定 o006 超出两个上限，正式答案却仍返回 o006。
+
+**报告复核**　参照顺序为 o001、o008、o005。目标 o003 到各参照的中心距为 312.01、335.23、262.02 px。所需候选与参照中心距离保留 3/15 对。 [参考计算记录](references/dior-difficult-SC-M01_source.json)
+
+**实际参照绑定**　{"R1": "o001", "R2": "o008", "R3": "o005"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0019_dior-difficult-SC-M01/steps.json) | 选板与定位计划 | — | xgrammar | 2134 / 226 | 38.085 | selected |
+| [第 2 轮](run1/samples/0019_dior-difficult-SC-M01/steps.json) | Gate 提案 | — | xgrammar | 4386 / 40 | 8.307 | planned |
+| [第 3 轮](run1/samples/0019_dior-difficult-SC-M01/steps.json) | 提交答案 | — | — | 6313 / 466 | 73.953 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o001 | o008 | o005 |
+|---|---|---|---|
+| o006 | 246.5 | 455.081586 | 599.554001 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0019_dior-difficult-SC-M01/steps.json) · [定位与投影](run1/samples/0019_dior-difficult-SC-M01/prepared.json) · [实际答案](run1/samples/0019_dior-difficult-SC-M01/answer.json) · [配置](run1/samples/0019_dior-difficult-SC-M01/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;airplane&quot;,&quot;description&quot;:&quot;全部飞机，排除三个参照&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;leftmost&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;rightmost&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;topmost&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;airplane&quot;,&quot;description&quot;:&quot;最左飞机&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;leftmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;airplane&quot;,&quot;description&quot;:&quot;最右飞机&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;rightmost&quot;}]},{&quot;role_id&quot;:&quot;R3&quot;,&quot;category&quot;:&quot;airplane&quot;,&quot;description&quot;:&quot;最上飞机&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;topmost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;水平包围盒中心欧氏距离 ≤ 425 像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;水平包围盒中心欧氏距离 ≤ 400 像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R3&quot;,&quot;description&quot;:&quot;水平包围盒中心欧氏距离 ≤ 425 像素&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;,&quot;R3&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>{&quot;answer_type&quot;:&quot;objects&quot;,&quot;answer&quot;:[&quot;o006&quot;],&quot;reference_ids&quot;:[&quot;o001&quot;,&quot;o008&quot;,&quot;o005&quot;],&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o001&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[129.0,360.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o008&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[649.5,621.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o005&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[571.0,131.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o006&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[195.0,598.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o006&quot;,&quot;attribute&quot;:&quot;bbox&quot;,&quot;value&quot;:[98.0,506.0,292.0,690.0]},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o006&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o001&quot;,&quot;value&quot;:246.5,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o006&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o008&quot;,&quot;value&quot;:455.081586,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o006&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o005&quot;,&quot;value&quot;:599.554001,&quot;unit&quot;:&quot;pixel&quot;}],&quot;reason&quot;:&quot;Leftmost airplane is o001 (center x=129), rightmost is o008 (center x=649.5), topmost is o005 (center y=131). The only other airplane candidate is o006. Checking distances: o006→o001=246.5≤425 ✓, o006→o008=455.08&gt;400 ✗, o006→o005=599.55&gt;425 ✗. No other airplane satisfies all three distance constraints simultaneously. Returning empty list.&quot;}</pre>
+
+</details>
+
+
+<a id="q0020"></a>
+
+## q0020 · SC-M02 · 三参照距离约束
+
+**原题**　Use the leftmost, topmost and bottommost storage tanks as references. Which other storage tank is at most 575 pixels from the first, 400 pixels from the second and 500 pixels from the third? Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　依次以最左侧、最上方和最下方的储罐为参照。其余储罐中，哪个到三个参照的距离分别不超过 575、400、500 像素？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/07373.jpg"><img src="images/07373.jpg" alt="原图" width="300"></a> | <a href="views/q0020_board.svg"><img src="views/q0020_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-SC-M02.png"><img src="views/dior-difficult-SC-M02.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-SC-M02.json)**　o004，HBB [416, 339, 511, 406]
+- **[模型提交](run1/samples/0020_dior-difficult-SC-M02/steps.json)**　["o004"]
+- **[实际结果](run1/samples/0020_dior-difficult-SC-M02/answer.json)**　answered。o004，HBB [[416.0, 339.0, 511.0, 406.0]]。完整通过。
+
+**报告复核**　参照顺序为 o001、o003、o006。目标 o004 到各参照的中心距为 387.48、283.09、372.02 px。所需候选与参照中心距离保留 12/12 对。 [参考计算记录](references/dior-difficult-SC-M02_source.json)
+
+**实际参照绑定**　{"R1": "o001", "R2": "o003", "R3": "o006"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0020_dior-difficult-SC-M02/steps.json) | 选板与定位计划 | — | xgrammar | 2136 / 215 | 34.020 | selected |
+| [第 2 轮](run1/samples/0020_dior-difficult-SC-M02/steps.json) | Gate 提案 | — | xgrammar | 3637 / 40 | 8.752 | planned |
+| [第 3 轮](run1/samples/0020_dior-difficult-SC-M02/steps.json) | 提交答案 | — | — | 5848 / 917 | 143.408 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o001 | o003 | o006 |
+|---|---|---|---|
+| o002 | 223.676664 | 249.158584 | 626.118399 |
+| o004 | 387.47516 | 283.087001 | 372.019489 |
+| o005 | 634.735575 | 351.647551 | 189.225395 |
+| o007 | 512.71142 | 451.11667 | 255.856405 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0020_dior-difficult-SC-M02/steps.json) · [定位与投影](run1/samples/0020_dior-difficult-SC-M02/prepared.json) · [实际答案](run1/samples/0020_dior-difficult-SC-M02/answer.json) · [配置](run1/samples/0020_dior-difficult-SC-M02/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;storage_tank&quot;,&quot;description&quot;:&quot;other storage tanks (excluding the three references)&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;storage_tank&quot;,&quot;description&quot;:&quot;leftmost storage tank&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;leftmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;storage_tank&quot;,&quot;description&quot;:&quot;topmost storage tank&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;topmost&quot;}]},{&quot;role_id&quot;:&quot;R3&quot;,&quot;category&quot;:&quot;storage_tank&quot;,&quot;description&quot;:&quot;bottommost storage tank&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;bottommost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;Euclidean distance between horizontal bounding box centers at most 575 pixels&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;Euclidean distance between horizontal bounding box centers at most 400 pixels&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R3&quot;,&quot;description&quot;:&quot;Euclidean distance between horizontal bounding box centers at most 500 pixels&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;,&quot;R3&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>{&quot;answer_type&quot;:&quot;objects&quot;,&quot;answer&quot;:[&quot;o004&quot;],&quot;reference_ids&quot;:[&quot;o001&quot;,&quot;o003&quot;,&quot;o006&quot;],&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o001&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[122.5,188.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o003&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[589.5,119.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o006&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[721.0,641.0]},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o002&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o001&quot;,&quot;value&quot;:223.676664,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o002&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o003&quot;,&quot;value&quot;:249.158584,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o002&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o006&quot;,&quot;value&quot;:626.118399,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o004&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o001&quot;,&quot;value&quot;:387.47516,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o004&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o003&quot;,&quot;value&quot;:283.087001,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o004&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o006&quot;,&quot;value&quot;:372.019489,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o005&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o001&quot;,&quot;value&quot;:634.735575,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o005&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o003&quot;,&quot;value&quot;:351.647551,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o005&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o006&quot;,&quot;value&quot;:189.225395,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o007&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o001&quot;,&quot;value&quot;:512.71142,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o007&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o003&quot;,&quot;value&quot;:451.11667,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o007&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o006&quot;,&quot;value&quot;:255.856405,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o004&quot;,&quot;attribute&quot;:&quot;bbox&quot;,&quot;value&quot;:[416.0,339.0,511.0,406.0]}],&quot;reason&quot;:&quot;References: leftmost=o001 (center x=122.5), topmost=o003 (center y=119.0), bottommost=o006 (center y=641.0). Checking each candidate against all three thresholds (≤575 from o001, ≤400 from o003, ≤500 from o006): o002 fails (626.12 from o006 &gt; 500). o004 passes all three (387.48 ≤ 575, 283.09 ≤ 400, 372.02 ≤ 500). o005 fails (634.74 from o001 &gt; 575). o007 fails (512.71 from o001 ≤ 575 but 451.12 from o003 &gt; 400). Only o004 satisfies all constraints. Its HBB is [416, 339, 511, 406].&quot;}</pre>
+
+</details>
+
+
+<a id="q0021"></a>
+
+## q0021 · SC-M03 · 三参照距离约束
+
+**原题**　Use the leftmost, rightmost and topmost tennis courts as references. Which other tennis court is at most 375 pixels from the first, 375 pixels from the second and 375 pixels from the third? Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　依次以最左侧、最右侧和最上方的网球场为参照。其余网球场中，哪个到三个参照的距离分别不超过 375、375、375 像素？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/03361.jpg"><img src="images/03361.jpg" alt="原图" width="300"></a> | <a href="views/q0021_board.svg"><img src="views/q0021_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-SC-M03.png"><img src="views/dior-difficult-SC-M03.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-SC-M03.json)**　o007，HBB [296, 141, 430, 353]
+- **[模型提交](run1/samples/0021_dior-difficult-SC-M03/steps.json)**　["o003"]
+- **[实际结果](run1/samples/0021_dior-difficult-SC-M03/answer.json)**　answered。o003，HBB [[225.0, 429.0, 359.0, 641.0]]。未通过。
+
+**错误原因概述**　选板时排除三个参照后又对主体取极值，4 行中仅保留 o003，漏掉 o007。模型已发现 o003 至最右参照为 422.92 px，超过 375 px，仍把唯一剩余候选当成最接近的答案提交。
+
+**报告复核**　参照顺序为 o004、o005、o001。目标 o007 到各参照的中心距为 332.56、300.51、151.58 px。所需候选与参照中心距离保留 3/12 对。 [参考计算记录](references/dior-difficult-SC-M03_source.json)
+
+**实际参照绑定**　{"R1": "o004", "R2": "o005", "R3": "o001"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0021_dior-difficult-SC-M03/steps.json) | 选板与定位计划 | — | xgrammar | 2136 / 245 | 39.834 | selected |
+| [第 2 轮](run1/samples/0021_dior-difficult-SC-M03/steps.json) | Gate 提案 | — | xgrammar | 4057 / 40 | 8.474 | planned |
+| [第 3 轮](run1/samples/0021_dior-difficult-SC-M03/steps.json) | 提交答案 | — | — | 6039 / 468 | 75.425 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o004 | o005 | o001 |
+|---|---|---|---|
+| o003 | 150.37287 | 422.916067 | 333.767883 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0021_dior-difficult-SC-M03/steps.json) · [定位与投影](run1/samples/0021_dior-difficult-SC-M03/prepared.json) · [实际答案](run1/samples/0021_dior-difficult-SC-M03/answer.json) · [配置](run1/samples/0021_dior-difficult-SC-M03/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;tennis_court&quot;,&quot;description&quot;:&quot;除最左、最右、最上三个之外的其余网球场&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;leftmost&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;rightmost&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;topmost&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;tennis_court&quot;,&quot;description&quot;:&quot;最左侧网球场&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;leftmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;tennis_court&quot;,&quot;description&quot;:&quot;最右侧网球场&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;rightmost&quot;}]},{&quot;role_id&quot;:&quot;R3&quot;,&quot;category&quot;:&quot;tennis_court&quot;,&quot;description&quot;:&quot;最上方网球场&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;topmost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;水平包围盒中心欧氏距离 ≤ 375 像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;水平包围盒中心欧氏距离 ≤ 375 像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R3&quot;,&quot;description&quot;:&quot;水平包围盒中心欧氏距离 ≤ 375 像素&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;,&quot;R3&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>{&quot;answer_type&quot;:&quot;objects&quot;,&quot;answer&quot;:[&quot;o003&quot;],&quot;reference_ids&quot;:[&quot;o004&quot;,&quot;o005&quot;,&quot;o001&quot;],&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o004&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[146,499]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o005&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[655,318]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o001&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[216,210]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o003&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[292,535]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o003&quot;,&quot;attribute&quot;:&quot;bbox&quot;,&quot;value&quot;:[225,429,359,641]},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o003&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o004&quot;,&quot;value&quot;:150.37287,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o003&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o005&quot;,&quot;value&quot;:422.916067,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o003&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o001&quot;,&quot;value&quot;:333.767883,&quot;unit&quot;:&quot;pixel&quot;}],&quot;reason&quot;:&quot;Leftmost court is o004 (center x=146), rightmost is o005 (center x=655), topmost is o001 (center y=210). The only other candidate is o003. Its distances are 150.37 px to o004 (≤375 ✓), 333.77 px to o001 (≤375 ✓), but 422.92 px to o005 (&gt;375 ✗). No other tennis court satisfies all three constraints simultaneously. Returning o003 as the closest match despite the rightmost constraint not being met, as it is the only candidate and the question asks for the target&#x27;s bbox.&quot;}</pre>
+
+</details>
+
+
+<a id="q0022"></a>
+
+## q0022 · SC-M04 · 三参照距离约束
+
+**原题**　Use the leftmost, topmost and bottommost wind turbines as references. Which other wind turbine is at most 650 pixels from the first, 550 pixels from the second and 650 pixels from the third? Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　依次以最左侧、最上方和最下方的风机为参照。其余风机中，哪个到三个参照的距离分别不超过 650、550、650 像素？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/05177.jpg"><img src="images/05177.jpg" alt="原图" width="300"></a> | <a href="views/q0022_board.svg"><img src="views/q0022_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-SC-M04.png"><img src="views/dior-difficult-SC-M04.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-SC-M04.json)**　o003，HBB [134, 444, 162, 469]
+- **[模型提交](run1/samples/0022_dior-difficult-SC-M04/steps.json)**　未提交可解析的答案字段
+- **[实际结果](run1/samples/0022_dior-difficult-SC-M04/answer.json)**　needs_evidence。未得到可比较的答案。未通过。
+
+**错误原因概述**　输入图中 8 个节点均为 windmill，首轮将风机写成 wind_turbine，下游未匹配到该别名。Gate 轮没有修订，三个参照均未绑定，无法投影，未进入答题。
+
+**报告复核**　参照顺序为 o004、o001、o008。目标 o003 到各参照的中心距为 186.98、378.15、601.44 px。所需候选与参照中心距离保留 0/15 对。 [参考计算记录](references/dior-difficult-SC-M04_source.json)
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0022_dior-difficult-SC-M04/steps.json) | 选板与定位计划 | — | xgrammar | 2136 / 227 | 38.232 | selected |
+| [第 2 轮](run1/samples/0022_dior-difficult-SC-M04/steps.json) | Gate 提案 | — | xgrammar | 3557 / 40 | 7.700 | needs_evidence |
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0022_dior-difficult-SC-M04/steps.json) · [定位与投影](run1/samples/0022_dior-difficult-SC-M04/prepared.json) · [实际答案](run1/samples/0022_dior-difficult-SC-M04/answer.json) · [配置](run1/samples/0022_dior-difficult-SC-M04/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;wind_turbine&quot;,&quot;description&quot;:&quot;全部风力发电机，排除三个参照后剩余的风力发电机&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;wind_turbine&quot;,&quot;description&quot;:&quot;最左侧的风力发电机&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;leftmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;wind_turbine&quot;,&quot;description&quot;:&quot;最上方的风力发电机&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;topmost&quot;}]},{&quot;role_id&quot;:&quot;R3&quot;,&quot;category&quot;:&quot;wind_turbine&quot;,&quot;description&quot;:&quot;最下方的风力发电机&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;bottommost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;水平包围盒中心到R1的欧氏距离不超过650像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;水平包围盒中心到R2的欧氏距离不超过550像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R3&quot;,&quot;description&quot;:&quot;水平包围盒中心到R3的欧氏距离不超过650像素&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;,&quot;R3&quot;]}]}</pre>
+
+
+```json
+[
+  {
+    "stage": "downstream",
+    "code": "needs_evidence",
+    "message": "{\"R1\":\"no_observed_category\",\"R2\":\"no_observed_category\",\"R3\":\"no_observed_category\",\"target\":\"unresolved_exclusion\"}",
+    "details": {
+      "stage_name": "board_gating"
+    }
+  }
+]
+```
+
+</details>
+
+
+<a id="q0023"></a>
+
+## q0023 · SC-M05 · 三参照距离约束
+
+**原题**　Ignore vehicles cut off by the image boundary. Use the rightmost, topmost and bottommost vehicles as references. Which other vehicle is at most 350 pixels from the first, 475 pixels from the second and 375 pixels from the third? Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　忽略被图像边界截断的车辆。依次以最右侧、最上方和最下方的车辆为参照。其余车辆中，哪个到三个参照的距离分别不超过 350、475、375 像素？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/15320.jpg"><img src="images/15320.jpg" alt="原图" width="300"></a> | <a href="views/q0023_board.svg"><img src="views/q0023_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-SC-M05.png"><img src="views/dior-difficult-SC-M05.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-SC-M05.json)**　o006，HBB [491, 512, 573, 548]
+- **[模型提交](run1/samples/0023_dior-difficult-SC-M05/steps.json)**　未提交可解析的答案字段
+- **[实际结果](run1/samples/0023_dior-difficult-SC-M05/answer.json)**　needs_evidence。未得到可比较的答案。未通过。
+
+**错误原因概述**　题目要求忽略边界截断车辆，首轮误加 truck 子类，Gate 修订时又对主体使用 largest_area。该操作无法判断边界截断，还要求图中不存在的掩码面积，导致投影前停止，未进入答题。
+
+**报告复核**　参照顺序为 o010、o001、o009。目标 o006 到各参照的中心距为 179.78、434.25、303.56 px。所需候选与参照中心距离保留 0/21 对。 [参考计算记录](references/dior-difficult-SC-M05_source.json)
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0023_dior-difficult-SC-M05/steps.json) | 选板与定位计划 | — | xgrammar | 2143 / 207 | 34.150 | selected |
+| [第 2 轮](run1/samples/0023_dior-difficult-SC-M05/steps.json) | Gate 提案 | — | xgrammar | 4641 / 317 | 54.990 | needs_evidence |
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0023_dior-difficult-SC-M05/steps.json) · [定位与投影](run1/samples/0023_dior-difficult-SC-M05/prepared.json) · [实际答案](run1/samples/0023_dior-difficult-SC-M05/answer.json) · [配置](run1/samples/0023_dior-difficult-SC-M05/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;vehicle&quot;,&quot;description&quot;:&quot;全部未被图像边界截断的车辆&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;}],&quot;filters&quot;:{&quot;subtype&quot;:&quot;truck&quot;}},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;vehicle&quot;,&quot;description&quot;:&quot;最右侧未被截断的车辆&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;rightmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;vehicle&quot;,&quot;description&quot;:&quot;最上方未被截断的车辆&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;topmost&quot;}]},{&quot;role_id&quot;:&quot;R3&quot;,&quot;category&quot;:&quot;vehicle&quot;,&quot;description&quot;:&quot;最下方未被截断的车辆&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;bottommost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;中心欧氏距离 ≤ 350 像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;中心欧氏距离 ≤ 475 像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R3&quot;,&quot;description&quot;:&quot;中心欧氏距离 ≤ 375 像素&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:{&quot;reason&quot;:&quot;Target filter incorrectly used subtype:truck; query says &#x27;vehicles&#x27; not trucks. Also need to exclude boundary-cut vehicles (o010 at x=695 touches right edge). Changed target to category vehicle with exclude R1,R2,R3 and added largest_area operator to handle boundary filtering.&quot;,&quot;plan&quot;:{&quot;target&quot;:{&quot;category&quot;:&quot;vehicle&quot;,&quot;description&quot;:&quot;全部未被图像边界截断的车辆（排除参照）&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;largest_area&quot;}],&quot;filters&quot;:{}},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;vehicle&quot;,&quot;description&quot;:&quot;最右侧未被截断的车辆&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;rightmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;vehicle&quot;,&quot;description&quot;:&quot;最上方未被截断的车辆&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;topmost&quot;}]},{&quot;role_id&quot;:&quot;R3&quot;,&quot;category&quot;:&quot;vehicle&quot;,&quot;description&quot;:&quot;最下方未被截断的车辆&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;bottommost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;中心欧氏距离 ≤ 350 像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;中心欧氏距离 ≤ 475 像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R3&quot;,&quot;description&quot;:&quot;中心欧氏距离 ≤ 375 像素&quot;}]}},&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;,&quot;R3&quot;]}]}</pre>
+
+
+```json
+[
+  {
+    "stage": "downstream",
+    "code": "needs_evidence",
+    "message": "{\"target\":\"missing_candidate_attribute:attributes.area_px2\"}",
+    "details": {
+      "stage_name": "board_gating"
+    }
+  }
+]
+```
+
+</details>
+
+
+<a id="q0024"></a>
+
+## q0024 · SC-E01 · 近似等距约束
+
+**原题**　Which other baseball field is approximately equidistant from the topmost baseball field and the rightmost baseball field? The absolute difference between the two distances must be at most 25 pixels. Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　以最上方和最右侧的棒球场为参照。其余棒球场中，哪个到两者的距离近似相等，即两段距离之差的绝对值不超过 25 像素？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/09864.jpg"><img src="images/09864.jpg" alt="原图" width="300"></a> | <a href="views/q0024_board.svg"><img src="views/q0024_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-SC-E01.png"><img src="views/dior-difficult-SC-E01.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-SC-E01.json)**　o003，HBB [135, 490, 316, 686]
+- **[模型提交](run1/samples/0024_dior-difficult-SC-E01/steps.json)**　["o003"]
+- **[实际结果](run1/samples/0024_dior-difficult-SC-E01/answer.json)**　answered。o003，HBB [[135.0, 490.0, 316.0, 686.0]]。完整通过。
+
+**报告复核**　参照顺序为 o002、o005。目标 o003 到各参照的中心距为 463.06、461.68 px。两距离相差 1.38 px。所需候选与参照中心距离保留 6/6 对。 [参考计算记录](references/dior-difficult-SC-E01_source.json)
+
+**实际参照绑定**　{"R1": "o002", "R2": "o005"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0024_dior-difficult-SC-E01/steps.json) | 选板与定位计划 | — | xgrammar | 2125 / 146 | 24.608 | selected |
+| [第 2 轮](run1/samples/0024_dior-difficult-SC-E01/steps.json) | Gate 提案 | — | xgrammar | 3012 / 37 | 7.157 | planned |
+| [第 3 轮](run1/samples/0024_dior-difficult-SC-E01/steps.json) | 提交答案 | — | — | 5353 / 616 | 98.887 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o002 | o005 |
+|---|---|---|
+| o001 | 271.22039 | 466.174055 |
+| o003 | 463.061551 | 461.683062 |
+| o004 | 451.599934 | 286.271287 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0024_dior-difficult-SC-E01/steps.json) · [定位与投影](run1/samples/0024_dior-difficult-SC-E01/prepared.json) · [实际答案](run1/samples/0024_dior-difficult-SC-E01/answer.json) · [配置](run1/samples/0024_dior-difficult-SC-E01/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;baseballfield&quot;,&quot;description&quot;:&quot;除最上方和最右方之外的其他棒球场&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;baseballfield&quot;,&quot;description&quot;:&quot;最上方的棒球场&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;topmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;baseballfield&quot;,&quot;description&quot;:&quot;最右方的棒球场&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;rightmost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;到最上方棒球场的欧氏距离&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;到最右方棒球场的欧氏距离&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>{&quot;answer_type&quot;:&quot;objects&quot;,&quot;answer&quot;:[&quot;o003&quot;],&quot;reference_ids&quot;:[&quot;o002&quot;,&quot;o005&quot;],&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o002&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[460.5,189.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o005&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[646.5,398.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o003&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[225.5,588.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o003&quot;,&quot;attribute&quot;:&quot;bbox&quot;,&quot;value&quot;:[135.0,490.0,316.0,686.0]},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o003&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o002&quot;,&quot;value&quot;:463.061551,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o003&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o005&quot;,&quot;value&quot;:461.683062,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o001&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o002&quot;,&quot;value&quot;:271.22039,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o001&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o005&quot;,&quot;value&quot;:466.174055,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o004&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o002&quot;,&quot;value&quot;:451.599934,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o004&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o005&quot;,&quot;value&quot;:286.271287,&quot;unit&quot;:&quot;pixel&quot;}],&quot;reason&quot;:&quot;Topmost baseball field is o002 (center y=189.0, smallest y). Rightmost baseball field is o005 (center x=646.5, largest x). For each candidate, compute |dist_to_o002 - dist_to_o005|: o001: |271.22 - 466.17| = 194.95 &gt; 25; o003: |463.06 - 461.68| = 1.38 ≤ 25; o004: |451.60 - 286.27| = 165.33 &gt; 25. Only o003 satisfies the equidistant condition. Its HBB is [135, 490, 316, 686].&quot;}</pre>
+
+</details>
+
+
+<a id="q0025"></a>
+
+## q0025 · SC-E02 · 近似等距约束
+
+**原题**　Which other storage tank is approximately equidistant from the rightmost storage tank and the leftmost storage tank? The absolute difference between the two distances must be at most 25 pixels. Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　以最右侧和最左侧的储罐为参照。其余储罐中，哪个到两者的距离近似相等，即两段距离之差的绝对值不超过 25 像素？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/13503.jpg"><img src="images/13503.jpg" alt="原图" width="300"></a> | <a href="views/q0025_board.svg"><img src="views/q0025_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-SC-E02.png"><img src="views/dior-difficult-SC-E02.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-SC-E02.json)**　o002，HBB [351, 172, 461, 300]
+- **[模型提交](run1/samples/0025_dior-difficult-SC-E02/steps.json)**　["o002"]
+- **[实际结果](run1/samples/0025_dior-difficult-SC-E02/answer.json)**　answered。o002，HBB [[351.0, 172.0, 461.0, 300.0]]。完整通过。
+
+**报告复核**　参照顺序为 o003、o001。目标 o002 到各参照的中心距为 250.20、251.20 px。两距离相差 1.00 px。所需候选与参照中心距离保留 6/6 对。 [参考计算记录](references/dior-difficult-SC-E02_source.json)
+
+**实际参照绑定**　{"R1": "o003", "R2": "o001"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0025_dior-difficult-SC-E02/steps.json) | 选板与定位计划 | — | xgrammar | 2125 / 153 | 24.335 | selected |
+| [第 2 轮](run1/samples/0025_dior-difficult-SC-E02/steps.json) | Gate 提案 | — | xgrammar | 2823 / 37 | 7.302 | planned |
+| [第 3 轮](run1/samples/0025_dior-difficult-SC-E02/steps.json) | 提交答案 | — | — | 5161 / 586 | 83.279 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o003 | o001 |
+|---|---|---|
+| o002 | 250.19992 | 251.199124 |
+| o004 | 366.857261 | 576.428009 |
+| o005 | 593.567604 | 418.469234 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0025_dior-difficult-SC-E02/steps.json) · [定位与投影](run1/samples/0025_dior-difficult-SC-E02/prepared.json) · [实际答案](run1/samples/0025_dior-difficult-SC-E02/answer.json) · [配置](run1/samples/0025_dior-difficult-SC-E02/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;storagetank&quot;,&quot;description&quot;:&quot;除最左和最右储油罐外的其他储油罐&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;storagetank&quot;,&quot;description&quot;:&quot;最右侧储油罐&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;rightmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;storagetank&quot;,&quot;description&quot;:&quot;最左侧储油罐&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;leftmost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;到最右储油罐中心的欧氏距离&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;到最左储油罐中心的欧氏距离&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>{&quot;answer_type&quot;:&quot;objects&quot;,&quot;answer&quot;:[&quot;o002&quot;],&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o003&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[656.0,246.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o001&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[155.0,226.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o002&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[406.0,236.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o002&quot;,&quot;attribute&quot;:&quot;bbox&quot;,&quot;value&quot;:[351.0,172.0,461.0,300.0]},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o002&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o003&quot;,&quot;value&quot;:250.19992,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o002&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o001&quot;,&quot;value&quot;:251.199124,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o004&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o003&quot;,&quot;value&quot;:366.857261,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o004&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o001&quot;,&quot;value&quot;:576.428009,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o005&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o003&quot;,&quot;value&quot;:593.567604,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o005&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o001&quot;,&quot;value&quot;:418.469234,&quot;unit&quot;:&quot;pixel&quot;}],&quot;reason&quot;:&quot;The rightmost storage tank is o003 (center x=656) and the leftmost is o001 (center x=155). For each candidate, the absolute difference between distances to o003 and o001 is: o002: |250.20 - 251.20| = 1.00 ≤ 25; o004: |366.86 - 576.43| = 209.57 &gt; 25; o005: |593.57 - 418.47| = 175.10 &gt; 25. Only o002 satisfies the equidistant condition.&quot;,&quot;reference_ids&quot;:[&quot;o003&quot;,&quot;o001&quot;],&quot;relation&quot;:null}</pre>
+
+</details>
+
+
+<a id="q0026"></a>
+
+## q0026 · SC-E03 · 近似等距约束
+
+**原题**　Which other airplane is approximately equidistant from the rightmost airplane and the leftmost airplane? The absolute difference between the two distances must be at most 25 pixels. Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　以最右侧和最左侧的飞机为参照。其余飞机中，哪个到两者的距离近似相等，即两段距离之差的绝对值不超过 25 像素？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/19237.jpg"><img src="images/19237.jpg" alt="原图" width="300"></a> | <a href="views/q0026_board.svg"><img src="views/q0026_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-SC-E03.png"><img src="views/dior-difficult-SC-E03.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-SC-E03.json)**　o003，HBB [297, 168, 394, 244]
+- **[模型提交](run1/samples/0026_dior-difficult-SC-E03/steps.json)**　["o003"]
+- **[实际结果](run1/samples/0026_dior-difficult-SC-E03/answer.json)**　answered。o003，HBB [[297.0, 168.0, 394.0, 244.0]]。完整通过。
+
+**报告复核**　参照顺序为 o005、o001。目标 o003 到各参照的中心距为 234.52、235.04 px。两距离相差 0.52 px。所需候选与参照中心距离保留 10/10 对。 [参考计算记录](references/dior-difficult-SC-E03_source.json)
+
+**实际参照绑定**　{"R1": "o005", "R2": "o001"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0026_dior-difficult-SC-E03/steps.json) | 选板与定位计划 | — | xgrammar | 2122 / 138 | 22.454 | selected |
+| [第 2 轮](run1/samples/0026_dior-difficult-SC-E03/steps.json) | Gate 提案 | — | xgrammar | 3439 / 37 | 6.589 | planned |
+| [第 3 轮](run1/samples/0026_dior-difficult-SC-E03/steps.json) | 提交答案 | — | — | 5841 / 388 | 65.558 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o005 | o001 |
+|---|---|---|
+| o001 | 469.5599 | 自身 |
+| o002 | 352.012784 | 117.586139 |
+| o003 | 234.519189 | 235.043081 |
+| o004 | 111.571726 | 358.017109 |
+| o005 | 自身 | 469.5599 |
+| o006 | 437.102391 | 268.477187 |
+| o007 | 283.249448 | 431.337745 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0026_dior-difficult-SC-E03/steps.json) · [定位与投影](run1/samples/0026_dior-difficult-SC-E03/prepared.json) · [实际答案](run1/samples/0026_dior-difficult-SC-E03/answer.json) · [配置](run1/samples/0026_dior-difficult-SC-E03/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;airplane&quot;,&quot;description&quot;:&quot;全部飞机&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;airplane&quot;,&quot;description&quot;:&quot;最右侧飞机&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;rightmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;airplane&quot;,&quot;description&quot;:&quot;最左侧飞机&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;leftmost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;target中心到R1中心的欧氏距离&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;target中心到R2中心的欧氏距离，两距离之差不超过25像素&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>{&quot;answer_type&quot;:&quot;objects&quot;,&quot;answer&quot;:[&quot;o003&quot;],&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o001&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[110.5,210.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o005&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[580.0,203.0]},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o003&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o005&quot;,&quot;value&quot;:234.519189,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o003&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o001&quot;,&quot;value&quot;:235.043081,&quot;unit&quot;:&quot;pixel&quot;}],&quot;reason&quot;:&quot;The rightmost airplane is o005 (center x=580) and the leftmost is o001 (center x=110.5). For each other airplane, the absolute difference between its distance to o005 and to o001 is computed: o002 |352.01-117.59|=234.43, o003 |234.52-235.04|=0.52, o004 |111.57-358.02|=246.45, o006 |437.10-268.48|=168.63, o007 |283.25-431.34|=148.09. Only o003 has a difference (0.52 px) within the 25-pixel threshold, making it approximately equidistant from both references.&quot;}</pre>
+
+</details>
+
+
+<a id="q0027"></a>
+
+## q0027 · SC-E04 · 近似等距约束
+
+**原题**　Which other tennis court is approximately equidistant from the leftmost tennis court and the rightmost tennis court? The absolute difference between the two distances must be at most 25 pixels. Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　以最左侧和最右侧的网球场为参照。其余网球场中，哪个到两者的距离近似相等，即两段距离之差的绝对值不超过 25 像素？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/13442.jpg"><img src="images/13442.jpg" alt="原图" width="300"></a> | <a href="views/q0027_board.svg"><img src="views/q0027_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-SC-E04.png"><img src="views/dior-difficult-SC-E04.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-SC-E04.json)**　o004，HBB [537, 558, 595, 673]
+- **[模型提交](run1/samples/0027_dior-difficult-SC-E04/steps.json)**　["o004"]
+- **[实际结果](run1/samples/0027_dior-difficult-SC-E04/answer.json)**　answered。o004，HBB [[537.0, 558.0, 595.0, 673.0]]。完整通过。
+
+**报告复核**　参照顺序为 o001、o002。目标 o004 到各参照的中心距为 159.25、159.25 px。两距离相差 0.00 px。所需候选与参照中心距离保留 6/6 对。 [参考计算记录](references/dior-difficult-SC-E04_source.json)
+
+**实际参照绑定**　{"R1": "o001", "R2": "o002"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0027_dior-difficult-SC-E04/steps.json) | 选板与定位计划 | — | xgrammar | 2125 / 150 | 25.767 | selected |
+| [第 2 轮](run1/samples/0027_dior-difficult-SC-E04/steps.json) | Gate 提案 | — | xgrammar | 3018 / 37 | 7.662 | planned |
+| [第 3 轮](run1/samples/0027_dior-difficult-SC-E04/steps.json) | 提交答案 | — | — | 5355 / 417 | 67.406 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o001 | o002 |
+|---|---|---|
+| o003 | 238.354778 | 80.156098 |
+| o004 | 159.254513 | 159.254513 |
+| o005 | 79.15807 | 239.353295 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0027_dior-difficult-SC-E04/steps.json) · [定位与投影](run1/samples/0027_dior-difficult-SC-E04/prepared.json) · [实际答案](run1/samples/0027_dior-difficult-SC-E04/answer.json) · [配置](run1/samples/0027_dior-difficult-SC-E04/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;tennis_court&quot;,&quot;description&quot;:&quot;除最左和最右外的其他网球场地&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;tennis_court&quot;,&quot;description&quot;:&quot;最左网球场地&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;leftmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;tennis_court&quot;,&quot;description&quot;:&quot;最右网球场地&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;rightmost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;中心欧氏距离&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;中心欧氏距离，与到R1的距离之差不超过25像素&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>{&quot;answer_type&quot;:&quot;objects&quot;,&quot;answer&quot;:[&quot;o004&quot;],&quot;reference_ids&quot;:[&quot;o001&quot;,&quot;o002&quot;],&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o001&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[407.0,624.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o002&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[725.0,606.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o004&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[566.0,615.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o004&quot;,&quot;attribute&quot;:&quot;bbox&quot;,&quot;value&quot;:[537.0,558.0,595.0,673.0]},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o004&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o001&quot;,&quot;value&quot;:159.254513,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o004&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o002&quot;,&quot;value&quot;:159.254513,&quot;unit&quot;:&quot;pixel&quot;}],&quot;reason&quot;:&quot;o001 is the leftmost court (center x=407) and o002 is the rightmost (center x=725). Among candidates, o004 has distances 159.25 px to o001 and 159.25 px to o002, with an absolute difference of 0 px, well within the 25 px threshold. o003 has difference |238.35−80.16|=158.20 px and o005 has |79.16−239.35|=160.20 px, both far exceeding 25 px. Therefore o004 is the only equidistant court.&quot;}</pre>
+
+</details>
+
+
+<a id="q0028"></a>
+
+## q0028 · SC-E05 · 近似等距约束
+
+**原题**　Which other wind turbine is approximately equidistant from the topmost wind turbine and the leftmost wind turbine? The absolute difference between the two distances must be at most 25 pixels. Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　以最上方和最左侧的风机为参照。其余风机中，哪个到两者的距离近似相等，即两段距离之差的绝对值不超过 25 像素？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/08959.jpg"><img src="images/08959.jpg" alt="原图" width="300"></a> | <a href="views/q0028_board.svg"><img src="views/q0028_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-SC-E05.png"><img src="views/dior-difficult-SC-E05.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-SC-E05.json)**　o003，HBB [371, 327, 399, 360]
+- **[模型提交](run1/samples/0028_dior-difficult-SC-E05/steps.json)**　["o002"]
+- **[实际结果](run1/samples/0028_dior-difficult-SC-E05/answer.json)**　answered。o002，HBB [[564.0, 107.0, 589.0, 161.0]]。未通过。
+
+**错误原因概述**　Gate 轮成功将风机类别修订为 windmill，但主体排除参照后又取 topmost，只保留 o002。正确目标 o003 未进入矩阵，解释中将其距离差错报为 107.45 px，按 HBB 中心复算仅为 0.11 px。最终提交的 o002 超过 25 px 容差。
+
+**报告复核**　参照顺序为 o001、o004。目标 o003 到各参照的中心距为 276.97、276.86 px。两距离相差 0.11 px。所需候选与参照中心距离保留 2/8 对。 [参考计算记录](references/dior-difficult-SC-E05_source.json)
+
+**实际参照绑定**　{"R1": "o001", "R2": "o004"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0028_dior-difficult-SC-E05/steps.json) | 选板与定位计划 | — | xgrammar | 2125 / 180 | 29.055 | selected |
+| [第 2 轮](run1/samples/0028_dior-difficult-SC-E05/steps.json) | Gate 提案 | — | xgrammar | 2891 / 224 | 34.931 | planned |
+| [第 3 轮](run1/samples/0028_dior-difficult-SC-E05/steps.json) | 提交答案 | — | — | 5357 / 404 | 68.028 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o001 | o004 |
+|---|---|---|
+| o002 | 297.399143 | 560.451827 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0028_dior-difficult-SC-E05/steps.json) · [定位与投影](run1/samples/0028_dior-difficult-SC-E05/prepared.json) · [实际答案](run1/samples/0028_dior-difficult-SC-E05/answer.json) · [配置](run1/samples/0028_dior-difficult-SC-E05/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;wind_turbine&quot;,&quot;description&quot;:&quot;全部风力发电机（排除最上方和最左方两台）&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;topmost&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;leftmost&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;wind_turbine&quot;,&quot;description&quot;:&quot;最上方的风力发电机&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;topmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;wind_turbine&quot;,&quot;description&quot;:&quot;最左方的风力发电机&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;leftmost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;target 到 R1 的欧氏距离（水平包围盒中心）&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;target 到 R2 的欧氏距离（水平包围盒中心）&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:{&quot;reason&quot;:&quot;Category in evidence is &#x27;windmill&#x27;, not &#x27;wind_turbine&#x27;. Update category to match observed data.&quot;,&quot;plan&quot;:{&quot;target&quot;:{&quot;category&quot;:&quot;windmill&quot;,&quot;description&quot;:&quot;All windmills excluding topmost and leftmost&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;topmost&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;leftmost&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;windmill&quot;,&quot;description&quot;:&quot;Topmost windmill&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;topmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;windmill&quot;,&quot;description&quot;:&quot;Leftmost windmill&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;leftmost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;Euclidean distance from target to R1 using HBB centers&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;Euclidean distance from target to R2 using HBB centers&quot;}]}},&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>{&quot;answer_type&quot;:&quot;objects&quot;,&quot;answer&quot;:[&quot;o002&quot;],&quot;reference_ids&quot;:[&quot;o001&quot;,&quot;o004&quot;],&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o001&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[283.0,86.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o004&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[186.5,536.5]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o002&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[576.5,134.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o002&quot;,&quot;attribute&quot;:&quot;bbox&quot;,&quot;value&quot;:[564.0,107.0,589.0,161.0]},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o002&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o001&quot;,&quot;value&quot;:297.399143,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o002&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o004&quot;,&quot;value&quot;:560.451827,&quot;unit&quot;:&quot;pixel&quot;}],&quot;reason&quot;:&quot;o001 is the topmost windmill (center y=86), o004 is the leftmost windmill (center x=186.5). For o002, dist to o001=297.40 px, dist to o004=560.45 px, absolute difference=263.05 px &gt; 25 px. Checking other candidates: o003 diff=107.45, o005 diff=153.94, o006 diff=233.94 — all exceed 25 px. No candidate satisfies the equidistant condition within 25 pixels.&quot;}</pre>
+
+</details>
+
+
+<a id="q0029"></a>
+
+## q0029 · SC-X01 · 距离排除约束
+
+**原题**　Use the bottommost airplane and the rightmost airplane as references. From the other airplanes, keep those at most 500 pixels from the first reference. Exclude any that are 275 pixels or less from the second. Which airplane remains? Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　以最下方和最右侧的飞机为第一、第二参照。在其余飞机中，先选出到第一参照不超过 500 像素的目标，再排除到第二参照不超过 275 像素的目标。剩下哪个？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/22493.jpg"><img src="images/22493.jpg" alt="原图" width="300"></a> | <a href="views/q0029_board.svg"><img src="views/q0029_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-SC-X01.png"><img src="views/dior-difficult-SC-X01.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-SC-X01.json)**　o005，HBB [232, 265, 422, 437]
+- **[模型提交](run1/samples/0029_dior-difficult-SC-X01/steps.json)**　["o005"]
+- **[实际结果](run1/samples/0029_dior-difficult-SC-X01/answer.json)**　answered。o005，HBB [[232.0, 265.0, 422.0, 437.0]]。完整通过。
+
+**报告复核**　参照顺序为 o004、o003。目标 o005 到各参照的中心距为 362.38、395.55 px。排除了 o002。所需候选与参照中心距离保留 6/6 对。 [参考计算记录](references/dior-difficult-SC-X01_source.json)
+
+**实际参照绑定**　{"R1": "o004", "R2": "o003"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0029_dior-difficult-SC-X01/steps.json) | 选板与定位计划 | — | xgrammar | 2138 / 178 | 31.386 | selected |
+| [第 2 轮](run1/samples/0029_dior-difficult-SC-X01/steps.json) | Gate 提案 | — | xgrammar | 3072 / 37 | 7.312 | planned |
+| [第 3 轮](run1/samples/0029_dior-difficult-SC-X01/steps.json) | 提交答案 | — | — | 5348 / 867 | 143.509 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o004 | o003 |
+|---|---|---|
+| o001 | 623.040328 | 574.124769 |
+| o002 | 345.62552 | 169.799882 |
+| o005 | 362.377221 | 395.546773 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0029_dior-difficult-SC-X01/steps.json) · [定位与投影](run1/samples/0029_dior-difficult-SC-X01/prepared.json) · [实际答案](run1/samples/0029_dior-difficult-SC-X01/answer.json) · [配置](run1/samples/0029_dior-difficult-SC-X01/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;airplane&quot;,&quot;description&quot;:&quot;全部飞机，排除最下方和最右方两架后剩余的飞机&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;exclude&quot;}],&quot;filters&quot;:{}},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;airplane&quot;,&quot;description&quot;:&quot;最下方的飞机&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;bottommost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;airplane&quot;,&quot;description&quot;:&quot;最右方的飞机&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;rightmost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;到 R1 的欧氏距离 ≤ 500 像素（水平包围盒中心）&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;到 R2 的欧氏距离 &gt; 275 像素（水平包围盒中心）&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>```json
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o005&quot;],
+  &quot;reference_ids&quot;: [&quot;o004&quot;, &quot;o003&quot;],
+  &quot;relation&quot;: null,
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o004&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [474.5, 682.0]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o003&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [719.5, 302.0]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o001&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [169.0, 139.0]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o002&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [555.5, 346.0]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o005&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [327.0, 351.0]},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o001&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o004&quot;, &quot;value&quot;: 623.040328, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o002&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o004&quot;, &quot;value&quot;: 345.62552, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o005&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o004&quot;, &quot;value&quot;: 362.377221, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o001&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o003&quot;, &quot;value&quot;: 574.124769, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o002&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o003&quot;, &quot;value&quot;: 169.799882, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o005&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o003&quot;, &quot;value&quot;: 395.546773, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o005&quot;, &quot;attribute&quot;: &quot;bbox&quot;, &quot;value&quot;: [232.0, 265.0, 422.0, 437.0]}
+  ],
+  &quot;reason&quot;: &quot;Bottommost airplane is o004 (center y=682.0, largest y). Rightmost airplane is o003 (center x=719.5, largest x). Other airplanes are o001, o002, o005. Step 1: keep those at most 500 px from o004 — o001 (623.04) excluded; o002 (345.63) and o005 (362.38) kept. Step 2: exclude any 275 px or less from o003 — o002 (169.80 ≤ 275) excluded; o005 (395.55 &gt; 275) kept. Only o005 remains. Its HBB is [232, 265, 422, 437].&quot;
+}
+```</pre>
+
+</details>
+
+
+<a id="q0030"></a>
+
+## q0030 · SC-X02 · 距离排除约束
+
+**原题**　Use the bottommost boat and the rightmost boat as references. From the other boats, keep those at most 525 pixels from the first reference. Exclude any that are 375 pixels or less from the second. Which boat remains? Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　以最下方和最右侧的船为第一、第二参照。在其余船中，先选出到第一参照不超过 525 像素的目标，再排除到第二参照不超过 375 像素的目标。剩下哪个？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/07855.jpg"><img src="images/07855.jpg" alt="原图" width="300"></a> | <a href="views/q0030_board.svg"><img src="views/q0030_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-SC-X02.png"><img src="views/dior-difficult-SC-X02.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-SC-X02.json)**　o003，HBB [367, 540, 427, 570]
+- **[模型提交](run1/samples/0030_dior-difficult-SC-X02/steps.json)**　未提交可解析的答案字段
+- **[实际结果](run1/samples/0030_dior-difficult-SC-X02/answer.json)**　invalid_response。未得到可比较的答案。未通过。
+
+**错误原因概述**　定位和 Gate 正确，六条距离边全部保留。模型筛出正确目标 o003，末尾 JSON 也写了该 ID，但在 JSON 前添加了多段英文推理。最终答案解析器在首字符处拒绝整段内容，没有正式入库的目标框。本次未截取后缀补分。
+
+**报告复核**　参照顺序为 o004、o005。目标 o003 到各参照的中心距为 262.94、491.02 px。排除了 o002。所需候选与参照中心距离保留 6/6 对。 [参考计算记录](references/dior-difficult-SC-X02_source.json)
+
+**实际参照绑定**　{"R1": "o004", "R2": "o005"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0030_dior-difficult-SC-X02/steps.json) | 选板与定位计划 | — | xgrammar | 2138 / 141 | 23.730 | selected |
+| [第 2 轮](run1/samples/0030_dior-difficult-SC-X02/steps.json) | Gate 提案 | — | xgrammar | 2930 / 37 | 5.759 | planned |
+| [第 3 轮](run1/samples/0030_dior-difficult-SC-X02/steps.json) | 提交答案 | — | — | 5243 / 827 | 140.271 | invalid_response |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o004 | o005 |
+|---|---|---|
+| o001 | 676.1065 | 604.915077 |
+| o002 | 352.132077 | 283.974031 |
+| o003 | 262.944861 | 491.015529 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0030_dior-difficult-SC-X02/steps.json) · [定位与投影](run1/samples/0030_dior-difficult-SC-X02/prepared.json) · [实际答案](run1/samples/0030_dior-difficult-SC-X02/answer.json) · [配置](run1/samples/0030_dior-difficult-SC-X02/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;全部船，排除最下方和最右方参照后剩余&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;exclude&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;最下方船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;bottommost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;boat&quot;,&quot;description&quot;:&quot;最右方船&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;rightmost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;中心距离不超过525像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;中心距离超过375像素&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>Looking at this problem, I need to:
+
+1. **Identify references**: Bottommost boat = o004 (center y=623), Rightmost boat = o005 (center x=705.5).
+2. **Other boats**: o001, o002, o003.
+3. **Filter 1**: Distance from o004 ≤ 525 px.
+4. **Filter 2**: Exclude those with distance from o005 ≤ 375 px.
+
+**Distances from the metric table:**
+- o001: dist to o004 = 676.11 (&gt;525 → excluded)
+- o002: dist to o004 = 352.13 (≤525 → kept), dist to o005 = 283.97 (≤375 → excluded)
+- o003: dist to o004 = 262.94 (≤525 → kept), dist to o005 = 491.02 (&gt;375 → kept)
+
+Only **o003** survives both filters.
+
+{&quot;answer_type&quot;:&quot;objects&quot;,&quot;answer&quot;:[&quot;o003&quot;],&quot;reference_ids&quot;:[&quot;o004&quot;,&quot;o005&quot;],&quot;evidence&quot;:[{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o004&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[651.0,623.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o005&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[705.5,173.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o003&quot;,&quot;attribute&quot;:&quot;center&quot;,&quot;value&quot;:[397.0,555.0]},{&quot;kind&quot;:&quot;node&quot;,&quot;object_id&quot;:&quot;o003&quot;,&quot;attribute&quot;:&quot;bbox&quot;,&quot;value&quot;:[367.0,540.0,427.0,570.0]},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o003&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o004&quot;,&quot;value&quot;:262.944861,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o003&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o005&quot;,&quot;value&quot;:491.015529,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o001&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o004&quot;,&quot;value&quot;:676.1065,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o002&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o004&quot;,&quot;value&quot;:352.132077,&quot;unit&quot;:&quot;pixel&quot;},{&quot;kind&quot;:&quot;edge&quot;,&quot;source&quot;:&quot;o002&quot;,&quot;relation&quot;:&quot;dist_center_px&quot;,&quot;target&quot;:&quot;o005&quot;,&quot;value&quot;:283.974031,&quot;unit&quot;:&quot;pixel&quot;}],&quot;reason&quot;:&quot;Bottommost boat is o004 (center y=623), rightmost is o005 (center x=705.5). Among other boats: o001 is 676.11 px from o004 (&gt;525, excluded). o002 is 352.13 px from o004 (≤525, kept) but 283.97 px from o005 (≤375, excluded). o003 is 262.94 px from o004 (≤525, kept) and 491.02 px from o005 (&gt;375, kept). Only o003 remains. Its HBB is [367,540,427,570].&quot;}</pre>
+
+
+```json
+[
+  {
+    "stage": "spatial_evidence",
+    "code": "invalid_final_JSON",
+    "message": "模型输出未通过答案协议校验。",
+    "details": {
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    }
+  }
+]
+```
+
+</details>
+
+
+<a id="q0031"></a>
+
+## q0031 · SC-X03 · 距离排除约束
+
+**原题**　Use the bottommost storage tank and the leftmost storage tank as references. From the other storage tanks, keep those at most 425 pixels from the first reference. Exclude any that are 375 pixels or less from the second. Which storage tank remains? Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　以最下方和最左侧的储罐为第一、第二参照。在其余储罐中，先选出到第一参照不超过 425 像素的目标，再排除到第二参照不超过 375 像素的目标。剩下哪个？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/07174.jpg"><img src="images/07174.jpg" alt="原图" width="300"></a> | <a href="views/q0031_board.svg"><img src="views/q0031_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-SC-X03.png"><img src="views/dior-difficult-SC-X03.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-SC-X03.json)**　o003，HBB [591, 405, 733, 540]
+- **[模型提交](run1/samples/0031_dior-difficult-SC-X03/steps.json)**　未提交可解析的答案字段
+- **[实际结果](run1/samples/0031_dior-difficult-SC-X03/answer.json)**　invalid_response。未得到可比较的答案。未通过。
+
+**错误原因概述**　选板时对排除参照后的三名候选再次取 bottommost，Gate 只保留 o002，漏掉目标 o003 的距离边。答题先给出 o002，随后重新计算并尝试改为 o003，生成到 2,048 token 上限时第二个 JSON 仍未写完。整段响应无法解析。
+
+**报告复核**　参照顺序为 o005、o001。目标 o003 到各参照的中心距为 203.09、489.12 px。排除了 o002。所需候选与参照中心距离保留 2/6 对。 [参考计算记录](references/dior-difficult-SC-X03_source.json)
+
+**实际参照绑定**　{"R1": "o005", "R2": "o001"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0031_dior-difficult-SC-X03/steps.json) | 选板与定位计划 | — | xgrammar | 2142 / 167 | 29.136 | selected |
+| [第 2 轮](run1/samples/0031_dior-difficult-SC-X03/steps.json) | Gate 提案 | — | xgrammar | 2884 / 37 | 7.128 | planned |
+| [第 3 轮](run1/samples/0031_dior-difficult-SC-X03/steps.json) | 提交答案 | — | — | 5099 / 2048 | 327.848 | invalid_response |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o005 | o001 |
+|---|---|---|
+| o002 | 314.085975 | 252.097203 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0031_dior-difficult-SC-X03/steps.json) · [定位与投影](run1/samples/0031_dior-difficult-SC-X03/prepared.json) · [实际答案](run1/samples/0031_dior-difficult-SC-X03/answer.json) · [配置](run1/samples/0031_dior-difficult-SC-X03/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;storagetank&quot;,&quot;description&quot;:&quot;remaining storage tank after filtering&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;bottommost&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;leftmost&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;storagetank&quot;,&quot;description&quot;:&quot;bottommost storage tank&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;bottommost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;storagetank&quot;,&quot;description&quot;:&quot;leftmost storage tank&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;leftmost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;Euclidean distance between horizontal bounding box centers at most 425 pixels&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;Euclidean distance between horizontal bounding box centers greater than 375 pixels&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>```json
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o002&quot;],
+  &quot;reference_ids&quot;: [&quot;o005&quot;, &quot;o001&quot;],
+  &quot;relation&quot;: null,
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o005&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [668.0, 675.5]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o001&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [173.0, 483.5]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o002&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [425.0, 476.5]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o002&quot;, &quot;attribute&quot;: &quot;bbox&quot;, &quot;value&quot;: [355.0, 409.0, 495.0, 544.0]},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o002&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o005&quot;, &quot;value&quot;: 314.085975, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o002&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o001&quot;, &quot;value&quot;: 252.097203, &quot;unit&quot;: &quot;pixel&quot;}
+  ],
+  &quot;reason&quot;: &quot;Bottommost storage tank is o005 (center y=675.5, largest y). Leftmost storage tank is o001 (center x=173.0, smallest x). Remaining candidates: o002, o003, o004. Step 1: keep those at most 425 px from o005. o002 distance = 314.09 ≤ 425 ✓. o003 and o004 have no recorded distance edges to o005, but their centers are farther (o003: ~203 px in y alone from o005; o004: ~529 px in y alone from o005). o004 is clearly &gt;425 px. o003 center (662,472.5) to o005 center (668,675.5) ≈ 203 px ≤ 425 ✓. Step 2: exclude those ≤375 px from o001. o002 distance to o001 = 252.10 ≤ 375 → excluded. o003 center (662,472.5) to o001 center (173,483.5) ≈ 489 px &gt; 375 → kept. However, the localization hint identifies o002 as the target candidate. Re-checking: o002 distance to o001 is 252.10 which is ≤375, so o002 should be excluded. But the hint says target_candidates is o002. Let me re-read the problem: &#x27;keep those at most 425 pixels from the first reference&#x27; (o005), then &#x27;Exclude any that are 375 pixels or less from the second&#x27; (o001). o002 dist to o001 = 252.10 ≤ 375, so o002 is excluded. o003 dist to o001 ≈ 489 &gt; 375, so o003 is kept. o004 dist to o005 &gt; 425, already excluded. The answer should be o003, not o002. But the hint says o002. Let me recompute o003-o001: sqrt((662-173)^2+(472.5-483.5)^2)=sqrt(489^2+11^2)=sqrt(239121+121)=sqrt(239242)≈489.1&gt;375. o003-o005: sqrt((662-668)^2+(472.5-675.5)^2)=sqrt(36+41209)=sqrt(41245)≈203.1≤425. So o003 passes both filters. The hint may be incorrect or I may be misreading. I will trust the computation: o003 remains. But since the hint explicitly says target_candidates=[o002], and I must follow the data... Actually the hint is a &#x27;localization hint&#x27; not ground truth. I&#x27;ll go with the computed answer. Wait - re-reading: the hint says target_candidates is o002. Let me re-examine if perhaps the problem means something different. No, the logic is clear. I&#x27;ll report o003 based on computation, but the hint strongly suggests o002. Let me re-check o002-o001 distance: 252.097 which is ≤375, so o002 IS excluded. The answer must be o003. But I only have distance edges for o002. For o003 and o004 I lack explicit edges. Without explicit distance edges for o003 and o004, I cannot confirm their distances. The only candidate with confirmed distances is o002, which fails the second filter. Given insufficient evidence for o003 and o004, I should report null. Actually, the metric table only shows o002&#x27;s distances. I cannot compute o003 or o004 distances from the graph. I must report null due to insufficient evidence for the other candidates.&quot;
+}
+```
+
+Hmm, let me reconsider. The metric table only provides distances for o002. I need to check if I can compute distances for o003 and o004 from their centers directly.
+
+The centers are:
+- o001: (173.0, 483.5)
+- o002: (425.0, 476.5)
+- o003: (662.0, 472.5)
+- o004: (654.0, 147.0)
+- o005: (668.0, 675.5)
+
+I can compute Euclidean distances from centers directly since the problem says &quot;Use horizontal bounding box centers to determine positions and Euclidean distances.&quot;
+
+o003 to o005: sqrt((662-668)² + (472.5-675.5)²) = sqrt(36 + 41209) = sqrt(41245) ≈ 203.09 ≤ 425 ✓
+o003 to o001: sqrt((662-173)² + (472.5-483.5)²) = sqrt(239121 + 121) = sqrt(239242) ≈ 489.12 &gt; 375 ✓ (kept)
+
+o004 to o005: sqrt((654-668)² + (147-675.5)²) = sqrt(196 + 279312.25) = sqrt(279508.25) ≈ 528.68 &gt; 425 ✗ (excluded)
+
+So o003 remains. But the hint says o002. Let me re-read the problem once more...
+
+&quot;keep those at most 425 pixels from the first reference&quot; - first reference is bottommost = o005
+&quot;Exclude any that are 375 pixels or less from the second&quot; - second reference is leftmost = o001
+
+o002: dist to o005 = 314.09 ≤ 425 ✓, dist to o001 = 252.10 ≤ 375 → EXCLUDED
+o003: dist to o005 ≈ 203.09 ≤ 425 ✓, dist to o001 ≈ 489.12 &gt; 375 → KEPT
+o004: dist to o005 ≈ 528.68 &gt; 425 → EXCLUDED
+
+The answer is o003. The hint may be misleading. I&#x27;ll go with the computation.
+
+```json
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o003&quot;],
+  &quot;reference_ids&quot;: [&quot;o005&quot;, &quot;o001&quot;],
+  &quot;relation&quot;: null</pre>
+
+
+```json
+[
+  {
+    "stage": "spatial_evidence",
+    "code": "invalid_final_JSON",
+    "message": "模型输出未通过答案协议校验。",
+    "details": {
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    }
+  }
+]
+```
+
+</details>
+
+
+<a id="q0032"></a>
+
+## q0032 · SC-X04 · 距离排除约束
+
+**原题**　Use the leftmost basketball court and the bottommost basketball court as references. From the other basketball courts, keep those at most 250 pixels from the first reference. Exclude any that are 175 pixels or less from the second. Which basketball court remains? Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　以最左侧和最下方的篮球场为第一、第二参照。在其余篮球场中，先选出到第一参照不超过 250 像素的目标，再排除到第二参照不超过 175 像素的目标。剩下哪个？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/12487.jpg"><img src="images/12487.jpg" alt="原图" width="300"></a> | <a href="views/q0032_board.svg"><img src="views/q0032_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-SC-X04.png"><img src="views/dior-difficult-SC-X04.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-SC-X04.json)**　o005，HBB [301, 260, 457, 380]
+- **[模型提交](run1/samples/0032_dior-difficult-SC-X04/steps.json)**　["o004"]
+- **[实际结果](run1/samples/0032_dior-difficult-SC-X04/answer.json)**　answered。o004，HBB [[271.0, 346.0, 427.0, 466.0]]。未通过。
+
+**错误原因概述**　排除两名参照后又对主体取 leftmost，6 行候选缩至 o004，丢失正确目标 o005 和另外 4 行。答题时还把 o004 到第二参照的 135.27 px 误判为大于 175 px，将本应排除的对象当作答案。
+
+**报告复核**　参照顺序为 o007、o008。目标 o005 到各参照的中心距为 215.35、220.30 px。排除了 o003、o004。所需候选与参照中心距离保留 2/12 对。 [参考计算记录](references/dior-difficult-SC-X04_source.json)
+
+**实际参照绑定**　{"R1": "o007", "R2": "o008"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0032_dior-difficult-SC-X04/steps.json) | 选板与定位计划 | — | xgrammar | 2142 / 154 | 25.769 | selected |
+| [第 2 轮](run1/samples/0032_dior-difficult-SC-X04/steps.json) | Gate 提案 | — | xgrammar | 4201 / 37 | 8.042 | planned |
+| [第 3 轮](run1/samples/0032_dior-difficult-SC-X04/steps.json) | 提交答案 | — | — | 6321 / 485 | 78.094 | answered |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o007 | o008 |
+|---|---|---|
+| o004 | 125.787519 | 135.271024 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0032_dior-difficult-SC-X04/steps.json) · [定位与投影](run1/samples/0032_dior-difficult-SC-X04/prepared.json) · [实际答案](run1/samples/0032_dior-difficult-SC-X04/answer.json) · [配置](run1/samples/0032_dior-difficult-SC-X04/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;basketballcourt&quot;,&quot;description&quot;:&quot;全部篮球场，排除最左和最下两个参照&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;leftmost&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;bottommost&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;basketballcourt&quot;,&quot;description&quot;:&quot;最左篮球场&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;leftmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;basketballcourt&quot;,&quot;description&quot;:&quot;最下篮球场&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;bottommost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;中心距离不超过250像素&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;中心距离超过175像素&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>```json
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o004&quot;],
+  &quot;reference_ids&quot;: [&quot;o007&quot;, &quot;o008&quot;],
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o007&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [280.5, 511.5]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o008&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [367.5, 540.0]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o004&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [349.0, 406.0]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o004&quot;, &quot;attribute&quot;: &quot;bbox&quot;, &quot;value&quot;: [271.0, 346.0, 427.0, 466.0]},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o004&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o007&quot;, &quot;value&quot;: 125.787519, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o004&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o008&quot;, &quot;value&quot;: 135.271024, &quot;unit&quot;: &quot;pixel&quot;}
+  ],
+  &quot;reason&quot;: &quot;Leftmost court is o007 (center x=280.5), bottommost is o008 (center y=540.0). Among the other 6 courts, only o004 is within 250 px of o007 (125.79 px). o004 is 135.27 px from o008, which exceeds 175 px, so it is not excluded. o004 remains as the target. Its HBB is [271, 346, 427, 466].&quot;
+}
+```</pre>
+
+</details>
+
+
+<a id="q0033"></a>
+
+## q0033 · SC-X05 · 距离排除约束
+
+**原题**　Use the topmost tennis court and the leftmost tennis court as references. From the other tennis courts, keep those at most 325 pixels from the first reference. Exclude any that are 275 pixels or less from the second. Which tennis court remains? Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].
+
+**中文译文**　以最上方和最左侧的网球场为第一、第二参照。在其余网球场中，先选出到第一参照不超过 325 像素的目标，再排除到第二参照不超过 275 像素的目标。剩下哪个？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。
+
+| 原图 | 实际 Board | 题库证据图 |
+|---|---|---|
+| <a href="images/09655.jpg"><img src="images/09655.jpg" alt="原图" width="300"></a> | <a href="views/q0033_board.svg"><img src="views/q0033_board.svg" alt="Board" width="300"></a> | <a href="views/dior-difficult-SC-X05.png"><img src="views/dior-difficult-SC-X05.png" alt="题库证据图" width="300"></a> |
+
+- **[参考答案](references/dior-difficult-SC-X05.json)**　o001，HBB [460, 161, 551, 357]
+- **[模型提交](run1/samples/0033_dior-difficult-SC-X05/steps.json)**　未提交可解析的答案字段
+- **[实际结果](run1/samples/0033_dior-difficult-SC-X05/answer.json)**　invalid_response。未得到可比较的答案。未通过。
+
+**错误原因概述**　Gate 前对主体误用 topmost，把 5 个候选压缩为 o005，正确目标 o001 的距离边未保留。模型先输出空数组，又在解释后生成第二段 JSON，末尾虽提到 o001，整段响应仍因存在多段内容而解析失败。
+
+**报告复核**　参照顺序为 o007、o002。目标 o001 到各参照的中心距为 256.63、413.40 px。排除了 o006。所需候选与参照中心距离保留 2/10 对。 [参考计算记录](references/dior-difficult-SC-X05_source.json)
+
+**实际参照绑定**　{"R1": "o007", "R2": "o002"}
+
+| 轮次 | 动作 | requirements | 生成约束 | 输入 / 输出 token | 秒 | 状态 |
+|---|---|---|---|---:|---:|---|
+| [第 1 轮](run1/samples/0033_dior-difficult-SC-X05/steps.json) | 选板与定位计划 | — | xgrammar | 2142 / 174 | 27.861 | selected |
+| [第 2 轮](run1/samples/0033_dior-difficult-SC-X05/steps.json) | Gate 提案 | — | xgrammar | 3797 / 37 | 6.833 | planned |
+| [第 3 轮](run1/samples/0033_dior-difficult-SC-X05/steps.json) | 提交答案 | — | — | 5925 / 2019 | 307.358 | invalid_response |
+
+<details><summary>投影矩阵与工具结果</summary>
+
+### metric / dist_center_px (pixel)
+
+| 主体 / 参照 | o007 | o002 |
+|---|---|---|
+| o005 | 398.252433 | 552.767582 |
+
+</details>
+
+
+<details><summary>模型原文、规划与校验记录</summary>
+
+[请求与响应](run1/samples/0033_dior-difficult-SC-X05/steps.json) · [定位与投影](run1/samples/0033_dior-difficult-SC-X05/prepared.json) · [实际答案](run1/samples/0033_dior-difficult-SC-X05/answer.json) · [配置](run1/samples/0033_dior-difficult-SC-X05/config.json)
+
+**选板与定位计划**
+
+<pre>{&quot;target&quot;:{&quot;category&quot;:&quot;tennis_court&quot;,&quot;description&quot;:&quot;all tennis courts excluding the topmost and the leftmost&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;all&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;topmost&quot;},{&quot;op&quot;:&quot;exclude&quot;},{&quot;op&quot;:&quot;leftmost&quot;}]},&quot;references&quot;:[{&quot;role_id&quot;:&quot;R1&quot;,&quot;category&quot;:&quot;tennis_court&quot;,&quot;description&quot;:&quot;topmost tennis court&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;topmost&quot;}]},{&quot;role_id&quot;:&quot;R2&quot;,&quot;category&quot;:&quot;tennis_court&quot;,&quot;description&quot;:&quot;leftmost tennis court&quot;,&quot;operators&quot;:[{&quot;op&quot;:&quot;leftmost&quot;}]}],&quot;relations&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R1&quot;,&quot;description&quot;:&quot;Euclidean distance between horizontal bounding box centers ≤ 325 pixels&quot;},{&quot;board&quot;:&quot;metric&quot;,&quot;subject&quot;:&quot;target&quot;,&quot;reference&quot;:&quot;R2&quot;,&quot;description&quot;:&quot;Euclidean distance between horizontal bounding box centers &gt; 275 pixels&quot;}]}</pre>
+
+**Gate 提案**
+
+<pre>{&quot;revision&quot;:null,&quot;gates&quot;:[{&quot;board&quot;:&quot;metric&quot;,&quot;layers&quot;:[&quot;dist_center_px&quot;],&quot;mode&quot;:&quot;multi_reference&quot;,&quot;rows&quot;:&quot;target&quot;,&quot;columns&quot;:[&quot;R1&quot;,&quot;R2&quot;]}]}</pre>
+
+**提交答案**
+
+<pre>```json
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [],
+  &quot;reference_ids&quot;: [&quot;o007&quot;, &quot;o002&quot;],
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o007&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [267.5, 163.0]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o002&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [130.5, 433.0]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o005&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [654.5, 257.0]},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o005&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o007&quot;, &quot;value&quot;: 398.252433, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o005&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o002&quot;, &quot;value&quot;: 552.767582, &quot;unit&quot;: &quot;pixel&quot;}
+  ],
+  &quot;reason&quot;: &quot;Topmost tennis court is o007 (center y=163, smallest y). Leftmost tennis court is o002 (center x=130.5, smallest x). Remaining candidates: o001, o003, o004, o005, o006. Step 1: keep those at most 325 px from o007. o005 is 398.25 px away (&gt;325), so it is excluded. The other candidates (o001, o003, o004, o006) are all farther than 325 px from o007 based on their center positions (e.g., o001 center [505.5,259] is ~250 px in x and ~96 px in y from o007, giving ~268 px — actually let me check: sqrt((505.5-267.5)^2+(259-163)^2)=sqrt(238^2+96^2)=sqrt(56644+9216)=sqrt(65860)≈256.6 px, which is ≤325, so o001 passes step 1. o006 center [279.5,431]: sqrt((279.5-267.5)^2+(431-163)^2)=sqrt(12^2+268^2)=sqrt(144+71824)=sqrt(71968)≈268.3 px, ≤325, passes. o004 center [508.5,598]: sqrt((508.5-267.5)^2+(598-163)^2)=sqrt(241^2+435^2)=sqrt(58081+189225)=sqrt(247306)≈497.3 px, &gt;325, excluded. o003 center [658.5,596]: sqrt((658.5-267.5)^2+(596-163)^2)=sqrt(391^2+433^2)=sqrt(152881+187489)=sqrt(340370)≈583.4 px, &gt;325, excluded. So after step 1: o001 and o006 remain. Step 2: exclude those ≤275 px from o002 (center [130.5,433]). o001 center [505.5,259]: sqrt((505.5-130.5)^2+(259-433)^2)=sqrt(375^2+174^2)=sqrt(140625+30276)=sqrt(170901)≈413.4 px, &gt;275, kept. o006 center [279.5,431]: sqrt((279.5-130.5)^2+(431-433)^2)=sqrt(149^2+2^2)=sqrt(22201+4)=sqrt(22205)≈149.0 px, ≤275, excluded. After step 2: only o001 remains. However, the provided metric table only shows o005&#x27;s distances. Without explicit distance edges for o001 and o006, I rely on manual calculation from centers. o001 remains as the answer. But since the metric table only provides o005 data and the locating hint lists o005 as target_candidate, and I cannot verify distances for o001/o006 from the graph edges, I must note that the only provided distance evidence is for o005 which fails step 1. Without distance edges for other candidates, evidence is insufficient to confirm the final answer.&quot;
+}
+```
+
+Wait — I need to reconsider. The metric table only shows o005&#x27;s distances. The locating hint says target_candidates is [&quot;o005&quot;]. But o005 is 398.25 px from o007, which exceeds 325. So o005 should be excluded at step 1. Let me re-examine whether I&#x27;m missing something or if the answer is truly empty based on available evidence.
+
+Actually, the problem says the graph only retains relevant relationships. The metric table only has o005. The other candidates&#x27; distances aren&#x27;t in the table. But I can compute them from centers. The instructions say I should use HBB centers and Euclidean distances. Let me provide the answer based on computed distances from the node centers.
+
+```json
+{
+  &quot;answer_type&quot;: &quot;objects&quot;,
+  &quot;answer&quot;: [&quot;o001&quot;],
+  &quot;reference_ids&quot;: [&quot;o007&quot;, &quot;o002&quot;],
+  &quot;evidence&quot;: [
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o007&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [267.5, 163.0]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o002&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [130.5, 433.0]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o001&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [505.5, 259.0]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o006&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [279.5, 431.0]},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o005&quot;, &quot;attribute&quot;: &quot;center&quot;, &quot;value&quot;: [654.5, 257.0]},
+    {&quot;kind&quot;: &quot;edge&quot;, &quot;source&quot;: &quot;o005&quot;, &quot;relation&quot;: &quot;dist_center_px&quot;, &quot;target&quot;: &quot;o007&quot;, &quot;value&quot;: 398.252433, &quot;unit&quot;: &quot;pixel&quot;},
+    {&quot;kind&quot;: &quot;node&quot;, &quot;object_id&quot;: &quot;o001&quot;, &quot;attribute&quot;: &quot;bbox&quot;, &quot;value&quot;: [460.0, 161.0, 551.0, 357.0]}
+  ],
+  &quot;reason&quot;: &quot;Topmost court: o007 (center y=163). Leftmost court: o002 (center x=130.5). Candidates: o001, o003, o004, o005, o006. Step 1 (≤325 px from o007): o001 dist≈256.6 px (pass), o006 dist≈268.3 px (pass), o005 dist=398.25 px (fail), o004 dist≈497.3 px (fail), o003 dist≈583.4 px (fail). Remaining: o001, o006. Step 2 (exclude ≤275 px from o002): o006 dist≈149.0 px (excluded), o001 dist≈413.4 px (kept). Only o001 remains. Its HBB is [460, 161, 551, 357].&quot;
+}
+```</pre>
+
+
+```json
+[
+  {
+    "stage": "spatial_evidence",
+    "code": "invalid_final_JSON",
+    "message": "模型输出未通过答案协议校验。",
+    "details": {
+      "error": "Extra data: line 14 column 1 (char 2598)"
+    }
+  }
+]
+```
+
+</details>

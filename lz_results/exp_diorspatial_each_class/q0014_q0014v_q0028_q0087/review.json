@@ -1,0 +1,1290 @@
+{
+  "totals": {
+    "board_match": 4,
+    "ref_hits": 7,
+    "accepted": 3,
+    "finished": 3,
+    "match": 3,
+    "hits": 10,
+    "required": 25,
+    "full": 3,
+    "calls": 11,
+    "warning_count": 0,
+    "executed": 3,
+    "revisions": 0,
+    "elapsed": 366.12,
+    "input_tokens": 40511,
+    "output_tokens": 2750
+  },
+  "cases": [
+    {
+      "number": "q0014",
+      "folder": "run/samples/0001_dior-spatial-C29",
+      "plan": {
+        "semantic_plan": {
+          "target": {
+            "category": "truck",
+            "description": "最顶部的卡车",
+            "operator": "topmost"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "overpass",
+              "description": "唯一的过街天桥",
+              "operator": "unique"
+            }
+          ],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "R1",
+              "description": "OBB 长轴无向夹角（0–90°）"
+            }
+          ]
+        },
+        "selected_boards": [
+          "metric"
+        ],
+        "resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "o004"
+              ],
+              "filters": {},
+              "operator": "unique",
+              "filtered": [
+                "o004"
+              ],
+              "ids": [
+                "o004"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o001",
+              "o002",
+              "o003"
+            ],
+            "filters": {
+              "subtype": "truck"
+            },
+            "operator": "topmost",
+            "filtered": [
+              "o001",
+              "o002",
+              "o003"
+            ],
+            "extrema": {
+              "topmost": [
+                "o001"
+              ]
+            },
+            "ids": [
+              "o001"
+            ]
+          },
+          "bindings": {
+            "R1": "o004"
+          },
+          "errors": {}
+        },
+        "revision": null,
+        "gate_expressions": [
+          {
+            "board": "metric",
+            "layers": [
+              "axis_angle_difference"
+            ],
+            "mode": "single_reference",
+            "rows": "target",
+            "columns": [
+              "R1"
+            ]
+          }
+        ],
+        "effective_plan": {
+          "target": {
+            "category": "truck",
+            "description": "最顶部的卡车",
+            "operator": "topmost"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "overpass",
+              "description": "唯一的过街天桥",
+              "operator": "unique"
+            }
+          ],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "R1",
+              "description": "OBB 长轴无向夹角（0–90°）"
+            }
+          ]
+        },
+        "effective_resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "o004"
+              ],
+              "filters": {},
+              "operator": "unique",
+              "filtered": [
+                "o004"
+              ],
+              "ids": [
+                "o004"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o001",
+              "o002",
+              "o003"
+            ],
+            "filters": {
+              "subtype": "truck"
+            },
+            "operator": "topmost",
+            "filtered": [
+              "o001",
+              "o002",
+              "o003"
+            ],
+            "extrema": {
+              "topmost": [
+                "o001"
+              ]
+            },
+            "ids": [
+              "o001"
+            ]
+          },
+          "bindings": {
+            "R1": "o004"
+          },
+          "errors": {}
+        },
+        "bindings": {
+          "R1": "o004"
+        },
+        "gates": [
+          {
+            "board": "metric",
+            "layers": [
+              "axis_angle_difference"
+            ],
+            "mode": "single_reference",
+            "rows": [
+              "o001"
+            ],
+            "columns": [
+              "o004"
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "bindings": {
+        "R1": "o004"
+      },
+      "ref_hits": 1,
+      "gates": [
+        {
+          "board": "metric",
+          "layers": [
+            "axis_angle_difference"
+          ],
+          "mode": "single_reference",
+          "rows": [
+            "o001"
+          ],
+          "columns": [
+            "o004"
+          ]
+        }
+      ],
+      "board_match": true,
+      "stages": [
+        {
+          "stage": "board_selection",
+          "status": "selected",
+          "requirements": null,
+          "elapsed": 27.026,
+          "prompt": 1237,
+          "output": 161,
+          "finish": "stop"
+        },
+        {
+          "stage": "board_gating",
+          "status": "planned",
+          "requirements": null,
+          "elapsed": 12.063,
+          "prompt": 3430,
+          "output": 76,
+          "finish": "stop"
+        },
+        {
+          "stage": "answer",
+          "status": "answered",
+          "requirements": null,
+          "elapsed": 39.693,
+          "prompt": 6443,
+          "output": 299,
+          "finish": "stop"
+        }
+      ],
+      "raw": {
+        "answer_type": "number",
+        "answer": 85.99,
+        "unit": "degree",
+        "relation": null,
+        "calculation": {
+          "operation": "axis_angle_difference",
+          "operand_ids": [
+            "o001",
+            "o004"
+          ]
+        },
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "center",
+            "value": [
+              93.5,
+              100.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "attributes.axis_orientation_deg",
+            "value": 51.16
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "center",
+            "value": [
+              381.5,
+              393.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "attributes.axis_orientation_deg",
+            "value": 137.15
+          },
+          {
+            "kind": "edge",
+            "source": "o001",
+            "relation": "axis_angle_difference",
+            "target": "o004",
+            "value": 85.99108983965431,
+            "unit": "degree"
+          }
+        ],
+        "reason": "The topmost truck is o001 (center y=100, the smallest y among all trucks). The overpass is o004. The undirected angle between their OBB long axes is given by the axis_angle_difference edge as 85.99108983965431°, which rounds to 85.99°."
+      },
+      "feedback": [],
+      "input_edges": 163,
+      "kept": 1,
+      "hits": 1,
+      "required": 1,
+      "status": "answered",
+      "accepted": true,
+      "finished": true,
+      "match": true,
+      "markdown": "### metric / axis_angle_difference (degree)\n\n| 主体 / 参照 | o004 |\n|---|---|\n| o001 | 85.99108983965431 |",
+      "plot": "views/q0014.svg",
+      "gate_picture": "views/q0014_gate.svg",
+      "error": null,
+      "full": true,
+      "explanation": "三辆卡车的 HBB 中心 y 为 100、662、709.5，最上方是 o001。o001 和 o004 的 OBB 长轴方向约为 51.1630° 与 137.1541°。差值与补角取小，85.99108984° 保留两位小数为 85.99°。只需一行一列。"
+    },
+    {
+      "number": "q0014v",
+      "folder": "run/samples/0002_dior-spatial-C29-min-angle",
+      "plan": {
+        "semantic_plan": {
+          "target": {
+            "category": "vehicle",
+            "description": "所有车辆",
+            "operator": "all"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "overpass",
+              "description": "立交桥",
+              "operator": "unique"
+            }
+          ],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "R1",
+              "description": "OBB长轴无向夹角最小"
+            }
+          ]
+        },
+        "selected_boards": [
+          "metric"
+        ],
+        "resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "o004"
+              ],
+              "filters": {},
+              "operator": "unique",
+              "filtered": [
+                "o004"
+              ],
+              "ids": [
+                "o004"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o001",
+              "o002",
+              "o003"
+            ],
+            "filters": {},
+            "operator": "all",
+            "filtered": [
+              "o001",
+              "o002",
+              "o003"
+            ],
+            "ids": [
+              "o001",
+              "o002",
+              "o003"
+            ]
+          },
+          "bindings": {
+            "R1": "o004"
+          },
+          "errors": {}
+        },
+        "revision": null,
+        "gate_expressions": [
+          {
+            "board": "metric",
+            "layers": [
+              "axis_angle_difference"
+            ],
+            "mode": "single_reference",
+            "rows": "target",
+            "columns": [
+              "R1"
+            ]
+          }
+        ],
+        "effective_plan": {
+          "target": {
+            "category": "vehicle",
+            "description": "所有车辆",
+            "operator": "all"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "overpass",
+              "description": "立交桥",
+              "operator": "unique"
+            }
+          ],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "R1",
+              "description": "OBB长轴无向夹角最小"
+            }
+          ]
+        },
+        "effective_resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "o004"
+              ],
+              "filters": {},
+              "operator": "unique",
+              "filtered": [
+                "o004"
+              ],
+              "ids": [
+                "o004"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o001",
+              "o002",
+              "o003"
+            ],
+            "filters": {},
+            "operator": "all",
+            "filtered": [
+              "o001",
+              "o002",
+              "o003"
+            ],
+            "ids": [
+              "o001",
+              "o002",
+              "o003"
+            ]
+          },
+          "bindings": {
+            "R1": "o004"
+          },
+          "errors": {}
+        },
+        "bindings": {
+          "R1": "o004"
+        },
+        "gates": [
+          {
+            "board": "metric",
+            "layers": [
+              "axis_angle_difference"
+            ],
+            "mode": "single_reference",
+            "rows": [
+              "o001",
+              "o002",
+              "o003"
+            ],
+            "columns": [
+              "o004"
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "bindings": {
+        "R1": "o004"
+      },
+      "ref_hits": 1,
+      "gates": [
+        {
+          "board": "metric",
+          "layers": [
+            "axis_angle_difference"
+          ],
+          "mode": "single_reference",
+          "rows": [
+            "o001",
+            "o002",
+            "o003"
+          ],
+          "columns": [
+            "o004"
+          ]
+        }
+      ],
+      "board_match": true,
+      "stages": [
+        {
+          "stage": "board_selection",
+          "status": "selected",
+          "requirements": null,
+          "elapsed": 18.634,
+          "prompt": 1219,
+          "output": 148,
+          "finish": "stop"
+        },
+        {
+          "stage": "board_gating",
+          "status": "planned",
+          "requirements": null,
+          "elapsed": 10.724,
+          "prompt": 3394,
+          "output": 76,
+          "finish": "stop"
+        },
+        {
+          "stage": "answer",
+          "status": "answered",
+          "requirements": null,
+          "elapsed": 54.991,
+          "prompt": 6482,
+          "output": 430,
+          "finish": "stop"
+        }
+      ],
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o003"
+        ],
+        "reference_ids": [
+          "o004"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "attributes.axis_orientation_deg",
+            "value": 137.15407870876987
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "attributes.axis_orientation_deg",
+            "value": 51.162988869115566
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "attributes.axis_orientation_deg",
+            "value": 51.05023582289877
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "attributes.axis_orientation_deg",
+            "value": 51.22582906442577
+          },
+          {
+            "kind": "edge",
+            "source": "o001",
+            "relation": "axis_angle_difference",
+            "target": "o004",
+            "value": 85.99108983965431,
+            "unit": "degree"
+          },
+          {
+            "kind": "edge",
+            "source": "o002",
+            "relation": "axis_angle_difference",
+            "target": "o004",
+            "value": 86.1038428858711,
+            "unit": "degree"
+          },
+          {
+            "kind": "edge",
+            "source": "o003",
+            "relation": "axis_angle_difference",
+            "target": "o004",
+            "value": 85.9282496443441,
+            "unit": "degree"
+          }
+        ],
+        "reason": "图中有三辆车（o001、o002、o003），参照物为立交桥（o004）。三辆车与立交桥旋转框长轴的无向夹角分别为：o001=85.99°、o002=86.10°、o003=85.93°。其中o003的夹角最小（85.93°），因此答案为o003。"
+      },
+      "feedback": [],
+      "input_edges": 163,
+      "kept": 3,
+      "hits": 3,
+      "required": 3,
+      "status": "answered",
+      "accepted": true,
+      "finished": true,
+      "match": true,
+      "markdown": "### metric / axis_angle_difference (degree)\n\n| 主体 / 参照 | o004 |\n|---|---|\n| o001 | 85.99108983965431 |\n| o002 | 86.1038428858711 |\n| o003 | 85.9282496443441 |",
+      "plot": "views/q0014v.svg",
+      "gate_picture": "views/q0014v_gate.svg",
+      "error": null,
+      "full": true,
+      "explanation": "三辆车到 o004 的无向夹角依次为 85.99108984°、86.10384289°、85.92824964°。比较未舍入的值，o003 最小。此题必须保留全部三辆车，前一题定位出的 o001 并非本题答案。"
+    },
+    {
+      "number": "q0028",
+      "folder": "run/samples/0003_dior-difficult-SC-M01",
+      "plan": {
+        "semantic_plan": {
+          "target": {
+            "category": "airplane",
+            "description": "候选飞机，排除三个参照",
+            "operator": "exclude"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "airplane",
+              "description": "最左侧飞机",
+              "operator": "leftmost"
+            },
+            {
+              "role_id": "R2",
+              "category": "airplane",
+              "description": "最右侧飞机",
+              "operator": "rightmost"
+            },
+            {
+              "role_id": "R3",
+              "category": "airplane",
+              "description": "最顶部飞机",
+              "operator": "topmost"
+            }
+          ],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "R1",
+              "description": "中心欧氏距离不超过425像素"
+            },
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "R2",
+              "description": "中心欧氏距离不超过400像素"
+            },
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "R3",
+              "description": "中心欧氏距离不超过425像素"
+            }
+          ]
+        },
+        "selected_boards": [
+          "metric"
+        ],
+        "resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005",
+                "o006",
+                "o007",
+                "o008"
+              ],
+              "filters": {},
+              "operator": "leftmost",
+              "filtered": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005",
+                "o006",
+                "o007",
+                "o008"
+              ],
+              "extrema": {
+                "leftmost": [
+                  "o001"
+                ]
+              },
+              "ids": [
+                "o001"
+              ]
+            },
+            "R2": {
+              "category": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005",
+                "o006",
+                "o007",
+                "o008"
+              ],
+              "filters": {},
+              "operator": "rightmost",
+              "filtered": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005",
+                "o006",
+                "o007",
+                "o008"
+              ],
+              "extrema": {
+                "rightmost": [
+                  "o008"
+                ]
+              },
+              "ids": [
+                "o008"
+              ]
+            },
+            "R3": {
+              "category": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005",
+                "o006",
+                "o007",
+                "o008"
+              ],
+              "filters": {},
+              "operator": "topmost",
+              "filtered": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005",
+                "o006",
+                "o007",
+                "o008"
+              ],
+              "extrema": {
+                "topmost": [
+                  "o005"
+                ]
+              },
+              "ids": [
+                "o005"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008"
+            ],
+            "filters": {},
+            "operator": "exclude",
+            "filtered": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008"
+            ],
+            "ids": [
+              "o002",
+              "o003",
+              "o004",
+              "o006",
+              "o007"
+            ]
+          },
+          "bindings": {
+            "R1": "o001",
+            "R2": "o008",
+            "R3": "o005"
+          },
+          "errors": {}
+        },
+        "error": {
+          "stage": "board_gating",
+          "reason": "Expecting value: line 1 column 1 (char 0)"
+        }
+      },
+      "bindings": {
+        "R1": "o001",
+        "R2": "o008",
+        "R3": "o005"
+      },
+      "ref_hits": 3,
+      "gates": [],
+      "board_match": true,
+      "stages": [
+        {
+          "stage": "board_selection",
+          "status": "selected",
+          "requirements": null,
+          "elapsed": 42.879,
+          "prompt": 1277,
+          "output": 339,
+          "finish": "stop"
+        },
+        {
+          "stage": "board_gating",
+          "status": "invalid_gates",
+          "requirements": null,
+          "elapsed": 55.464,
+          "prompt": 4283,
+          "output": 417,
+          "finish": "stop"
+        }
+      ],
+      "raw": {},
+      "feedback": [
+        {
+          "stage": "downstream",
+          "code": "invalid_gates",
+          "message": "Expecting value: line 1 column 1 (char 0)",
+          "details": {
+            "stage_name": "board_gating"
+          }
+        }
+      ],
+      "input_edges": 196,
+      "kept": null,
+      "hits": 0,
+      "required": 15,
+      "status": "invalid_gates",
+      "accepted": false,
+      "finished": false,
+      "match": false,
+      "markdown": null,
+      "plot": "views/q0028.svg",
+      "gate_picture": null,
+      "error": "下游第二轮的程序已通过节点算子定位最右飞机 o008。模型在 Gate JSON 前输出了英文分析，还给出与原图不符的距离估算。初始解析器要求整段响应为 JSON 或单一代码块，因此在首字符处拒绝。尾部提案使用 target 和三个角色，未实际执行，本轮不能据此算作保留 15 条距离或答题命中。下方的格式修复复测单列。",
+      "full": false,
+      "explanation": "飞机 HBB 中心 x 最小值 129 对应 o001，最大值 649.5 对应 o008，y 最小值 131 对应 o005。排除参照后还有五架飞机。按该列顺序，只有 o003 的 312.0064、335.2290、262.0234 px 满足 425、400、425 px 上限。o002 到最右飞机为 459.5392 px，超过第二项上限。"
+    },
+    {
+      "number": "q0087",
+      "folder": "run/samples/0004_dior-spatial-SR29",
+      "plan": {
+        "semantic_plan": {
+          "target": {
+            "category": "vehicle",
+            "description": "候选车辆",
+            "operator": "all"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "service_area",
+              "description": "上方服务区",
+              "operator": "topmost"
+            },
+            {
+              "role_id": "R2",
+              "category": "service_area",
+              "description": "下方服务区",
+              "operator": "bottommost"
+            }
+          ],
+          "relations": [
+            {
+              "board": "topology",
+              "subject": "target",
+              "reference": "R1",
+              "description": "掩码完整位于R1内"
+            },
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "R2",
+              "description": "中心距离最近"
+            }
+          ]
+        },
+        "selected_boards": [
+          "topology",
+          "metric"
+        ],
+        "resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "o004",
+                "o005"
+              ],
+              "filters": {},
+              "operator": "topmost",
+              "filtered": [
+                "o004",
+                "o005"
+              ],
+              "extrema": {
+                "topmost": [
+                  "o004"
+                ]
+              },
+              "ids": [
+                "o004"
+              ]
+            },
+            "R2": {
+              "category": [
+                "o004",
+                "o005"
+              ],
+              "filters": {},
+              "operator": "bottommost",
+              "filtered": [
+                "o004",
+                "o005"
+              ],
+              "extrema": {
+                "bottommost": [
+                  "o005"
+                ]
+              },
+              "ids": [
+                "o005"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o001",
+              "o002",
+              "o003"
+            ],
+            "filters": {},
+            "operator": "all",
+            "filtered": [
+              "o001",
+              "o002",
+              "o003"
+            ],
+            "ids": [
+              "o001",
+              "o002",
+              "o003"
+            ]
+          },
+          "bindings": {
+            "R1": "o004",
+            "R2": "o005"
+          },
+          "errors": {}
+        },
+        "revision": null,
+        "gate_expressions": [
+          {
+            "board": "topology",
+            "layers": [
+              "mask_inside"
+            ],
+            "mode": "single_reference",
+            "rows": "target",
+            "columns": [
+              "R1"
+            ]
+          },
+          {
+            "board": "metric",
+            "layers": [
+              "dist_center_px"
+            ],
+            "mode": "single_reference",
+            "rows": "target",
+            "columns": [
+              "R2"
+            ]
+          }
+        ],
+        "effective_plan": {
+          "target": {
+            "category": "vehicle",
+            "description": "候选车辆",
+            "operator": "all"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "service_area",
+              "description": "上方服务区",
+              "operator": "topmost"
+            },
+            {
+              "role_id": "R2",
+              "category": "service_area",
+              "description": "下方服务区",
+              "operator": "bottommost"
+            }
+          ],
+          "relations": [
+            {
+              "board": "topology",
+              "subject": "target",
+              "reference": "R1",
+              "description": "掩码完整位于R1内"
+            },
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "R2",
+              "description": "中心距离最近"
+            }
+          ]
+        },
+        "effective_resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "o004",
+                "o005"
+              ],
+              "filters": {},
+              "operator": "topmost",
+              "filtered": [
+                "o004",
+                "o005"
+              ],
+              "extrema": {
+                "topmost": [
+                  "o004"
+                ]
+              },
+              "ids": [
+                "o004"
+              ]
+            },
+            "R2": {
+              "category": [
+                "o004",
+                "o005"
+              ],
+              "filters": {},
+              "operator": "bottommost",
+              "filtered": [
+                "o004",
+                "o005"
+              ],
+              "extrema": {
+                "bottommost": [
+                  "o005"
+                ]
+              },
+              "ids": [
+                "o005"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o001",
+              "o002",
+              "o003"
+            ],
+            "filters": {},
+            "operator": "all",
+            "filtered": [
+              "o001",
+              "o002",
+              "o003"
+            ],
+            "ids": [
+              "o001",
+              "o002",
+              "o003"
+            ]
+          },
+          "bindings": {
+            "R1": "o004",
+            "R2": "o005"
+          },
+          "errors": {}
+        },
+        "bindings": {
+          "R1": "o004",
+          "R2": "o005"
+        },
+        "gates": [
+          {
+            "board": "topology",
+            "layers": [
+              "mask_inside"
+            ],
+            "mode": "single_reference",
+            "rows": [
+              "o001",
+              "o002",
+              "o003"
+            ],
+            "columns": [
+              "o004"
+            ]
+          },
+          {
+            "board": "metric",
+            "layers": [
+              "dist_center_px"
+            ],
+            "mode": "single_reference",
+            "rows": [
+              "o001",
+              "o002",
+              "o003"
+            ],
+            "columns": [
+              "o005"
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "bindings": {
+        "R1": "o004",
+        "R2": "o005"
+      },
+      "ref_hits": 2,
+      "gates": [
+        {
+          "board": "topology",
+          "layers": [
+            "mask_inside"
+          ],
+          "mode": "single_reference",
+          "rows": [
+            "o001",
+            "o002",
+            "o003"
+          ],
+          "columns": [
+            "o004"
+          ]
+        },
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "mode": "single_reference",
+          "rows": [
+            "o001",
+            "o002",
+            "o003"
+          ],
+          "columns": [
+            "o005"
+          ]
+        }
+      ],
+      "board_match": true,
+      "stages": [
+        {
+          "stage": "board_selection",
+          "status": "selected",
+          "requirements": null,
+          "elapsed": 29.442,
+          "prompt": 1222,
+          "output": 234,
+          "finish": "stop"
+        },
+        {
+          "stage": "board_gating",
+          "status": "planned",
+          "requirements": null,
+          "elapsed": 9.623,
+          "prompt": 4298,
+          "output": 64,
+          "finish": "stop"
+        },
+        {
+          "stage": "answer",
+          "status": "answered",
+          "requirements": null,
+          "elapsed": 65.577,
+          "prompt": 7226,
+          "output": 506,
+          "finish": "stop"
+        }
+      ],
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o002"
+        ],
+        "reference_ids": [
+          "o004",
+          "o005"
+        ],
+        "evidence": [
+          {
+            "kind": "edge",
+            "source": "o001",
+            "relation": "mask_inside",
+            "target": "o004"
+          },
+          {
+            "kind": "edge",
+            "source": "o002",
+            "relation": "mask_inside",
+            "target": "o004"
+          },
+          {
+            "kind": "edge",
+            "source": "o003",
+            "relation": "intersection_area_px2",
+            "target": "o004",
+            "value": 0,
+            "unit": "pixel^2"
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "center",
+            "value": [
+              452.5,
+              263.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "center",
+            "value": [
+              464.5,
+              579.0
+            ]
+          },
+          {
+            "kind": "edge",
+            "source": "o001",
+            "relation": "dist_center_px",
+            "target": "o005",
+            "value": 317.891884,
+            "unit": "pixel"
+          },
+          {
+            "kind": "edge",
+            "source": "o002",
+            "relation": "dist_center_px",
+            "target": "o005",
+            "value": 301.968955,
+            "unit": "pixel"
+          }
+        ],
+        "reason": "Upper service area is o004 (center y=263.5), lower service area is o005 (center y=579.0). Vehicles completely inside o004 are o001 (mask_inside) and o002 (mask_inside). o003 has intersection_area_px2=0 with o004, so it is not inside. Comparing distances to o005: o001 is 317.89 px, o002 is 301.97 px. o002 has the shortest center distance to the lower service area."
+      },
+      "feedback": [],
+      "input_edges": 241,
+      "kept": 8,
+      "hits": 6,
+      "required": 6,
+      "status": "answered",
+      "accepted": true,
+      "finished": true,
+      "match": true,
+      "markdown": "### topology / mask_inside\n\n| 主体 / 参照 | o004 |\n|---|---|\n| o001 | mask_inside |\n| o002 | mask_inside |\n| o003 | 未记录标签 |\n\n### topology / intersection_area_px2 (pixel^2)\n\n| 主体 / 参照 | o004 |\n|---|---|\n| o001 | 233 |\n| o002 | 112 |\n| o003 | 0 |\n\n### metric / dist_center_px (pixel)\n\n| 主体 / 参照 | o005 |\n|---|---|\n| o001 | 317.891884 |\n| o002 | 301.968955 |\n| o003 | 82.469691 |",
+      "plot": "views/q0087.svg",
+      "gate_picture": "views/q0087_gate.svg",
+      "error": null,
+      "full": true,
+      "explanation": "上方服务区 o004 的 y 为 263.5，下方 o005 的 y 为 579。三辆车的掩码面积依次为 233、112、218 px²，与 o004 的交集为 233、112、0 px²。前两辆完全包含，第三辆排除。它们到 o005 的 HBB 中心距离为 317.891884、301.968955、82.469691 px，合格车辆中 o002 最近。6 项必要测量包括 3 条交集边、3 条距离边。原图还记录 2 条成立的 mask_inside 标签，完整投影应保留 8 条原始边。"
+    }
+  ]
+}

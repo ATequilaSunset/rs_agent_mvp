@@ -1,0 +1,124 @@
+{
+  "sample_id": "thinkgeo_q0364",
+  "status": {
+    "sample_id": "thinkgeo_q0364",
+    "status": "completed",
+    "requirements": [
+      {
+        "category": "house",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "missing_evidence": [],
+    "failure": null,
+    "counters": {
+      "acquisition_slots_used": 2,
+      "action_attempts": 2,
+      "actions_executed": 2,
+      "main_decision_requests": 3,
+      "vision_generation_requests": 1,
+      "external_tool_calls": 1,
+      "processed_images": 5,
+      "input_tokens": 15360,
+      "output_tokens": 550,
+      "backend_generation_requests": 4,
+      "backend_elapsed_seconds": 81.38511902838945
+    },
+    "elapsed_seconds": 140.238,
+    "objects": 10,
+    "coverage": "unknown",
+    "downstream_called": false
+  },
+  "trajectory": [
+    "hbb_detect",
+    "perceive",
+    "finish"
+  ],
+  "errors": [],
+  "object_counts": {
+    "vehicle": 4,
+    "house": 6
+  },
+  "real_generations": [
+    {
+      "path": "run_002/samples/thinkgeo_q0364/upstream/round_02/perception/generation/response.json",
+      "complete": true,
+      "generated_tokens": 237,
+      "structured_output": {
+        "engine": "xgrammar",
+        "version": "0.1.18",
+        "tokenizer_hook": "init_xgrammar",
+        "vocab_size": 248320,
+        "stop_token_ids": [
+          248044,
+          248046
+        ],
+        "model_eos_token_ids": [
+          248046,
+          248044
+        ],
+        "schema_sha256": "ce7ec3b651e8d3fe6a8f72a3b3e5baf6f706c8caea574742e7e6642804e5e84e",
+        "strict_mode": true,
+        "coordinate_validation": "existing checked_bbox; no numeric repair",
+        "post_generation_repair": false,
+        "grammar_terminated": true
+      },
+      "accepted_into_extractions": true
+    }
+  ],
+  "small_sample_scores": {
+    "sample_count": 1,
+    "format_and_ingestion_pass": 1,
+    "upstream_completion_pass": 1,
+    "spatial_v2_transition_pass": 1,
+    "no_downstream_answer_score": true,
+    "only_current_real_outputs_scored": true
+  },
+  "native_validation": {
+    "passed": true,
+    "errors": [],
+    "cases": 1,
+    "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+  },
+  "preservation": {
+    "changed_existing_source_files": [
+      "src/rs_agent/multimodal_planner.py",
+      "src/rs_agent/vlm_backend.py"
+    ],
+    "added_source_files": [
+      "src/rs_agent/structured_generation.py"
+    ],
+    "upstream_only": true,
+    "historical_checked": 1125,
+    "historical_changed": [],
+    "downstream_graph_validators_tools_prompts_configs_unchanged": true,
+    "passed": true
+  },
+  "offline_tests": false,
+  "historical_response_replay": false,
+  "feedback_branch_exercised": false,
+  "downstream_model_calls": 0,
+  "real_attempts": [
+    {
+      "run": "run_001",
+      "status": "failed",
+      "vlm_house_candidates": 0,
+      "reason": "Schema-valid empty detections did not supply required house evidence",
+      "retained_report": "attempt_001_report.md"
+    },
+    {
+      "run": "run_002",
+      "status": "completed",
+      "vlm_house_candidates": 6,
+      "change_since_attempt_001": "Explicit grounding instructions and bbox-first schema ordering"
+    }
+  ]
+}

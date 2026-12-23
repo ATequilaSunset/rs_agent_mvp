@@ -1,0 +1,147 @@
+{
+  "created_at": "2026-12-12T23:06:53.564565+08:00",
+  "old_status": {
+    "sample_id": "thinkgeo_q0393",
+    "status": "failed",
+    "requirements": [
+      {
+        "category": "above_ground_swimming_pool",
+        "attributes": [
+          "area_px2",
+          "bbox",
+          "mask"
+        ]
+      }
+    ],
+    "missing_evidence": [
+      {
+        "code": "attribute_missing",
+        "object_id": "o001",
+        "attribute": "area_px2",
+        "status": "unknown"
+      },
+      {
+        "code": "attribute_missing",
+        "object_id": "o001",
+        "attribute": "mask",
+        "status": "unknown"
+      }
+    ],
+    "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+    "counters": {
+      "acquisition_slots_used": 3,
+      "action_attempts": 3,
+      "actions_executed": 1,
+      "main_decision_requests": 4,
+      "vision_generation_requests": 0,
+      "external_tool_calls": 1,
+      "processed_images": 5,
+      "input_tokens": 11558,
+      "output_tokens": 371,
+      "backend_generation_requests": 4,
+      "backend_elapsed_seconds": 93.05504452437162
+    },
+    "elapsed_seconds": 93.641,
+    "objects": 1,
+    "coverage": "unknown",
+    "downstream_called": false
+  },
+  "new_status": {
+    "sample_id": "thinkgeo_q0393",
+    "status": "completed",
+    "requirements": [
+      {
+        "category": "above_ground_swimming_pool",
+        "attributes": [
+          "bbox",
+          "shape"
+        ]
+      }
+    ],
+    "missing_evidence": [],
+    "failure": null,
+    "counters": {
+      "acquisition_slots_used": 2,
+      "action_attempts": 2,
+      "actions_executed": 2,
+      "main_decision_requests": 3,
+      "vision_generation_requests": 1,
+      "external_tool_calls": 1,
+      "processed_images": 5,
+      "input_tokens": 9899,
+      "output_tokens": 411,
+      "backend_generation_requests": 4,
+      "backend_elapsed_seconds": 99.81983839347959
+    },
+    "elapsed_seconds": 156.129,
+    "objects": 1,
+    "coverage": "unknown",
+    "downstream_called": false
+  },
+  "native_shape_generations": [
+    {
+      "response": "run_001/samples/thinkgeo_q0393/upstream/round_02/perception/o001/generation/response.json",
+      "content": "```json\n{\n  \"attributes\": {\n    \"shape\": \"oval\"\n  },\n  \"visual_evidence\": \"The object is a swimming pool with a rounded, elongated outline that is wider than it is tall, fitting the description of an oval shape.\"\n}\n```",
+      "complete": true,
+      "output_tokens": 63,
+      "max_new_tokens": 1024,
+      "crop": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/q0393_fixed_001/run_001/samples/thinkgeo_q0393/upstream/round_02/perception/o001/crop.png"
+    }
+  ],
+  "native_objects": [
+    {
+      "id": "o001",
+      "category": "above_ground_swimming_pool",
+      "bbox": [
+        374.6870422363281,
+        227.91773986816406,
+        414.5713195800781,
+        277.7034606933594
+      ],
+      "shape": "oval",
+      "shape_status": "available"
+    }
+  ],
+  "independent_validation": {
+    "passed": true,
+    "errors": [],
+    "cases": 1,
+    "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+  },
+  "sam3_tool_probe": {
+    "source": "fixed tool probe; not added to native upstream state",
+    "status": "ok",
+    "canonical_categories": [
+      "above_ground_swimming_pool"
+    ],
+    "bound_hbb_boxes": 1,
+    "detections": 1,
+    "original_hbb_unchanged": true
+  },
+  "downstream_unchanged": true,
+  "historical_artifacts_unchanged": true,
+  "source_unchanged_since_tests": true,
+  "code_verification": {
+    "changed_files": [
+      "src/rs_agent/extraction.py",
+      "src/rs_agent/lae_dino.py",
+      "src/rs_agent/multimodal_planner.py",
+      "src/rs_agent/sam3_backend.py",
+      "src/rs_agent/spatial_graph.py",
+      "src/rs_agent/upstream.py",
+      "prompts/planner_extraction.txt"
+    ],
+    "added_files": [
+      "tests/test_shape_perception.py"
+    ],
+    "targeted_regressions": 8,
+    "full_offline_suite": 231,
+    "offline_tests_passed": true,
+    "downstream_source_and_prompts_unchanged": true,
+    "historical_runs_unchanged": true,
+    "runtime_config_unchanged": true,
+    "graph_protocol": "spatial_v2",
+    "answer_protocol": "spatial_answers_v2",
+    "shared_validator_change": "validate intrinsic shape extension only"
+  }
+}

@@ -1,0 +1,5 @@
+# First run, five selected public records. Each command requires a new, empty output path.
+env PYTHONPATH=src /data/wrj/sr_harness/bin/python -B -u -m rs_agent.downstream_cli run --input lz_results/exp_diorspatial_each_class/downstream_5_20261221_001/inputs.jsonl --output-dir lz_results/exp_diorspatial_each_class/downstream_5_20261221_002/run --config lz_results/exp_diorspatial_each_class/downstream_5_20261221_002/profile.yaml --condition A_full --condition B_landmark --condition C_optimized --force-subgraph --no-thinking --temperature 0 --max-tokens 2048 --locator-max-tokens 1024
+
+# Follow-up with automatic routing, only the two affected questions.
+./rs-downstream run --input lz_results/exp_diorspatial_each_class/downstream_5_20261221_001/inputs.jsonl --sample-id dior-spatial-C03 --sample-id dior-spatial-SR01 --output-dir lz_results/exp_diorspatial_each_class/downstream_5_20261221_002/followup --config lz_results/exp_diorspatial_each_class/downstream_5_20261221_002/profile.yaml --condition A_full --condition B_landmark --condition C_optimized --no-thinking --temperature 0 --max-tokens 2048 --locator-max-tokens 1024

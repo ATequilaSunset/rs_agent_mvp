@@ -1,0 +1,38 @@
+{
+  "updated_at": "2026-12-12T16:01:56.770507+08:00",
+  "baseline_run": "run_001",
+  "retest_run": "run_002",
+  "retest_sample_ids": [
+    "thinkgeo_q0138"
+  ],
+  "root_cause": "Native SAM3 decoder constructs unregistered coordinate caches on default cuda device before model.to(cuda:1); current CUDA device remained 0.",
+  "fix": "Set worker current CUDA device before importing/building SAM3; record cuda_current_device in worker runtime.",
+  "runtime_files_changed": [
+    "src/rs_agent/sam3_worker.py"
+  ],
+  "tests_added": 2,
+  "regression_before_fix": "reproduced on synthetic default-device cache for cuda:1",
+  "regression_after_fix": "223 tests passed in each of sr_harness and rs_agent",
+  "planner_prompt_config_weights_thresholds_changed": false,
+  "downstream_changed": false,
+  "baseline_records_preserved": true,
+  "command": [
+    "/data/wrj/sr_harness/bin/python",
+    "-u",
+    "-B",
+    "-m",
+    "rs_agent.upstream_cli",
+    "--config",
+    "configs/react_extraction.yaml",
+    "--input-jsonl",
+    "lz_results/exp8/inputs/inputs.jsonl",
+    "--sample-id",
+    "thinkgeo_q0138",
+    "--output-dir",
+    "lz_results/exp8/run_002"
+  ],
+  "retest_status": "completed",
+  "retest_validation_passed": true,
+  "retest_hbb_detections_identical": true,
+  "worker_current_cuda_device": 1
+}

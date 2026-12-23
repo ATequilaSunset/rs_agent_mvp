@@ -1,0 +1,36 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "car",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      },
+      {
+        "category": "bridge",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "car"
+      ],
+      "fallback_reason": "HBB全词表仅检出vehicle粗类候选，未检出car细类；需要自身检测补充car候选以满足细类需求"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB和OBB均只返回vehicle粗类，missing_evidence要求car细类证据。利用最后一次机会通过自身detect模式补检car，以区分car与truck/bus。"
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 5
+  },
+  "execution": "observed"
+}

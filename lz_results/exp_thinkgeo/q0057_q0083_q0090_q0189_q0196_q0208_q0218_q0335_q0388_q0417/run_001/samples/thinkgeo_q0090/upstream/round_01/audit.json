@@ -1,0 +1,39 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "zebra_crossing",
+        "attributes": [
+          "bbox",
+          "center"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "zebra_crossing"
+      ],
+      "fallback_reason": "zebra_crossing is not in HBB supported_categories; direct self-detection needed to locate all zebra crossings for distance measurement"
+    },
+    "evidence_sufficient": false,
+    "reason": "Need to detect all zebra crossings in the image to compute the distance between them. Zebra crossing is not in HBB vocabulary, so using self-detection."
+  },
+  "normalized_requirements": [
+    {
+      "category": "zebra_crossing",
+      "attributes": [
+        "bbox",
+        "center"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 2
+  },
+  "execution": "observed"
+}

@@ -1,0 +1,679 @@
+[
+  {
+    "visible": 10,
+    "redundant": 0,
+    "grammar": {
+      "ordered": true,
+      "decoder": "xgrammar",
+      "fields": [
+        "answer_type",
+        "reason",
+        "answer",
+        "reference_ids",
+        "evidence"
+      ],
+      "finish": "stop",
+      "candidate_count": 5,
+      "hint_coverage": 5
+    },
+    "number": "q0033",
+    "tid": "SC-X05",
+    "kind": "bboxes",
+    "group": "距离排除约束",
+    "time": {
+      "time": "2026-12-22T16:31:13.951+08:00",
+      "event": "finish",
+      "sample_id": "dior-difficult-SC-X05",
+      "status": "answered",
+      "elapsed_s": 131.96870308741927,
+      "model_s": 131.88299999999998,
+      "stages": {
+        "board_selection": 33.765,
+        "board_gating": 6.366,
+        "answer": 91.752
+      },
+      "folder": "run1/sample"
+    },
+    "source_edges": 147,
+    "kept": 10,
+    "needed": 10,
+    "missing": [],
+    "raw": {
+      "answer_type": "objects",
+      "reason": "Reference R1 (topmost) is o007 and R2 (leftmost) is o002. Candidates are o001, o003, o004, o005, o006. Step 1: Keep those at most 325 px from o007. o001 (256.63) and o006 (268.27) pass; o003 (583.41), o004 (497.30), o005 (398.25) are excluded. Step 2: Exclude any that are 275 px or less from o002. o001 is 413.40 px from o002 (passes), o006 is 149.01 px from o002 (excluded). Only o001 remains.",
+      "answer": [
+        "o001"
+      ],
+      "reference_ids": [
+        "o007",
+        "o002"
+      ],
+      "evidence": [
+        {
+          "kind": "node",
+          "object_id": "o007",
+          "attribute": "center",
+          "value": [
+            267.5,
+            163.0
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o002",
+          "attribute": "center",
+          "value": [
+            130.5,
+            433.0
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o001",
+          "attribute": "center",
+          "value": [
+            505.5,
+            259.0
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o001",
+          "attribute": "bbox",
+          "value": [
+            460.0,
+            161.0,
+            551.0,
+            357.0
+          ]
+        },
+        {
+          "kind": "edge",
+          "source": "o001",
+          "relation": "dist_center_px",
+          "target": "o007",
+          "value": 256.632032,
+          "unit": "pixel"
+        },
+        {
+          "kind": "edge",
+          "source": "o001",
+          "relation": "dist_center_px",
+          "target": "o002",
+          "value": 413.401742,
+          "unit": "pixel"
+        },
+        {
+          "kind": "edge",
+          "source": "o006",
+          "relation": "dist_center_px",
+          "target": "o007",
+          "value": 268.268522,
+          "unit": "pixel"
+        },
+        {
+          "kind": "edge",
+          "source": "o006",
+          "relation": "dist_center_px",
+          "target": "o002",
+          "value": 149.013422,
+          "unit": "pixel"
+        },
+        {
+          "kind": "edge",
+          "source": "o003",
+          "relation": "dist_center_px",
+          "target": "o007",
+          "value": 583.412376,
+          "unit": "pixel"
+        },
+        {
+          "kind": "edge",
+          "source": "o004",
+          "relation": "dist_center_px",
+          "target": "o007",
+          "value": 497.298703,
+          "unit": "pixel"
+        },
+        {
+          "kind": "edge",
+          "source": "o005",
+          "relation": "dist_center_px",
+          "target": "o007",
+          "value": 398.252433,
+          "unit": "pixel"
+        }
+      ]
+    },
+    "stages": [
+      {
+        "stage": "board_selection",
+        "called": true,
+        "reply": "{\"target\":{\"category\":\"tennis_court\",\"description\":\"the remaining tennis court after excluding those within 325 pixels of the topmost tennis court and those within 275 pixels of the leftmost tennis court\"},\"references\":[{\"role_id\":\"R1\",\"category\":\"tennis_court\",\"description\":\"topmost tennis court\",\"operators\":[{\"op\":\"topmost\"}]},{\"role_id\":\"R2\",\"category\":\"tennis_court\",\"description\":\"leftmost tennis court\",\"operators\":[{\"op\":\"leftmost\"}]}],\"relations\":[{\"board\":\"metric\",\"subject\":\"target\",\"reference\":\"R1\",\"description\":\"Euclidean distance between horizontal bounding box centers at most 325 pixels\"},{\"board\":\"metric\",\"subject\":\"target\",\"reference\":\"R2\",\"description\":\"Euclidean distance between horizontal bounding box centers more than 275 pixels\"}]}",
+        "decoder": "xgrammar",
+        "status": "selected",
+        "requirements": null,
+        "elapsed": 33.765,
+        "prompt": 2151,
+        "tokens": 172
+      },
+      {
+        "stage": "board_gating",
+        "called": true,
+        "reply": "{\"revision\":null,\"gates\":[{\"board\":\"metric\",\"layers\":[\"dist_center_px\"],\"close_rows\":\"explicit_other_references\",\"close_columns\":\"non_references\"}]}",
+        "decoder": "xgrammar",
+        "status": "planned",
+        "requirements": null,
+        "elapsed": 6.366,
+        "prompt": 3687,
+        "tokens": 33
+      },
+      {
+        "stage": "answer",
+        "called": true,
+        "reply": "{\"answer_type\":\"objects\",\"reason\":\"Reference R1 (topmost) is o007 and R2 (leftmost) is o002. Candidates are o001, o003, o004, o005, o006. Step 1: Keep those at most 325 px from o007. o001 (256.63) and o006 (268.27) pass; o003 (583.41), o004 (497.30), o005 (398.25) are excluded. Step 2: Exclude any that are 275 px or less from o002. o001 is 413.40 px from o002 (passes), o006 is 149.01 px from o002 (excluded). Only o001 remains.\",\"answer\":[\"o001\"],\"reference_ids\":[\"o007\",\"o002\"],\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o007\",\"attribute\":\"center\",\"value\":[267.5, 163.0]},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"center\",\"value\":[130.5, 433.0]},{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"center\",\"value\":[505.5, 259.0]},{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"bbox\",\"value\":[460.0, 161.0, 551.0, 357.0]},{\"kind\":\"edge\",\"source\":\"o001\",\"relation\":\"dist_center_px\",\"target\":\"o007\",\"value\":256.632032,\"unit\":\"pixel\"},{\"kind\":\"edge\",\"source\":\"o001\",\"relation\":\"dist_center_px\",\"target\":\"o002\",\"value\":413.401742,\"unit\":\"pixel\"},{\"kind\":\"edge\",\"source\":\"o006\",\"relation\":\"dist_center_px\",\"target\":\"o007\",\"value\":268.268522,\"unit\":\"pixel\"},{\"kind\":\"edge\",\"source\":\"o006\",\"relation\":\"dist_center_px\",\"target\":\"o002\",\"value\":149.013422,\"unit\":\"pixel\"},{\"kind\":\"edge\",\"source\":\"o003\",\"relation\":\"dist_center_px\",\"target\":\"o007\",\"value\":583.412376,\"unit\":\"pixel\"},{\"kind\":\"edge\",\"source\":\"o004\",\"relation\":\"dist_center_px\",\"target\":\"o007\",\"value\":497.298703,\"unit\":\"pixel\"},{\"kind\":\"edge\",\"source\":\"o005\",\"relation\":\"dist_center_px\",\"target\":\"o007\",\"value\":398.252433,\"unit\":\"pixel\"}]}",
+        "decoder": "xgrammar",
+        "status": "answered",
+        "requirements": null,
+        "elapsed": 91.752,
+        "prompt": 6103,
+        "tokens": 670
+      }
+    ],
+    "got": "o001，HBB [[460.0, 161.0, 551.0, 357.0]]",
+    "matched": true,
+    "accepted": true,
+    "scope": true,
+    "full": true,
+    "board": "views/q0033_board.svg",
+    "plan": {
+      "semantic_plan": {
+        "target": {
+          "category": "tennis_court",
+          "description": "the remaining tennis court after excluding those within 325 pixels of the topmost tennis court and those within 275 pixels of the leftmost tennis court"
+        },
+        "references": [
+          {
+            "role_id": "R1",
+            "category": "tennis_court",
+            "description": "topmost tennis court",
+            "operators": [
+              {
+                "op": "topmost"
+              }
+            ]
+          },
+          {
+            "role_id": "R2",
+            "category": "tennis_court",
+            "description": "leftmost tennis court",
+            "operators": [
+              {
+                "op": "leftmost"
+              }
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "R1",
+            "description": "Euclidean distance between horizontal bounding box centers at most 325 pixels"
+          },
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "R2",
+            "description": "Euclidean distance between horizontal bounding box centers more than 275 pixels"
+          }
+        ]
+      },
+      "selected_boards": [
+        "metric"
+      ],
+      "resolution": {
+        "references": {
+          "R1": {
+            "category": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007"
+            ],
+            "filters": {},
+            "operators": [
+              "topmost"
+            ],
+            "steps": [
+              {
+                "op": "topmost",
+                "ids": [
+                  "o007"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007"
+            ],
+            "ids": [
+              "o007"
+            ]
+          },
+          "R2": {
+            "category": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007"
+            ],
+            "filters": {},
+            "operators": [
+              "leftmost"
+            ],
+            "steps": [
+              {
+                "op": "leftmost",
+                "ids": [
+                  "o002"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007"
+            ],
+            "ids": [
+              "o002"
+            ]
+          }
+        },
+        "target": {
+          "category": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ]
+        },
+        "bindings": {
+          "R1": "o007",
+          "R2": "o002"
+        },
+        "errors": {}
+      },
+      "revision": null,
+      "gate_expressions": [
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "close_rows": "explicit_other_references",
+          "close_columns": "non_references"
+        }
+      ],
+      "effective_plan": {
+        "target": {
+          "category": "tennis_court",
+          "description": "the remaining tennis court after excluding those within 325 pixels of the topmost tennis court and those within 275 pixels of the leftmost tennis court"
+        },
+        "references": [
+          {
+            "role_id": "R1",
+            "category": "tennis_court",
+            "description": "topmost tennis court",
+            "operators": [
+              {
+                "op": "topmost"
+              }
+            ]
+          },
+          {
+            "role_id": "R2",
+            "category": "tennis_court",
+            "description": "leftmost tennis court",
+            "operators": [
+              {
+                "op": "leftmost"
+              }
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "R1",
+            "description": "Euclidean distance between horizontal bounding box centers at most 325 pixels"
+          },
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "R2",
+            "description": "Euclidean distance between horizontal bounding box centers more than 275 pixels"
+          }
+        ]
+      },
+      "effective_resolution": {
+        "references": {
+          "R1": {
+            "category": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007"
+            ],
+            "filters": {},
+            "operators": [
+              "topmost"
+            ],
+            "steps": [
+              {
+                "op": "topmost",
+                "ids": [
+                  "o007"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007"
+            ],
+            "ids": [
+              "o007"
+            ]
+          },
+          "R2": {
+            "category": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007"
+            ],
+            "filters": {},
+            "operators": [
+              "leftmost"
+            ],
+            "steps": [
+              {
+                "op": "leftmost",
+                "ids": [
+                  "o002"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007"
+            ],
+            "ids": [
+              "o002"
+            ]
+          }
+        },
+        "target": {
+          "category": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ]
+        },
+        "bindings": {
+          "R1": "o007",
+          "R2": "o002"
+        },
+        "errors": {}
+      },
+      "gates": [
+        {
+          "board": "metric",
+          "mode": "multi_reference",
+          "layers": [
+            "dist_center_px"
+          ],
+          "rows": [
+            "o001",
+            "o003",
+            "o004",
+            "o005",
+            "o006"
+          ],
+          "columns": [
+            "o007",
+            "o002"
+          ]
+        }
+      ],
+      "exclusions": [
+        {
+          "board": "metric",
+          "roles": [
+            "R1",
+            "R2"
+          ],
+          "closed_rows": [
+            "o002",
+            "o007"
+          ],
+          "closed_columns": [
+            "o001",
+            "o003",
+            "o004",
+            "o005",
+            "o006"
+          ]
+        }
+      ],
+      "bindings": {
+        "R1": "o007",
+        "R2": "o002"
+      }
+    },
+    "matrix": "### metric / dist_center_px (pixel)\n\n| 主体 / 参照 | o007 | o002 |\n|---|---|---|\n| o001 | 256.632032 | 413.401742 |\n| o003 | 583.412376 | 552.58755 |\n| o004 | 497.298703 | 412.442723 |\n| o005 | 398.252433 | 552.767582 |\n| o006 | 268.268522 | 149.013422 |",
+    "tool": {},
+    "feedback": [],
+    "ref": {
+      "label": "o001，HBB [460, 161, 551, 357]",
+      "gold": {
+        "bboxes": [
+          [
+            460.0,
+            161.0,
+            551.0,
+            357.0
+          ]
+        ]
+      },
+      "selected": [
+        "o001"
+      ],
+      "ref": [
+        "o007",
+        "o002"
+      ],
+      "need": [
+        [
+          "o001",
+          "o007"
+        ],
+        [
+          "o001",
+          "o002"
+        ],
+        [
+          "o003",
+          "o007"
+        ],
+        [
+          "o003",
+          "o002"
+        ],
+        [
+          "o004",
+          "o007"
+        ],
+        [
+          "o004",
+          "o002"
+        ],
+        [
+          "o005",
+          "o007"
+        ],
+        [
+          "o005",
+          "o002"
+        ],
+        [
+          "o006",
+          "o007"
+        ],
+        [
+          "o006",
+          "o002"
+        ]
+      ],
+      "expr": {
+        "op": "exclusion_constraint",
+        "answer_kind": "bboxes",
+        "distance_metric": "dist_center_px",
+        "category": "tenniscourt",
+        "references": [
+          "topmost tenniscourt",
+          "leftmost tenniscourt"
+        ],
+        "exclude_references": true,
+        "include_radius_px": 325,
+        "exclude_radius_px": 275,
+        "include_inclusive": true,
+        "exclude_inclusive": true
+      },
+      "c": {
+        "dist_center_px": {
+          "o001": {
+            "o007": 256.632032295269,
+            "o002": 413.4017416509031
+          },
+          "o003": {
+            "o007": 583.4123755972271,
+            "o002": 552.5875496244917
+          },
+          "o004": {
+            "o007": 497.298702994488,
+            "o002": 412.4427232962172
+          },
+          "o005": {
+            "o007": 398.25243250983414,
+            "o002": 552.7675822622018
+          },
+          "o006": {
+            "o007": 268.26852219371546,
+            "o002": 149.01342221424215
+          }
+        },
+        "candidate_ids": [
+          "o001",
+          "o003",
+          "o004",
+          "o005",
+          "o006"
+        ],
+        "within_first_radius": [
+          "o001",
+          "o006"
+        ],
+        "within_exclusion_radius": [
+          "o006"
+        ],
+        "removed_ids": [
+          "o006"
+        ],
+        "selected_ids": [
+          "o001"
+        ],
+        "reference_ids": [
+          "o007",
+          "o002"
+        ],
+        "answer": {
+          "bboxes": [
+            [
+              460.0,
+              161.0,
+              551.0,
+              357.0
+            ]
+          ]
+        }
+      },
+      "note": "参照顺序为 o007、o002。目标 o001 到各参照的中心距为 256.63、413.40 px。排除了 o006。",
+      "a": "references/dior-difficult-SC-X05.json",
+      "source": "references/dior-difficult-SC-X05_source.json",
+      "image": "images/09655.jpg",
+      "picture": "views/dior-difficult-SC-X05.png"
+    },
+    "extra": "必要中心距 10/10 对。答题提示覆盖 5/5 个必要候选。除自身外，矩阵有 10 个距离格，其中 0 个不在解题必需范围内。",
+    "query": "Use the topmost tennis court and the leftmost tennis court as references. From the other tennis courts, keep those at most 325 pixels from the first reference. Exclude any that are 275 pixels or less from the second. Which tennis court remains? Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].",
+    "zh": "以最上方和最左侧的网球场为第一、第二参照。在其余网球场中，先选出到第一参照不超过 325 像素的目标，再排除到第二参照不超过 275 像素的目标。剩下哪个？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。",
+    "status": "answered"
+  }
+]

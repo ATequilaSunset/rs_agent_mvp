@@ -1,0 +1,51 @@
+{
+  "thinkgeo_q0066": {
+    "controller_status": "completed",
+    "assessment": "HBB 检出 2 个 excavator 候选；VLM 在原图补检得到 2 个 container 候选，输出与坐标均被接受。题库参考集装箱位置对应本轮 o004 附近，未用参考结果选择或删除候选。局部图中 o002 覆盖相邻机械，实例边界比参考框更宽，中心距离仍需定位质量复核。该题提供的 GSD 保留在原题中；本轮只交付位置证据，没有生成米制答案。另见[机械与集装箱局部候选图](figures/q0066_detections_detail.png)。",
+    "limitations": [
+      "multiple candidate selection remains downstream",
+      "adjacent machinery may share one broad bbox",
+      "no downstream numerical answer"
+    ]
+  },
+  "thinkgeo_q0190": {
+    "controller_status": "failed",
+    "assessment": "首轮输出 requirements=[]，虽然 JSON 正常且 grammar 终止，仍被需求校验拒绝并消耗一次机会。第二轮恢复 vehicle[bbox,color] 并调用 HBB，但为空检测；第三轮 VLM 补检也返回空列表，未取得任何车辆、更未执行颜色属性取证。原图右下可见停车车辆，参考为 5 深色、3 浅色，不能将空列表解释为没有车辆。最终 evidence_sufficient=false 的 finish 被既有执行器拒绝。",
+    "limitations": [
+      "empty requirements passed grammar but failed native field validation",
+      "HBB and VLM returned no vehicle candidates",
+      "no color evidence acquired"
+    ]
+  },
+  "thinkgeo_q0233": {
+    "controller_status": "completed",
+    "assessment": "交付 2 个 roundabout 候选和 8 个 vehicle 候选，8 辆车均完成颜色取证。但两个 roundabout 框分别覆盖外围环形道路和中心岛，目视对应同一个环岛的不同范围，不应当作两个独立环岛。颜色值混有 dark blue、dark、black、red、white，不能直接保证与题目 black 的分类一致。原题未给 GSD；参考轨迹却使用 0.132580884824 米/像素，并以扩展矩形区域计数，因此 10 米圆形范围的尺度与判定口径仍存在证据缺口。参考尺度未写入本轮输入、对象或图。程序完成仅说明已声明的 bbox/color 需求齐全，未证明原题计数正确。",
+    "limitations": [
+      "two geometries for one roundabout retained as separate candidates",
+      "black versus dark blue color semantics",
+      "GSD absent from question but used in reference",
+      "reference counts within expanded bbox rather than explicit circular-radius geometry"
+    ]
+  },
+  "thinkgeo_q0316": {
+    "controller_status": "failed",
+    "assessment": "HBB 取得两个大泳池，但未取得 playground；随后 VLM 对 playground 的补检也为空，距离参照对象缺失。原图左上可见蓝色滑梯游乐区域，空检测不能证明不存在。题库参考另列了一个小圆形泳池，本轮也未检出。第三轮在只用了两次有效取证时就宣称预算耗尽并尝试 evidence_sufficient=false 的 finish，被拒后消耗第三次机会，第四轮仍失败。需求只声明 bbox/center，没有取得蓝色滑梯的属性确认。题目 GSD 为 0.1257 米/像素，而参考算式使用 0.125；本轮未自动改动题意或尺度。",
+    "limitations": [
+      "missing playground candidate",
+      "small circular pool omitted",
+      "premature exhausted-budget reasoning",
+      "blue-slide identification not explicitly acquired",
+      "minor question/reference GSD discrepancy"
+    ]
+  },
+  "thinkgeo_q0334": {
+    "controller_status": "completed",
+    "assessment": "OpenRSD 检出 7 架飞机，位置覆盖原图可见飞机，与参考总数一致。第二轮把 airplane 拆成两个重复类别需求，尝试新增 fuselage_color，先被需求归一化拒绝；没有实际执行属性视觉生成。第三轮恢复原有 bbox/axis 需求并 finish。最终只有统一的 airplane 类别和无向长轴，没有飞机细分类别、机头/机尾证据；机身颜色本身也不能证明商用/军用等类别。o003、o006 的 tool_axis_ambiguous=true，当前策略仍将其轴标为 valid。此前约定暂不处理的有向航向限制仍存在，不能把该题 completed 当作已解决“朝东且同类”。",
+    "limitations": [
+      "duplicate requirement category caused one rejected decision",
+      "no subtype evidence",
+      "undirected axes cannot establish eastward heading",
+      "near-square OBB axis ambiguity retained under current policy"
+    ]
+  }
+}

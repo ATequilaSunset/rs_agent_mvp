@@ -1,0 +1,127 @@
+{
+  "sample_id": "dior-spatial-SR42",
+  "task_id": "SR42",
+  "image_id": "18673",
+  "source_dataset": "user_revision",
+  "answer_kind": "distance_px",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "area",
+    "position",
+    "distance"
+  ],
+  "requires_masks": true,
+  "answer_available": true,
+  "answer_status": "computed_from_current_GT_pending_answer_review",
+  "human_review_status": "pending",
+  "image_categories": {
+    "groundtrackfield": 1,
+    "baseballfield": 3,
+    "tenniscourt": 6,
+    "basketballcourt": 3
+  },
+  "source_labels": {
+    "task_id": "SR42",
+    "image_id": "18673",
+    "question": "Find the largest and smallest baseball fields by area. What is the distance between their centers in pixels?",
+    "answer_kind": "distance_px",
+    "source_review_file": "provenance/question_reviews/20261218_007/review.json",
+    "sample_id": "dior-spatial-SR42",
+    "branches": [
+      "semantic",
+      "area",
+      "position",
+      "distance"
+    ],
+    "required_mask_ids": [
+      "o002",
+      "o003",
+      "o004"
+    ],
+    "expression": {
+      "op": "center_distance",
+      "a": {
+        "op": "unique",
+        "items": {
+          "op": "rank_area",
+          "items": {
+            "op": "category",
+            "category": "baseballfield"
+          },
+          "rank": "smallest"
+        }
+      },
+      "b": {
+        "op": "unique",
+        "items": {
+          "op": "rank_area",
+          "items": {
+            "op": "category",
+            "category": "baseballfield"
+          },
+          "rank": "largest"
+        }
+      }
+    },
+    "target_ids": [
+      "o002",
+      "o003"
+    ],
+    "candidate_ids": [
+      "o002",
+      "o003",
+      "o004"
+    ],
+    "largest_id": "o002",
+    "smallest_id": "o003",
+    "area_ranking": [
+      "o002",
+      "o004",
+      "o003"
+    ],
+    "selection_rule": "独立掩码前景像素数决定面积极值，中心间距采用两个人工 HBB 中点的欧氏距离。",
+    "capability_ids": [
+      "D01"
+    ],
+    "distance_metric": "center_distance",
+    "center_definition": "HBB midpoint",
+    "largest_bbox": [
+      632.0,
+      168.0,
+      785.0,
+      331.0
+    ],
+    "smallest_bbox": [
+      470.0,
+      580.0,
+      583.0,
+      683.0
+    ]
+  },
+  "required_masks": [
+    {
+      "object_id": "o002",
+      "path": "masks/instance_gt/18673/o002.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o003",
+      "path": "masks/instance_gt/18673/o003.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o004",
+      "path": "masks/instance_gt/18673/o004.png",
+      "status": "approved"
+    }
+  ],
+  "independent_masks_available": 3,
+  "independent_masks_required": 3,
+  "id_semantics": "annotations/18673/id_semantics.json",
+  "label_origin": "user question, derived from current GT",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_007/review.json"
+}

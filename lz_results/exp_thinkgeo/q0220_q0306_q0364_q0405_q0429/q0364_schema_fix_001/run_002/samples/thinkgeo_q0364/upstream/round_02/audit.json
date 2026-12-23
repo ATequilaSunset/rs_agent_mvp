@@ -1,0 +1,35 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "house",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "house"
+      ],
+      "fallback_reason": "HBB有效调用未检出house类别，需要自身视觉能力补检"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB未能检出house，但问题需要知道每栋房屋对应的停车位情况，必须补检house候选"
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 6
+  },
+  "execution": "observed"
+}

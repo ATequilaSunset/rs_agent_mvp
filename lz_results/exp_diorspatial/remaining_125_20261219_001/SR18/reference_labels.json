@@ -1,0 +1,62 @@
+{
+  "sample_id": "dior-spatial-SR18",
+  "task_id": "SR18",
+  "image_id": "12301",
+  "source_dataset": "pilot27",
+  "answer_kind": "count",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "position",
+    "direction"
+  ],
+  "requires_masks": false,
+  "answer_available": true,
+  "answer_status": "computed_draft_pending_review",
+  "human_review_status": "pending",
+  "image_categories": {
+    "basketballcourt": 4,
+    "vehicle": 3
+  },
+  "source_labels": {
+    "task_id": "SR18",
+    "image_id": "12301",
+    "question": "How many basketball courts are above and to the right of the bottommost vehicle?",
+    "expression": {
+      "op": "count",
+      "items": {
+        "op": "filter_direction",
+        "items": {
+          "op": "category",
+          "category": "basketballcourt"
+        },
+        "reference": {
+          "op": "extreme",
+          "items": {
+            "op": "category",
+            "category": "vehicle"
+          },
+          "side": "bottom"
+        },
+        "direction": "right+above"
+      }
+    },
+    "answer_kind": "count",
+    "source_review_file": "questions_modified.jsonl",
+    "sample_id": "dior-spatial-SR18",
+    "branches": [
+      "semantic",
+      "position",
+      "direction"
+    ],
+    "required_mask_ids": []
+  },
+  "required_masks": [],
+  "independent_masks_available": 0,
+  "independent_masks_required": 0,
+  "id_semantics": "annotations/12301/id_semantics.json",
+  "label_origin": "existing annotation reference; not a new model prediction",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json"
+}

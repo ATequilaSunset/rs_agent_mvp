@@ -1,0 +1,50 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "bridge",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "vehicle"
+      ],
+      "conf": 0.25
+    },
+    "evidence_sufficient": false,
+    "reason": "切片覆盖原图右下区域（含路口与右下角暗色目标），全图OBB可能漏检该处车辆；在切片上以较低阈值补取vehicle的OBB轴向，映射回原图后与已有候选一并保留"
+  },
+  "normalized_requirements": [
+    {
+      "category": "bridge",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

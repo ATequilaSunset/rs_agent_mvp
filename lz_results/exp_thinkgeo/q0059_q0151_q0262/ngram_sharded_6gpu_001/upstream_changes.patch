@@ -1,0 +1,324 @@
+--- before/src/rs_agent/vlm_backend.py
++++ after/src/rs_agent/vlm_backend.py
+@@ -42,21 +42,24 @@
+     return value
+ 
+ 
+-def qwen4_placement(config, torch, model_class):
++def qwen4_placement(config, torch, model_class, *, ngram_gpu_count=1):
+     from accelerate import init_empty_weights
+     with init_empty_weights():
+         skeleton = model_class(config)
+     params = list(skeleton.named_parameters())
+     grams = [n.removesuffix(".weight") for n, _ in params if n.endswith("ngram_embedding.weight")]
+-    if len(grams) != 1 or torch.cuda.device_count() not in (2, 4):
+-        raise ValueError("Qwen4 reference placement expects one n-gram table and 2 or 4 visible GPUs")
++    visible = torch.cuda.device_count()
++    if (len(grams) != 1 or type(ngram_gpu_count) is not int or not 1 <= ngram_gpu_count <= 4
++            or visible not in range(2, 9) or (visible != 2 and visible-ngram_gpu_count < 2)
++            or (visible == 2 and ngram_gpu_count != 1)):
++        raise ValueError("Qwen4 needs one n-gram table, 2..8 GPUs, and at least two backbone GPUs; ngram_gpu_count is 1..4")
+     ngram = grams[0]
+     count = config.text_config.num_hidden_layers
+     sizes = [sum(p.numel()*2 for n, p in params if n.startswith(f"model.language_model.layers.{i}.")
+                  and not n.startswith(ngram + ".")) for i in range(count)]
+     first = sum(p.numel()*2 for n, p in params if n.startswith(("model.visual.", "model.language_model.embed_tokens.")))
+     last = sum(p.numel()*2 for n, p in params if n.startswith(("lm_head.", "model.language_model.hyper_connection_mixer.")))
+-    devices = 3 if torch.cuda.device_count() == 4 else 2
++    devices = visible-ngram_gpu_count if visible > 2 else 2
+     def costs(cuts):
+         bounds = (0, *cuts, count)
+         values = [sum(sizes[bounds[i]:bounds[i+1]]) for i in range(devices)]
+@@ -69,17 +72,34 @@
+                "model.language_model.rotary_emb": "cuda:0", "lm_head": last_device,
+                "model.language_model.hyper_connection_mixer": last_device}
+     mapping.update({f"model.language_model.layers.{i}": f"cuda:{sum(i >= cut for cut in cuts)}" for i in range(count)})
+-    mapping[ngram] = "cuda:3" if torch.cuda.device_count() == 4 else "cpu"
++    split_ngram = ngram_gpu_count > 1
++    mapping[ngram] = "cpu" if visible == 2 or split_ngram else f"cuda:{devices}"
+     weights = costs(cuts)
+-    if torch.cuda.device_count() == 4:
+-        weights.append(sum(p.numel()*2 for n, p in params if n.startswith(ngram + ".")))
++    ngram_weight = next(p for n, p in params if n == ngram + ".weight")
++    ngram_bytes = ngram_weight.numel()*2
++    shard_devices = [f"cuda:{i}" for i in range(devices, visible)] if split_ngram else []
++    if split_ngram:
++        from .ngram_sharding import row_ranges
++        weights.extend((stop-start)*ngram_weight.shape[1]*2 for start, stop in row_ranges(ngram_weight.shape[0], ngram_gpu_count))
++        # Native checkpoint conversion concatenates the stored shards on CPU.
++        # Reserve for the staging table and conversion buffers before loading.
++        available = next(int(line.split()[1])*1024 for line in Path("/proc/meminfo").read_text().splitlines()
++                         if line.startswith("MemAvailable:"))
++        if available < 2*ngram_bytes + 4*2**30:
++            raise RuntimeError("Insufficient host memory for CPU staging of the sharded n-gram table")
++    elif visible > 2:
++        weights.append(ngram_bytes)
+     for i, weight in enumerate(weights):
+         free, _ = torch.cuda.mem_get_info(i)
+-        reserve = 256*2**20 if i == 3 else 3*2**30
++        reserve = (2**30 if split_ngram else 256*2**20) if i >= devices else 3*2**30
+         if free < weight + reserve:
+-            raise RuntimeError(f"GPU {i} lacks memory for its weights and activation headroom")
++            raise RuntimeError(f"GPU {i} lacks memory for its weights and activation headroom "
++                               f"(free={free/2**30:.2f} GiB, required={(weight+reserve)/2**30:.2f} GiB)")
+     del skeleton, params
+-    return mapping, {"split_layers": list(cuts), "weight_gib": [x/2**30 for x in weights], "ngram_device": mapping[ngram]}
++    return mapping, {"split_layers": list(cuts), "weight_gib": [x/2**30 for x in weights],
++        "ngram_device": "row_sharded" if split_ngram else mapping[ngram], "ngram_module": ngram,
++        "ngram_shard_devices": shard_devices, "ngram_weight_gib": ngram_bytes/2**30,
++        "ngram_staging_device": mapping[ngram], "backbone_gpu_count": devices}
+ 
+ 
+ class Qwen4Backend:
+@@ -107,7 +127,8 @@
+         model_path = Path(config["model_path"]).resolve(strict=True)
+         self.processor = AutoProcessor.from_pretrained(model_path, trust_remote_code=True, local_files_only=True)
+         cfg = AutoConfig.from_pretrained(model_path, trust_remote_code=True, local_files_only=True)
+-        mapping, planned = qwen4_placement(cfg, torch, Qwen4MoeForConditionalGeneration)
++        mapping, planned = qwen4_placement(cfg, torch, Qwen4MoeForConditionalGeneration,
++                                         ngram_gpu_count=config.get("ngram_gpu_count", 1))
+         runtime = {"model_path": str(model_path), "config_sha256": sha256(model_path/"config.json"),
+                    "backend": "transformers_reference", "physical_gpus": os.environ.get("CUDA_VISIBLE_DEVICES"),
+                    "planned_placement": planned, "dtype": "bfloat16", "attention": "sdpa", "use_kernels": False,
+@@ -127,6 +148,15 @@
+         save_json(self.runtime_dir / "loading_info.json", info)
+         if any(info.get(k) for k in ("missing_keys", "mismatched_keys", "error_msgs", "unexpected_keys")):
+             raise RuntimeError("Incomplete checkpoint load; inspect loading_info.json")
++        if planned["ngram_shard_devices"]:
++            from .ngram_sharding import shard_loaded_embedding
++            print("QWEN4_NGRAM_SHARD_START", flush=True)
++            shards = shard_loaded_embedding(self.model, planned["ngram_module"], planned["ngram_shard_devices"])
++            mapping.pop(planned["ngram_module"])
++            mapping.update({part["module"]: part["device"] for part in shards})
++            runtime["ngram_shards"] = shards
++            gc.collect()
++            print("QWEN4_NGRAM_SHARD_READY", flush=True)
+         from accelerate.utils import send_to_device
+         def input_hook(device):
+             def move(module, args, kwargs):
+--- before/README.md
++++ after/README.md
+@@ -1,4 +1,23 @@
+ # RS Agent MVP
++
++## 12/14：六卡 n-gram 行分片部署
++
++`configs/react_extraction_ngram_sharded.yaml` 使用 GPU3/6/2/1 放置视觉编码器和解码器，
++GPU7/4 分别存放约 19.07 GiB 的 n-gram 行分片。配置中的 `ngram_gpu_count: 2`
++决定最后两张可见卡承载分片；原四卡 profile 保留。
++先按原转换流程在 CPU 合并并严格加载 checkpoint，再逐片复制到目标卡，避免单张 GPU
++临时放置完整的 38.15 GiB 表。加载前会检查主机 staging 内存和各卡权重/激活余量。
++分片保持 BF16 权重、哈希索引、行号与查表值；运行时根据索引路由并恢复原顺序。
++原模型文件、工具取证策略、实例关联和下游不变。
++
++```bash
++PYTHONPATH=src python -m rs_agent.upstream_cli \
++  --config configs/react_extraction_ngram_sharded.yaml \
++  --input-jsonl /path/to/inputs.jsonl --output-dir output/upstream_runs/my_six_gpu_run
++```
++
++运行审计中的 `ngram_shards` 保存每片的原始行范围、形状、设备及权重大小；
++始终从原 checkpoint 加载，分片模块仅用于推理，不导出为另一套训练权重。
+ 
+ ## 12/13：ReAct 上游 OBB 接入 OpenRSD 缓存类别
+ 
+--- before/src/rs_agent/ngram_sharding.py
++++ after/src/rs_agent/ngram_sharding.py
+@@ -0,0 +1,65 @@
++"""Inference-only row sharding for Qwen4's large n-gram lookup table.
++
++The native n-gram module reads ``embedding.weight.device`` before lookup. The
++weight property below exposes the first shard for that device query only;
++state_dict/named_parameters expose all real shards individually. It must not
++be used as a dense full-table weight or for training/saving a native checkpoint.
++"""
++from __future__ import annotations
++
++import torch
++from torch import nn
++
++
++def row_ranges(rows, parts):
++    if type(rows) is not int or type(parts) is not int or not 1 <= parts <= rows:
++        raise ValueError("Row sharding needs 1 <= parts <= rows")
++    return [(rows*i//parts, rows*(i+1)//parts) for i in range(parts)]
++
++
++class RowShardedEmbedding(nn.Module):
++    def __init__(self, embedding, devices):
++        super().__init__()
++        if not isinstance(embedding, nn.Embedding) or embedding.weight.device.type != "cpu":
++            raise ValueError("Stage the native embedding on CPU before GPU row sharding")
++        if (embedding.padding_idx is not None or embedding.max_norm is not None
++                or embedding.scale_grad_by_freq or embedding.sparse):
++            raise ValueError("Only the native plain inference embedding is supported")
++        self.num_embeddings, self.embedding_dim = embedding.weight.shape
++        self.ranges = row_ranges(self.num_embeddings, len(devices))
++        self.parts = nn.ModuleList()
++        for (start, stop), device in zip(self.ranges, devices):
++            # Copy each contiguous row slice directly to its target; never
++            # materialize the complete 38 GiB tensor on any CUDA device.
++            weight = embedding.weight.detach()[start:stop].to(device=device, copy=True)
++            self.parts.append(nn.Embedding.from_pretrained(weight, freeze=True))
++
++    @property
++    def weight(self):
++        """First-shard device anchor for native Qwen4's lookup protocol."""
++        return self.parts[0].weight
++
++    def forward(self, indices):
++        if indices.dtype not in (torch.int32, torch.int64):
++            raise TypeError("Embedding indices must be int32 or int64")
++        flat = indices.reshape(-1)
++        if flat.numel() and bool(((flat < 0) | (flat >= self.num_embeddings)).any()):
++            raise IndexError("Embedding index out of range")
++        output = torch.empty((flat.numel(), self.embedding_dim), dtype=self.weight.dtype, device=indices.device)
++        for part, (start, stop) in zip(self.parts, self.ranges):
++            positions = ((flat >= start) & (flat < stop)).nonzero(as_tuple=True)[0]
++            if positions.numel():
++                values = part((flat[positions]-start).to(part.weight.device)).to(output.device)
++                output.index_copy_(0, positions, values)
++        return output.reshape(*indices.shape, self.embedding_dim)
++
++
++def shard_loaded_embedding(model, module_path, devices):
++    """Replace the CPU staging table only after strict native checkpoint load."""
++    original = model.get_submodule(module_path)
++    sharded = RowShardedEmbedding(original, devices)
++    model.set_submodule(module_path, sharded)
++    return [{"module": f"{module_path}.parts.{i}", "device": str(part.weight.device),
++             "row_start": start, "row_stop": stop, "shape": list(part.weight.shape),
++             "weight_gib": part.weight.numel()*part.weight.element_size()/2**30}
++            for i, (part, (start, stop)) in enumerate(zip(sharded.parts, sharded.ranges))]
+--- before/tests/test_ngram_sharding.py
++++ after/tests/test_ngram_sharding.py
+@@ -0,0 +1,110 @@
++"""Exact lookup parity and deployment planning; no large weights or CUDA needed."""
++import copy
++from types import SimpleNamespace
++import unittest
++from unittest.mock import patch
++
++import torch
++from torch import nn
++
++from rs_agent.ngram_sharding import RowShardedEmbedding, row_ranges, shard_loaded_embedding
++from rs_agent.vlm_backend import qwen4_placement
++
++
++class ShardedLookupTests(unittest.TestCase):
++    def test_lookup_is_exact_for_odd_boundaries_duplicates_and_noncontiguous_inputs(self):
++        for dtype in (torch.float32, torch.bfloat16):
++            for parts in (2, 3, 4):
++                with self.subTest(dtype=dtype, parts=parts):
++                    original = nn.Embedding.from_pretrained(torch.arange(17*5).reshape(17, 5).to(dtype))
++                    sharded = RowShardedEmbedding(original, ["cpu"]*parts)
++                    ids = torch.tensor([[0, 16, 8, 0], [7, 8, 9, 16]]).T
++                    self.assertTrue(torch.equal(original(ids), sharded(ids)))
++                    self.assertEqual(sharded(ids).dtype, dtype)
++                    self.assertEqual(sum(p.numel() for p in sharded.parameters()), original.weight.numel())
++                    self.assertTrue(all(not p.requires_grad for p in sharded.parameters()))
++
++    def test_invalid_indices_and_empty_batches(self):
++        sharded = RowShardedEmbedding(nn.Embedding(5, 3), ["cpu", "cpu"])
++        self.assertEqual(sharded(torch.empty((2, 0), dtype=torch.long)).shape, (2, 0, 3))
++        for ids in (torch.tensor([-1]), torch.tensor([5])):
++            with self.assertRaises(IndexError):
++                sharded(ids)
++        with self.assertRaises(TypeError):
++            sharded(torch.tensor([1.0]))
++        for rows, parts in ((0, 1), (2, 3), (2, 0), (2, True)):
++            with self.assertRaises(ValueError):
++                row_ranges(rows, parts)
++
++    def test_replaces_only_named_embedding_and_keeps_individual_real_weights(self):
++        model = nn.Module()
++        model.lookup = nn.Embedding(17, 4)
++        model.other = nn.Linear(4, 4)
++        before = copy.deepcopy(model.other.state_dict())
++        original = model.lookup(torch.tensor([0, 8, 16])).detach()
++        audit = shard_loaded_embedding(model, "lookup", ["cpu", "cpu"])
++        self.assertTrue(torch.equal(model.lookup(torch.tensor([0, 8, 16])), original))
++        self.assertEqual([a["row_start"] for a in audit], [0, 8])
++        self.assertEqual([a["row_stop"] for a in audit], [8, 17])
++        self.assertEqual(set(model.lookup.state_dict()), {"parts.0.weight", "parts.1.weight"})
++        for k, value in before.items():
++            self.assertTrue(torch.equal(value, model.other.state_dict()[k]))
++
++    def test_native_qwen_ngram_forward_keeps_hashing_and_lookup_results(self):
++        from transformers.models.qwen4_moe.modeling_qwen4_moe import Qwen4MoeTextNGramEmbedding
++        config = SimpleNamespace(ngram_size=3, heads_per_ngram=2, vocab_size=32,
++            ngram_vocab_size_base=11, seed=42, eos_token_id=0, make_ngram_vocab_size_divisible_by=8)
++        module = Qwen4MoeTextNGramEmbedding(config, embedding_dim=16, layer_idx=1)
++        ids = torch.tensor([[1, 2, 3, 0, 4, 5], [6, 0, 7, 8, 9, 10]])
++        original = module(ids, cache=None).detach()
++        module.ngram_embedding = RowShardedEmbedding(module.ngram_embedding, ["cpu", "cpu", "cpu"])
++        self.assertTrue(torch.equal(module(ids, cache=None), original))
++
++
++class TinyModel(nn.Module):
++    def __init__(self, config):
++        super().__init__()
++        self.model = nn.Module()
++        self.model.visual = nn.Linear(2, 2)
++        self.model.language_model = nn.Module()
++        language = self.model.language_model
++        language.embed_tokens = nn.Embedding(4, 2)
++        language.layers = nn.ModuleList([nn.Linear(2, 2) for _ in range(4)])
++        language.layers[1].ple = nn.Module()
++        language.layers[1].ple.ngram_embedding = nn.Embedding(17, 4)
++        language.hyper_connection_mixer = nn.Linear(2, 2)
++        self.lm_head = nn.Linear(2, 4)
++
++
++class PlacementTests(unittest.TestCase):
++    def plan(self, visible, shards):
++        with patch.object(torch.cuda, "device_count", return_value=visible), \
++             patch.object(torch.cuda, "mem_get_info", return_value=(128*2**30, 128*2**30)):
++            return qwen4_placement(SimpleNamespace(text_config=SimpleNamespace(num_hidden_layers=4)),
++                                   torch, TinyModel, ngram_gpu_count=shards)
++
++    def test_six_cards_plan_four_backbone_and_two_row_shards(self):
++        mapping, plan = self.plan(6, 2)
++        self.assertEqual(plan["backbone_gpu_count"], 4)
++        self.assertEqual(plan["ngram_shard_devices"], ["cuda:4", "cuda:5"])
++        self.assertEqual(mapping[plan["ngram_module"]], "cpu")
++        self.assertEqual(len(plan["weight_gib"]), 6)
++        self.assertAlmostEqual(sum(plan["weight_gib"][-2:]), 17*4*2/2**30)
++
++    def test_default_four_and_two_card_modes_keep_previous_ngram_placement(self):
++        for visible, expected in ((4, "cuda:3"), (2, "cpu")):
++            mapping, plan = self.plan(visible, 1)
++            self.assertEqual(mapping[plan["ngram_module"]], expected)
++            self.assertFalse(plan["ngram_shard_devices"])
++
++    def test_rejects_invalid_gpu_counts_and_insufficient_staging_memory(self):
++        for visible, shards in ((2, 2), (4, 4), (6, True)):
++            with self.subTest(visible=visible, shards=shards), self.assertRaises(ValueError):
++                self.plan(visible, shards)
++        with patch("rs_agent.vlm_backend.Path.read_text", return_value="MemAvailable: 1 kB\n"), \
++             self.assertRaisesRegex(RuntimeError, "host memory"):
++            self.plan(6, 2)
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- before/configs/react_extraction_ngram_sharded.yaml
++++ after/configs/react_extraction_ngram_sharded.yaml
+@@ -0,0 +1,16 @@
++# Upstream deployment variant: four backbone GPUs + two n-gram row shards.
++base_config: configs/react_extraction.yaml
++upstream:
++  mode: react_extraction
++  physical_gpus: '3,6,2,1,7,4'
++  prompt_path: prompts/planner_extraction.txt
++  step_timeout_seconds: 300
++  decision_tokens: 1024
++  perception_tokens: 1024
++  backend:
++    model_path: /data/Qwen4-35B-A3B
++    max_context_tokens: 16384
++    cpu_threads: 8
++    seed: 42
++    extra_python_path: .cache/upstream-python
++    ngram_gpu_count: 2

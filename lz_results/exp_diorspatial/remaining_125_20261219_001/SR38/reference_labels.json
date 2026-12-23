@@ -1,0 +1,82 @@
+{
+  "sample_id": "dior-spatial-SR38",
+  "task_id": "SR38",
+  "image_id": "14511",
+  "source_dataset": "user_revision",
+  "answer_kind": "count",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "orientation"
+  ],
+  "requires_masks": false,
+  "answer_available": true,
+  "answer_status": "computed_from_current_GT_pending_answer_review",
+  "human_review_status": "pending",
+  "image_categories": {
+    "airplane": 5,
+    "vehicle": 11
+  },
+  "source_labels": {
+    "task_id": "SR38",
+    "image_id": "14511",
+    "question": "How many vehicles have a horizontal long axis?",
+    "answer_kind": "count",
+    "source_review_file": "provenance/question_reviews/20261218_004/review.json",
+    "sample_id": "dior-spatial-SR38",
+    "branches": [
+      "semantic",
+      "orientation"
+    ],
+    "required_mask_ids": [],
+    "expression": {
+      "op": "count",
+      "items": {
+        "op": "filter_horizontal_axis",
+        "items": {
+          "op": "category",
+          "category": "vehicle"
+        },
+        "source": "native_obb",
+        "horizontal_tolerance_deg": 10.0,
+        "minimum_aspect_ratio": 1.5
+      }
+    },
+    "target_ids": [
+      "o011",
+      "o012",
+      "o013",
+      "o014"
+    ],
+    "candidate_ids": [
+      "o006",
+      "o007",
+      "o008",
+      "o009",
+      "o010",
+      "o011",
+      "o012",
+      "o013",
+      "o014",
+      "o015",
+      "o016"
+    ],
+    "target_native_obb_ids": [
+      "native_obb:2",
+      "native_obb:3",
+      "native_obb:4",
+      "native_obb:5"
+    ],
+    "expected_target_count": 4,
+    "axis_rule": "原生 OBB 长边无向轴与水平线的最小夹角 ≤10°，长短边比至少1.5；HBB 和 OBB 按类别及包围框 IoU 唯一匹配。"
+  },
+  "required_masks": [],
+  "independent_masks_available": 0,
+  "independent_masks_required": 0,
+  "id_semantics": "annotations/14511/id_semantics.json",
+  "label_origin": "user question, derived from current GT",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_004/review.json"
+}

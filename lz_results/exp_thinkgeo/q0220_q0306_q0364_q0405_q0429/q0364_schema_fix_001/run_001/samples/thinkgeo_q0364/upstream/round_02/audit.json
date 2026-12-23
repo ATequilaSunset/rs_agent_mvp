@@ -1,0 +1,35 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "house",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "house"
+      ],
+      "fallback_reason": "HBB detect for 'house' returned no detections, but houses are clearly visible in the image. Need to detect them to count parking spots."
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB failed to detect houses, so I am using self-perception to detect them as a fallback to identify all houses and their associated parking spots."
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 0
+  },
+  "execution": "observed"
+}

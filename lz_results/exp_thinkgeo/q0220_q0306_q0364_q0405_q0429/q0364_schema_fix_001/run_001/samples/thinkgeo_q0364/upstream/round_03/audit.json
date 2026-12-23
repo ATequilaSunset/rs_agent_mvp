@@ -1,0 +1,31 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "house",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "categories": [
+        "building"
+      ]
+    },
+    "evidence_sufficient": false,
+    "reason": "Previous attempts to detect 'house' failed. Trying 'building' as a synonym with HBB to get bounding boxes for the houses."
+  },
+  "slot_consumed": true,
+  "error": "ValueError: HBB categories must belong to declared requirements"
+}

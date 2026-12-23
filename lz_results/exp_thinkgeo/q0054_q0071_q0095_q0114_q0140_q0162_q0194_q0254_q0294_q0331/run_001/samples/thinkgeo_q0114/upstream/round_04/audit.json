@@ -1,0 +1,19 @@
+{
+  "round": 4,
+  "read_only": true,
+  "decision": {
+    "requirements": [
+      {
+        "category": "car",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      }
+    ],
+    "action": "finish",
+    "evidence_sufficient": false,
+    "reason": "Budget exhausted (read_only=true). OBB detected 6 vehicle candidates with axis_orientation_deg (all ~35-39°, undirected long axis). However, car subtype evidence was never obtained: HBB was never called (only OBB), and VLM detect fallback was blocked because HBB had not been attempted first. The 6 vehicle candidates cannot be confirmed as cars vs trucks/buses. Car category evidence remains missing."
+  },
+  "error": "ValueError: finish must only declare evidence sufficiency, not supply new facts"
+}

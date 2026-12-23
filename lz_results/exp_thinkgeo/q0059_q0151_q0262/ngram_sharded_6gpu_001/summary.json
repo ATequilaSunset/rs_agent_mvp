@@ -1,0 +1,195 @@
+{
+  "model_loaded_and_ready": true,
+  "native_checkpoint_load_strict": true,
+  "physical_gpus": [
+    3,
+    6,
+    2,
+    1,
+    7,
+    4
+  ],
+  "ngram_shards": [
+    {
+      "module": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.parts.0",
+      "device": "cuda:4",
+      "row_start": 0,
+      "row_stop": 80001792,
+      "shape": [
+        80001792,
+        128
+      ],
+      "weight_gib": 19.07391357421875
+    },
+    {
+      "module": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.parts.1",
+      "device": "cuda:5",
+      "row_start": 80001792,
+      "row_stop": 160003584,
+      "shape": [
+        80001792,
+        128
+      ],
+      "weight_gib": 19.07391357421875
+    }
+  ],
+  "offline_tests_passed": 254,
+  "gpu_lookup_parity": {
+    "physical_gpus": "3,6,2,1,7,4",
+    "input_device": "cuda:0",
+    "part_devices": [
+      "cuda:4",
+      "cuda:5"
+    ],
+    "ranges": [
+      [
+        0,
+        20
+      ],
+      [
+        20,
+        41
+      ]
+    ],
+    "exact_equal_to_original": true,
+    "dtype": "torch.bfloat16",
+    "weights_quantized": false
+  },
+  "execution": {
+    "started_at": "2026-12-14T11:46:18.685560+08:00",
+    "command": [
+      "/data/wrj/sr_harness/bin/python",
+      "-B",
+      "-u",
+      "-m",
+      "rs_agent.upstream_cli",
+      "--config",
+      "configs/react_extraction_ngram_sharded.yaml",
+      "--input-jsonl",
+      "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0059_q0151_q0262/inputs/inputs.jsonl",
+      "--output-dir",
+      "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0059_q0151_q0262/ngram_sharded_6gpu_001/run_001"
+    ],
+    "cwd": "/data/lz/pythonProjects/RS_Agent_MVP",
+    "CUDA_VISIBLE_DEVICES": "3,6,2,1,7,4",
+    "native_config_modified": false,
+    "model": "Qwen4-35B-A3B",
+    "scope": "native upstream + existing spatial_v2 transition; no downstream model",
+    "finished_at": "2026-12-14T11:54:21.740522+08:00",
+    "returncode": 1,
+    "elapsed_seconds": 482.84708749875426
+  },
+  "native_validation": {
+    "passed": true,
+    "errors": [],
+    "cases": 3,
+    "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+  },
+  "questions_attempted": 3,
+  "questions_completed": 2,
+  "oom_detected": false,
+  "cases": [
+    {
+      "sample_id": "thinkgeo_q0059",
+      "status": "completed",
+      "objects": 9,
+      "transition_passed": true,
+      "trajectory": [
+        "hbb_detect",
+        "finish"
+      ],
+      "errors": [],
+      "failure": null,
+      "counters": {
+        "acquisition_slots_used": 1,
+        "action_attempts": 1,
+        "actions_executed": 1,
+        "main_decision_requests": 2,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 1,
+        "processed_images": 3,
+        "input_tokens": 18245,
+        "output_tokens": 159,
+        "backend_generation_requests": 2,
+        "backend_elapsed_seconds": 32.87794292345643
+      },
+      "elapsed_seconds": 104.285,
+      "first_decision_input_tokens": 7720
+    },
+    {
+      "sample_id": "thinkgeo_q0151",
+      "status": "completed",
+      "objects": 6,
+      "transition_passed": true,
+      "trajectory": [
+        "hbb_detect",
+        "perceive",
+        "finish"
+      ],
+      "errors": [],
+      "failure": null,
+      "counters": {
+        "acquisition_slots_used": 2,
+        "action_attempts": 2,
+        "actions_executed": 2,
+        "main_decision_requests": 3,
+        "vision_generation_requests": 6,
+        "external_tool_calls": 1,
+        "processed_images": 10,
+        "input_tokens": 16445,
+        "output_tokens": 563,
+        "backend_generation_requests": 9,
+        "backend_elapsed_seconds": 77.0349593386054
+      },
+      "elapsed_seconds": 78.369,
+      "first_decision_input_tokens": 3536
+    },
+    {
+      "sample_id": "thinkgeo_q0262",
+      "status": "failed",
+      "objects": 0,
+      "transition_passed": false,
+      "trajectory": [
+        "invalid_output",
+        "invalid_output",
+        "invalid_output",
+        "invalid_output"
+      ],
+      "errors": [
+        "ValueError: Full multimodal context exceeds budget; candidates were not truncated",
+        "ValueError: Full multimodal context exceeds budget; candidates were not truncated",
+        "ValueError: Full multimodal context exceeds budget; candidates were not truncated",
+        "ValueError: Full multimodal context exceeds budget; candidates were not truncated"
+      ],
+      "failure": "ValueError: Full multimodal context exceeds budget; candidates were not truncated",
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 0,
+        "actions_executed": 0,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 0,
+        "processed_images": 4,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "backend_generation_requests": 0,
+        "backend_elapsed_seconds": 0.0
+      },
+      "elapsed_seconds": 6.571,
+      "first_decision_input_tokens": 16537
+    }
+  ],
+  "downstream_model_calls": 0,
+  "preservation_checks": {
+    "changed_existing_source_files": [
+      "src/rs_agent/vlm_backend.py",
+      "README.md"
+    ],
+    "upstream_changes_only": true,
+    "downstream_geometry_graph_prompts_tools_unchanged": true,
+    "prior_attempt_files_checked": 23,
+    "prior_attempt_files_changed": [],
+    "passed": true
+  },
+  "target_gpu_memory_returned_to_baseline": true
+}

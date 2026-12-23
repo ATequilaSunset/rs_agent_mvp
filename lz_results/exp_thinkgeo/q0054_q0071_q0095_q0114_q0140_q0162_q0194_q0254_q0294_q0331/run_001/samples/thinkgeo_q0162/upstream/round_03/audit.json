@@ -1,0 +1,35 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "car",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "car"
+      ],
+      "fallback_reason": "HBB全词表仅检出vehicle粗类候选，未提供car细类证据，需自身检测补充car候选"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB检出了7个vehicle候选，但car细类证据缺失。剩余1次机会，用自身detect补检car类别以满足car requirements。"
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 7
+  },
+  "execution": "observed"
+}

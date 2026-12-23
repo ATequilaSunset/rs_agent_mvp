@@ -1,0 +1,1594 @@
+{
+  "totals": {
+    "finished": 5,
+    "board_match": 7,
+    "input_tokens": 76184,
+    "output_tokens": 4910,
+    "accepted": 5,
+    "semantic_match": 5,
+    "correct": 5,
+    "hits": 20,
+    "required": 33,
+    "pending": 7,
+    "projected": 5,
+    "calls": 18,
+    "full_coverage": 3,
+    "relational": 6,
+    "elapsed": 652.65,
+    "source_edges": 3941,
+    "kept_edges": 35,
+    "reduction": 0.9911190053285968,
+    "binding_hits": 5,
+    "binding_total": 8,
+    "successful_gates": 4,
+    "verified": 4
+  },
+  "cases": [
+    {
+      "number": "q0002",
+      "sample_id": "dior-spatial-C32",
+      "short": "C32",
+      "title": "最近车辆对",
+      "query": "Mark the two vehicles with the shortest center-to-center distance in the image.",
+      "zh": "标出图中中心距离最短的两辆车。",
+      "image": "images/12091.jpg",
+      "reference": {
+        "bboxes": [
+          [
+            96.0,
+            421.0,
+            112.0,
+            461.0
+          ],
+          [
+            49.0,
+            743.0,
+            77.0,
+            774.0
+          ]
+        ]
+      },
+      "refpath": "references/dior-spatial-C32.json",
+      "pending": true,
+      "folder": "run/samples/0001_dior-spatial-C32",
+      "selected_boards": [
+        "metric"
+      ],
+      "gates": [
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "mode": "candidate_pair",
+          "rows": [
+            "o008",
+            "o009",
+            "o010"
+          ],
+          "columns": [
+            "o008",
+            "o009",
+            "o010"
+          ]
+        }
+      ],
+      "projection_performed": true,
+      "consistent_projection": true,
+      "source_edges": 1818,
+      "kept_edges": 6,
+      "board_match": true,
+      "hits": 3,
+      "required": 3,
+      "stages": [
+        {
+          "stage": "board_selection",
+          "status": "selected",
+          "elapsed": 13.001,
+          "finish": "stop",
+          "prompt": 925,
+          "output": 55,
+          "requirements": null
+        },
+        {
+          "stage": "board_gating",
+          "status": "planned",
+          "elapsed": 18.023,
+          "finish": "stop",
+          "prompt": 7288,
+          "output": 104,
+          "requirements": null
+        },
+        {
+          "stage": "answer",
+          "status": "answered",
+          "elapsed": 76.558,
+          "finish": "stop",
+          "prompt": 11138,
+          "output": 605,
+          "requirements": null
+        }
+      ],
+      "finished": true,
+      "matrix": "### metric / dist_center_px (pixel)\n\n| 主体 / 参照 | o008 | o009 | o010 |\n|---|---|---|---|\n| o008 | 自身 | 387.623851 | 320.136299 |\n| o009 | 387.623851 | 自身 | 357.90292 |\n| o010 | 320.136299 | 357.90292 | 自身 |",
+      "nodes": 21,
+      "input_tokens": 19351,
+      "output_tokens": 764,
+      "status": "answered",
+      "accepted": true,
+      "geometry_review": {
+        "candidates": [
+          "o008",
+          "o009",
+          "o010"
+        ],
+        "distances_px": [
+          [
+            320.136299,
+            "o008",
+            "o010"
+          ],
+          [
+            357.90292,
+            "o009",
+            "o010"
+          ],
+          [
+            387.623851,
+            "o008",
+            "o009"
+          ]
+        ],
+        "refs": [],
+        "targets": [
+          "o008",
+          "o010"
+        ]
+      },
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o008",
+          "o010"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o008",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o009",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o010",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o008",
+            "attribute": "center",
+            "value": [
+              104.0,
+              441.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o009",
+            "attribute": "center",
+            "value": [
+              411.5,
+              677.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o010",
+            "attribute": "center",
+            "value": [
+              63.0,
+              758.5
+            ]
+          },
+          {
+            "kind": "edge",
+            "source": "o008",
+            "relation": "dist_center_px",
+            "target": "o009",
+            "value": 387.623851,
+            "unit": "pixel"
+          },
+          {
+            "kind": "edge",
+            "source": "o008",
+            "relation": "dist_center_px",
+            "target": "o010",
+            "value": 320.136299,
+            "unit": "pixel"
+          },
+          {
+            "kind": "edge",
+            "source": "o009",
+            "relation": "dist_center_px",
+            "target": "o010",
+            "value": 357.90292,
+            "unit": "pixel"
+          }
+        ],
+        "reason": "There are three vehicles: o008, o009, o010. Pairwise center-to-center distances are: o008–o009 = 387.62 px, o008–o010 = 320.14 px, o009–o010 = 357.90 px. The two shortest distances are o008–o010 (320.14 px) and o009–o010 (357.90 px). The two vehicles involved in these shortest distances are o008 and o010 (o010 appears in both shortest pairs, and o008 is the closest to o010).",
+        "reference_ids": []
+      },
+      "feedback": [],
+      "answer": [
+        "o008",
+        "o010"
+      ],
+      "direction": null,
+      "route": "graph_board",
+      "gate_picture": "views/q0002_gate.svg",
+      "semantic_plan": {
+        "target": {
+          "category": "vehicle",
+          "description": "中心到中心距离最短的两个车辆",
+          "scope": "all"
+        },
+        "references": [],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "target",
+            "description": "所有车辆两两之间的中心距离，找出距离最短的一对"
+          }
+        ]
+      },
+      "bindings": {},
+      "source_type": "DIOR Spatial 每类一题",
+      "expected_references": [],
+      "reported_bindings": {},
+      "binding_hits": 0,
+      "binding_total": 0,
+      "plot": "views/q0002.svg",
+      "gold": "`[96, 421, 112, 461]`、`[49, 743, 77, 774]`。",
+      "pred": "`o008`、`o010`，对应 `[96, 421, 112, 461]`、`[49, 743, 77, 774]`。",
+      "semantic_match": true,
+      "brief": "o008、o010",
+      "verify": "三辆车的 HBB 中心组成三对。o008 与 o010 相距 320.1363 px，另外两对分别为 357.9029 和 387.6239 px，取前一对。",
+      "correct": true,
+      "outcome": "通过校验。配对模式保留了三辆车的全部三对距离，提交的两个 ID 对应参考框。",
+      "verdict": "命中并通过",
+      "verified": true
+    },
+    {
+      "number": "q0012",
+      "sample_id": "dior-spatial-SR35",
+      "short": "SR35",
+      "title": "最大飞机",
+      "query": "Find the largest airplane.",
+      "zh": "找出面积最大的飞机。",
+      "image": "images/12995.jpg",
+      "reference": {
+        "bboxes": [
+          [
+            329.0,
+            399.0,
+            403.0,
+            470.0
+          ]
+        ]
+      },
+      "refpath": "references/dior-spatial-SR35.json",
+      "pending": true,
+      "folder": "run/samples/0002_dior-spatial-SR35",
+      "selected_boards": [],
+      "gates": [],
+      "projection_performed": true,
+      "consistent_projection": true,
+      "source_edges": 1054,
+      "kept_edges": 0,
+      "board_match": true,
+      "hits": 0,
+      "required": 0,
+      "stages": [
+        {
+          "stage": "board_selection",
+          "status": "selected",
+          "elapsed": 3.947,
+          "finish": "stop",
+          "prompt": 915,
+          "output": 30,
+          "requirements": null
+        },
+        {
+          "stage": "answer",
+          "status": "answered",
+          "elapsed": 57.898,
+          "finish": "stop",
+          "prompt": 10242,
+          "output": 388,
+          "requirements": null
+        }
+      ],
+      "finished": true,
+      "matrix": "",
+      "nodes": 12,
+      "input_tokens": 11157,
+      "output_tokens": 418,
+      "status": "answered",
+      "accepted": true,
+      "geometry_review": {
+        "candidates": [
+          "o001",
+          "o002",
+          "o003",
+          "o004",
+          "o005",
+          "o006",
+          "o007",
+          "o008",
+          "o009",
+          "o010",
+          "o011"
+        ],
+        "refs": [],
+        "targets": [
+          "o011"
+        ],
+        "areas": {
+          "o001": 548,
+          "o002": 614,
+          "o003": 1094,
+          "o004": 638,
+          "o005": 565,
+          "o006": 614,
+          "o007": 732,
+          "o008": 615,
+          "o009": 796,
+          "o010": 943,
+          "o011": 1983
+        }
+      },
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o011"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o011",
+            "attribute": "category",
+            "value": "airplane"
+          },
+          {
+            "kind": "node",
+            "object_id": "o011",
+            "attribute": "attributes.area_px2",
+            "value": 1983
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "attributes.area_px2",
+            "value": 1094
+          },
+          {
+            "kind": "node",
+            "object_id": "o010",
+            "attribute": "attributes.area_px2",
+            "value": 943
+          },
+          {
+            "kind": "node",
+            "object_id": "o009",
+            "attribute": "attributes.area_px2",
+            "value": 796
+          },
+          {
+            "kind": "node",
+            "object_id": "o007",
+            "attribute": "attributes.area_px2",
+            "value": 732
+          },
+          {
+            "kind": "node",
+            "object_id": "o008",
+            "attribute": "attributes.area_px2",
+            "value": 615
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "attributes.area_px2",
+            "value": 614
+          },
+          {
+            "kind": "node",
+            "object_id": "o006",
+            "attribute": "attributes.area_px2",
+            "value": 614
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "attributes.area_px2",
+            "value": 638
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "attributes.area_px2",
+            "value": 565
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "attributes.area_px2",
+            "value": 548
+          }
+        ],
+        "reason": "Among all 11 airplane objects (o001–o011), o011 has the largest area_px2 at 1983, significantly larger than the next largest airplane o003 at 1094. o012 is excluded as it is a vehicle, not an airplane."
+      },
+      "feedback": [],
+      "answer": [
+        "o011"
+      ],
+      "direction": null,
+      "route": "attribute_only",
+      "gate_picture": null,
+      "semantic_plan": {
+        "target": {
+          "category": "airplane",
+          "description": "面积最大的飞机",
+          "scope": "all"
+        },
+        "references": [],
+        "relations": []
+      },
+      "bindings": {},
+      "source_type": "DIOR Spatial77",
+      "expected_references": [],
+      "reported_bindings": {},
+      "binding_hits": 0,
+      "binding_total": 0,
+      "plot": "views/q0012.svg",
+      "gold": "`[329, 399, 403, 470]`。",
+      "pred": "`o011`，对应 `[329, 399, 403, 470]`。",
+      "semantic_match": true,
+      "brief": "o011",
+      "verify": "按掩码面积排序，o011 为 1,983 px²，次大的 o003 为 1,094 px²。直接使用节点属性即可，关系边不参与比较。",
+      "correct": true,
+      "outcome": "通过校验。按最大掩码面积选中 o011，未调用 Gate。",
+      "verdict": "命中并通过",
+      "verified": true
+    },
+    {
+      "number": "q0014",
+      "sample_id": "dior-spatial-C29",
+      "short": "C29",
+      "title": "长轴无向夹角",
+      "query": "What is the undirected angle between the OBB long axes of the topmost truck and the overpass? Use the 0–90 degree angle and round to two decimal places.",
+      "zh": "最上方卡车与立交桥的旋转框长轴无向夹角是多少？取 0° 至 90° 的夹角，保留两位小数。",
+      "image": "images/18655.jpg",
+      "reference": {
+        "angle_deg": 85.99
+      },
+      "refpath": "references/dior-spatial-C29.json",
+      "pending": true,
+      "folder": "run2/samples/0001_dior-spatial-C29",
+      "selected_boards": [
+        "metric"
+      ],
+      "gates": [],
+      "projection_performed": false,
+      "consistent_projection": false,
+      "source_edges": 163,
+      "kept_edges": null,
+      "board_match": true,
+      "hits": 0,
+      "required": 1,
+      "stages": [
+        {
+          "stage": "board_selection",
+          "status": "selected",
+          "elapsed": 26.735,
+          "finish": "stop",
+          "prompt": 948,
+          "output": 165,
+          "requirements": null
+        },
+        {
+          "stage": "board_gating",
+          "status": "invalid_bindings",
+          "elapsed": 14.637,
+          "finish": "stop",
+          "prompt": 3116,
+          "output": 107,
+          "requirements": null
+        }
+      ],
+      "finished": false,
+      "matrix": null,
+      "nodes": 5,
+      "input_tokens": 4064,
+      "output_tokens": 272,
+      "status": "invalid_bindings",
+      "accepted": false,
+      "geometry_review": {
+        "candidates": [
+          "o001",
+          "o002",
+          "o003",
+          "o004"
+        ],
+        "refs": [
+          "o004"
+        ],
+        "targets": [
+          "o001"
+        ],
+        "axes_deg": [
+          51.162988869115566,
+          137.15407870876987
+        ],
+        "angle_deg": 85.99108983965431
+      },
+      "raw": {},
+      "feedback": [
+        {
+          "stage": "downstream",
+          "code": "invalid_bindings",
+          "message": "All gates must use the same single subject",
+          "details": {
+            "stage_name": "board_gating"
+          }
+        }
+      ],
+      "answer": null,
+      "direction": null,
+      "route": "graph_board",
+      "gate_picture": "views/q0014_gate.svg",
+      "semantic_plan": {
+        "target": {
+          "category": "truck",
+          "description": "最顶部的卡车（topmost）",
+          "scope": "single"
+        },
+        "references": [
+          {
+            "role_id": "R1",
+            "category": "overpass",
+            "description": "题目指定的 overpass"
+          }
+        ],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "R1",
+            "description": "计算 target 与 R1 的 OBB 长轴无向夹角（0–90 度）"
+          }
+        ]
+      },
+      "bindings": null,
+      "source_type": "DIOR Spatial 每类一题",
+      "expected_references": [
+        "o004"
+      ],
+      "invalid_gate_content": "```json\n{\n  \"bindings\": {\n    \"R1\": \"o004\"\n  },\n  \"gates\": [\n    {\n      \"board\": \"metric\",\n      \"layers\": [\"axis_angle_difference\"],\n      \"mode\": \"single_reference\",\n      \"rows\": [\"o001\", \"o002\", \"o003\"],\n      \"columns\": [\"o004\"]\n    }\n  ]\n}\n```",
+      "proposed_bindings": {
+        "R1": "o004"
+      },
+      "reported_bindings": {
+        "R1": "o004"
+      },
+      "binding_hits": 1,
+      "binding_total": 1,
+      "plot": "views/q0014.svg",
+      "verify": "按 HBB 中心 y 最小定位 o001。它和立交桥 o004 的 OBB 长轴方向分别为 51.1630°、137.1541°。取差值和补角中的较小者，保留两位小数为 85.99°。",
+      "gold": "85.99°。",
+      "pred": "未进入最终回答。Gate 提案以 o004 为参照，主体行包含 o001、o002、o003。",
+      "semantic_match": false,
+      "brief": "无提交",
+      "correct": false,
+      "outcome": "第二轮被拦截，未生成子图。",
+      "verdict": "未完成",
+      "error": "下游第一轮正确选了度量板，把最高处的卡车声明为单一主体。第二轮绑定的立交桥正确，却同时打开了三辆车的行，违反 scope=single。程序保留原提案，未执行投影，也未调用最终答题模型。本次无法据此判断模型能否提交正确角度。",
+      "verified": false
+    },
+    {
+      "number": "q0022",
+      "sample_id": "dior-spatial-C48",
+      "short": "C48",
+      "title": "最小储罐相对方位",
+      "query": "In which direction is the center of the storage tank with the smallest instance-mask area relative to the center of the leftmost white-topped storage tank?",
+      "zh": "实例掩码面积最小的储罐中心位于最左侧白色顶部储罐中心的哪个方向？",
+      "image": "images/12996.jpg",
+      "reference": {
+        "direction": "right_below"
+      },
+      "refpath": "references/dior-spatial-C48.json",
+      "pending": true,
+      "folder": "run2/samples/0002_dior-spatial-C48",
+      "selected_boards": [
+        "direction"
+      ],
+      "gates": [
+        {
+          "board": "direction",
+          "layers": [
+            "horizontal",
+            "vertical"
+          ],
+          "mode": "single_reference",
+          "rows": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ],
+          "columns": [
+            "o001"
+          ]
+        }
+      ],
+      "projection_performed": true,
+      "consistent_projection": true,
+      "source_edges": 160,
+      "kept_edges": 8,
+      "board_match": true,
+      "hits": 2,
+      "required": 2,
+      "stages": [
+        {
+          "stage": "board_selection",
+          "status": "selected",
+          "elapsed": 21.612,
+          "finish": "stop",
+          "prompt": 941,
+          "output": 150,
+          "requirements": null
+        },
+        {
+          "stage": "board_gating",
+          "status": "planned",
+          "elapsed": 17.362,
+          "finish": "stop",
+          "prompt": 3135,
+          "output": 120,
+          "requirements": null
+        },
+        {
+          "stage": "answer",
+          "status": "answered",
+          "elapsed": 77.194,
+          "finish": "stop",
+          "prompt": 6438,
+          "output": 599,
+          "requirements": null
+        }
+      ],
+      "finished": true,
+      "matrix": "### direction / horizontal\n\n| 主体 / 参照 | o001 |\n|---|---|\n| o001 | 自身 |\n| o002 | right |\n| o003 | right |\n| o004 | right |\n| o005 | right |\n\n### direction / vertical\n\n| 主体 / 参照 | o001 |\n|---|---|\n| o001 | 自身 |\n| o002 | below |\n| o003 | below |\n| o004 | below |\n| o005 | below |",
+      "nodes": 5,
+      "input_tokens": 10514,
+      "output_tokens": 869,
+      "status": "answered",
+      "accepted": true,
+      "geometry_review": {
+        "candidates": [
+          "o001",
+          "o002",
+          "o003",
+          "o004",
+          "o005"
+        ],
+        "refs": [
+          "o001"
+        ],
+        "targets": [
+          "o003"
+        ],
+        "areas": {
+          "o001": 25354,
+          "o002": 25444,
+          "o003": 19003,
+          "o004": 29356,
+          "o005": 38676
+        },
+        "white": [
+          "o001",
+          "o002"
+        ],
+        "delta_xy": [
+          610.0,
+          84.5
+        ]
+      },
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o003"
+        ],
+        "reference_ids": [
+          "o001"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "attributes.part_colors.top",
+            "value": "white"
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "attributes.part_colors.top",
+            "value": "white"
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "center",
+            "value": [
+              99.5,
+              240.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "center",
+            "value": [
+              319.5,
+              241.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "attributes.area_px2",
+            "value": 25354
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "attributes.area_px2",
+            "value": 25444
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "attributes.area_px2",
+            "value": 19003
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "attributes.area_px2",
+            "value": 29356
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "attributes.area_px2",
+            "value": 38676
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "center",
+            "value": [
+              709.5,
+              324.5
+            ]
+          }
+        ],
+        "reason": "White-topped storage tanks are o001 (center x=99.5) and o002 (center x=319.5). The leftmost is o001. Among all five storage tanks, o003 has the smallest instance-mask area (19003 px²). o003's center (709.5, 324.5) is to the right (x: 709.5 > 99.5) and below (y: 324.5 > 240.0) o001's center (99.5, 240.0). The direction matrix confirms o003 is 'right' and 'below' relative to o001."
+      },
+      "feedback": [],
+      "answer": [
+        "o003"
+      ],
+      "direction": null,
+      "route": "graph_board",
+      "gate_picture": "views/q0022_gate.svg",
+      "semantic_plan": {
+        "target": {
+          "category": "storage tank",
+          "description": "instance-mask area 最小的储罐",
+          "scope": "all"
+        },
+        "references": [
+          {
+            "role_id": "R1",
+            "category": "storage tank",
+            "description": "最左侧的白色顶部储罐"
+          }
+        ],
+        "relations": [
+          {
+            "board": "direction",
+            "subject": "target",
+            "reference": "R1",
+            "description": "target 中心相对 R1 中心的方向"
+          }
+        ]
+      },
+      "bindings": {
+        "R1": "o001"
+      },
+      "source_type": "DIOR Spatial 每类一题",
+      "expected_references": [
+        "o001"
+      ],
+      "reported_bindings": {
+        "R1": "o001"
+      },
+      "binding_hits": 1,
+      "binding_total": 1,
+      "plot": "views/q0022.svg",
+      "verify": "先按掩码面积取最小的 o003，面积为 19,003 px²。白顶储罐中最左的是 o001。两者 HBB 中心分别为 (709.5, 324.5) 与 (99.5, 240)，相对位移为 (+610, +84.5) px，在图像中为右下。 第一轮选择 all，第二轮保留所有五个储罐行。两条必要方位均可见，另有六条与最终比较无关的方位边。",
+      "gold": "右下方（right_below）。",
+      "pred": "主体 o003，参照 o001。模型在 reason 中明确写出 right 和 below。",
+      "semantic_match": true,
+      "brief": "o003 相对 o001 在右下",
+      "correct": true,
+      "outcome": "通过现有校验。按主体、参照和解释复核，方位正确。",
+      "verdict": "命中并通过",
+      "verified": true
+    },
+    {
+      "number": "q0028",
+      "sample_id": "dior-difficult-SC-M01",
+      "short": "SC-M01",
+      "title": "三参照飞机定位",
+      "query": "Use the leftmost, rightmost and topmost airplanes as references. Which other airplane is at most 425 pixels from the first, 400 pixels from the second and 425 pixels from the third? Use horizontal bounding box centers to determine positions and Euclidean distances. Return the target’s horizontal bounding box as [xmin, ymin, xmax, ymax].",
+      "zh": "依次以最左侧、最右侧和最上方的飞机为参照。其余飞机中，哪个到三个参照的距离分别不超过 425、400、425 像素？按水平框中心判断位置并计算欧氏距离，返回目标水平框 [xmin, ymin, xmax, ymax]。",
+      "image": "images/19103.jpg",
+      "reference": {
+        "bboxes": [
+          [
+            363.0,
+            288.0,
+            519.0,
+            429.0
+          ]
+        ]
+      },
+      "refpath": "references/dior-difficult-SC-M01.json",
+      "pending": true,
+      "folder": "run2/samples/0003_dior-difficult-SC-M01",
+      "selected_boards": [
+        "metric"
+      ],
+      "gates": [
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "mode": "multi_reference",
+          "rows": [
+            "o002",
+            "o003",
+            "o006",
+            "o007",
+            "o008"
+          ],
+          "columns": [
+            "o001",
+            "o004",
+            "o005"
+          ]
+        }
+      ],
+      "projection_performed": true,
+      "consistent_projection": true,
+      "source_edges": 196,
+      "kept_edges": 15,
+      "board_match": true,
+      "hits": 9,
+      "required": 15,
+      "stages": [
+        {
+          "stage": "board_selection",
+          "status": "selected",
+          "elapsed": 45.967,
+          "finish": "stop",
+          "prompt": 988,
+          "output": 373,
+          "requirements": null
+        },
+        {
+          "stage": "board_gating",
+          "status": "planned",
+          "elapsed": 19.261,
+          "finish": "stop",
+          "prompt": 3621,
+          "output": 155,
+          "requirements": null
+        },
+        {
+          "stage": "answer",
+          "status": "answered",
+          "elapsed": 89.148,
+          "finish": "stop",
+          "prompt": 6151,
+          "output": 749,
+          "requirements": null
+        }
+      ],
+      "finished": true,
+      "matrix": "### metric / dist_center_px (pixel)\n\n| 主体 / 参照 | o001 | o004 | o005 |\n|---|---|---|---|\n| o002 | 157.77278 | 318.600455 | 354.11933 |\n| o003 | 312.00641 | 163.30646 | 262.023377 |\n| o006 | 246.5 | 479.094197 | 599.554001 |\n| o007 | 382.936679 | 320.035154 | 502.38755 |\n| o008 | 582.048537 | 276.27251 | 496.248174 |",
+      "nodes": 8,
+      "input_tokens": 10760,
+      "output_tokens": 1277,
+      "status": "answered",
+      "accepted": true,
+      "geometry_review": {
+        "candidates": [
+          "o002",
+          "o003",
+          "o004",
+          "o006",
+          "o007"
+        ],
+        "refs": [
+          "o001",
+          "o008",
+          "o005"
+        ],
+        "targets": [
+          "o003"
+        ],
+        "distances_px": {
+          "o002": [
+            157.77278,
+            459.539171,
+            354.11933
+          ],
+          "o003": [
+            312.00641,
+            335.229026,
+            262.023377
+          ],
+          "o004": [
+            475.151555,
+            276.27251,
+            219.989204
+          ],
+          "o006": [
+            246.5,
+            455.081586,
+            599.554001
+          ],
+          "o007": [
+            382.936679,
+            230.262893,
+            502.38755
+          ]
+        },
+        "limits": [
+          425,
+          400,
+          425
+        ]
+      },
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o003"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "center",
+            "value": [
+              129.0,
+              360.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "center",
+            "value": [
+              604.0,
+              348.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "center",
+            "value": [
+              571.0,
+              131.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "center",
+            "value": [
+              441.0,
+              358.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "bbox",
+            "value": [
+              363.0,
+              288.0,
+              519.0,
+              429.0
+            ]
+          },
+          {
+            "kind": "edge",
+            "source": "o003",
+            "relation": "dist_center_px",
+            "target": "o001",
+            "value": 312.00641,
+            "unit": "pixel"
+          },
+          {
+            "kind": "edge",
+            "source": "o003",
+            "relation": "dist_center_px",
+            "target": "o004",
+            "value": 163.30646,
+            "unit": "pixel"
+          },
+          {
+            "kind": "edge",
+            "source": "o003",
+            "relation": "dist_center_px",
+            "target": "o005",
+            "value": 262.023377,
+            "unit": "pixel"
+          }
+        ],
+        "reference_ids": [
+          "o001",
+          "o004",
+          "o005"
+        ],
+        "reason": "Leftmost airplane is o001 (center x=129), rightmost is o004 (center x=604), topmost is o005 (center y=131). Checking remaining airplanes: o002 distances are 157.77, 318.60, 354.12 (all within thresholds but o002 is also a candidate); o003 distances are 312.01 ≤ 425, 163.31 ≤ 400, 262.02 ≤ 425 (all satisfied); o006 distances are 246.5, 479.09 (>400, fails); o007 distances are 382.94, 320.04, 502.39 (>425, fails); o008 distances are 582.05 (>425, fails). Both o002 and o003 satisfy all three constraints. However, re-checking o002: dist to o001=157.77≤425, dist to o004=318.60≤400, dist to o005=354.12≤425 — all pass. Both o002 and o003 qualify. But the question asks for 'which other airplane' (singular). Re-reading: o002 dist to o004 is 318.60≤400 ✓, o002 dist to o005 is 354.12≤425 ✓, o002 dist to o001 is 157.77≤425 ✓. Both o002 and o003 satisfy. Returning both."
+      },
+      "feedback": [],
+      "answer": [
+        "o003"
+      ],
+      "direction": null,
+      "route": "graph_board",
+      "gate_picture": "views/q0028_gate.svg",
+      "semantic_plan": {
+        "target": {
+          "category": "airplane",
+          "description": "除最左、最右、最上三架之外的其他飞机",
+          "scope": "other"
+        },
+        "references": [
+          {
+            "role_id": "R1",
+            "category": "airplane",
+            "description": "水平方向最左的飞机"
+          },
+          {
+            "role_id": "R2",
+            "category": "airplane",
+            "description": "水平方向最右的飞机"
+          },
+          {
+            "role_id": "R3",
+            "category": "airplane",
+            "description": "垂直方向最上的飞机"
+          }
+        ],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "R1",
+            "description": "target 到 R1 的欧氏距离（基于水平包围盒中心）不超过 425 像素"
+          },
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "R2",
+            "description": "target 到 R2 的欧氏距离（基于水平包围盒中心）不超过 400 像素"
+          },
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "R3",
+            "description": "target 到 R3 的欧氏距离（基于水平包围盒中心）不超过 425 像素"
+          }
+        ]
+      },
+      "bindings": {
+        "R1": "o001",
+        "R2": "o004",
+        "R3": "o005"
+      },
+      "source_type": "DIOR Spatial 每类一题",
+      "expected_references": [
+        "o001",
+        "o008",
+        "o005"
+      ],
+      "reported_bindings": {
+        "R1": "o001",
+        "R2": "o004",
+        "R3": "o005"
+      },
+      "binding_hits": 2,
+      "binding_total": 3,
+      "plot": "views/q0028.svg",
+      "gold": "`[363, 288, 519, 429]`。",
+      "pred": "`o003`，对应 `[363, 288, 519, 429]`。",
+      "semantic_match": true,
+      "brief": "o003",
+      "verify": "按中心 x 最小、x 最大、y 最小依次定位 o001、o008、o005。排除这三架后，逐行核对五架飞机到三个参照的 HBB 中心距离。仅 o003 的 312.0064、335.2290、262.0234 px 同时满足 425、400、425 px 上限。 例如 o002 到 o008 的真实距离为 459.5392 px，超过 400 px。误用 o004 后变成 318.6005 px，导致解释多选。",
+      "correct": true,
+      "outcome": "答案框与参考相符，程序校验通过。参照和解释有误，证据链复核未通过。",
+      "verdict": "框命中，证据不足",
+      "error": "第一轮正确拆出三个位置角色和各自阈值。第二轮把最右侧 R2 绑定为 o004（x=604），正确的是 o008（x=649.5）。列与错误绑定一致，因此通过结构检查。15 个距离中仅 9 个覆盖必要对象对。最终解释说 o002 与 o003 均满足且要返回两者，实际 answer 只提交了 o003。该框命中，推理依据仍有误。",
+      "verified": false
+    },
+    {
+      "number": "q0065",
+      "sample_id": "dior-spatial-SR31",
+      "short": "SR31",
+      "title": "服务区内车辆",
+      "query": "How many vehicles are in the service area at the lower left?",
+      "zh": "左下方服务区内有多少辆车？",
+      "image": "images/06113.jpg",
+      "reference": {
+        "count": 3
+      },
+      "refpath": "references/dior-spatial-SR31.json",
+      "pending": true,
+      "folder": "run3/samples/0001_dior-spatial-SR31",
+      "selected_boards": [
+        "topology"
+      ],
+      "gates": [
+        {
+          "board": "topology",
+          "layers": [
+            "center_in_mask"
+          ],
+          "mode": "single_reference",
+          "rows": [
+            "o004",
+            "o005",
+            "o006",
+            "o007",
+            "o008",
+            "o009"
+          ],
+          "columns": [
+            "o002"
+          ]
+        }
+      ],
+      "projection_performed": true,
+      "consistent_projection": true,
+      "source_edges": 713,
+      "kept_edges": 6,
+      "board_match": true,
+      "hits": 6,
+      "required": 6,
+      "stages": [
+        {
+          "stage": "board_selection",
+          "status": "selected",
+          "elapsed": 13.826,
+          "finish": "stop",
+          "prompt": 924,
+          "output": 76,
+          "requirements": null
+        },
+        {
+          "stage": "board_gating",
+          "status": "planned",
+          "elapsed": 17.483,
+          "finish": "stop",
+          "prompt": 5408,
+          "output": 126,
+          "requirements": null
+        },
+        {
+          "stage": "answer",
+          "status": "answered",
+          "elapsed": 91.318,
+          "finish": "stop",
+          "prompt": 9193,
+          "output": 733,
+          "requirements": null
+        }
+      ],
+      "finished": true,
+      "matrix": "### topology / center_in_mask\n\n| 主体 / 参照 | o002 |\n|---|---|\n| o004 | true |\n| o005 | true |\n| o006 | true |\n| o007 | false |\n| o008 | false |\n| o009 | false |",
+      "nodes": 10,
+      "input_tokens": 15525,
+      "output_tokens": 935,
+      "status": "answered",
+      "accepted": true,
+      "geometry_review": {
+        "candidates": [
+          "o004",
+          "o005",
+          "o006",
+          "o007",
+          "o008",
+          "o009"
+        ],
+        "refs": [
+          "o002"
+        ],
+        "targets": [
+          "o004",
+          "o005",
+          "o006"
+        ]
+      },
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o004",
+          "o005",
+          "o006"
+        ],
+        "reference_ids": [
+          "o002"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "category",
+            "value": "expressway-service-area"
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "center",
+            "value": [
+              345.5,
+              517.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "bbox",
+            "value": [
+              153.0,
+              378.0,
+              538.0,
+              657.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "center",
+            "value": [
+              300.5,
+              584.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "center",
+            "value": [
+              325.0,
+              613.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o006",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o006",
+            "attribute": "center",
+            "value": [
+              320.0,
+              621.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o007",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o007",
+            "attribute": "center",
+            "value": [
+              412.0,
+              273.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o008",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o008",
+            "attribute": "center",
+            "value": [
+              342.0,
+              314.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o009",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o009",
+            "attribute": "center",
+            "value": [
+              267.5,
+              341.0
+            ]
+          }
+        ],
+        "reason": "The lower-left service area is o002 (center [345.5, 517.5], bbox [153,378,538,657]). Using the center_in_mask topology table, o004, o005, and o006 have their centers inside o002's mask (true), while o007, o008, and o009 are outside (false). Therefore, 3 vehicles are in the lower-left service area."
+      },
+      "feedback": [],
+      "answer": [
+        "o004",
+        "o005",
+        "o006"
+      ],
+      "direction": null,
+      "route": "graph_board",
+      "gate_picture": "views/q0065_gate.svg",
+      "semantic_plan": {
+        "target": {
+          "category": "vehicle",
+          "description": "位于左下角服务区域内的车辆",
+          "scope": "all"
+        },
+        "references": [
+          {
+            "role_id": "R1",
+            "category": "service area",
+            "description": "位于图像左下角的服务区域"
+          }
+        ],
+        "relations": [
+          {
+            "board": "topology",
+            "subject": "target",
+            "reference": "R1",
+            "description": "判断车辆中心是否落入左下角服务区域范围内"
+          }
+        ]
+      },
+      "bindings": {
+        "R1": "o002"
+      },
+      "source_type": "DIOR Spatial77",
+      "expected_references": [
+        "o002"
+      ],
+      "reported_bindings": {
+        "R1": "o002"
+      },
+      "binding_hits": 1,
+      "binding_total": 1,
+      "plot": "views/q0065.svg",
+      "verify": "以 HBB 中心定位左下方服务区 o002。原图中 o004、o005、o006 的中心落入该掩码，o007、o008、o009 对应的布尔测量均为假，共 3 辆。",
+      "gold": "3 辆。",
+      "pred": "提交 o004、o005、o006，解释中明确回答 3 辆。",
+      "semantic_match": true,
+      "brief": "3 辆（提交对象列表）",
+      "correct": true,
+      "outcome": "通过现有校验。参照和全部六项中心落入测量正确，列表长度与计数相符。",
+      "verdict": "命中并通过",
+      "verified": true
+    },
+    {
+      "number": "q0087",
+      "sample_id": "dior-spatial-SR29",
+      "short": "SR29",
+      "title": "完全包含与最近距离",
+      "query": "Among the vehicles completely inside the upper service area, which has the shortest center distance to the lower service area?",
+      "zh": "在完全位于上方服务区内的车辆中，哪一辆到下方服务区的中心距离最短？",
+      "image": "images/18404.jpg",
+      "reference": {
+        "bboxes": [
+          [
+            522.0,
+            278.0,
+            536.0,
+            290.0
+          ]
+        ]
+      },
+      "refpath": "references/dior-spatial-SR29.json",
+      "pending": true,
+      "folder": "run3/samples/0002_dior-spatial-SR29",
+      "selected_boards": [
+        "topology",
+        "metric"
+      ],
+      "gates": [],
+      "projection_performed": false,
+      "consistent_projection": false,
+      "source_edges": 241,
+      "kept_edges": null,
+      "board_match": true,
+      "hits": 0,
+      "required": 6,
+      "stages": [
+        {
+          "stage": "board_selection",
+          "status": "selected",
+          "elapsed": 24.523,
+          "finish": "stop",
+          "prompt": 933,
+          "output": 201,
+          "requirements": null
+        },
+        {
+          "stage": "board_gating",
+          "status": "invalid_bindings",
+          "elapsed": 24.156,
+          "finish": "stop",
+          "prompt": 3880,
+          "output": 174,
+          "requirements": null
+        }
+      ],
+      "finished": false,
+      "matrix": null,
+      "nodes": 6,
+      "input_tokens": 4813,
+      "output_tokens": 375,
+      "status": "invalid_bindings",
+      "accepted": false,
+      "geometry_review": {
+        "candidates": [
+          "o001",
+          "o002",
+          "o003"
+        ],
+        "refs": [
+          "o004",
+          "o005"
+        ],
+        "areas": {
+          "o001": 233,
+          "o002": 112,
+          "o003": 218
+        },
+        "intersection": {
+          "o001": 233,
+          "o002": 112,
+          "o003": 0
+        },
+        "targets": [
+          "o002"
+        ],
+        "distances_px": {
+          "o001": 317.891884,
+          "o002": 301.968955,
+          "o003": 82.469691
+        }
+      },
+      "raw": {},
+      "feedback": [
+        {
+          "stage": "downstream",
+          "code": "invalid_bindings",
+          "message": "Gate 0: columns disagree with ordered bindings",
+          "details": {
+            "stage_name": "board_gating"
+          }
+        }
+      ],
+      "answer": null,
+      "direction": null,
+      "route": "graph_board",
+      "gate_picture": "views/q0087_gate.svg",
+      "semantic_plan": {
+        "target": {
+          "category": "vehicle",
+          "description": "完全位于上方服务区内部",
+          "scope": "other"
+        },
+        "references": [
+          {
+            "role_id": "R1",
+            "category": "lower service area",
+            "description": "下方服务区"
+          }
+        ],
+        "relations": [
+          {
+            "board": "topology",
+            "subject": "target",
+            "reference": "R1",
+            "description": "判断车辆掩码是否完全位于上方服务区掩码内"
+          },
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "R1",
+            "description": "计算候选车辆中心到下方服务区的中心距离，取最短"
+          }
+        ]
+      },
+      "bindings": null,
+      "source_type": "DIOR Spatial77",
+      "expected_references": [
+        "o004",
+        "o005"
+      ],
+      "invalid_gate_content": "```json\n{\n  \"bindings\": {\n    \"R1\": \"o005\"\n  },\n  \"gates\": [\n    {\n      \"board\": \"topology\",\n      \"layers\": [\"mask_inside\"],\n      \"mode\": \"single_reference\",\n      \"rows\": [\"o001\", \"o002\", \"o003\"],\n      \"columns\": [\"o004\"]\n    },\n    {\n      \"board\": \"metric\",\n      \"layers\": [\"dist_center_px\"],\n      \"mode\": \"single_reference\",\n      \"rows\": [\"o001\", \"o002\", \"o003\"],\n      \"columns\": [\"o005\"]\n    }\n  ]\n}\n```",
+      "proposed_bindings": {
+        "R1": "o005"
+      },
+      "reported_bindings": {
+        "R1": "o005"
+      },
+      "binding_hits": 0,
+      "binding_total": 2,
+      "plot": "views/q0087.svg",
+      "gold": "`[522, 278, 536, 290]`。",
+      "pred": "未提交最终对象。第二轮提案将拓扑列设为 o004，距离列设为 o005。",
+      "semantic_match": false,
+      "brief": "未提交",
+      "verify": "上方服务区为 o004，下方为 o005。三辆车与 o004 的掩码交集面积依次为 233、112、0 px²，前两辆的交集面积等于自身面积。到 o005 的中心距离分别为 317.8919、301.9690、82.4697 px。排除不在上方服务区内的 o003 后，o002 最近。",
+      "correct": false,
+      "outcome": "两板提案未执行。上方服务区缺少独立的参照角色。",
+      "verdict": "未完成",
+      "error": "第一轮选对了两块板，却仅声明了下方服务区 R1，且把上方包含、下方测距都指向 R1。第二轮正确定位了下方 o005，也为拓扑板提出了正确的上方列 o004，但该列没有对应的已声明角色，与第一轮冲突。程序拒绝执行，未进入最终答题。按题干顺序要求 R1 为上方、R2 为下方，严格对位为 0/2。只按描述看，下方的定位本身正确。",
+      "verified": false
+    }
+  ]
+}

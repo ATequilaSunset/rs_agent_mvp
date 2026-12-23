@@ -1,0 +1,115 @@
+--- before/src/rs_agent/structured_generation.py
++++ after/src/rs_agent/structured_generation.py
+@@ -8,6 +8,7 @@
+ import hashlib
+ import importlib.metadata
+ import json
++import re
+ 
+ 
+ def planner_decision_policy(context):
+@@ -28,52 +29,25 @@
+     return {"type": "array", "minItems": 1, "prefixItems": [item], "items": item}
+ 
+ 
+-def _without_lookahead_annotations(grammar):
+-    """Keep schema rule bodies, bypass 0.1.18's recursive-array lookahead path.
+-
+-    These automatically derived annotations optimize token matching; the full
+-    JSON structure, enums, bounds and required fields remain in the rule bodies.
+-    This operates on the compiler's grammar, never on a model response.
++def _close_array_tail_lookaheads(grammar):
++    """Preserve the closing bracket after a prefix-array's repeated items.
++
++    XGrammar 0.1.18 infers an item follower consisting only of a nullable
++    repetition rule. Include its actual closing bracket explicitly, as already
++    done for the first prefix item. Leave all other rule bodies/assertions alone.
++    This modifies a compiler representation, never a model response.
+     """
+-    output, removed, i = [], 0, 0
+-    quote = None
+-    while i < len(grammar):
+-        ch = grammar[i]
+-        if quote:
+-            output.append(ch)
+-            if ch == "\\" and i + 1 < len(grammar):
+-                i += 1
+-                output.append(grammar[i])
+-            elif ch == quote:
+-                quote = None
+-        elif ch in {'"', '['}:
+-            quote = ']' if ch == '[' else '"'
+-            output.append(ch)
+-        elif grammar.startswith("(=", i):
+-            depth, i = 1, i + 2
+-            inner_quote = None
+-            while i < len(grammar) and depth:
+-                ch = grammar[i]
+-                if inner_quote:
+-                    if ch == "\\":
+-                        i += 1
+-                    elif ch == inner_quote:
+-                        inner_quote = None
+-                elif ch in {'"', '['}:
+-                    inner_quote = ']' if ch == '[' else '"'
+-                elif ch == '(':
+-                    depth += 1
+-                elif ch == ')':
+-                    depth -= 1
+-                i += 1
+-            if depth:
+-                raise ValueError("Unterminated compiler lookahead annotation")
+-            removed += 1
+-            continue
+-        else:
+-            output.append(ch)
+-        i += 1
+-    return ''.join(output), removed
++    lines = grammar.splitlines()
++    rules = {line.split(' ::= ', 1)[0]: line for line in lines}
++    pattern = re.compile(r'^(\w+_items ::= .*) \(=\((\w+)\)\)$')
++    output, fixed = [], 0
++    for line in lines:
++        match = pattern.fullmatch(line)
++        if match and rules.get(match[2], '').endswith(' (=("]"))'):
++            line = match[1] + ' (=(' + match[2] + ' "]"))'
++            fixed += 1
++        output.append(line)
++    return '\n'.join(output), fixed
+ 
+ 
+ def planner_decision_schema(context):
+@@ -201,25 +175,17 @@
+         key = (purpose, schema_hash)
+         if key not in self.compiled:
+             if purpose == "decision" and self.audit["version"] == "0.1.18":
+-                # The real q0002 regression looped inside prefixItems + items
+-                # arrays. Compile the same schema bodies without the library's
+-                # derived lookahead assertions; retain normal Python validators.
++                # Retain the schema grammar and fix only the prefix-array
++                # nullable-tail follower that caused the real q0002 regression.
+                 grammar = xgr.Grammar.from_json_schema(
+                     schema, any_whitespace=False, separators=(",", ":"), strict_mode=True)
+-                body, count = _without_lookahead_annotations(str(grammar))
+-                # FromEBNF infers annotations again when none are supplied.
+-                # Explicit epsilon assertions are always true and suppress that
+-                # inference without relaxing any JSON/schema rule body.
+-                explicit = '\n'.join(line + ' (=(""))' for line in body.splitlines())
+-                neutral = xgr.Grammar.from_ebnf(explicit)
+-                normalized = str(neutral)
+-                rules = normalized.splitlines()
+-                if not rules or any(not line.endswith(' (=())') for line in rules):
+-                    raise RuntimeError("Decision grammar unexpectedly restored inferred lookahead assertions")
+-                self.compiled[key] = self.compiler.compile_grammar(neutral)
++                body, count = _close_array_tail_lookaheads(str(grammar))
++                corrected = xgr.Grammar.from_ebnf(body)
++                normalized = str(corrected)
++                self.compiled[key] = self.compiler.compile_grammar(corrected)
+                 self.compilation_audits[key] = {
+-                    "lookahead_optimization": "explicit_empty_for_decisions_xgrammar_0.1.18",
+-                    "lookahead_annotations_removed": count, "explicit_empty_lookahead_rules": len(rules),
++                    "lookahead_optimization": "array_closing_bracket_preserved_xgrammar_0.1.18",
++                    "array_tail_lookaheads_corrected": count,
+                     "compiled_grammar_sha256": hashlib.sha256(normalized.encode()).hexdigest()}
+             else:
+                 self.compiled[key] = self.compiler.compile_json_schema(

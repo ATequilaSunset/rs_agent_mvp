@@ -1,0 +1,129 @@
+{
+  "sample_id": "dior-spatial-SR20",
+  "task_id": "SR20",
+  "image_id": "12996",
+  "source_dataset": "pilot27",
+  "answer_kind": "distance_px",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "position",
+    "area",
+    "distance",
+    "direction"
+  ],
+  "requires_masks": true,
+  "answer_available": true,
+  "answer_status": "computed_from_current_GT_pending_answer_review",
+  "human_review_status": "pending",
+  "image_categories": {
+    "storagetank": 5
+  },
+  "source_labels": {
+    "task_id": "SR20",
+    "image_id": "12996",
+    "question": "Among the storage tanks below and to the left of the rightmost tank, what is the center distance from the larger tank to the rightmost tank, in pixels?",
+    "expression": {
+      "op": "center_distance",
+      "a": {
+        "op": "unique",
+        "items": {
+          "op": "rank_area",
+          "items": {
+            "op": "filter_direction",
+            "items": {
+              "op": "category",
+              "category": "storagetank"
+            },
+            "reference": {
+              "op": "extreme",
+              "items": {
+                "op": "category",
+                "category": "storagetank"
+              },
+              "side": "right"
+            },
+            "direction": "left+below"
+          }
+        }
+      },
+      "b": {
+        "op": "extreme",
+        "items": {
+          "op": "category",
+          "category": "storagetank"
+        },
+        "side": "right"
+      }
+    },
+    "answer_kind": "distance_px",
+    "source_review_file": "questions_modified.jsonl",
+    "sample_id": "dior-spatial-SR20",
+    "branches": [
+      "semantic",
+      "position",
+      "area",
+      "distance",
+      "direction"
+    ],
+    "required_mask_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005"
+    ],
+    "reference_id": "o003",
+    "target_ids": [
+      "o005"
+    ],
+    "candidate_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005"
+    ],
+    "area_rule": "foreground pixel count",
+    "area_ranking": [
+      "o005",
+      "o004"
+    ],
+    "center_definition": "HBB midpoint"
+  },
+  "required_masks": [
+    {
+      "object_id": "o001",
+      "path": "masks/instance_gt/12996/o001.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o002",
+      "path": "masks/instance_gt/12996/o002.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o003",
+      "path": "masks/instance_gt/12996/o003.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o004",
+      "path": "masks/instance_gt/12996/o004.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o005",
+      "path": "masks/instance_gt/12996/o005.png",
+      "status": "approved"
+    }
+  ],
+  "independent_masks_available": 5,
+  "independent_masks_required": 5,
+  "id_semantics": "annotations/12996/id_semantics.json",
+  "label_origin": "area ranking from approved instance masks, distance from original HBB centers",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_003/review.json"
+}

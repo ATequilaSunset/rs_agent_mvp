@@ -1,0 +1,46 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox",
+          "center",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004"
+      ],
+      "attributes": [
+        "part_colors.tail"
+      ],
+      "fallback_reason": "题目要求识别机翼红色标记，现有 color 仅返回主体白色，需对全部飞机候选补充部位颜色取证以区分红色机翼标记"
+    },
+    "evidence_sufficient": false,
+    "reason": "四架飞机 color 均为 white，未区分机翼红色标记；用最后一次机会对全部候选补充部位颜色取证，保留所有候选供下游筛选"
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox",
+        "center",
+        "color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "error": "ValueError: Perception must address declared evidence requirements",
+  "error_code": "perception_validation_failed",
+  "error_stage": "perception_validation"
+}

@@ -1,0 +1,220 @@
+{
+  "schema_version": "spatial_v2",
+  "E": [
+    {
+      "id": "o001",
+      "category": "vehicle",
+      "bbox": [
+        436.01336669921875,
+        318.2626037597656,
+        488.83148193359375,
+        357.1408996582031
+      ],
+      "center": [
+        462.42242431640625,
+        337.7017517089844
+      ],
+      "attributes": {
+        "axis_status": "missing",
+        "axis_reason": "obb_corners_missing",
+        "confidence": 0.2283509224653244
+      },
+      "provenance": {
+        "tool": "hbb_detect",
+        "source_id": "obs_01:hbb_detect:1",
+        "measurements": [
+          {
+            "tool": "hbb_detect",
+            "source_id": "obs_01:hbb_detect:1",
+            "bbox": [
+              436.01336669921875,
+              318.2626037597656,
+              488.83148193359375,
+              357.1408996582031
+            ],
+            "confidence": 0.2283509224653244
+          }
+        ],
+        "attribute_sources": {
+          "category": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:1",
+              "value": "vehicle"
+            }
+          ],
+          "bbox": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:1",
+              "value": [
+                436.01336669921875,
+                318.2626037597656,
+                488.83148193359375,
+                357.1408996582031
+              ]
+            }
+          ],
+          "center": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:1",
+              "value": [
+                462.42242431640625,
+                337.7017517089844
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "o002",
+      "category": "vehicle",
+      "bbox": [
+        507.2881164550781,
+        967.8611450195312,
+        566.774169921875,
+        1019.6002807617188
+      ],
+      "center": [
+        537.0311431884766,
+        993.730712890625
+      ],
+      "attributes": {
+        "axis_status": "missing",
+        "axis_reason": "obb_corners_missing",
+        "confidence": 0.3278721570968628
+      },
+      "provenance": {
+        "tool": "hbb_detect",
+        "source_id": "obs_01:hbb_detect:0",
+        "measurements": [
+          {
+            "tool": "hbb_detect",
+            "source_id": "obs_01:hbb_detect:0",
+            "bbox": [
+              507.2881164550781,
+              967.8611450195312,
+              566.774169921875,
+              1019.6002807617188
+            ],
+            "confidence": 0.3278721570968628
+          }
+        ],
+        "attribute_sources": {
+          "category": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:0",
+              "value": "vehicle"
+            }
+          ],
+          "bbox": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:0",
+              "value": [
+                507.2881164550781,
+                967.8611450195312,
+                566.774169921875,
+                1019.6002807617188
+              ]
+            }
+          ],
+          "center": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:0",
+              "value": [
+                537.0311431884766,
+                993.730712890625
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "V": [
+    {
+      "source": "o001",
+      "relation": "left",
+      "target": "o002"
+    },
+    {
+      "source": "o001",
+      "relation": "above",
+      "target": "o002"
+    },
+    {
+      "source": "o001",
+      "relation": "dist_center_px",
+      "target": "o002",
+      "value": 660.257873,
+      "unit": "pixel"
+    },
+    {
+      "source": "o001",
+      "relation": "dist_box_px",
+      "target": "o002",
+      "value": 631.754534,
+      "unit": "pixel"
+    },
+    {
+      "source": "o002",
+      "relation": "right",
+      "target": "o001"
+    },
+    {
+      "source": "o002",
+      "relation": "below",
+      "target": "o001"
+    },
+    {
+      "source": "o002",
+      "relation": "dist_center_px",
+      "target": "o001",
+      "value": 660.257873,
+      "unit": "pixel"
+    },
+    {
+      "source": "o002",
+      "relation": "dist_box_px",
+      "target": "o001",
+      "value": 638.411934,
+      "unit": "pixel"
+    }
+  ],
+  "metadata": {
+    "measurement_source": "hbb_detect",
+    "measurement_sources": [
+      "hbb_detect"
+    ],
+    "graph_revision": "multi_measurement_center_v1",
+    "association": {
+      "method": "same_category_one_to_one_bbox_iou",
+      "iou_threshold": 0.5,
+      "unmatched": "retained_without_missing_measurements"
+    },
+    "bbox_priority": "segment_mask_extent > obb_envelope > hbb",
+    "scope": "all_detected_objects",
+    "axis_convention": "image x-right y-down; undirected modulo 180 degrees",
+    "direction_convention": "subject center compared strictly to reference center",
+    "distance_convention": "original-image pixels; dist_box_px is center-to-box",
+    "policy": {
+      "min_axis_aspect_ratio": 0,
+      "parallel_tolerance_deg": 10.0,
+      "perpendicular_tolerance_deg": 10.0
+    },
+    "upstream_coverage": "unknown",
+    "extraction_observations": {
+      "obs_01": {
+        "path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0010_q0080_q0081_q0099_q0129_q0279_q0311_q0328_q0379_q0408/hbb_car_query_adapter_20261216_194633/car_truck/observation.json",
+        "sha256": "0bc2ce996b04b4254fa49bc914443277dd1fa0cbe4dbca172f8b19226480bc02",
+        "source": "hbb_detect"
+      }
+    },
+    "image_sha256": "764ec4049cbb4cb4873b6d032cc3a761148e49d1903b647e395d308e728f3202"
+  }
+}

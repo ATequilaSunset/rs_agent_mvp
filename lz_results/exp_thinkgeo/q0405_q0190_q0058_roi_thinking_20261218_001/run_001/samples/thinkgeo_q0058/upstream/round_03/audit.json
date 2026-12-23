@@ -1,0 +1,32 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "conf": 0.12,
+      "max_det": 300
+    },
+    "evidence_sufficient": false,
+    "reason": "题目要求找出所有停放车辆（车型细类按策略不可用，仍为 vehicle+bbox）。当前切片覆盖原图右侧建成区，车道与住宅旁车辆仅十余像素，全图检测只得5个候选；在更高分辨率切片上以更低置信度重跑全词表检测，补查可能遗漏的停放车辆。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

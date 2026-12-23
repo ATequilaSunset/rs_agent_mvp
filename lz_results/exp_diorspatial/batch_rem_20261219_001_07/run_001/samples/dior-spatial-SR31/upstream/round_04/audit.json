@@ -1,0 +1,36 @@
+{
+  "round": 4,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "vehicle"
+      ],
+      "fallback_reason": "HBB 支持 vehicle，但左下服务区放大切片中红顶建筑右侧的白色货车等明显漏检，切片 HBB 未新增候选，故自身 detect 补检车辆"
+    },
+    "evidence_sufficient": false,
+    "reason": "左下服务区(o001)内放大视图可见红顶旁白色货车等未检出目标，全图与切片 HBB 均遗漏；用最后一次机会在切片上自身 detect 补全 vehicle 候选。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "error": "ValueError: HBB supports this category; a valid HBB attempt must precede VLM fallback",
+  "error_code": "perception_validation_failed",
+  "error_stage": "perception_validation"
+}

@@ -1,0 +1,57 @@
+--- before/src/rs_agent/lae_dino.py
++++ after/src/rs_agent/lae_dino.py
+@@ -14,7 +14,6 @@
+ import subprocess
+ import time
+ 
+-from .categories import canonical_category
+ from .semantic_categories import semantic_category
+ from .trace import save_json, sha256
+ 
+@@ -251,7 +250,7 @@
+                 "custom_entities": True,
+                 "raw_names": names, "category_mapping": mapping,
+                 "supported_categories": sorted({v for v in mapping.values() if not v.startswith("unmapped:")}),
+-                "unmapped_raw_categories": [name for name in self.classes if canonical_category(name).startswith("unmapped:")],
++                "unmapped_raw_categories": [name for key, name in names.items() if mapping[key].startswith("unmapped:")],
+                 "parameters": dict(DEFAULT_PARAMETERS), "allowed_arguments": ["conf", "max_det"],
+                 "required_arguments": [], "fixed_parameters": {"categories": list(self.classes)},
+                 "query_category_adapters": dict(HBB_QUERY_CATEGORY_ADAPTERS),
+--- before/prompts/planner_extraction.txt
++++ after/prompts/planner_extraction.txt
+@@ -10,7 +10,7 @@
+ 
+ 场地占用：对于“球场是否有人使用/泳池里是否有人/是否有场地被占用”这类题，requirements 声明场地自身的 bbox + visible_condition，不能把 person 设为必须检出的类别。先检测场地全部候选，再对每一个场地执行 attributes=["visible_condition"] 的自身视觉取证。该属性只填 occupied、unoccupied；看不清填 null，保留 unknown，不能猜测。观察场地边界内的可见使用情况，周边人员不代表场地内有人。person 在 task_evidence_policy.optional_categories 中仅为可选辅助类别，可与场地一起传给 HBB；未检出 person 不阻塞完成，也不能单凭空检测认定 unoccupied。即使检出 person，仍需逐场地直接取证 visible_condition。所有场地候选状态都已明确才能结束；上游不能输出“所有球场都无人”等整题结论。显式问人数的题仍需 person 证据。
+ 
+-工具优先：根据工具描述判断可行性。HBB 每次固定使用项目配置的完整 21 类词表，不由你选择类别；调用 arguments={} 即可，也可传 conf 或 max_det。不要给 HBB 传 categories，不要多次通过换类别词重复同一全词表调用。所有真实检出候选都保留，但额外检出的类别不是新的任务需求；requirements 仍只按 question 所需对象和属性声明。仅需车辆位置/距离时直接取得 vehicle 框；需要轴向或长度时优先直接调用支持 vehicle 的 OBB。HBB/OBB 返回的 vehicle 可满足归并后的车辆类别要求，不再补检 car/truck/bus。词表外类别可直接自身 detect 补检，不声称 HBB 搜索过这些类别。工具没有颜色能力时，仅在题目要求颜色且对应属性缺失时，对已有目标类别候选执行自身属性取证。参数错误不等于不具备检测能力；无检测结果不等于对象不存在。
++工具优先：根据工具描述判断可行性。HBB 每次固定使用项目配置的完整词表，具体类别以 tools.hbb_detect.supported_categories 为准，不由你选择类别；调用 arguments={} 即可，也可传 conf 或 max_det。不要给 HBB 传 categories，不要多次通过换类别词重复同一全词表调用。所有真实检出候选都保留，但额外检出的类别不是新的任务需求；requirements 仍只按 question 所需对象和属性声明。仅需车辆位置/距离时直接取得 vehicle 框；需要轴向或长度时优先直接调用支持 vehicle 的 OBB。HBB/OBB 返回的 vehicle 可满足归并后的车辆类别要求，不再补检 car/truck/bus。词表外类别可直接自身 detect 补检，不声称 HBB 搜索过这些类别。工具没有颜色能力时，仅在题目要求颜色且对应属性缺失时，对已有目标类别候选执行自身属性取证。参数错误不等于不具备检测能力；无检测结果不等于对象不存在。
+ 
+ 类别语义：按用户选择，car、truck、bus（包括 automobile、lorry 及常用复数）统一为 vehicle。这是主动采用的粗粒度策略，不代表检测器确认了细类。保留原始检测标签、框、置信度与来源，规范化事实只使用 vehicle，不进行车型补证。即使原题同时出现 car 和 truck，也合并车辆需求，不要求重新区分二者；该策略下无法交付车型差异。category_policy 记录此限制，不能声称已识别某种车型。不同真实车辆实例仍保留独立 ID；类别合并不意味着合并所有车辆实例。
+ 
+@@ -25,7 +25,7 @@
+ 
+ 2. 自身视觉取证，仍由执行器显式执行并保存原始输出：
+ 仅提供 attributes 与 detect 两种模式。车辆车型不属于自身取证任务，不新增 car/truck/bus 节点；原 vehicle 节点继续保留其实际 OBB 轴向和测量来源。
+-同时需要车辆颜色和房屋位置时，可以采用：HBB 全词表检测 → attributes(color) → detect house；之后检查是否可结束。不要把不存在于 HBB 词表的 house 交给 HBB。题目不要求颜色时不能调用 color；仅问车辆数量、位置或方向时，不追加颜色、形状或车型需求。需要方向时使用原 OBB 的实际轴向，不能通过属性颜色动作替代，也不能把无向轴声称为有向行驶方向。
++同时需要车辆颜色和房屋位置时，先检查 house 是否在 tools.hbb_detect.supported_categories。若支持，先用 HBB 全词表取得 house 与 vehicle 候选，再对需要颜色的车辆执行 attributes(color)；只有实际调用后仍缺 house 时才考虑自身 detect 补检。若 house 在词表外，可直接自身 detect。题目不要求颜色时不能调用 color；仅问车辆数量、位置或方向时，不追加颜色、形状或车型需求。需要方向时使用原 OBB 的实际轴向，不能通过属性颜色动作替代，也不能把无向轴声称为有向行驶方向。
+ 
+ 属性模式 arguments={"mode":"attributes","object_ids":["当前已有真实ID"],"attributes":["color"],"fallback_reason":"现有工具不提供颜色属性"}；action="perceive"，不传 name。对所有需要属性的候选取证，允许一次批处理多个对象，但不能只检查猜测的答案对象。框和裁剪由执行器绑定，不能传坐标。
+ 形状分类使用 attributes=["shape"]，必须在 requirements 声明 shape；若需求是 shape，不要改成 color。工具不输出形状类别时可直接对已有候选做 shape 取证，无须先执行不需要的分割调用。每个候选只交付自身形状、可见依据和来源，不组织整题答案。
+--- before/configs/lae_dino_dior20_river.json
++++ after/configs/lae_dino_dior20_river.json
+@@ -1,5 +1,5 @@
+ {
+-  "version": "dior20_plus_river_experimental_v1",
++  "version": "dior20_plus_river_house_experimental_v2",
+   "classes": [
+     "airplane",
+     "airport",
+@@ -21,6 +21,7 @@
+     "windmill",
+     "chimney",
+     "dam",
+-    "river channel"
++    "river channel",
++    "house"
+   ]
+ }

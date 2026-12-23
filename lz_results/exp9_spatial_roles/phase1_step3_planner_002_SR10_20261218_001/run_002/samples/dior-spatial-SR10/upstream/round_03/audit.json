@@ -1,0 +1,36 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "bridge",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "bridge"
+      ],
+      "conf": 0.15
+    },
+    "evidence_sufficient": false,
+    "reason": "题目需两座桥的长轴方向；当前仅检出 o001 一座桥，图中另有一条斜贯画面的长条高架/桥梁结构未被覆盖。上一轮 overpass 调用因类别不匹配声明需求而失败，本轮仅用已声明的 bridge 类别并进一步降低阈值，争取检出第二座候选。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "bridge",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

@@ -1,0 +1,68 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "car",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "truck",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "refine_vehicle",
+      "object_ids": [
+        "o002",
+        "o003",
+        "o004",
+        "o005",
+        "o006",
+        "o007"
+      ],
+      "attributes": [],
+      "fallback_reason": "HBB returned only coarse vehicle candidates; need to refine each into car/truck/bus subtypes to satisfy car and truck requirements"
+    },
+    "evidence_sufficient": false,
+    "reason": "All 6 vehicle candidates have unknown subtype. Must refine to distinguish car from truck before downstream can compute distance-based count."
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [],
+    "failed": [
+      {
+        "object_id": "o002",
+        "error": "This upstream schema constraint is restricted to decisions and VLM detection"
+      },
+      {
+        "object_id": "o003",
+        "error": "This upstream schema constraint is restricted to decisions and VLM detection"
+      },
+      {
+        "object_id": "o004",
+        "error": "This upstream schema constraint is restricted to decisions and VLM detection"
+      },
+      {
+        "object_id": "o005",
+        "error": "This upstream schema constraint is restricted to decisions and VLM detection"
+      },
+      {
+        "object_id": "o006",
+        "error": "This upstream schema constraint is restricted to decisions and VLM detection"
+      },
+      {
+        "object_id": "o007",
+        "error": "This upstream schema constraint is restricted to decisions and VLM detection"
+      }
+    ],
+    "refined_objects": []
+  },
+  "execution": "observed"
+}

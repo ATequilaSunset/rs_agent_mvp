@@ -1,0 +1,279 @@
+--- before/src/rs_agent/task_evidence.py
++++ after/src/rs_agent/task_evidence.py
+@@ -0,0 +1,43 @@
++"""Upstream evidence requirements derived from explicit question intent.
++
++These guards neither choose a tool action nor answer the question. They keep
++measurement requirements and optional searches separate from positive evidence.
++"""
++from __future__ import annotations
++
++import re
++
++OCCUPANCY_VALUES = frozenset({"occupied", "unoccupied"})
++
++
++def is_occupancy_host(category):
++    name = re.sub(r"[\s_-]+", "", category.casefold())
++    return any(word in name for word in ("court", "pool", "pitch", "playground", "sportsfield", "stadium"))
++
++
++def question_evidence_policy(question):
++    text = question.casefold()
++    length = bool(re.search(r"\b(lengths?|longest|shortest|longer|shorter|wingspan)\b|长度|最长|最短|翼展", text))
++    host = bool(re.search(r"\b(courts?|pools?|pitches|pitch|playgrounds?|stadiums?)\b|球场|泳池|游泳池", text))
++    use = bool(re.search(r"\b(occupied|occupancy|unoccupied|in use|being used|anyone|anybody|empty)\b|有人|占用|使用中", text))
++    # A question asking for a person count still needs person evidence.
++    count_people = bool(re.search(r"\b(how many|number of|count)\b.{0,50}\b(people|persons?|players?|swimmers?)\b|多少人|人数", text))
++    occupancy = host and use and not count_people
++    return {"object_length_measurement": length, "host_occupancy": occupancy,
++            "optional_categories": ["person"] if occupancy else [],
++            "occupancy_values": sorted(OCCUPANCY_VALUES) if occupancy else [],
++            "contract": ("Length requires OBB-derived axis_length_px; host occupancy requires a visible_condition "
++                         "for every host candidate. Optional person search is not a positive-detection requirement; "
++                         "empty person detections do not establish unoccupied.")}
++
++
++def validate_task_requirements(requirements, policy):
++    if policy.get("object_length_measurement") and not any(
++            "axis_length_px" in req["attributes"] for req in requirements):
++        raise ValueError("Object length requires axis_length_px from actual OBB; HBB extents cannot complete length evidence")
++    if policy.get("host_occupancy"):
++        if any(req["category"] == "person" for req in requirements):
++            raise ValueError("Host occupancy uses per-host visible_condition; person is optional and must not be a required category")
++        hosts = [req for req in requirements if is_occupancy_host(req["category"])]
++        if not hosts or any("visible_condition" not in req["attributes"] for req in hosts):
++            raise ValueError("Host occupancy requires bbox and visible_condition for every requested court/pool host category")
+--- before/src/rs_agent/extraction.py
++++ after/src/rs_agent/extraction.py
+@@ -9,9 +9,10 @@
+ from .lae_dino import hbb_vocabulary
+ from .spatial_graph import SHAPE_VALUES, TOOL_ORDER, axis_attributes, mask_geometry, number, policy_values
+ from .trace import sha256
++from .task_evidence import OCCUPANCY_VALUES, is_occupancy_host
+ 
+ APPEARANCE = frozenset({"color", "fuselage_color", "material", "visible_condition", "shape"})
+-REQUIRED_ATTRIBUTES = APPEARANCE | {"bbox", "center", "mask", "area_px2", "axis_orientation_deg"}
++REQUIRED_ATTRIBUTES = APPEARANCE | {"bbox", "center", "mask", "area_px2", "axis_orientation_deg", "axis_length_px"}
+ EXTERNAL_TOOLS = frozenset({"hbb_detect", "obb_detect", "segment_objects"})
+ 
+ 
+@@ -73,6 +74,7 @@
+         self.image = copy.deepcopy(image)
+         self.iou_threshold = iou_threshold
+         self.policy = policy_values(policy)
++        self.task_policy = {}
+         self.objects = []
+         self.requirements = []
+         self.observations = {}
+@@ -165,12 +167,12 @@
+             box, attrs, primary = normalized_geometry(obj["measurements"], self.image, self.policy)
+             obj["bbox"], obj["center"] = box, [(box[0]+box[2])/2, (box[1]+box[3])/2]
+             obj["attributes"].update(attrs)
+-            for name in ("category", "bbox", "center", "mask", "area_px2", "axis_orientation_deg"):
++            for name in ("category", "bbox", "center", "mask", "area_px2", "axis_orientation_deg", "axis_length_px"):
+                 value = self.value(obj, name)
+-                valid = value is not None and (name != "axis_orientation_deg" or attrs["axis_status"] == "valid")
++                valid = value is not None and (name not in {"axis_orientation_deg", "axis_length_px"} or attrs["axis_status"] == "valid")
+                 obj["attribute_status"][name] = "available" if valid else "unknown"
+                 source = next(m for m in obj["measurements"] if m["tool"] ==
+-                              ("obb_detect" if name == "axis_orientation_deg" and "obb_detect" in {m['tool'] for m in obj['measurements']} else
++                              ("obb_detect" if name in {"axis_orientation_deg", "axis_length_px"} and "obb_detect" in {m['tool'] for m in obj['measurements']} else
+                                "segment_objects" if name in {"mask", "area_px2"} and "segment_objects" in {m['tool'] for m in obj['measurements']} else primary))
+                 if valid:
+                     obj["attribute_sources"][name] = [{"observation_id": source["observation_id"],
+@@ -198,6 +200,10 @@
+             raise ValueError("Appearance attributes require a short string or null")
+         if values.get("shape") is not None and values["shape"] not in SHAPE_VALUES:
+             raise ValueError("shape requires a canonical shape label or null when unclear")
++        if (self.task_policy.get("host_occupancy") and is_occupancy_host(obj["category"])
++                and values.get("visible_condition") is not None
++                and values["visible_condition"] not in OCCUPANCY_VALUES):
++            raise ValueError("Host visible_condition must be occupied, unoccupied or null when unclear")
+         self._register(identifier, observation, path)
+         for name, value in values.items():
+             claim = {"observation_id": identifier, "source_id": obj["id"], "value": value}
+@@ -229,6 +235,9 @@
+                     if obj["attribute_status"].get(attr) != "available":
+                         problems.append({"code": "attribute_missing", "object_id": obj["id"], "attribute": attr,
+                                          "status": obj["attribute_status"].get(attr, "unknown")})
++                    elif (attr == "visible_condition" and self.task_policy.get("host_occupancy")
++                          and is_occupancy_host(obj["category"]) and self.value(obj, attr) not in OCCUPANCY_VALUES):
++                        problems.append({"code": "occupancy_value_invalid", "object_id": obj["id"]})
+         return problems
+ 
+     def export(self):
+--- before/src/rs_agent/upstream.py
++++ after/src/rs_agent/upstream.py
+@@ -12,6 +12,7 @@
+ from .spatial_graph import SHAPE_VALUES
+ from .semantic_categories import coarse_tool_category
+ from .trace import save_json, sha256
++from .task_evidence import question_evidence_policy, validate_task_requirements
+ 
+ 
+ def build_context(sample, state, capabilities, used, history):
+@@ -21,6 +22,7 @@
+             "category_semantics", "coarse_category_adapters"}
+     return {"request": {k: sample[k] for k in ("sample_id", "question")},
+             "requirements": copy.deepcopy(state.requirements), "extraction_results": state.context(),
++            "task_evidence_policy": copy.deepcopy(state.task_policy),
+             "missing_evidence": state.missing(), "tools": {name: {k: copy.deepcopy(v) for k, v in cap.items() if k in keys}
+                                                             for name, cap in capabilities.items()},
+             "budget": {"used": used, "remaining": max(0, 3-used), "read_only": used >= 3},
+@@ -40,11 +42,13 @@
+         raise ValueError("Decision needs requirements/action/reason/evidence_sufficient; no answer fields")
+     if type(decision["evidence_sufficient"]) is not bool or not isinstance(decision["reason"], str) or not decision["reason"].strip():
+         raise ValueError("Decision needs a boolean evidence assessment and short reason")
++    incoming = normalize_requirements(decision["requirements"])
++    validate_task_requirements(incoming, state.task_policy)
+     if read_only:
+-        if normalize_requirements(decision["requirements"]) != state.requirements:
++        if incoming != state.requirements:
+             raise ValueError("Read-only check cannot modify requirements")
+     else:
+-        state.set_requirements(decision["requirements"])
++        state.set_requirements(incoming)
+     action = decision["action"]
+     if action not in {"call_tool", "perceive", "finish"}:
+         raise ValueError("Unknown action")
+@@ -91,7 +95,7 @@
+             raise ValueError("Detection perception accepts categories only, not answer filters")
+         from .lae_dino import hbb_parameters
+         cats = [category_name(c) for c in hbb_parameters({"categories": arguments["categories"]})["categories"]]
+-        if not set(cats) <= set(requested):
++        if not set(cats) <= set(requested) | set(state.task_policy.get("optional_categories", [])):
+             raise ValueError("Undeclared detection category")
+         hbb = capabilities.get("hbb_detect", {})
+         for category in cats:
+@@ -115,12 +119,13 @@
+     if sample.get("image_size", size) != size:
+         raise ValueError("Sample size disagrees with image")
+     state = ExtractionState({"path": str(image), "sha256": sha256(image), **size}, policy=policy, iou_threshold=iou_threshold)
++    state.task_policy = question_evidence_policy(sample["question"])
+     if hasattr(planner, "start_sample"):
+         planner.start_sample()
+     capabilities = registry.capabilities()
+     capabilities = copy.deepcopy(capabilities)
+     supplied = {"hbb_detect": ["category", "bbox", "center"],
+-                "obb_detect": ["category", "bbox", "center", "axis_orientation_deg"],
++                "obb_detect": ["category", "bbox", "center", "axis_orientation_deg", "axis_length_px"],
+                 "segment_objects": ["category", "bbox", "center", "mask", "area_px2"]}
+     for name, cap in capabilities.items():
+         cap.setdefault("provided_attributes", supplied.get(name, []))
+@@ -221,11 +226,12 @@
+     from .lae_dino import hbb_parameters
+     from .sam3_backend import resolve_planner_sam3_arguments
+     required = {r["category"] for r in state.requirements}
++    searchable = required | set(state.task_policy.get("optional_categories", []))
+     if name == "hbb_detect":
+         arguments = hbb_parameters(arguments)
+         categories = arguments["categories"]
+-        if not {category_name(c) for c in categories} <= required:
+-            raise ValueError("HBB categories must belong to declared requirements")
++        if not {category_name(c) for c in categories} <= searchable:
++            raise ValueError("HBB categories must belong to declared requirements or question-policy optional categories")
+     elif name == "segment_objects":
+         if set(arguments) != {"categories"} or not isinstance(arguments["categories"], list):
+             raise ValueError("SAM3 accepts only categories, never model-supplied boxes")
+@@ -236,7 +242,7 @@
+         guidance = json.loads(Path(latest[-1]["path"]).read_text())
+         resolved = resolve_planner_sam3_arguments(arguments, [guidance])
+         categories = resolved["categories"]
+-        if not {category_name(c) for c in categories} <= required:
++        if not {category_name(c) for c in categories} <= searchable:
+             raise ValueError("Undeclared SAM3 category")
+         # Registry validates and binds the same original HBB guidance again.
+         arguments = {"categories": categories}
+--- before/src/rs_agent/openrsd.py
++++ after/src/rs_agent/openrsd.py
+@@ -148,8 +148,8 @@
+                     "max_det": "integer in [1,300]"},
+                 "fixed_parameters": {"imgsz": self.config["imgsz"], "head": "align", "prompt_type": "text",
+                                      "support_shot": self.config["support_shot"], "seed": self.config["seed"]},
+-                "provided_attributes": ["category", "bbox", "center", "axis_orientation_deg"],
+-                "coverage_note": "OpenRSD with cached text prompts only. supported_categories is an allowlist in this integration; no online new-category encoder. Requires categories. Returns original-pixel OBB corners and an undirected 0..180 degree long axis, not head/tail heading, masks or measured area. Detection completeness/accuracy is not guaranteed."}
++                "provided_attributes": ["category", "bbox", "center", "axis_orientation_deg", "axis_length_px"],
++                "coverage_note": "OpenRSD with cached text prompts only. supported_categories is an allowlist in this integration; no online new-category encoder. Requires categories. Returns original-pixel OBB corners, axis_length_px measured from the OBB major side and an undirected 0..180 degree long axis, not head/tail heading, masks or measured area. The major side is an image-plane extent, not a guaranteed semantic fuselage length. Detection completeness/accuracy is not guaranteed."}
+         return copy.deepcopy(self._capability)
+ 
+     def _start(self, folder):
+--- before/src/rs_agent/multimodal_planner.py
++++ after/src/rs_agent/multimodal_planner.py
+@@ -10,6 +10,7 @@
+ from .spatial_graph import SHAPE_VALUES
+ from .structured_generation import detection_response_schema, planner_decision_schema
+ from .trace import save_json, sha256
++from .task_evidence import OCCUPANCY_VALUES, is_occupancy_host
+ 
+ 
+ class MultimodalPlanner:
+@@ -92,6 +93,16 @@
+                         "Use exactly one of " + json.dumps(sorted(SHAPE_VALUES)) + " or null when unclear. "
+                         "Do not infer shape from color, bbox aspect ratio alone, or the background; distinguish "
+                         "rounded elongated outlines (oval) from circular outlines and straight-sided rectangular outlines.")
++                occupancy = (state.task_policy.get("host_occupancy") and is_occupancy_host(obj["category"])
++                             and "visible_condition" in arguments["attributes"])
++                if occupancy:
++                    prompt += (" For this " + obj["category"] + ", visible_condition describes only whether this host "
++                        "is visibly occupied/in use. Inspect the whole host interior within its boundary; people in "
++                        "the surrounding padding do not establish host occupancy. Use exactly occupied when users "
++                        "are visibly present on/in it, unoccupied when its visible interior can be inspected and has "
++                        "no visible users, or null when resolution/occlusion prevents assessment. An empty external "
++                        "person detection is not evidence of an empty host. Give the actual visible basis in "
++                        "visual_evidence. Do not answer whether any/all hosts are occupied.")
+                 counters["vision_generation_requests"] += 1
+                 counters["processed_images"] += 1
+                 try:
+@@ -102,6 +113,9 @@
+                             or set(response["attributes"]) != set(arguments["attributes"])
+                             or not isinstance(response["visual_evidence"], str)):
+                         raise ValueError("Attribute response must contain exactly the requested fields")
++                    if occupancy and (response["attributes"].get("visible_condition") not in OCCUPANCY_VALUES | {None}
++                                      or not response["visual_evidence"].strip()):
++                        raise ValueError("Occupancy needs occupied/unoccupied/null and nonempty direct visual evidence")
+                     observation = {"tool": "vlm_perception", "status": "ok", "image_sha256": state.image["sha256"],
+                         "image_size": {k: state.image[k] for k in ("width", "height")}, **binding,
+                         "attributes": response["attributes"], "visual_evidence": response["visual_evidence"],
+--- before/src/rs_agent/upstream_cli.py
++++ after/src/rs_agent/upstream_cli.py
+@@ -123,6 +123,7 @@
+     from .extraction import ExtractionState, normalize_requirements, validate_extractions
+     from .extraction_graph import extractions_to_graph
+     from .upstream import check_decision
++    from .task_evidence import question_evidence_policy
+     output = Path(output_dir)
+     config = json.loads((output / "config.json").read_text())
+     report = json.loads((output / "report.json").read_text())
+@@ -162,6 +163,7 @@
+             if status["requirements"] != requirements or (requirements and normalize_requirements(requirements) != requirements):
+                 raise ValueError("Requirement audit disagrees with final status")
+             state = ExtractionState(extraction["image"], policy=config.get("spatial_policy"))
++            state.task_policy = question_evidence_policy(json.loads((root / "upstream/request.json").read_text())["question"])
+             state.requirements, state.objects, state.observations = requirements, extraction["objects"], extraction["observations"]
+             if status["status"] == "completed":
+                 if not trace["rounds"][-1].get("finish_accepted"):
+--- before/prompts/planner_extraction.txt
++++ after/prompts/planner_extraction.txt
+@@ -3,9 +3,11 @@
+ 上下文提供：request、取证 requirements、当前 extraction_results、程序检查 missing_evidence、真实工具能力 tools、自身取证能力 self_perception、动作历史 history 和 budget。当前状态是已取得的事实；推理中的猜测不是事实。所有请求类别的全部候选都要保留，属性筛选和最终选择由下游完成。
+ 
+ 每轮先评估是否仍缺少必要证据。首次必须根据 question 提出 requirements，后续完整重复已有需求并可追加，不能删掉未满足的类别或属性来 finish。requirements 只含 category 和 attributes，不含颜色取值、空间条件、top-k 或答案筛选。每类自动要求 bbox。
+-允许属性：bbox、center、mask、area_px2、axis_orientation_deg、fuselage_color、color、material、visible_condition、shape。面积/大小比较/精确轮廓测量/拓扑条件需要实际 mask；长轴夹角/平行/垂直需要有效 OBB。只问中心位置或距离通常只需 bbox。物体颜色需要 color；飞机机身颜色使用 fuselage_color，不能用机翼、尾翼、阴影或地面颜色代替。
++允许属性：bbox、center、mask、area_px2、axis_orientation_deg、axis_length_px、fuselage_color、color、material、visible_condition、shape。面积/大小比较/精确轮廓测量/拓扑条件需要实际 mask；长轴夹角/平行/垂直需要有效 OBB。涉及物体长度、等长、最长/最短、长短比较或翼展时，对待测类别声明 bbox + axis_length_px（也可同时声明 axis_orientation_deg），优先直接调用支持该类别的 OBB，不要先浪费一次 HBB。axis_length_px 是实际 OBB 四角计算出的像素长边；仅有 HBB 宽高、MLLM 目测或 bbox 不能满足长度需求，也不能用 mask 面积替代。OBB 长边是图像平面尺度，不保证等于飞机语义机身长度；保留原测量与来源供下游解释。只问中心位置或距离通常只需 bbox。物体颜色需要 color；飞机机身颜色使用 fuselage_color，不能用机翼、尾翼、阴影或地面颜色代替。
+ shape 是每个对象自身的可见形状类别，取值 rectangular、oval、circular、triangular、irregular、other；看不清使用 null，保持 unknown。仅问矩形/椭圆/圆形等形状类别时，初始需求应为 bbox + shape，不额外要求 mask 或 area_px2。已有工具不提供 shape 分类时，对已检测的全部候选执行自身属性取证；不能用颜色或 bbox 长宽比代替真实可见轮廓，不能把 shape 写成整题答案或对象间关系。问题同时需要实测面积/精确轮廓时仍须声明并取得 mask，shape 不能补齐 mask 或 area_px2。
+ 首次规划需求前检查 tools 与 self_perception，选择能取得所需证据的路径。后续只能追加需求，不能在工具失败后删除 mask/area_px2 来结束；不要为只需形状分类的问题预先承诺不必要的实测属性。
++
++场地占用：对于“球场是否有人使用/泳池里是否有人/是否有场地被占用”这类题，requirements 声明场地自身的 bbox + visible_condition，不能把 person 设为必须检出的类别。先检测场地全部候选，再对每一个场地执行 attributes=["visible_condition"] 的自身视觉取证。该属性只填 occupied、unoccupied；看不清填 null，保留 unknown，不能猜测。观察场地边界内的可见使用情况，周边人员不代表场地内有人。person 在 task_evidence_policy.optional_categories 中仅为可选辅助类别，可与场地一起传给 HBB；未检出 person 不阻塞完成，也不能单凭空检测认定 unoccupied。即使检出 person，仍需逐场地直接取证 visible_condition。所有场地候选状态都已明确才能结束；上游不能输出“所有球场都无人”等整题结论。显式问人数的题仍需 person 证据。
+ 
+ 工具优先：根据工具描述判断可行性。HBB 是开放词汇检测，必须自行填写 categories，只请求问题所需的目标和参照类别。不要无关地请求整张类别表。工具具备所需检测能力且未尝试时先用工具。工具没有颜色能力时可对已有候选执行自身视觉取证。HBB 有效调用仍未检出某类别后，可以用自身视觉能力补检该类别。参数错误不等于不具备检测能力；无检测结果不等于对象不存在。
+ 
+@@ -22,7 +24,7 @@
+ 属性模式 arguments={"mode":"attributes","object_ids":["当前已有真实ID"],"attributes":["color"],"fallback_reason":"现有工具不提供颜色属性"}；action="perceive"，不传 name。对所有需要属性的候选取证，允许一次批处理多个对象，但不能只检查猜测的答案对象。框和裁剪由执行器绑定，不能传坐标。
+ 形状分类使用 attributes=["shape"]，必须在 requirements 声明 shape；若需求是 shape，不要改成 color。工具不输出形状类别时可直接对已有候选做 shape 取证，无须先执行不需要的分割调用。每个候选只交付自身形状、可见依据和来源，不组织整题答案。
+ 检测模式 arguments={"mode":"detect","categories":["所需类别"],"fallback_reason":"对应 HBB 有效调用未检出"}。只补充缺失类别的候选，不按问题中的颜色、最近或最大条件筛选。已存在候选的类别用属性模式，不能借补检重新选择答案。
+-不能用自身能力自由估计面积或长轴角度来补充实测属性。
++不能用自身能力自由估计面积、长度或长轴角度来补充实测属性。
+ 
+ 3. 结束：
+ {"requirements":[{"category":"ship","attributes":["bbox"]}],"action":"finish","evidence_sufficient":true,"reason":"所需候选及属性已有来源明确的证据"}

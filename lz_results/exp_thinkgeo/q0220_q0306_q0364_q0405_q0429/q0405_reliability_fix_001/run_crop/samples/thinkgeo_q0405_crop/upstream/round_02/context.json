@@ -1,0 +1,330 @@
+{
+  "request": {
+    "sample_id": "thinkgeo_q0405_crop",
+    "question": "Identify the aircraft located on the flight deck and determine its heading direction in degrees relative to north."
+  },
+  "requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "extraction_results": {
+    "image": {
+      "path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0220_q0306_q0364_q0405_q0429/q0405_reliability_fix_001/inputs/crop/images/q0405.png",
+      "sha256": "a6fb862a8a3934cd30eb72155a66b97e198e2006affb9dd6be5a44341fb498d2",
+      "width": 320,
+      "height": 320
+    },
+    "objects": [
+      {
+        "id": "o001",
+        "category": "airplane",
+        "bbox": [
+          123.36474609375,
+          136.6077117919922,
+          195.8250732421875,
+          195.58811950683594
+        ],
+        "center": [
+          159.59490966796875,
+          166.09791564941406
+        ],
+        "attributes": {
+          "obb_corners": [
+            [
+              181.12701416015625,
+              195.58811950683594
+            ],
+            [
+              195.8250732421875,
+              161.5504913330078
+            ],
+            [
+              138.06280517578125,
+              136.6077117919922
+            ],
+            [
+              123.36474609375,
+              170.6453399658203
+            ]
+          ],
+          "axis_orientation_deg": 23.355549783028778,
+          "axis_length_px": 62.917579923317795,
+          "minor_axis_length_px": 37.075505019873425,
+          "axis_aspect_ratio": 1.6970120808763725,
+          "axis_status": "valid",
+          "axis_reason": null,
+          "tool_axis_ambiguous": false,
+          "confidence": 0.38247665762901306
+        },
+        "attribute_status": {
+          "category": "available",
+          "bbox": "available",
+          "center": "available",
+          "mask": "unknown",
+          "area_px2": "unknown",
+          "axis_orientation_deg": "available"
+        },
+        "attribute_sources": {
+          "category": [
+            {
+              "observation_id": "obs_01",
+              "source": "obb_detect"
+            }
+          ],
+          "bbox": [
+            {
+              "observation_id": "obs_01",
+              "source": "obb_detect"
+            }
+          ],
+          "center": [
+            {
+              "observation_id": "obs_01",
+              "source": "obb_detect"
+            }
+          ],
+          "axis_orientation_deg": [
+            {
+              "observation_id": "obs_01",
+              "source": "obb_detect"
+            }
+          ]
+        }
+      }
+    ],
+    "searches": {
+      "airplane": [
+        {
+          "observation_id": "obs_01",
+          "tool": "obb_detect",
+          "status": "detected"
+        }
+      ]
+    }
+  },
+  "missing_evidence": [],
+  "tools": {
+    "hbb_detect": {
+      "backend": "lae_dino",
+      "task": "detect",
+      "vocabulary_mode": "open_vocabulary",
+      "open_vocabulary": true,
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "overpass",
+        "river_corridor",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "parameters": {
+        "conf": 0.2,
+        "max_det": 300
+      },
+      "allowed_arguments": [
+        "categories",
+        "conf",
+        "max_det"
+      ],
+      "required_arguments": [
+        "categories"
+      ],
+      "parameter_constraints": {
+        "categories": "required nonempty unique list of English noun phrases; new categories allowed; only these categories are detected; no spatial/ranking conditions",
+        "conf": "finite number in [0,1]; retain score > conf",
+        "max_det": "integer in [1,300]"
+      },
+      "coverage_note": "Open-vocabulary text-conditioned detection. supported_categories lists known canonical aliases, not an allowlist; novel English categories are accepted. Availability does not certify detection accuracy or completeness. SAM3 requires matching real HBB box guidance; OBB retains its own fixed vocabulary.",
+      "provided_attributes": [
+        "category",
+        "bbox",
+        "center"
+      ]
+    },
+    "obb_detect": {
+      "backend": "openrsd",
+      "task": "obb",
+      "open_vocabulary": false,
+      "vocabulary_mode": "cached_text_prompts",
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "overpass",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "parameters": {
+        "conf": 0.3,
+        "max_det": 300
+      },
+      "required_arguments": [
+        "categories"
+      ],
+      "allowed_arguments": [
+        "categories",
+        "conf",
+        "max_det"
+      ],
+      "parameter_constraints": {
+        "categories": "required nonempty unique list from supported_categories; known English aliases accepted; only requested categories are detected; uncached classes rejected",
+        "conf": "finite number in [0,1]; retain score > conf",
+        "max_det": "integer in [1,300]"
+      },
+      "fixed_parameters": {
+        "imgsz": 800,
+        "head": "align",
+        "prompt_type": "text",
+        "support_shot": 8,
+        "seed": 42
+      },
+      "provided_attributes": [
+        "category",
+        "bbox",
+        "center",
+        "axis_orientation_deg"
+      ],
+      "coverage_note": "OpenRSD with cached text prompts only. supported_categories is an allowlist in this integration; no online new-category encoder. Requires categories. Returns original-pixel OBB corners and an undirected 0..180 degree long axis, not head/tail heading, masks or measured area. Detection completeness/accuracy is not guaranteed."
+    },
+    "segment_objects": {
+      "backend": "sam3",
+      "task": "segment",
+      "vocabulary_mode": "category_text_prompts",
+      "open_vocabulary": true,
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "overpass",
+        "river_corridor",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "allowed_arguments": [
+        "categories"
+      ],
+      "parameters": {},
+      "requires_tools": [
+        "hbb_detect"
+      ],
+      "required_arguments": [
+        "categories"
+      ],
+      "box_prompt_binding": "executor alone binds all matching detections from the latest successful HBB call on the same unchanged image with full-precision coordinates; do not supply box_prompts",
+      "fixed_parameters": {
+        "confidence_threshold": 0.5,
+        "mask_threshold": 0.5,
+        "resolution": 1008,
+        "seed": 0
+      },
+      "parameter_constraints": {
+        "categories": "unique English category names, including novel HBB categories; aliases are canonicalized; all matching HBB instances required; no spatial/ranking prompts; no text-only fallback"
+      },
+      "coverage_note": "Open-vocabulary HBB-guided segmentation. supported_categories lists known aliases, not an allowlist. Novel categories use their canonical noun phrase and all matching real HBB boxes. Correct and complete segmentation is not certified.",
+      "provided_attributes": [
+        "category",
+        "bbox",
+        "center",
+        "mask",
+        "area_px2"
+      ]
+    }
+  },
+  "budget": {
+    "used": 1,
+    "remaining": 2,
+    "read_only": false
+  },
+  "self_perception": {
+    "modes": [
+      "attributes",
+      "detect"
+    ],
+    "provided_attributes": [
+      "color",
+      "fuselage_color",
+      "material",
+      "shape",
+      "visible_condition"
+    ],
+    "shape_values": [
+      "circular",
+      "irregular",
+      "other",
+      "oval",
+      "rectangular",
+      "triangular"
+    ],
+    "unknown_value": null,
+    "binding": "existing object IDs and executor-bound crops"
+  },
+  "history": [
+    {
+      "round": 1,
+      "read_only": false,
+      "slot_consumed": true,
+      "execution": "observed",
+      "action": {
+        "action": "call_tool",
+        "name": "obb_detect",
+        "arguments": {
+          "categories": [
+            "airplane"
+          ],
+          "conf": 0.3
+        },
+        "reason": "Need to detect the airplane on the flight deck and obtain its axis orientation to determine heading direction."
+      },
+      "audit_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0220_q0306_q0364_q0405_q0429/q0405_reliability_fix_001/run_crop/samples/thinkgeo_q0405_crop/upstream/round_01/audit.json"
+    }
+  ],
+  "contract": "Object facts only; preserve all candidates; no final answer or pairwise relations"
+}

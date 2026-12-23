@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/upstream_cli.py", line 229, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/upstream_cli.py", line 225, in main
+    return run_samples(config, samples, args.output_dir)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/upstream_cli.py", line 81, in run_samples
+    with Qwen4Backend(config["upstream"]["backend"], output / "runtime") as backend, tool_registry(config) as registry:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/vlm_backend.py", line 110, in __init__
+    mapping, planned = qwen4_placement(cfg, torch, Qwen4MoeForConditionalGeneration)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/vlm_backend.py", line 80, in qwen4_placement
+    raise RuntimeError(f"GPU {i} lacks memory for its weights and activation headroom")
+RuntimeError: GPU 3 lacks memory for its weights and activation headroom

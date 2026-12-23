@@ -1,0 +1,181 @@
+--- before/src/rs_agent/lae_dino.py
++++ after/src/rs_agent/lae_dino.py
+@@ -15,6 +15,7 @@
+ import time
+ 
+ from .categories import canonical_category
++from .semantic_categories import semantic_category
+ from .trace import save_json, sha256
+ 
+ 
+@@ -57,9 +58,7 @@
+     names = {str(i): name for i, name in enumerate(classes)}
+     mapping = {}
+     for key, name in names.items():
+-        canonical = canonical_category(name)
+-        mapping[key] = (re.sub(r"[^a-z0-9]+", "_", name).strip("_")
+-                        if canonical.startswith("unmapped:") else canonical)
++        mapping[key] = semantic_category(name)
+     return {"raw_names": names, "category_mapping": mapping,
+             "text_prompt": " . ".join(classes) + " .", "custom_entities": True,
+             "request_vocabulary_sha256": hashlib.sha256(json.dumps(classes, ensure_ascii=False,
+@@ -96,7 +95,7 @@
+         raw_name = classes[label]
+         detections.append({"source_id": f"hbb_detect:{index}", "raw_class_id": label,
+                            "raw_class_name": raw_name, "category": (category_mapping[str(label)] if category_mapping is not None
+-                                                                       else canonical_category(raw_name)),
++                                                                       else semantic_category(raw_name)),
+                            "bbox": bbox, "confidence": float(score)})
+     return detections
+ 
+@@ -224,7 +223,7 @@
+     def capabilities(self):
+         if self._capability is None:
+             names = {str(i): name for i, name in enumerate(self.classes)}
+-            mapping = {key: canonical_category(name) for key, name in names.items()}
++            mapping = {key: semantic_category(name) for key, name in names.items()}
+             self._capability = {
+                 "backend": "lae_dino", "task": "detect", "geometry": "hbb",
+                 "model_path": self.config["checkpoint"], "model_sha256": sha256(self.config["checkpoint"]),
+@@ -240,6 +239,7 @@
+                 "unmapped_raw_categories": [name for name in self.classes if canonical_category(name).startswith("unmapped:")],
+                 "parameters": dict(DEFAULT_PARAMETERS), "allowed_arguments": ["categories", "conf", "max_det"],
+                 "required_arguments": ["categories"],
++                "category_semantics": "Task subtypes are preserved: car, truck, bus, small_vehicle and large_vehicle are distinct. vehicle is a coarse parent, not a synonym. Genuine aliases such as automobile/car and lorry/truck are normalized.",
+                 "parameter_constraints": {"categories": "required nonempty unique list of English noun phrases; new categories allowed; only these categories are detected; no spatial/ranking conditions",
+                                           "conf": "finite number in [0,1]; retain score > conf", "max_det": "integer in [1,300]"},
+                 "resize_policy": "model-config pipeline; no imgsz argument; return original-image xyxy",
+--- before/src/rs_agent/openrsd.py
++++ after/src/rs_agent/openrsd.py
+@@ -13,6 +13,7 @@
+ import time
+ 
+ from .categories import canonical_category
++from .semantic_categories import coarse_category_adapters, semantic_category
+ from .lae_dino import JsonLineWorker, hbb_parameters
+ from .spatial_graph import axis_attributes
+ from .trace import save_json, sha256
+@@ -31,12 +32,14 @@
+     if "categories" not in arguments:
+         raise ValueError("OpenRSD obb_detect requires categories from supported_categories")
+     params = hbb_parameters({**DEFAULT_PARAMETERS, **arguments})
+-    categories = [canonical_category(c) for c in params["categories"]]
++    categories = [semantic_category(c) for c in params["categories"]]
+     missing = [c for c, canonical in zip(params["categories"], categories)
+                if canonical not in supported_categories]
+     if missing:
+         raise ValueError(f"OpenRSD categories missing from support cache: {missing}; "
+-                         f"supported_categories={sorted(supported_categories)}")
++                         f"supported_categories={sorted(supported_categories)}. "
++                         "For vehicle subtypes, explicitly query cached vehicle for coarse geometry only; "
++                         "use open-vocabulary HBB for car/truck evidence. Coarse detections do not prove subtypes.")
+     if len(set(categories)) != len(categories):
+         raise ValueError("OpenRSD categories must be unique after alias normalization")
+     return {**params, "categories": categories}
+@@ -135,6 +138,8 @@
+                 "raw_names": {str(i): n for i, n in enumerate(names)},
+                 "category_mapping": {str(i): canonical_category(n) for i, n in enumerate(names)},
+                 "supported_categories": sorted(self.class_by_category),
++                "coarse_category_adapters": coarse_category_adapters(self.class_by_category),
++                "category_semantics": "Explicit coarse queries only. Cached vehicle observations remain vehicle; they do not satisfy car/truck/bus subtype requirements. Query HBB for subtype locations. No cross-label geometry attachment is performed.",
+                 "parameters": dict(DEFAULT_PARAMETERS), "required_arguments": ["categories"],
+                 "allowed_arguments": ["categories", "conf", "max_det"],
+                 "parameter_constraints": {
+--- before/src/rs_agent/upstream.py
++++ after/src/rs_agent/upstream.py
+@@ -10,13 +10,15 @@
+ 
+ from .extraction import APPEARANCE, EXTERNAL_TOOLS, ExtractionState, category_name, normalize_requirements, validate_extractions
+ from .spatial_graph import SHAPE_VALUES
++from .semantic_categories import coarse_tool_category
+ from .trace import save_json, sha256
+ 
+ 
+ def build_context(sample, state, capabilities, used, history):
+     keys = {"backend", "task", "supported_categories", "open_vocabulary", "vocabulary_mode", "parameters",
+             "required_arguments", "allowed_arguments", "parameter_constraints", "fixed_parameters",
+-            "provided_attributes", "requires_tools", "box_prompt_binding", "coverage_note"}
++            "provided_attributes", "requires_tools", "box_prompt_binding", "coverage_note",
++            "category_semantics", "coarse_category_adapters"}
+     return {"request": {k: sample[k] for k in ("sample_id", "question")},
+             "requirements": copy.deepcopy(state.requirements), "extraction_results": state.context(),
+             "missing_evidence": state.missing(), "tools": {name: {k: copy.deepcopy(v) for k, v in cap.items() if k in keys}
+@@ -243,10 +245,19 @@
+         from .openrsd import obb_parameters
+         arguments = obb_parameters(arguments, registry.capabilities()[name]["supported_categories"])
+         categories = arguments["categories"]
+-        if not set(categories) <= required:
+-            raise ValueError("OpenRSD OBB categories must belong to declared requirements")
+-    else:
+-        categories = sorted(required & set(registry.capabilities()[name]["supported_categories"]))
++        allowed = required | {coarse_tool_category(c) for c in required}
++        if not set(categories) <= allowed:
++            raise ValueError("OpenRSD OBB categories must match declared requirements or an explicit coarse parent")
++        adapted = {c: sorted(r for r in required if r != c and coarse_tool_category(r) == c)
++                   for c in categories if c not in required}
++        if adapted:
++            save_json(folder / "category_resolution.json", {"requested_tool_categories": categories,
++                "coarse_for_requirements": adapted, "observed_categories_retained": categories,
++                "satisfies_subtype_requirements": False,
++                "note": "Coarse source labels remain unchanged; no cross-label association or subtype inference"})
++    else:
++        categories = sorted((required | {coarse_tool_category(c) for c in required}) &
++                            set(registry.capabilities()[name]["supported_categories"]))
+         if not categories:
+             raise ValueError("OBB tool cannot observe the requested categories")
+     counters["external_tool_calls"] += 1
+--- before/prompts/planner_extraction.txt
++++ after/prompts/planner_extraction.txt
+@@ -8,6 +8,8 @@
+ 首次规划需求前检查 tools 与 self_perception，选择能取得所需证据的路径。后续只能追加需求，不能在工具失败后删除 mask/area_px2 来结束；不要为只需形状分类的问题预先承诺不必要的实测属性。
+ 
+ 工具优先：根据工具描述判断可行性。HBB 是开放词汇检测，必须自行填写 categories，只请求问题所需的目标和参照类别。不要无关地请求整张类别表。工具具备所需检测能力且未尝试时先用工具。工具没有颜色能力时可对已有候选执行自身视觉取证。HBB 有效调用仍未检出某类别后，可以用自身视觉能力补检该类别。参数错误不等于不具备检测能力；无检测结果不等于对象不存在。
++
++类别语义：同义拼写可以规范化，例如 automobile/car、lorry/truck；car、truck、bus、small_vehicle、large_vehicle 是不同细类，不能为了统一名称合并成 vehicle。问题区分汽车和卡车时，在 requirements 分别声明 car 与 truck，并让开放词汇 HBB 检测这两类。vehicle 是粗类别；只支持 vehicle 的工具不能证明某个对象是 car 或 truck。根据 tools 中 category_semantics/coarse_category_adapters 判断：若需要粗类几何，必须显式请求工具支持的 vehicle，返回结果仍为 vehicle，不会自动绑定到细类或满足细类属性需求。只需细类位置和中心距离时，HBB 的细类框即可，无须调用粗类 OBB。不得用框长宽或对象大小自行把 vehicle 改成 truck/car。
+ 
+ 动作只有三类，每次输出一个完整 JSON 对象，不添加解释或代码围栏。必含 requirements、action、reason、evidence_sufficient；可含 missing_evidence。reason 简短说明本次决策，不输出完整思维过程。
+ 
+--- before/src/rs_agent/semantic_categories.py
++++ after/src/rs_agent/semantic_categories.py
+@@ -0,0 +1,41 @@
++"""Task labels retain subtype meaning; fixed detectors keep their own labels.
++
++The legacy categories.canonical_category function intentionally stays unchanged.
++It describes coarse checkpoint classes, not synonymy of task concepts.
++"""
++import re
++
++from .categories import canonical_category
++
++
++_VEHICLE_SYNONYMS = {
++    "car": "car", "cars": "car", "automobile": "car", "automobiles": "car",
++    "passengercar": "car",
++    "truck": "truck", "trucks": "truck", "lorry": "truck", "lorries": "truck",
++    "bus": "bus", "buses": "bus",
++    "smallvehicle": "small_vehicle", "smallvehicles": "small_vehicle",
++    "largevehicle": "large_vehicle", "largevehicles": "large_vehicle",
++}
++VEHICLE_SUBCATEGORIES = frozenset(_VEHICLE_SYNONYMS.values())
++
++
++def semantic_category(name):
++    """Normalize genuine aliases without replacing a subtype by its parent."""
++    key = re.sub(r"[\s_-]+", "", str(name).strip().lower())
++    if key in _VEHICLE_SYNONYMS:
++        return _VEHICLE_SYNONYMS[key]
++    coarse = canonical_category(name)
++    return (re.sub(r"[^a-z0-9]+", "_", str(name).strip().lower()).strip("_")
++            if coarse.startswith("unmapped:") else coarse)
++
++
++def coarse_tool_category(name):
++    """A tool query adapter, never a claim that a coarse detection is a subtype."""
++    category = semantic_category(name)
++    return "vehicle" if category in VEHICLE_SUBCATEGORIES else category
++
++
++def coarse_category_adapters(supported):
++    if "vehicle" not in supported:
++        return {}
++    return {name: "vehicle" for name in sorted(VEHICLE_SUBCATEGORIES)}

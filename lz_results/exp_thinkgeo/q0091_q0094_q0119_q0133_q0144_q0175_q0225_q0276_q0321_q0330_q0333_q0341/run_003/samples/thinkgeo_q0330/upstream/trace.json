@@ -1,0 +1,81 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "ship",
+            "attributes": [
+              "bbox",
+              "axis_orientation_deg"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "obb_detect",
+        "arguments": {
+          "categories": [
+            "ship"
+          ],
+          "conf": 0.3
+        },
+        "evidence_sufficient": false,
+        "reason": "需要船舶的位置和轴向朝向以估计相对于北方向的方向"
+      },
+      "normalized_requirements": [
+        {
+          "category": "ship",
+          "attributes": [
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "slot_consumed": true,
+      "execution": "observed"
+    },
+    {
+      "round": 2,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "ship",
+            "attributes": [
+              "axis_orientation_deg",
+              "bbox"
+            ]
+          }
+        ],
+        "action": "finish",
+        "evidence_sufficient": true,
+        "reason": "两艘船舶均已通过 OBB 检测到，bbox 和 axis_orientation_deg 均已取得且来源明确，missing_evidence 为空，证据充分。"
+      },
+      "normalized_requirements": [
+        {
+          "category": "ship",
+          "attributes": [
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "finish_accepted": true
+    }
+  ],
+  "counters": {
+    "acquisition_slots_used": 1,
+    "action_attempts": 1,
+    "actions_executed": 1,
+    "main_decision_requests": 2,
+    "vision_generation_requests": 0,
+    "external_tool_calls": 1,
+    "processed_images": 3,
+    "input_tokens": 12177,
+    "output_tokens": 124,
+    "backend_generation_requests": 2,
+    "backend_elapsed_seconds": 30.95381196960807
+  }
+}

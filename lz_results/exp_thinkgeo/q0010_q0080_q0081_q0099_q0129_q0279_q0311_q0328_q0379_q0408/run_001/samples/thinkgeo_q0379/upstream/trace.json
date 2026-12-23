@@ -1,0 +1,62 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "domestic_garbage",
+            "attributes": [
+              "bbox",
+              "center"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {
+          "categories": [
+            "domestic garbage"
+          ]
+        },
+        "evidence_sufficient": false,
+        "reason": "需要定位生活垃圾堆放区域（domestic garbage region）以计算距离"
+      },
+      "slot_consumed": true,
+      "execution": "observed"
+    },
+    {
+      "round": 2,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "domestic_garbage",
+            "attributes": [
+              "bbox",
+              "center"
+            ]
+          }
+        ],
+        "action": "finish",
+        "evidence_sufficient": true,
+        "reason": "domestic_garbage 的 bbox 和 center 已通过 HBB 检测获得，missing_evidence 为空，所需证据齐全"
+      },
+      "finish_accepted": true
+    }
+  ],
+  "counters": {
+    "acquisition_slots_used": 1,
+    "action_attempts": 1,
+    "actions_executed": 1,
+    "main_decision_requests": 2,
+    "vision_generation_requests": 0,
+    "external_tool_calls": 1,
+    "processed_images": 3,
+    "input_tokens": 8710,
+    "output_tokens": 126,
+    "backend_generation_requests": 2,
+    "backend_elapsed_seconds": 19.485618606209755
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "tool": "obb_detect",
+  "backend": "openrsd",
+  "status": "ok",
+  "image": "/data/lz/Bench/DIOR_Spatial77_20261217/images/17162.jpg",
+  "image_sha256": "018e8ac2dffda9ddd89582af8fea459170bee7dca267ecae191d3b2afbe6d6e6",
+  "image_size": {
+    "width": 800,
+    "height": 800
+  },
+  "model_path": "/data/lz/models/OpenRSD/epoch_24.pth",
+  "model_sha256": "097585080a4c95f23370840da546acfdcb85093480454133ad2a34876cc20bd6",
+  "model_config": "/data/lz/pythonProjects/OpenRSD/M_configs/Step3_A12_SelfTrain/A12_flex_rtm_v3_1_self_training_Labelver5.py",
+  "config_sha256": "096f172bad01c25a8864bac2a08eb1ba45fc1dbf2ec0666d81712922a616f6c0",
+  "support_path": "/data/lz/models/OpenRSD/Step5_3_Prepare_Visual_Text_DINOv2_support.pkl",
+  "support_sha256": "2110d4c329ff01995c71f0dde63351af322f1218101cbb7a391cad2ce21ac5f8",
+  "entry_sha256": "651ef98cc3c2974d371a975287ef5696362df90d0bedbf74ff4cfe246af38f6a",
+  "vocabulary_mode": "cached_text_prompts",
+  "raw_names": {
+    "0": "ship"
+  },
+  "category_mapping": {
+    "0": "ship"
+  },
+  "supported_categories": [
+    "ship"
+  ],
+  "parameters": {
+    "categories": [
+      "ship"
+    ],
+    "conf": 0.3,
+    "max_det": 300
+  },
+  "fixed_parameters": {
+    "imgsz": 800,
+    "head": "align",
+    "prompt_type": "text",
+    "support_shot": 8,
+    "seed": 42
+  },
+  "score_filter": "score > conf",
+  "raw_prediction_stage": "model NMS with requested score threshold and max_per_img; before adapter filtering",
+  "raw_prediction_count": 2,
+  "detections": [
+    {
+      "source_id": "obb_detect:0",
+      "raw_class_id": 0,
+      "raw_class_name": "ship",
+      "category": "ship",
+      "confidence": 0.6610958576202393,
+      "bbox": [
+        396.830322265625,
+        303.7613525390625,
+        764.81591796875,
+        578.1597900390625
+      ],
+      "raw_rbox": [
+        580.8231201171875,
+        440.9605712890625,
+        380.74810791015625,
+        85.33035278320312,
+        0.5594726800918579
+      ],
+      "obb_corners": [
+        [
+          719.5277099609375,
+          578.1597900390625
+        ],
+        [
+          764.81591796875,
+          505.83935546875
+        ],
+        [
+          442.1185302734375,
+          303.7613525390625
+        ],
+        [
+          396.830322265625,
+          376.081787109375
+        ]
+      ],
+      "axis_orientation_deg": 32.055423082236246,
+      "axis_length_px": 380.748110032643,
+      "minor_axis_length_px": 85.3303406825365,
+      "axis_orientation_ambiguous": false
+    },
+    {
+      "source_id": "obb_detect:1",
+      "raw_class_id": 0,
+      "raw_class_name": "ship",
+      "category": "ship",
+      "confidence": 0.6201416850090027,
+      "bbox": [
+        393.4352722167969,
+        461.0400085449219,
+        590.6912841796875,
+        614.99609375
+      ],
+      "raw_rbox": [
+        492.0632629394531,
+        538.01806640625,
+        197.49945068359375,
+        56.956600189208984,
+        0.5657845139503479
+      ],
+      "obb_corners": [
+        [
+          560.1580810546875,
+          614.99609375
+        ],
+        [
+          590.6912841796875,
+          566.9151611328125
+        ],
+        [
+          423.9684753417969,
+          461.0400085449219
+        ],
+        [
+          393.4352722167969,
+          509.1209411621094
+        ]
+      ],
+      "axis_orientation_deg": 32.417058126801095,
+      "axis_length_px": 197.49947575197496,
+      "minor_axis_length_px": 56.956584996039176,
+      "axis_orientation_ambiguous": false
+    }
+  ],
+  "raw_predictions_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_diorspatial/run_002/samples/dior-spatial-C25/upstream/round_01/tool/raw_predictions.json",
+  "raw_predictions_sha256": "0286928a956a33236345bd50adca3cd4e8e76f5ad3d68d56d7c2f415b432b8e4",
+  "worker_runtime": {
+    "python": "/data/wrj/sr_harness/bin/python3.11",
+    "torch": "2.6.0+cu124",
+    "torch_cuda": "12.4",
+    "device": "cuda:1",
+    "cuda_visible_devices": "3,7,1,5,6,4",
+    "cuda_current_device": 1,
+    "checkpoint_load": "strict",
+    "annotation_loading": false,
+    "sources": {
+      "mmcv": "/data/wrj/sr_harness/lib/python3.11/site-packages/mmcv/__init__.py",
+      "mmengine": "/data/lz/pythonProjects/OpenRSD/mmengine/__init__.py",
+      "mmdet": "/data/lz/pythonProjects/OpenRSD/mmdet/__init__.py",
+      "mmrotate": "/data/lz/pythonProjects/OpenRSD/mmrotate/__init__.py"
+    }
+  },
+  "worker_log": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_diorspatial/run_002/samples/dior-spatial-C25/upstream/round_01/tool/worker_stderr.log",
+  "warnings": [
+    "OpenRSD with cached text prompts only. supported_categories is an allowlist in this integration; no online new-category encoder. Requires categories. Returns original-pixel OBB corners, axis_length_px measured from the OBB major side and an undirected 0..180 degree long axis, not head/tail heading, masks or measured area. The major side is an image-plane extent, not a guaranteed semantic fuselage length. Detection completeness/accuracy is not guaranteed."
+  ],
+  "latency_seconds": 39.706178
+}

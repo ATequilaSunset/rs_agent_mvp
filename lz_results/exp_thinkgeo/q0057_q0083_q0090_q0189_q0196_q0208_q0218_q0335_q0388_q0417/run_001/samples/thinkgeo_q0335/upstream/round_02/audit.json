@@ -1,0 +1,51 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "parking_spot",
+        "attributes": [
+          "bbox",
+          "visible_condition"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "parking_spot"
+      ],
+      "fallback_reason": "parking_spot is outside HBB fixed vocabulary; direct self-detection needed to locate all parking spots in the apron area"
+    },
+    "evidence_sufficient": false,
+    "reason": "Airplanes detected (4), but parking_spot is not in HBB vocabulary. Need to detect all parking spots via self-perception to then assess their occupancy status."
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "parking_spot",
+      "attributes": [
+        "bbox",
+        "visible_condition"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 17
+  },
+  "execution": "observed"
+}

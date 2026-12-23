@@ -1,0 +1,128 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "read_only": false,
+      "decision": {
+        "requirements": [],
+        "action": "finish",
+        "evidence_sufficient": false,
+        "reason": "直升机不在HBB/OBB/SAM3支持类别中，且预算已耗尽，无法通过自身detect补检。"
+      },
+      "error": "ValueError: Evidence incomplete: continue acquisition before the budget is exhausted",
+      "slot_consumed": true
+    },
+    {
+      "round": 2,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "helicopter",
+            "attributes": [
+              "bbox",
+              "center"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {},
+        "evidence_sufficient": false,
+        "reason": "需要检测直升机位置。直升机不在HBB词表中，但先尝试全词表检测，看是否能检出相关目标或airplane类别中包含直升机。"
+      },
+      "normalized_requirements": [
+        {
+          "category": "helicopter",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        }
+      ],
+      "slot_consumed": true,
+      "execution": "observed"
+    },
+    {
+      "round": 3,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "helicopter",
+            "attributes": [
+              "bbox",
+              "center"
+            ]
+          }
+        ],
+        "action": "perceive",
+        "arguments": {
+          "mode": "detect",
+          "categories": [
+            "helicopter"
+          ],
+          "fallback_reason": "helicopter不在HBB/OBB/SAM3支持类别中，HBB全词表调用未检出helicopter，需自身视觉检测补检"
+        },
+        "evidence_sufficient": false,
+        "reason": "HBB词表不含helicopter且全词表调用未检出直升机候选，需通过自身detect模式补检直升机位置"
+      },
+      "normalized_requirements": [
+        {
+          "category": "helicopter",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        }
+      ],
+      "slot_consumed": true,
+      "perception_results": {
+        "detections": 0
+      },
+      "execution": "observed"
+    },
+    {
+      "round": 4,
+      "read_only": true,
+      "decision": {
+        "requirements": [
+          {
+            "category": "helicopter",
+            "attributes": [
+              "bbox",
+              "center"
+            ]
+          }
+        ],
+        "action": "finish",
+        "evidence_sufficient": false,
+        "reason": "Budget exhausted (read_only=true). Helicopter is outside HBB/OBB/SAM3 supported categories. HBB full-vocabulary call did not detect helicopter. Self-perception detect mode returned 0 detections. No helicopter candidates with bbox/center are available. Evidence is insufficient to proceed."
+      },
+      "normalized_requirements": [
+        {
+          "category": "helicopter",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        }
+      ],
+      "failed_finish_accepted": true,
+      "termination_reason": "budget_exhausted_with_incomplete_evidence"
+    }
+  ],
+  "counters": {
+    "acquisition_slots_used": 3,
+    "action_attempts": 2,
+    "actions_executed": 2,
+    "main_decision_requests": 4,
+    "vision_generation_requests": 1,
+    "external_tool_calls": 1,
+    "processed_images": 6,
+    "input_tokens": 32324,
+    "output_tokens": 404,
+    "backend_generation_requests": 5,
+    "backend_elapsed_seconds": 73.9855204820633
+  }
+}

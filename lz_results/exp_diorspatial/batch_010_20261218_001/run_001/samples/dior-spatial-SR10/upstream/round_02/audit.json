@@ -1,0 +1,39 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "bridge",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "bridge",
+        "overpass"
+      ],
+      "conf": 0.1
+    },
+    "evidence_sufficient": false,
+    "reason": "当前仅检出一座桥（右下跨河桥），缺少第二座桥的轴向证据；降低置信度并同时查询可能被标为高架的桥体，以取得两座桥的无向长轴角度"
+  },
+  "normalized_requirements": [
+    {
+      "category": "bridge",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "error": "ValueError: OpenRSD OBB categories must match declared requirements or an explicit coarse parent",
+  "error_code": "tool_execution_failed",
+  "error_stage": "tool_execution"
+}

@@ -1,0 +1,36 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "airplane"
+      ],
+      "fallback_reason": "HBB 只检出 5 架，航站楼下方阴影处仍有一架深色飞机未被覆盖，需补检以保留全部候选"
+    },
+    "evidence_sufficient": false,
+    "reason": "图中中部偏左、航站楼下方有一架深色阴影飞机（约 x190-350, y380-570）未出现在候选中，它正位于最左飞机的右下方，可能影响最近候选集合，需补检"
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "error": "ValueError: Detection fallback is for missing categories; use attribute mode for existing objects",
+  "error_code": "perception_validation_failed",
+  "error_stage": "perception_validation"
+}

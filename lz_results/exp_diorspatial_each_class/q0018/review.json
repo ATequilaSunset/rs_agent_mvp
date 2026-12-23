@@ -1,0 +1,372 @@
+{
+  "totals": {
+    "accepted": 1,
+    "matched": 1,
+    "verified": 1,
+    "elapsed_s": 67.033417,
+    "calls": 3,
+    "constrained": 2,
+    "planning_calls": 2
+  },
+  "cases": [
+    {
+      "tool_result": {
+        "denominator_id": "o001",
+        "covering_id": "r_bare_soil001",
+        "mask_coverage_fraction": 0.6684106815247672,
+        "unit": "fraction"
+      },
+      "derived": {
+        "percentage": 66.84,
+        "tool_audit": {
+          "call": {
+            "tool": "aggregate",
+            "operation": "coverage",
+            "category": "baseballfield",
+            "other_category": "bare_soil",
+            "color": "brown"
+          },
+          "recomputed": true
+        }
+      },
+      "number": "q0018",
+      "time": {
+        "time": "2026-12-22T12:33:39.975+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C42",
+        "status": "answered",
+        "elapsed_s": 67.03341720253229,
+        "model_s": 66.9,
+        "stages": {
+          "board_selection": 11.419,
+          "board_gating": 8.272,
+          "answer": 47.209
+        },
+        "folder": "run1/sample"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 11.419,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 2072,
+          "output": 27,
+          "message": "{\"tool\":\"aggregate\",\"operation\":\"coverage\",\"category\":\"baseballfield\",\"other_category\":\"bare_soil\",\"color\":\"brown\"}"
+        },
+        {
+          "stage": "board_gating",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 8.272,
+          "status": "planned",
+          "requirements": null,
+          "prompt": 6790,
+          "output": 35,
+          "message": "{\"revision\":null,\"gates\":[{\"board\":\"topology\",\"layers\":[\"mask_coverage_fraction\"],\"mode\":\"single_reference\",\"rows\":\"target\",\"columns\":[\"R1\"]}]}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 47.209,
+          "status": "answered",
+          "requirements": null,
+          "prompt": 10629,
+          "output": 370,
+          "message": "{\"answer_type\":\"number\",\"answer\":0.6684106815247672,\"unit\":\"fraction\",\"calculation\":{\"operation\":\"coverage\",\"operand_ids\":[\"o001\",\"r_bare_soil001\"]},\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"category\",\"value\":\"baseballfield\"},{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"attributes.area_px2\",\"value\":44151},{\"kind\":\"node\",\"object_id\":\"r_bare_soil001\",\"attribute\":\"category\",\"value\":\"bare_soil\"},{\"kind\":\"node\",\"object_id\":\"r_bare_soil001\",\"attribute\":\"attributes.color\",\"value\":\"brown\"},{\"kind\":\"node\",\"object_id\":\"r_bare_soil001\",\"attribute\":\"attributes.area_px2\",\"value\":29511},{\"kind\":\"edge\",\"source\":\"o001\",\"relation\":\"mask_coverage_fraction\",\"target\":\"r_bare_soil001\",\"value\":0.6684106815247672,\"unit\":\"fraction\"}],\"reason\":\"The baseball field (o001) has a mask area of 44151 px². The brown bare soil (r_bare_soil001) is a supplemental reference within the baseball field with a mask area of 29511 px². The directed mask_coverage_fraction edge from o001 to r_bare_soil001 gives 0.6684106815247672, meaning approximately 66.84% of the baseball field instance mask is covered by brown bare soil.\"}"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "aggregate",
+          "operation": "coverage",
+          "category": "baseballfield",
+          "other_category": "bare_soil",
+          "color": "brown"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "baseballfield",
+            "description": "全部同类候选",
+            "operator": "unique"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "bare_soil",
+              "description": "覆盖物",
+              "operator": "unique",
+              "filters": {
+                "color": "brown"
+              }
+            }
+          ],
+          "relations": [
+            {
+              "board": "topology",
+              "subject": "target",
+              "reference": "R1",
+              "description": "主体被覆盖的面积比例"
+            }
+          ]
+        },
+        "selected_boards": [
+          "topology"
+        ],
+        "resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "r_bare_soil001"
+              ],
+              "filters": {
+                "color": "brown"
+              },
+              "operators": [
+                "unique"
+              ],
+              "steps": [
+                {
+                  "op": "unique",
+                  "ids": [
+                    "r_bare_soil001"
+                  ]
+                }
+              ],
+              "filtered": [
+                "r_bare_soil001"
+              ],
+              "ids": [
+                "r_bare_soil001"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o001"
+            ],
+            "filters": {},
+            "operators": [
+              "unique"
+            ],
+            "steps": [
+              {
+                "op": "unique",
+                "ids": [
+                  "o001"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001"
+            ],
+            "ids": [
+              "o001"
+            ]
+          },
+          "bindings": {
+            "R1": "r_bare_soil001"
+          },
+          "errors": {}
+        },
+        "revision": null,
+        "gate_expressions": [
+          {
+            "board": "topology",
+            "layers": [
+              "mask_coverage_fraction"
+            ],
+            "mode": "single_reference",
+            "rows": "target",
+            "columns": [
+              "R1"
+            ]
+          }
+        ],
+        "effective_plan": {
+          "target": {
+            "category": "baseballfield",
+            "description": "全部同类候选",
+            "operator": "unique"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "bare_soil",
+              "description": "覆盖物",
+              "operator": "unique",
+              "filters": {
+                "color": "brown"
+              }
+            }
+          ],
+          "relations": [
+            {
+              "board": "topology",
+              "subject": "target",
+              "reference": "R1",
+              "description": "主体被覆盖的面积比例"
+            }
+          ]
+        },
+        "effective_resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "r_bare_soil001"
+              ],
+              "filters": {
+                "color": "brown"
+              },
+              "operators": [
+                "unique"
+              ],
+              "steps": [
+                {
+                  "op": "unique",
+                  "ids": [
+                    "r_bare_soil001"
+                  ]
+                }
+              ],
+              "filtered": [
+                "r_bare_soil001"
+              ],
+              "ids": [
+                "r_bare_soil001"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o001"
+            ],
+            "filters": {},
+            "operators": [
+              "unique"
+            ],
+            "steps": [
+              {
+                "op": "unique",
+                "ids": [
+                  "o001"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001"
+            ],
+            "ids": [
+              "o001"
+            ]
+          },
+          "bindings": {
+            "R1": "r_bare_soil001"
+          },
+          "errors": {}
+        },
+        "bindings": {
+          "R1": "r_bare_soil001"
+        },
+        "gates": [
+          {
+            "board": "topology",
+            "layers": [
+              "mask_coverage_fraction"
+            ],
+            "mode": "single_reference",
+            "rows": [
+              "o001"
+            ],
+            "columns": [
+              "r_bare_soil001"
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "status": "answered",
+      "accepted": true,
+      "raw": {
+        "answer_type": "number",
+        "answer": 0.6684106815247672,
+        "unit": "fraction",
+        "calculation": {
+          "operation": "coverage",
+          "operand_ids": [
+            "o001",
+            "r_bare_soil001"
+          ]
+        },
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "category",
+            "value": "baseballfield"
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "attributes.area_px2",
+            "value": 44151
+          },
+          {
+            "kind": "node",
+            "object_id": "r_bare_soil001",
+            "attribute": "category",
+            "value": "bare_soil"
+          },
+          {
+            "kind": "node",
+            "object_id": "r_bare_soil001",
+            "attribute": "attributes.color",
+            "value": "brown"
+          },
+          {
+            "kind": "node",
+            "object_id": "r_bare_soil001",
+            "attribute": "attributes.area_px2",
+            "value": 29511
+          },
+          {
+            "kind": "edge",
+            "source": "o001",
+            "relation": "mask_coverage_fraction",
+            "target": "r_bare_soil001",
+            "value": 0.6684106815247672,
+            "unit": "fraction"
+          }
+        ],
+        "reason": "The baseball field (o001) has a mask area of 44151 px². The brown bare soil (r_bare_soil001) is a supplemental reference within the baseball field with a mask area of 29511 px². The directed mask_coverage_fraction edge from o001 to r_bare_soil001 gives 0.6684106815247672, meaning approximately 66.84% of the baseball field instance mask is covered by brown bare soil."
+      },
+      "feedback": [],
+      "matrix": "### topology / mask_coverage_fraction (fraction)\n\n| 主体 / 参照 | r_bare_soil001 |\n|---|---|\n| o001 | 0.6684106815247672 |\n\n### topology / intersection_area_px2 (pixel^2)\n\n| 主体 / 参照 | r_bare_soil001 |\n|---|---|\n| o001 | 29511 |",
+      "route": "graph_board",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 1033,
+        "kept_edges": 2,
+        "source_nodes": 12,
+        "kept_nodes": 12,
+        "retained_edge_indices": [
+          976,
+          978
+        ],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 1033,
+      "kept": 2,
+      "mode": "actual",
+      "review_plot": "views/q0018_review.svg",
+      "gate_plot": "views/q0018_gate.svg",
+      "error": null,
+      "verified": true
+    }
+  ]
+}

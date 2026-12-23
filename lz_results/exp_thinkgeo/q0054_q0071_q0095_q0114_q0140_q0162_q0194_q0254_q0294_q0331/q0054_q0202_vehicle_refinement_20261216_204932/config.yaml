@@ -1,0 +1,85 @@
+dataset_dir: /data/lz/pythonProjects/RS_Agent_MVP/dataset/DIOR_650
+gold_root: /data/lz/DIOR/samples_650/gold_category/test
+images_root: /data/lz/DIOR/samples_650/images_category/test
+weights_dir: /data/lz/models/yolo26
+segmentation:
+  backend: sam3
+  requires_hbb: true
+  python: /data/wgq/anaconda3/envs/rs_agent/bin/python3.10
+  checkpoint: /data/lz/models/sam3/sam3.pt
+  bpe_path: /data/lz/pythonProjects/sam3/assets/bpe_simple_vocab_16e6.txt.gz
+  vocabulary_file: /data/lz/pythonProjects/RS_Agent_MVP/configs/sam3_dior20_river.json
+  confidence_threshold: 0.5
+  mask_threshold: 0.5
+  resolution: 1008
+  seed: 0
+  startup_timeout_seconds: 180
+  inference_timeout_seconds: 180
+hbb:
+  backend: lae_dino
+  python: /data/wgq/anaconda3/envs/lae/bin/python3.8
+  repo_dir: /data/lz/pythonProjects/LAE-DINO
+  model_config: /data/lz/pythonProjects/LAE-DINO/mmdetection_lae/configs/lae_dino/lae_dino_swin-t_pretrain_LAE-1M.py
+  checkpoint: /data/lz/pythonProjects/LAE-DINO/weights/lae_dino_swint_lae1m-28ca3a15.pth
+  bert_dir: /data/lz/pythonProjects/LAE-DINO/weights/bert-base-uncased
+  vocabulary_file: /data/lz/pythonProjects/RS_Agent_MVP/configs/lae_dino_dior20_river.json
+  startup_timeout_seconds: 120
+  inference_timeout_seconds: 120
+reference_graph: /data/lz/pythonProjects/RS_Agent_MVP/output/full.jsonl
+skill_path: /data/lz/pythonProjects/RS_Agent_MVP/skill.md
+planner_prompt: /data/lz/pythonProjects/RS_Agent_MVP/prompts/planner_system.txt
+output_root: /data/lz/pythonProjects/RS_Agent_MVP/output/runs
+tool_device: '1'
+physical_tool_gpu: '6'
+planner:
+  base_url: http://127.0.0.1:18000/v1
+  model: qwen3-32b
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  seed: 42
+  max_tokens: 512
+  timeout_seconds: 120
+max_rounds: 8
+max_tool_calls: 3
+stop_on_error: true
+tool_timeout_seconds: 300
+sample_timeout_seconds: 600
+fusion_iou_threshold: 0.5
+graph_mode: spatial_v2
+spatial_graph_revision: multi_measurement_center_v1
+spatial_policy:
+  min_axis_aspect_ratio: 0
+  parallel_tolerance_deg: 10.0
+  perpendicular_tolerance_deg: 10.0
+downstream:
+  max_model_len: 40960
+  max_tokens: 4096
+  thinking: true
+obb:
+  backend: openrsd
+  python: /data/wrj/sr_harness/bin/python3.11
+  repo_dir: /data/lz/pythonProjects/OpenRSD
+  model_config: /data/lz/pythonProjects/OpenRSD/M_configs/Step3_A12_SelfTrain/A12_flex_rtm_v3_1_self_training_Labelver5.py
+  checkpoint: /data/lz/models/OpenRSD/epoch_24.pth
+  support: /data/lz/models/OpenRSD/Step5_3_Prepare_Visual_Text_DINOv2_support.pkl
+  imgsz: 800
+  support_shot: 8
+  seed: 42
+  startup_timeout_seconds: 180
+  inference_timeout_seconds: 120
+upstream:
+  mode: react_extraction
+  physical_gpus: 3,6,0,1,7,4
+  prompt_path: /data/lz/pythonProjects/RS_Agent_MVP/prompts/planner_extraction.txt
+  step_timeout_seconds: 300
+  decision_tokens: 1024
+  perception_tokens: 1024
+  backend:
+    model_path: /data/Qwen4-35B-A3B
+    max_context_tokens: 16384
+    cpu_threads: 8
+    seed: 42
+    extra_python_path: .cache/upstream-python
+    ngram_gpu_count: 2
+    decision_image_longest_edge: 1024

@@ -1,0 +1,53 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox",
+          "fuselage_color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004",
+        "o005"
+      ],
+      "attributes": [
+        "fuselage_color"
+      ],
+      "fallback_reason": "现有工具不提供机身颜色属性，需对全部飞机候选逐架取证 fuselage_color"
+    },
+    "evidence_sufficient": false,
+    "reason": "已检出5架飞机候选，题目按机身颜色限定，需对全部候选批量取证 fuselage_color"
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox",
+        "fuselage_color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

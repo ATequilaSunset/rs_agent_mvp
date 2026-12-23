@@ -1,0 +1,1300 @@
+{
+  "totals": {
+    "accepted": 4,
+    "matched": 3,
+    "verified": 3,
+    "elapsed_s": 175.51505100000003,
+    "calls": 10,
+    "constrained": 6,
+    "planning_calls": 6
+  },
+  "cases": [
+    {
+      "tool_result": {
+        "groups": [
+          {
+            "ids": [
+              "o004",
+              "o005"
+            ],
+            "union_px2": 5099,
+            "hull_px2": 5470.5,
+            "compactness": 0.9320903025317613
+          },
+          {
+            "ids": [
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010"
+            ],
+            "union_px2": 5072,
+            "hull_px2": 5418.499999999999,
+            "compactness": 0.9360524130294363
+          },
+          {
+            "ids": [
+              "o011",
+              "o012",
+              "o013"
+            ],
+            "union_px2": 2084,
+            "hull_px2": 2428.5000000000005,
+            "compactness": 0.8581428865554868
+          }
+        ],
+        "tolerance_pp": 1.0,
+        "threshold": 0.9260524130294363,
+        "qualifying_ids": [
+          "o004",
+          "o005",
+          "o006",
+          "o007",
+          "o008",
+          "o009",
+          "o010"
+        ],
+        "parallel_tolerance_deg": 10.0,
+        "max_width_factor": 2,
+        "max_axial_offset_fraction": 0.5
+      },
+      "derived": {
+        "selected_groups": [
+          [
+            "o004",
+            "o005"
+          ],
+          [
+            "o006",
+            "o007",
+            "o008",
+            "o009",
+            "o010"
+          ]
+        ],
+        "tool_audit": {
+          "call": {
+            "tool": "aggregate",
+            "operation": "compact_groups",
+            "category": "ship"
+          },
+          "recomputed": true
+        }
+      },
+      "number": "q0007",
+      "time": {
+        "time": "2026-12-22T12:25:59.584+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-SR43",
+        "status": "answered",
+        "elapsed_s": 67.0228435471654,
+        "model_s": 66.475,
+        "stages": {
+          "board_selection": 11.328,
+          "board_gating": 8.686,
+          "answer": 46.461
+        },
+        "folder": "run3/samples/0001_dior-spatial-SR43"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 11.328,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 2113,
+          "output": 15,
+          "message": "{\"tool\":\"aggregate\",\"operation\":\"compact_groups\",\"category\":\"ship\"}"
+        },
+        {
+          "stage": "board_gating",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 8.686,
+          "status": "planned",
+          "requirements": null,
+          "prompt": 7712,
+          "output": 37,
+          "message": "{\"revision\":null,\"gates\":[{\"board\":\"metric\",\"layers\":[\"dist_center_px\",\"axis_angle_difference\"],\"mode\":\"candidate_pair\",\"rows\":\"target\",\"columns\":[\"target\"]}]}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 46.461,
+          "status": "answered",
+          "requirements": null,
+          "prompt": 11795,
+          "output": 367,
+          "message": "{\"answer_type\":\"objects\",\"answer\":[\"o004\",\"o005\",\"o006\",\"o007\",\"o008\",\"o009\",\"o010\"],\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"attributes.area_px2\",\"value\":2615},{\"kind\":\"node\",\"object_id\":\"o005\",\"attribute\":\"attributes.area_px2\",\"value\":2494},{\"kind\":\"node\",\"object_id\":\"o006\",\"attribute\":\"attributes.area_px2\",\"value\":1096},{\"kind\":\"node\",\"object_id\":\"o007\",\"attribute\":\"attributes.area_px2\",\"value\":1096},{\"kind\":\"node\",\"object_id\":\"o008\",\"attribute\":\"attributes.area_px2\",\"value\":964},{\"kind\":\"node\",\"object_id\":\"o009\",\"attribute\":\"attributes.area_px2\",\"value\":999},{\"kind\":\"node\",\"object_id\":\"o010\",\"attribute\":\"attributes.area_px2\",\"value\":1024}],\"reason\":\"Three complete berthing groups of ships were identified. Group {o006,o007,o008,o009,o010} has compactness 0.9361 (highest), group {o004,o005} has 0.9321, and group {o011,o012,o013} has 0.8581. The 1-percentage-point threshold is 0.9261. Both the first two groups exceed this threshold; the third does not. All members of qualifying groups are returned.\",\"reference_ids\":[],\"relation\":null}"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "aggregate",
+          "operation": "compact_groups",
+          "category": "ship"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "ship",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "target",
+              "description": "连续平行排分组"
+            }
+          ]
+        },
+        "selected_boards": [
+          "metric"
+        ],
+        "resolution": {
+          "references": {},
+          "target": {
+            "category": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013"
+            ],
+            "filters": {},
+            "operators": [
+              "all"
+            ],
+            "steps": [
+              {
+                "op": "all",
+                "ids": [
+                  "o002",
+                  "o003",
+                  "o004",
+                  "o005",
+                  "o006",
+                  "o007",
+                  "o008",
+                  "o009",
+                  "o010",
+                  "o011",
+                  "o012",
+                  "o013"
+                ]
+              }
+            ],
+            "filtered": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013"
+            ],
+            "ids": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013"
+            ]
+          },
+          "bindings": {},
+          "errors": {}
+        },
+        "revision": null,
+        "gate_expressions": [
+          {
+            "board": "metric",
+            "layers": [
+              "dist_center_px",
+              "axis_angle_difference"
+            ],
+            "mode": "candidate_pair",
+            "rows": "target",
+            "columns": [
+              "target"
+            ]
+          }
+        ],
+        "effective_plan": {
+          "target": {
+            "category": "ship",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "target",
+              "description": "连续平行排分组"
+            }
+          ]
+        },
+        "effective_resolution": {
+          "references": {},
+          "target": {
+            "category": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013"
+            ],
+            "filters": {},
+            "operators": [
+              "all"
+            ],
+            "steps": [
+              {
+                "op": "all",
+                "ids": [
+                  "o002",
+                  "o003",
+                  "o004",
+                  "o005",
+                  "o006",
+                  "o007",
+                  "o008",
+                  "o009",
+                  "o010",
+                  "o011",
+                  "o012",
+                  "o013"
+                ]
+              }
+            ],
+            "filtered": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013"
+            ],
+            "ids": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013"
+            ]
+          },
+          "bindings": {},
+          "errors": {}
+        },
+        "bindings": {},
+        "gates": [
+          {
+            "board": "metric",
+            "layers": [
+              "dist_center_px",
+              "axis_angle_difference"
+            ],
+            "mode": "candidate_pair",
+            "rows": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013"
+            ],
+            "columns": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013"
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "status": "answered",
+      "accepted": true,
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o004",
+          "o005",
+          "o006",
+          "o007",
+          "o008",
+          "o009",
+          "o010"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "attributes.area_px2",
+            "value": 2615
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "attributes.area_px2",
+            "value": 2494
+          },
+          {
+            "kind": "node",
+            "object_id": "o006",
+            "attribute": "attributes.area_px2",
+            "value": 1096
+          },
+          {
+            "kind": "node",
+            "object_id": "o007",
+            "attribute": "attributes.area_px2",
+            "value": 1096
+          },
+          {
+            "kind": "node",
+            "object_id": "o008",
+            "attribute": "attributes.area_px2",
+            "value": 964
+          },
+          {
+            "kind": "node",
+            "object_id": "o009",
+            "attribute": "attributes.area_px2",
+            "value": 999
+          },
+          {
+            "kind": "node",
+            "object_id": "o010",
+            "attribute": "attributes.area_px2",
+            "value": 1024
+          }
+        ],
+        "reason": "Three complete berthing groups of ships were identified. Group {o006,o007,o008,o009,o010} has compactness 0.9361 (highest), group {o004,o005} has 0.9321, and group {o011,o012,o013} has 0.8581. The 1-percentage-point threshold is 0.9261. Both the first two groups exceed this threshold; the third does not. All members of qualifying groups are returned.",
+        "reference_ids": [],
+        "relation": null
+      },
+      "feedback": [],
+      "matrix": "### metric / dist_center_px (pixel)\n\n| 主体 / 参照 | o002 | o003 | o004 | o005 | o006 | o007 | o008 | o009 | o010 | o011 | o012 | o013 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| o002 | 自身 | 266.346579 | 512.121568 | 505.204909 | 663.281614 | 645.414983 | 630.787207 | 614.84063 | 598.173261 | 687.249045 | 668.14669 | 651.543168 |\n| o003 | 266.346579 | 自身 | 246.018292 | 238.957109 | 398.722961 | 380.75714 | 365.924856 | 350.160677 | 333.294539 | 428.101915 | 409.607739 | 393.935274 |\n| o004 | 512.121568 | 246.018292 | 自身 | 25.54408 | 166.388101 | 149.040263 | 134.104437 | 120.981404 | 104.734187 | 215.683217 | 201.560165 | 191.603758 |\n| o005 | 505.204909 | 238.957109 | 25.54408 | 自身 | 163.335544 | 145.438991 | 130.309248 | 115.572488 | 98.565968 | 206.124356 | 190.546582 | 178.920373 |\n| o006 | 663.281614 | 398.722961 | 166.388101 | 163.335544 | 自身 | 18.0 | 33.060551 | 48.56439 | 65.507633 | 67.329414 | 66.185346 | 72.339477 |\n| o007 | 645.414983 | 380.75714 | 149.040263 | 145.438991 | 18.0 | 自身 | 15.132746 | 30.602287 | 47.510525 | 76.702347 | 71.038722 | 72.835431 |\n| o008 | 630.787207 | 365.924856 | 134.104437 | 130.309248 | 33.060551 | 15.132746 | 自身 | 16.140012 | 32.638168 | 88.041184 | 79.765281 | 78.434686 |\n| o009 | 614.84063 | 350.160677 | 120.981404 | 115.572488 | 48.56439 | 30.602287 | 16.140012 | 自身 | 17.066048 | 96.701861 | 85.632938 | 80.947514 |\n| o010 | 598.173261 | 333.294539 | 104.734187 | 98.565968 | 65.507633 | 47.510525 | 32.638168 | 17.066048 | 自身 | 111.516815 | 98.920423 | 91.995924 |\n| o011 | 687.249045 | 428.101915 | 215.683217 | 206.124356 | 67.329414 | 76.702347 | 88.041184 | 96.701861 | 111.516815 | 自身 | 19.525624 | 37.165172 |\n| o012 | 668.14669 | 409.607739 | 201.560165 | 190.546582 | 66.185346 | 71.038722 | 79.765281 | 85.632938 | 98.920423 | 19.525624 | 自身 | 17.734148 |\n| o013 | 651.543168 | 393.935274 | 191.603758 | 178.920373 | 72.339477 | 72.835431 | 78.434686 | 80.947514 | 91.995924 | 37.165172 | 17.734148 | 自身 |\n\n### metric / axis_angle_difference (degree)\n\n| 主体 / 参照 | o002 | o003 | o004 | o005 | o006 | o007 | o008 | o009 | o010 | o011 | o012 | o013 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| o002 | 自身 | 5.720921186533673 | 1.2263768696040245 | 1.6334602141527057 | 85.94724396561794 | 84.9995537713328 | 86.94618202524272 | 87.8392093839774 | 89.92239503660379 | 85.19193017018061 | 86.09079928558974 | 86.17827369016511 |\n| o003 | 5.720921186533673 (反向) | 自身 | 4.494544316929648 | 4.087460972380967 | 80.22632277908427 | 79.27863258479913 | 81.22526083870905 | 82.11828819744373 | 84.20147385007012 | 89.08714864328572 | 88.18827952787659 | 88.10080512330121 |\n| o004 | 1.2263768696040245 (反向) | 4.494544316929648 (反向) | 自身 | 0.4070833445486812 | 84.72086709601392 | 83.77317690172877 | 85.7198051556387 | 86.61283251437338 | 88.69601816699976 | 86.41830703978464 | 87.31717615519376 | 87.40465055976914 |\n| o005 | 1.6334602141527057 (反向) | 4.087460972380967 (反向) | 0.4070833445486812 (反向) | 自身 | 84.31378375146524 | 83.3660935571801 | 85.31272181109001 | 86.2057491698247 | 88.28893482245108 | 86.82539038433332 | 87.72425949974244 | 87.81173390431782 |\n| o006 | 85.94724396561794 (反向) | 80.22632277908427 (反向) | 84.72086709601392 (反向) | 84.31378375146524 (反向) | 自身 | 0.9476901942851441 | 0.998938059624777 | 1.8919654183594616 | 3.975151070985845 | 8.860825864201445 | 7.961956748792318 | 7.874482344216943 |\n| o007 | 84.9995537713328 (反向) | 79.27863258479913 (反向) | 83.77317690172877 (反向) | 83.3660935571801 (反向) | 0.9476901942851441 (反向) | 自身 | 1.9466282539099211 | 2.8396556126446058 | 4.922841265270989 | 9.808516058486589 | 8.909646943077462 | 8.822172538502087 |\n| o008 | 86.94618202524272 (反向) | 81.22526083870905 (反向) | 85.7198051556387 (反向) | 85.31272181109001 (反向) | 0.998938059624777 (反向) | 1.9466282539099211 (反向) | 自身 | 0.8930273587346846 | 2.976213011361068 | 7.861887804576668 | 6.963018689167541 | 6.875544284592166 |\n| o009 | 87.8392093839774 (反向) | 82.11828819744373 (反向) | 86.61283251437338 (反向) | 86.2057491698247 (反向) | 1.8919654183594616 (反向) | 2.8396556126446058 (反向) | 0.8930273587346846 (反向) | 自身 | 2.0831856526263834 | 6.968860445841983 | 6.069991330432856 | 5.982516925857482 |\n| o010 | 89.92239503660379 (反向) | 84.20147385007012 (反向) | 88.69601816699976 (反向) | 88.28893482245108 (反向) | 3.975151070985845 (反向) | 4.922841265270989 (反向) | 2.976213011361068 (反向) | 2.0831856526263834 (反向) | 自身 | 4.8856747932156 | 3.9868056778064727 | 3.8993312732310983 |\n| o011 | 85.19193017018061 (反向) | 89.08714864328572 (反向) | 86.41830703978464 (反向) | 86.82539038433332 (反向) | 8.860825864201445 (反向) | 9.808516058486589 (反向) | 7.861887804576668 (反向) | 6.968860445841983 (反向) | 4.8856747932156 (反向) | 自身 | 0.8988691154091271 | 0.9863435199845014 |\n| o012 | 86.09079928558974 (反向) | 88.18827952787659 (反向) | 87.31717615519376 (反向) | 87.72425949974244 (反向) | 7.961956748792318 (反向) | 8.909646943077462 (反向) | 6.963018689167541 (反向) | 6.069991330432856 (反向) | 3.9868056778064727 (反向) | 0.8988691154091271 (反向) | 自身 | 0.08747440457537436 |\n| o013 | 86.17827369016511 (反向) | 88.10080512330121 (反向) | 87.40465055976914 (反向) | 87.81173390431782 (反向) | 7.874482344216943 (反向) | 8.822172538502087 (反向) | 6.875544284592166 (反向) | 5.982516925857482 (反向) | 3.8993312732310983 (反向) | 0.9863435199845014 (反向) | 0.08747440457537436 (反向) | 自身 |",
+      "route": "graph_board",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 1250,
+        "kept_edges": 198,
+        "source_nodes": 13,
+        "kept_nodes": 13,
+        "retained_edge_indices": [
+          41,
+          44,
+          47,
+          50,
+          53,
+          56,
+          59,
+          62,
+          65,
+          68,
+          71,
+          77,
+          80,
+          83,
+          86,
+          89,
+          92,
+          95,
+          98,
+          101,
+          104,
+          107,
+          113,
+          116,
+          119,
+          122,
+          125,
+          128,
+          131,
+          134,
+          137,
+          140,
+          143,
+          149,
+          152,
+          155,
+          158,
+          161,
+          164,
+          167,
+          170,
+          173,
+          176,
+          179,
+          185,
+          188,
+          191,
+          194,
+          196,
+          199,
+          202,
+          205,
+          208,
+          211,
+          214,
+          220,
+          223,
+          226,
+          229,
+          231,
+          234,
+          237,
+          240,
+          243,
+          246,
+          249,
+          255,
+          258,
+          261,
+          264,
+          267,
+          270,
+          273,
+          276,
+          279,
+          282,
+          285,
+          291,
+          294,
+          297,
+          300,
+          303,
+          306,
+          309,
+          312,
+          315,
+          318,
+          321,
+          327,
+          330,
+          333,
+          336,
+          339,
+          342,
+          345,
+          348,
+          351,
+          354,
+          357,
+          363,
+          366,
+          369,
+          372,
+          375,
+          378,
+          381,
+          384,
+          387,
+          390,
+          393,
+          399,
+          402,
+          405,
+          408,
+          411,
+          414,
+          417,
+          420,
+          423,
+          426,
+          429,
+          435,
+          438,
+          441,
+          444,
+          447,
+          450,
+          453,
+          456,
+          459,
+          462,
+          465,
+          478,
+          479,
+          480,
+          481,
+          482,
+          483,
+          484,
+          485,
+          486,
+          487,
+          488,
+          489,
+          490,
+          491,
+          492,
+          493,
+          494,
+          495,
+          496,
+          497,
+          498,
+          499,
+          500,
+          501,
+          502,
+          503,
+          504,
+          505,
+          506,
+          507,
+          508,
+          509,
+          510,
+          511,
+          512,
+          513,
+          514,
+          515,
+          516,
+          517,
+          518,
+          519,
+          520,
+          521,
+          522,
+          523,
+          524,
+          525,
+          526,
+          527,
+          528,
+          529,
+          530,
+          531,
+          532,
+          533,
+          534,
+          535,
+          536,
+          537,
+          538,
+          539,
+          540,
+          541,
+          542,
+          543
+        ],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 1250,
+      "kept": 198,
+      "mode": "actual",
+      "review_plot": "views/q0007_review.svg",
+      "gate_plot": "views/q0007_gate.svg",
+      "error": null,
+      "verified": true
+    },
+    {
+      "tool_result": {
+        "groups": {
+          "northeast": [
+            "l001",
+            "l002"
+          ],
+          "southwest": [
+            "l003",
+            "l004"
+          ]
+        },
+        "counts": {
+          "northeast": 2,
+          "southwest": 2
+        },
+        "total": 4
+      },
+      "derived": {
+        "counts": {
+          "northeast": 2,
+          "southwest": 2,
+          "total": 4
+        },
+        "tool_audit": {
+          "call": {
+            "tool": "aggregate",
+            "operation": "group_count",
+            "attribute": "attributes.bridge_side",
+            "category": "traffic_lane"
+          },
+          "recomputed": true
+        }
+      },
+      "number": "q0010",
+      "time": {
+        "time": "2026-12-22T12:26:31.325+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C44",
+        "status": "answered",
+        "elapsed_s": 31.739308286458254,
+        "model_s": 31.701999999999998,
+        "stages": {
+          "board_selection": 3.324,
+          "answer": 28.378
+        },
+        "folder": "run3/samples/0002_dior-spatial-C44"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 3.324,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 2078,
+          "output": 22,
+          "message": "{\"tool\":\"aggregate\",\"operation\":\"group_count\",\"attribute\":\"attributes.bridge_side\",\"category\":\"traffic_lane\"}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 28.378,
+          "status": "answered",
+          "requirements": null,
+          "prompt": 11525,
+          "output": 212,
+          "message": "{\"answer_type\":\"objects\",\"answer\":[\"l001\",\"l002\",\"l003\",\"l004\"],\"evidence\":[{\"kind\":\"node\",\"object_id\":\"l001\",\"attribute\":\"attributes.bridge_side\",\"value\":\"northeast\"},{\"kind\":\"node\",\"object_id\":\"l002\",\"attribute\":\"attributes.bridge_side\",\"value\":\"northeast\"},{\"kind\":\"node\",\"object_id\":\"l003\",\"attribute\":\"attributes.bridge_side\",\"value\":\"southwest\"},{\"kind\":\"node\",\"object_id\":\"l004\",\"attribute\":\"attributes.bridge_side\",\"value\":\"southwest\"},{\"kind\":\"node\",\"object_id\":\"o011\",\"attribute\":\"category\",\"value\":\"bridge\"}],\"reason\":\"The bridge (o011) has 4 traffic lanes total. The northeast side has 2 lanes (l001, l002) and the southwest side has 2 lanes (l003, l004). All four lanes are listed as the union of both groups.\"}"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "aggregate",
+          "operation": "group_count",
+          "attribute": "attributes.bridge_side",
+          "category": "traffic_lane"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "traffic_lane",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": []
+        },
+        "selected_boards": [],
+        "bindings": {},
+        "gates": []
+      },
+      "status": "answered",
+      "accepted": true,
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "l001",
+          "l002",
+          "l003",
+          "l004"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "l001",
+            "attribute": "attributes.bridge_side",
+            "value": "northeast"
+          },
+          {
+            "kind": "node",
+            "object_id": "l002",
+            "attribute": "attributes.bridge_side",
+            "value": "northeast"
+          },
+          {
+            "kind": "node",
+            "object_id": "l003",
+            "attribute": "attributes.bridge_side",
+            "value": "southwest"
+          },
+          {
+            "kind": "node",
+            "object_id": "l004",
+            "attribute": "attributes.bridge_side",
+            "value": "southwest"
+          },
+          {
+            "kind": "node",
+            "object_id": "o011",
+            "attribute": "category",
+            "value": "bridge"
+          }
+        ],
+        "reason": "The bridge (o011) has 4 traffic lanes total. The northeast side has 2 lanes (l001, l002) and the southwest side has 2 lanes (l003, l004). All four lanes are listed as the union of both groups."
+      },
+      "feedback": [],
+      "matrix": "",
+      "route": "attribute_only",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 1426,
+        "kept_edges": 0,
+        "source_nodes": 16,
+        "kept_nodes": 16,
+        "retained_edge_indices": [],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 1426,
+      "kept": 0,
+      "mode": "skip",
+      "review_plot": "views/q0010_review.svg",
+      "gate_plot": "views/q0010_gate.svg",
+      "error": null,
+      "verified": true
+    },
+    {
+      "tool_result": {
+        "denominator_id": "o001",
+        "covering_id": "r_bare_soil001",
+        "mask_coverage_fraction": 0.6684106815247672,
+        "unit": "fraction"
+      },
+      "derived": {
+        "percentage": 66.8,
+        "tool_audit": {
+          "call": {
+            "tool": "aggregate",
+            "operation": "coverage",
+            "category": "baseballfield",
+            "other_category": "bare_soil",
+            "color": "brown"
+          },
+          "recomputed": true
+        }
+      },
+      "number": "q0018",
+      "time": {
+        "time": "2026-12-22T12:27:26.516+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C42",
+        "status": "answered",
+        "elapsed_s": 55.18977213650942,
+        "model_s": 55.150999999999996,
+        "stages": {
+          "board_selection": 3.917,
+          "board_gating": 6.277,
+          "answer": 44.957
+        },
+        "folder": "run3/samples/0003_dior-spatial-C42"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 3.917,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 2072,
+          "output": 27,
+          "message": "{\"tool\":\"aggregate\",\"operation\":\"coverage\",\"category\":\"baseballfield\",\"other_category\":\"bare_soil\",\"color\":\"brown\"}"
+        },
+        {
+          "stage": "board_gating",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 6.277,
+          "status": "planned",
+          "requirements": null,
+          "prompt": 6790,
+          "output": 35,
+          "message": "{\"revision\":null,\"gates\":[{\"board\":\"topology\",\"layers\":[\"mask_coverage_fraction\"],\"mode\":\"single_reference\",\"rows\":\"target\",\"columns\":[\"R1\"]}]}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 44.957,
+          "status": "answered",
+          "requirements": null,
+          "prompt": 10599,
+          "output": 355,
+          "message": "{\"answer_type\":\"number\",\"answer\":0.668,\"unit\":\"fraction\",\"calculation\":{\"operation\":\"coverage\",\"operand_ids\":[\"o001\",\"r_bare_soil001\"]},\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"category\",\"value\":\"baseballfield\"},{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"attributes.area_px2\",\"value\":44151},{\"kind\":\"node\",\"object_id\":\"r_bare_soil001\",\"attribute\":\"category\",\"value\":\"bare_soil\"},{\"kind\":\"node\",\"object_id\":\"r_bare_soil001\",\"attribute\":\"attributes.color\",\"value\":\"brown\"},{\"kind\":\"node\",\"object_id\":\"r_bare_soil001\",\"attribute\":\"attributes.area_px2\",\"value\":29511},{\"kind\":\"edge\",\"source\":\"o001\",\"relation\":\"mask_coverage_fraction\",\"target\":\"r_bare_soil001\",\"value\":0.6684106815247672,\"unit\":\"fraction\"}],\"reason\":\"The baseball field (o001) has a mask area of 44151 px². The brown bare soil (r_bare_soil001) is a supplemental reference within the baseball field with a mask area of 29511 px². The directed mask_coverage_fraction edge from o001 to r_bare_soil001 gives 0.6684106815247672, meaning approximately 66.8% of the baseball field mask is covered by brown bare soil.\"}"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "aggregate",
+          "operation": "coverage",
+          "category": "baseballfield",
+          "other_category": "bare_soil",
+          "color": "brown"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "baseballfield",
+            "description": "全部同类候选",
+            "operator": "unique"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "bare_soil",
+              "description": "覆盖物",
+              "operator": "unique",
+              "filters": {
+                "color": "brown"
+              }
+            }
+          ],
+          "relations": [
+            {
+              "board": "topology",
+              "subject": "target",
+              "reference": "R1",
+              "description": "主体被覆盖的面积比例"
+            }
+          ]
+        },
+        "selected_boards": [
+          "topology"
+        ],
+        "resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "r_bare_soil001"
+              ],
+              "filters": {
+                "color": "brown"
+              },
+              "operators": [
+                "unique"
+              ],
+              "steps": [
+                {
+                  "op": "unique",
+                  "ids": [
+                    "r_bare_soil001"
+                  ]
+                }
+              ],
+              "filtered": [
+                "r_bare_soil001"
+              ],
+              "ids": [
+                "r_bare_soil001"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o001"
+            ],
+            "filters": {},
+            "operators": [
+              "unique"
+            ],
+            "steps": [
+              {
+                "op": "unique",
+                "ids": [
+                  "o001"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001"
+            ],
+            "ids": [
+              "o001"
+            ]
+          },
+          "bindings": {
+            "R1": "r_bare_soil001"
+          },
+          "errors": {}
+        },
+        "revision": null,
+        "gate_expressions": [
+          {
+            "board": "topology",
+            "layers": [
+              "mask_coverage_fraction"
+            ],
+            "mode": "single_reference",
+            "rows": "target",
+            "columns": [
+              "R1"
+            ]
+          }
+        ],
+        "effective_plan": {
+          "target": {
+            "category": "baseballfield",
+            "description": "全部同类候选",
+            "operator": "unique"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "bare_soil",
+              "description": "覆盖物",
+              "operator": "unique",
+              "filters": {
+                "color": "brown"
+              }
+            }
+          ],
+          "relations": [
+            {
+              "board": "topology",
+              "subject": "target",
+              "reference": "R1",
+              "description": "主体被覆盖的面积比例"
+            }
+          ]
+        },
+        "effective_resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "r_bare_soil001"
+              ],
+              "filters": {
+                "color": "brown"
+              },
+              "operators": [
+                "unique"
+              ],
+              "steps": [
+                {
+                  "op": "unique",
+                  "ids": [
+                    "r_bare_soil001"
+                  ]
+                }
+              ],
+              "filtered": [
+                "r_bare_soil001"
+              ],
+              "ids": [
+                "r_bare_soil001"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o001"
+            ],
+            "filters": {},
+            "operators": [
+              "unique"
+            ],
+            "steps": [
+              {
+                "op": "unique",
+                "ids": [
+                  "o001"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001"
+            ],
+            "ids": [
+              "o001"
+            ]
+          },
+          "bindings": {
+            "R1": "r_bare_soil001"
+          },
+          "errors": {}
+        },
+        "bindings": {
+          "R1": "r_bare_soil001"
+        },
+        "gates": [
+          {
+            "board": "topology",
+            "layers": [
+              "mask_coverage_fraction"
+            ],
+            "mode": "single_reference",
+            "rows": [
+              "o001"
+            ],
+            "columns": [
+              "r_bare_soil001"
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "status": "answered",
+      "accepted": true,
+      "raw": {
+        "answer_type": "number",
+        "answer": 0.668,
+        "unit": "fraction",
+        "calculation": {
+          "operation": "coverage",
+          "operand_ids": [
+            "o001",
+            "r_bare_soil001"
+          ]
+        },
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "category",
+            "value": "baseballfield"
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "attributes.area_px2",
+            "value": 44151
+          },
+          {
+            "kind": "node",
+            "object_id": "r_bare_soil001",
+            "attribute": "category",
+            "value": "bare_soil"
+          },
+          {
+            "kind": "node",
+            "object_id": "r_bare_soil001",
+            "attribute": "attributes.color",
+            "value": "brown"
+          },
+          {
+            "kind": "node",
+            "object_id": "r_bare_soil001",
+            "attribute": "attributes.area_px2",
+            "value": 29511
+          },
+          {
+            "kind": "edge",
+            "source": "o001",
+            "relation": "mask_coverage_fraction",
+            "target": "r_bare_soil001",
+            "value": 0.6684106815247672,
+            "unit": "fraction"
+          }
+        ],
+        "reason": "The baseball field (o001) has a mask area of 44151 px². The brown bare soil (r_bare_soil001) is a supplemental reference within the baseball field with a mask area of 29511 px². The directed mask_coverage_fraction edge from o001 to r_bare_soil001 gives 0.6684106815247672, meaning approximately 66.8% of the baseball field mask is covered by brown bare soil."
+      },
+      "feedback": [],
+      "matrix": "### topology / mask_coverage_fraction (fraction)\n\n| 主体 / 参照 | r_bare_soil001 |\n|---|---|\n| o001 | 0.6684106815247672 |\n\n### topology / intersection_area_px2 (pixel^2)\n\n| 主体 / 参照 | r_bare_soil001 |\n|---|---|\n| o001 | 29511 |",
+      "route": "graph_board",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 1033,
+        "kept_edges": 2,
+        "source_nodes": 12,
+        "kept_nodes": 12,
+        "retained_edge_indices": [
+          976,
+          978
+        ],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": false,
+      "source_edges": 1033,
+      "kept": 2,
+      "mode": "actual",
+      "review_plot": "views/q0018_review.svg",
+      "gate_plot": "views/q0018_gate.svg",
+      "error": "拓扑 Gate、原始交集与覆盖率证据正确。模型提交时把比例四舍五入到三位小数，0.668 即 66.80%。共享比例校验允许 0.0005 误差，故程序接受了该值，但与题库精度下的 66.84% 相差 0.04 个百分点，复核判错。",
+      "verified": false
+    },
+    {
+      "tool_result": {
+        "region": "r_water001",
+        "points_xy": [
+          [
+            510,
+            490
+          ],
+          [
+            180,
+            712
+          ]
+        ],
+        "connectivity": 4,
+        "components": [
+          2,
+          2
+        ],
+        "area_px2": 321701
+      },
+      "derived": {
+        "tool_audit": {
+          "call": {
+            "tool": "aggregate",
+            "operation": "connected",
+            "category": "water_surface"
+          },
+          "recomputed": true
+        }
+      },
+      "number": "q0027",
+      "time": {
+        "time": "2026-12-22T12:27:48.080+08:00",
+        "event": "finish",
+        "sample_id": "dior-difficult-D1-02",
+        "status": "answered",
+        "elapsed_s": 21.56312669441104,
+        "model_s": 21.437,
+        "stages": {
+          "board_selection": 2.532,
+          "answer": 18.905
+        },
+        "folder": "run3/samples/0004_dior-difficult-D1-02"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 2.532,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 2143,
+          "output": 15,
+          "message": "{\"tool\":\"aggregate\",\"operation\":\"connected\",\"category\":\"water_surface\"}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 18.905,
+          "status": "answered",
+          "requirements": null,
+          "prompt": 4884,
+          "output": 168,
+          "message": "{\"answer_type\":\"boolean\",\"answer\":true,\"evidence\":[{\"kind\":\"node\",\"object_id\":\"r_water001\",\"attribute\":\"attributes.area_px2\",\"value\":321701}],\"reason\":\"Both point A (180,712) and point B (510,490) fall within the water surface mask r_water001. The 4-connected component analysis assigns both points to component 2 (area 170555 px², bbox [0,368,745,800]). Since both points share the same non-zero component ID, a path exists using only visible water pixels with 4-connected (up/down/left/right) moves, excluding land, vegetation, bridge decks, boats, and posts.\"}"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "aggregate",
+          "operation": "connected",
+          "category": "water_surface"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "water_surface",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": []
+        },
+        "selected_boards": [],
+        "bindings": {},
+        "gates": []
+      },
+      "status": "answered",
+      "accepted": true,
+      "raw": {
+        "answer_type": "boolean",
+        "answer": true,
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "r_water001",
+            "attribute": "attributes.area_px2",
+            "value": 321701
+          }
+        ],
+        "reason": "Both point A (180,712) and point B (510,490) fall within the water surface mask r_water001. The 4-connected component analysis assigns both points to component 2 (area 170555 px², bbox [0,368,745,800]). Since both points share the same non-zero component ID, a path exists using only visible water pixels with 4-connected (up/down/left/right) moves, excluding land, vegetation, bridge decks, boats, and posts."
+      },
+      "feedback": [],
+      "matrix": "",
+      "route": "attribute_only",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 7,
+        "kept_edges": 0,
+        "source_nodes": 2,
+        "kept_nodes": 2,
+        "retained_edge_indices": [],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 7,
+      "kept": 0,
+      "mode": "skip",
+      "review_plot": "views/q0027_review.svg",
+      "gate_plot": "views/q0027_gate.svg",
+      "error": null,
+      "verified": true
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox",
+          "axis_orientation_deg",
+          "axis_length_px"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "airplane",
+        "vehicle"
+      ],
+      "conf": 0.2
+    },
+    "evidence_sufficient": false,
+    "reason": "Need to detect all airplanes and vehicles to identify the largest aircraft and determine its orientation. OBB provides axis_orientation_deg and axis_length_px for size comparison and heading estimation."
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "axis_length_px",
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

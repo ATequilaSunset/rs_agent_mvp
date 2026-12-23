@@ -1,0 +1,36 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "basketballcourt",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "basketballcourt"
+      ],
+      "fallback_reason": "HBB 两次全词表调用仅得到 4 个球场候选，而目视球场集群疑似存在更多实例（左侧列与右侧列边界线密集），用自身检测补查可能漏检的篮球场候选"
+    },
+    "evidence_sufficient": false,
+    "reason": "图中球场集群目视可见约六块场地轮廓，当前仅四个候选，疑似合并或漏检；用自身 detect 在整图补查 basketballcourt 以提高召回，保留全部候选供下游空间判断"
+  },
+  "normalized_requirements": [
+    {
+      "category": "basketballcourt",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "error": "ValueError: Detection fallback is for missing categories; use attribute mode for existing objects",
+  "error_code": "perception_validation_failed",
+  "error_stage": "perception_validation"
+}

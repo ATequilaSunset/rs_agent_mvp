@@ -1,0 +1,154 @@
+{
+  "status": "answer_conflict",
+  "answer_schema_version": "spatial_answers_v2",
+  "answer_type": "objects",
+  "target_ids": null,
+  "raw_target_ids": [
+    "o001",
+    "o002",
+    "o003",
+    "o005"
+  ],
+  "reference_ids": [],
+  "reference_objects": [],
+  "relation": null,
+  "value": null,
+  "object_ids": null,
+  "angle_difference_deg": null,
+  "angle_evidence": [],
+  "evidence": [
+    {
+      "kind": "node",
+      "object_id": "o001",
+      "attribute": "center",
+      "value": [
+        302.5,
+        96.5
+      ]
+    },
+    {
+      "kind": "node",
+      "object_id": "o002",
+      "attribute": "center",
+      "value": [
+        456.0,
+        195.0
+      ]
+    },
+    {
+      "kind": "node",
+      "object_id": "o003",
+      "attribute": "center",
+      "value": [
+        592.0,
+        285.0
+      ]
+    },
+    {
+      "kind": "node",
+      "object_id": "o004",
+      "attribute": "center",
+      "value": [
+        311.0,
+        560.5
+      ]
+    },
+    {
+      "kind": "node",
+      "object_id": "o005",
+      "attribute": "center",
+      "value": [
+        544.0,
+        686.0
+      ]
+    }
+  ],
+  "objects": [],
+  "reason": "The bottommost tank is o005 (center y=686). After moving it 150px right, its new center is (694,686). Computing pairwise Euclidean distances among all 5 tanks: o001-o002=182.4, o001-o003=302.5, o001-o004=464.1, o001-o005=403.0, o002-o003=163.1, o002-o004=393.2, o002-o005=250.0, o003-o004=393.2, o003-o005=250.0, o004-o005=393.2. Tanks with at least one other tank within 325px: o001 (min 182.4 to o002), o002 (min 163.1 to o003), o003 (min 163.1 to o002), o005 (min 250.0 to o002/o003). o004's minimum distance is 393.2 > 325, so it does not qualify. Count = 4.",
+  "raw_answer": {
+    "answer_type": "objects",
+    "reason": "The bottommost tank is o005 (center y=686). After moving it 150px right, its new center is (694,686). Computing pairwise Euclidean distances among all 5 tanks: o001-o002=182.4, o001-o003=302.5, o001-o004=464.1, o001-o005=403.0, o002-o003=163.1, o002-o004=393.2, o002-o005=250.0, o003-o004=393.2, o003-o005=250.0, o004-o005=393.2. Tanks with at least one other tank within 325px: o001 (min 182.4 to o002), o002 (min 163.1 to o003), o003 (min 163.1 to o002), o005 (min 250.0 to o002/o003). o004's minimum distance is 393.2 > 325, so it does not qualify. Count = 4.",
+    "answer": [
+      "o001",
+      "o002",
+      "o003",
+      "o005"
+    ],
+    "reference_ids": [],
+    "evidence": [
+      {
+        "kind": "node",
+        "object_id": "o001",
+        "attribute": "center",
+        "value": [
+          302.5,
+          96.5
+        ]
+      },
+      {
+        "kind": "node",
+        "object_id": "o002",
+        "attribute": "center",
+        "value": [
+          456.0,
+          195.0
+        ]
+      },
+      {
+        "kind": "node",
+        "object_id": "o003",
+        "attribute": "center",
+        "value": [
+          592.0,
+          285.0
+        ]
+      },
+      {
+        "kind": "node",
+        "object_id": "o004",
+        "attribute": "center",
+        "value": [
+          311.0,
+          560.5
+        ]
+      },
+      {
+        "kind": "node",
+        "object_id": "o005",
+        "attribute": "center",
+        "value": [
+          544.0,
+          686.0
+        ]
+      }
+    ]
+  },
+  "finish_reason": "stop",
+  "unit": null,
+  "calculation": null,
+  "strict_json_valid": true,
+  "evidence_consistency": "conflicting",
+  "checks": {},
+  "feedback": [
+    {
+      "stage": "spatial_evidence",
+      "code": "translated_count_conflict",
+      "message": "平移后符合半径的对象集合与提交不符。"
+    }
+  ],
+  "validation_scope": "graph_facts_declared_axis_mask_topology_and_mask_arithmetic",
+  "question_semantics_certified": false,
+  "selection_completeness": "not_certified",
+  "observation_coverage_certified": false,
+  "upstream_coverage": "unknown",
+  "transport_format": "json",
+  "transport_wrapper_removed": false,
+  "answer_decoder": "xgrammar",
+  "reason_before_answer": true,
+  "model_answer_format": "spatial_answers_v2",
+  "sample_id": "dior-difficult-C2-02",
+  "model_call_count": 3,
+  "model_called": true,
+  "condition": "D_graph_board",
+  "route": "graph_board"
+}

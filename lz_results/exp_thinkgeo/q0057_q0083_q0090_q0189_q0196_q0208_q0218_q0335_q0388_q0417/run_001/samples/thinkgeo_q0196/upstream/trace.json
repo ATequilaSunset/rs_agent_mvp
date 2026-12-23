@@ -1,0 +1,145 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "house",
+            "attributes": [
+              "bbox"
+            ]
+          },
+          {
+            "category": "vehicle",
+            "attributes": [
+              "bbox"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {},
+        "evidence_sufficient": false,
+        "reason": "Need to detect house and vehicle (cars) positions to determine which cars are within 50m of the house. HBB supports both categories."
+      },
+      "normalized_requirements": [
+        {
+          "category": "house",
+          "attributes": [
+            "bbox"
+          ]
+        },
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "slot_consumed": true,
+      "execution": "observed"
+    },
+    {
+      "round": 2,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "house",
+            "attributes": [
+              "bbox"
+            ]
+          },
+          {
+            "category": "vehicle",
+            "attributes": [
+              "bbox"
+            ]
+          }
+        ],
+        "action": "perceive",
+        "arguments": {
+          "mode": "detect",
+          "categories": [
+            "house"
+          ],
+          "fallback_reason": "HBB full-vocabulary call returned no house detections; self detect can attempt to locate the house in the image"
+        },
+        "evidence_sufficient": false,
+        "reason": "House category is required but HBB found no detections. Using self detect to locate the house before determining which vehicles are within 50m."
+      },
+      "normalized_requirements": [
+        {
+          "category": "house",
+          "attributes": [
+            "bbox"
+          ]
+        },
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "slot_consumed": true,
+      "perception_results": {
+        "detections": 1
+      },
+      "execution": "observed"
+    },
+    {
+      "round": 3,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "house",
+            "attributes": [
+              "bbox"
+            ]
+          },
+          {
+            "category": "vehicle",
+            "attributes": [
+              "bbox"
+            ]
+          }
+        ],
+        "action": "finish",
+        "evidence_sufficient": true,
+        "reason": "House detected via self-perception (o020) with bbox, and 7 vehicles detected via HBB with bboxes. All required candidates and attributes are available for downstream spatial analysis to determine which vehicles fall within 50m of the house."
+      },
+      "normalized_requirements": [
+        {
+          "category": "house",
+          "attributes": [
+            "bbox"
+          ]
+        },
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "finish_accepted": true
+    }
+  ],
+  "counters": {
+    "acquisition_slots_used": 2,
+    "action_attempts": 2,
+    "actions_executed": 2,
+    "main_decision_requests": 3,
+    "vision_generation_requests": 1,
+    "external_tool_calls": 1,
+    "processed_images": 5,
+    "input_tokens": 31675,
+    "output_tokens": 337,
+    "backend_generation_requests": 4,
+    "backend_elapsed_seconds": 63.577343728393316
+  }
+}

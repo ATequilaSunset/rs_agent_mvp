@@ -1,0 +1,25 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "person",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "swimming_pool",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "finish",
+    "evidence_sufficient": true,
+    "reason": "Both HBB detection and self-perception detect mode were used to search for persons in the image. Neither method detected any person. The swimming pool was successfully detected. The absence of person detections across two independent methods provides sufficient evidence to conclude no person is currently visible in or near the swimming pool."
+  },
+  "error": "ValueError: finish rejected: [{'code': 'category_evidence_missing', 'category': 'person', 'searches': [{'observation_id': 'obs_01', 'tool': 'hbb_detect', 'status': 'no_detections'}, {'observation_id': 'vlm_002', 'tool': 'vlm_perception', 'status': 'no_detections'}]}]",
+  "slot_consumed": true
+}

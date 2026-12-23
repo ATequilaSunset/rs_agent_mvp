@@ -1,0 +1,47 @@
+{
+  "round": 4,
+  "read_only": true,
+  "decision": {
+    "requirements": [
+      {
+        "category": "overpass",
+        "attributes": [
+          "area_px2",
+          "bbox",
+          "mask"
+        ]
+      },
+      {
+        "category": "road",
+        "attributes": [
+          "area_px2",
+          "bbox",
+          "mask"
+        ]
+      }
+    ],
+    "action": "finish",
+    "evidence_sufficient": false,
+    "reason": "预算已用尽且只读。overpass 已有 o001 的实测 mask 与 area_px2，但 road 不在 HBB 固定词表、自身 detect 未返回任何候选框，无法绑定 SAM3 取得道路区域掩膜与面积，缺少 road 的 mask/area_px2 证据，无法支撑两掩膜交叠面积的实测计算。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "overpass",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "mask"
+      ]
+    },
+    {
+      "category": "road",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "mask"
+      ]
+    }
+  ],
+  "failed_finish_accepted": true,
+  "termination_reason": "budget_exhausted_with_incomplete_evidence"
+}

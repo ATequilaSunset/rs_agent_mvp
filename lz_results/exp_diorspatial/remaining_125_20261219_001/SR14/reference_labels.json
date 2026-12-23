@@ -1,0 +1,63 @@
+{
+  "sample_id": "dior-spatial-SR14",
+  "task_id": "SR14",
+  "image_id": "12091",
+  "source_dataset": "pilot27",
+  "answer_kind": "bboxes",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "position",
+    "orientation"
+  ],
+  "requires_masks": false,
+  "answer_available": true,
+  "answer_status": "computed_draft_pending_review",
+  "human_review_status": "pending",
+  "image_categories": {
+    "basketballcourt": 1,
+    "tenniscourt": 6,
+    "vehicle": 3
+  },
+  "source_labels": {
+    "task_id": "SR14",
+    "image_id": "12091",
+    "question": "Find the vehicles whose long-axis orientation matches that of the rightmost tennis court.",
+    "expression": {
+      "op": "bboxes",
+      "items": {
+        "op": "filter_axis",
+        "items": {
+          "op": "category",
+          "category": "vehicle"
+        },
+        "reference": {
+          "op": "extreme_axis_reference",
+          "items": {
+            "op": "category",
+            "category": "tenniscourt"
+          },
+          "comparison_category": "vehicle"
+        },
+        "relation": "parallel"
+      }
+    },
+    "answer_kind": "bboxes",
+    "source_review_file": "questions_modified.jsonl",
+    "sample_id": "dior-spatial-SR14",
+    "branches": [
+      "semantic",
+      "position",
+      "orientation"
+    ],
+    "required_mask_ids": []
+  },
+  "required_masks": [],
+  "independent_masks_available": 0,
+  "independent_masks_required": 0,
+  "id_semantics": "annotations/12091/id_semantics.json",
+  "label_origin": "existing annotation reference; not a new model prediction",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json"
+}

@@ -1,0 +1,200 @@
+{
+  "schema_version": "spatial_v2",
+  "E": [
+    {
+      "id": "o001",
+      "category": "agricultural_zone",
+      "bbox": [
+        4.49072265625,
+        154.66360473632812,
+        411.9681701660156,
+        797.3258056640625
+      ],
+      "center": [
+        208.2294464111328,
+        475.9947052001953
+      ],
+      "attributes": {
+        "axis_status": "missing",
+        "axis_reason": "obb_corners_missing",
+        "confidence": 0.39060863852500916
+      },
+      "provenance": {
+        "tool": "hbb_detect",
+        "source_id": "obs_01:hbb_detect:0",
+        "measurements": [
+          {
+            "tool": "hbb_detect",
+            "source_id": "obs_01:hbb_detect:0",
+            "bbox": [
+              4.49072265625,
+              154.66360473632812,
+              411.9681701660156,
+              797.3258056640625
+            ],
+            "confidence": 0.39060863852500916
+          }
+        ],
+        "attribute_sources": {
+          "category": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:0",
+              "value": "agricultural_zone"
+            }
+          ],
+          "bbox": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:0",
+              "value": [
+                4.49072265625,
+                154.66360473632812,
+                411.9681701660156,
+                797.3258056640625
+              ]
+            }
+          ],
+          "center": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:0",
+              "value": [
+                208.2294464111328,
+                475.9947052001953
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "o002",
+      "category": "garbage",
+      "bbox": [
+        4.49072265625,
+        154.66360473632812,
+        411.9681701660156,
+        797.3258056640625
+      ],
+      "center": [
+        208.2294464111328,
+        475.9947052001953
+      ],
+      "attributes": {
+        "axis_status": "missing",
+        "axis_reason": "obb_corners_missing",
+        "confidence": 0.24439303576946259
+      },
+      "provenance": {
+        "tool": "hbb_detect",
+        "source_id": "obs_01:hbb_detect:1",
+        "measurements": [
+          {
+            "tool": "hbb_detect",
+            "source_id": "obs_01:hbb_detect:1",
+            "bbox": [
+              4.49072265625,
+              154.66360473632812,
+              411.9681701660156,
+              797.3258056640625
+            ],
+            "confidence": 0.24439303576946259
+          }
+        ],
+        "attribute_sources": {
+          "category": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:1",
+              "value": "garbage"
+            }
+          ],
+          "bbox": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:1",
+              "value": [
+                4.49072265625,
+                154.66360473632812,
+                411.9681701660156,
+                797.3258056640625
+              ]
+            }
+          ],
+          "center": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:1",
+              "value": [
+                208.2294464111328,
+                475.9947052001953
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "V": [
+    {
+      "source": "o001",
+      "relation": "dist_center_px",
+      "target": "o002",
+      "value": 0.0,
+      "unit": "pixel"
+    },
+    {
+      "source": "o001",
+      "relation": "dist_box_px",
+      "target": "o002",
+      "value": 0.0,
+      "unit": "pixel"
+    },
+    {
+      "source": "o002",
+      "relation": "dist_center_px",
+      "target": "o001",
+      "value": 0.0,
+      "unit": "pixel"
+    },
+    {
+      "source": "o002",
+      "relation": "dist_box_px",
+      "target": "o001",
+      "value": 0.0,
+      "unit": "pixel"
+    }
+  ],
+  "metadata": {
+    "measurement_source": "hbb_detect",
+    "measurement_sources": [
+      "hbb_detect"
+    ],
+    "graph_revision": "multi_measurement_center_v1",
+    "association": {
+      "method": "same_category_one_to_one_bbox_iou",
+      "iou_threshold": 0.5,
+      "unmatched": "retained_without_missing_measurements"
+    },
+    "bbox_priority": "segment_mask_extent > obb_envelope > hbb",
+    "scope": "all_detected_objects",
+    "axis_convention": "image x-right y-down; undirected modulo 180 degrees",
+    "direction_convention": "subject center compared strictly to reference center",
+    "distance_convention": "original-image pixels; dist_box_px is center-to-box",
+    "policy": {
+      "min_axis_aspect_ratio": 0,
+      "parallel_tolerance_deg": 10.0,
+      "perpendicular_tolerance_deg": 10.0
+    },
+    "upstream_coverage": "unknown",
+    "extraction_observations": {
+      "obs_01": {
+        "path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0017_q0027_q0056_q0058_q0163_q0202_q0285_q0312_q0409_q0413/run_001/samples/thinkgeo_q0027/upstream/round_01/observation.json",
+        "sha256": "945e3e50050aa4fca138d01dfc8d3b93ce19270fc6ca4086041cca5e7f525ce1",
+        "source": "hbb_detect"
+      }
+    },
+    "image_sha256": "99130b9ff3b7b3ffba38cf6b71313de6f037e087057e17675109adde9ad01ec9"
+  }
+}

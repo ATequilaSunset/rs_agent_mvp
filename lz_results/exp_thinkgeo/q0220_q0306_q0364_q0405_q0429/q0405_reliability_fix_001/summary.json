@@ -1,0 +1,225 @@
+{
+  "sample_count": 1,
+  "conditions_scored_separately": true,
+  "stages": [
+    {
+      "condition": "full",
+      "sample_count": 1,
+      "sample_id": "thinkgeo_q0405",
+      "status": {
+        "sample_id": "thinkgeo_q0405",
+        "status": "failed",
+        "requirements": [
+          {
+            "category": "airplane",
+            "attributes": [
+              "axis_orientation_deg",
+              "bbox"
+            ]
+          }
+        ],
+        "missing_evidence": [
+          {
+            "code": "category_evidence_missing",
+            "category": "airplane",
+            "searches": [
+              {
+                "observation_id": "obs_01",
+                "tool": "obb_detect",
+                "status": "no_detections"
+              },
+              {
+                "observation_id": "obs_02",
+                "tool": "hbb_detect",
+                "status": "no_detections"
+              }
+            ]
+          }
+        ],
+        "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+        "counters": {
+          "acquisition_slots_used": 3,
+          "action_attempts": 3,
+          "actions_executed": 2,
+          "main_decision_requests": 4,
+          "vision_generation_requests": 0,
+          "external_tool_calls": 2,
+          "processed_images": 6,
+          "input_tokens": 15499,
+          "output_tokens": 316,
+          "backend_generation_requests": 4,
+          "backend_elapsed_seconds": 65.17220341414213
+        },
+        "elapsed_seconds": 169.175,
+        "objects": 0,
+        "coverage": "unknown",
+        "downstream_called": false
+      },
+      "trajectory": [
+        "obb_detect",
+        "hbb_detect",
+        "hbb_detect",
+        "finish"
+      ],
+      "errors": [
+        "ValueError: HBB categories must belong to declared requirements",
+        "ValueError: finish must only declare evidence sufficiency, not supply new facts"
+      ],
+      "object_counts": {},
+      "decision_generations": [
+        {
+          "path": "run_full/samples/thinkgeo_q0405/upstream/round_01/decision/response.json",
+          "complete": true,
+          "tokens": 68,
+          "grammar_terminated": true,
+          "schema_sha256": "d90127ff022d543454ab0fd4772fd7461dc58465dd29f47238c232a0669ec85f"
+        },
+        {
+          "path": "run_full/samples/thinkgeo_q0405/upstream/round_02/decision/response.json",
+          "complete": true,
+          "tokens": 77,
+          "grammar_terminated": true,
+          "schema_sha256": "d90127ff022d543454ab0fd4772fd7461dc58465dd29f47238c232a0669ec85f"
+        },
+        {
+          "path": "run_full/samples/thinkgeo_q0405/upstream/round_03/decision/response.json",
+          "complete": true,
+          "tokens": 93,
+          "grammar_terminated": true,
+          "schema_sha256": "d90127ff022d543454ab0fd4772fd7461dc58465dd29f47238c232a0669ec85f"
+        },
+        {
+          "path": "run_full/samples/thinkgeo_q0405/upstream/round_04/decision/response.json",
+          "complete": true,
+          "tokens": 78,
+          "grammar_terminated": true,
+          "schema_sha256": "2d2988abd9d151e44530cef19b358b2ede01375617143317779bcbc9216630b0"
+        }
+      ],
+      "decision_format_pass": true,
+      "action_validation_error_count": 2,
+      "spatial_v2_transition_pass": false,
+      "target_detection_pass": false,
+      "airplane_matches": [],
+      "intrinsic_measurements": [],
+      "upstream_and_target_pass": false,
+      "native_validation": {
+        "passed": true,
+        "errors": [],
+        "cases": 1,
+        "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+      },
+      "perceive_mode_detect_format_validated": false
+    },
+    {
+      "condition": "crop",
+      "sample_count": 1,
+      "sample_id": "thinkgeo_q0405_crop",
+      "status": {
+        "sample_id": "thinkgeo_q0405_crop",
+        "status": "completed",
+        "requirements": [
+          {
+            "category": "airplane",
+            "attributes": [
+              "axis_orientation_deg",
+              "bbox"
+            ]
+          }
+        ],
+        "missing_evidence": [],
+        "failure": null,
+        "counters": {
+          "acquisition_slots_used": 1,
+          "action_attempts": 1,
+          "actions_executed": 1,
+          "main_decision_requests": 2,
+          "vision_generation_requests": 0,
+          "external_tool_calls": 1,
+          "processed_images": 3,
+          "input_tokens": 6438,
+          "output_tokens": 139,
+          "backend_generation_requests": 2,
+          "backend_elapsed_seconds": 20.854453958570957
+        },
+        "elapsed_seconds": 37.197,
+        "objects": 1,
+        "coverage": "unknown",
+        "downstream_called": false
+      },
+      "trajectory": [
+        "obb_detect",
+        "finish"
+      ],
+      "errors": [],
+      "object_counts": {
+        "airplane": 1
+      },
+      "decision_generations": [
+        {
+          "path": "run_crop/samples/thinkgeo_q0405_crop/upstream/round_01/decision/response.json",
+          "complete": true,
+          "tokens": 70,
+          "grammar_terminated": true,
+          "schema_sha256": "d90127ff022d543454ab0fd4772fd7461dc58465dd29f47238c232a0669ec85f"
+        },
+        {
+          "path": "run_crop/samples/thinkgeo_q0405_crop/upstream/round_02/decision/response.json",
+          "complete": true,
+          "tokens": 69,
+          "grammar_terminated": true,
+          "schema_sha256": "d90127ff022d543454ab0fd4772fd7461dc58465dd29f47238c232a0669ec85f"
+        }
+      ],
+      "decision_format_pass": true,
+      "action_validation_error_count": 0,
+      "spatial_v2_transition_pass": true,
+      "target_detection_pass": true,
+      "airplane_matches": [
+        {
+          "id": "o001",
+          "bbox_on_original": [
+            460.36474609375,
+            236.6077117919922,
+            532.8250732421875,
+            295.58811950683594
+          ],
+          "reference_iou": 0.7807504699051119
+        }
+      ],
+      "intrinsic_measurements": [
+        {
+          "id": "o001",
+          "confidence": 0.38247665762901306,
+          "axis_orientation_deg": 23.355549783028778,
+          "axis_status": "valid"
+        }
+      ],
+      "upstream_and_target_pass": true,
+      "native_validation": {
+        "passed": true,
+        "errors": [],
+        "cases": 1,
+        "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+      },
+      "perceive_mode_detect_format_validated": false
+    }
+  ],
+  "preservation": {
+    "changed_source_files": [
+      "src/rs_agent/multimodal_planner.py",
+      "src/rs_agent/structured_generation.py",
+      "src/rs_agent/vlm_backend.py"
+    ],
+    "upstream_only": true,
+    "downstream_tools_prompts_graph_validators_configs_unchanged": true,
+    "historical_artifacts_checked": 1328,
+    "historical_artifacts_changed": [],
+    "passed": true
+  },
+  "offline_tests": false,
+  "historical_response_replay": false,
+  "downstream_model_calls": 0,
+  "directed_heading_implemented_or_scored": false,
+  "decision_feedback_branch_exercised": false
+}

@@ -1,0 +1,196 @@
+{
+  "status": "answered",
+  "answer_schema_version": "spatial_answers_v2",
+  "answer_type": "objects",
+  "target_ids": [
+    "o003"
+  ],
+  "raw_target_ids": [
+    "o003"
+  ],
+  "reference_ids": [],
+  "reference_objects": [],
+  "relation": null,
+  "value": null,
+  "object_ids": [
+    "o003"
+  ],
+  "angle_difference_deg": null,
+  "angle_evidence": [],
+  "evidence": [
+    {
+      "kind": "node",
+      "object_id": "o001",
+      "attribute": "center",
+      "value": [
+        110.5,
+        210.5
+      ]
+    },
+    {
+      "kind": "node",
+      "object_id": "o005",
+      "attribute": "center",
+      "value": [
+        580.0,
+        203.0
+      ]
+    },
+    {
+      "kind": "edge",
+      "source": "o003",
+      "relation": "dist_center_px",
+      "target": "o005",
+      "value": 234.519189,
+      "unit": "pixel"
+    },
+    {
+      "kind": "edge",
+      "source": "o003",
+      "relation": "dist_center_px",
+      "target": "o001",
+      "value": 235.043081,
+      "unit": "pixel"
+    }
+  ],
+  "objects": [
+    {
+      "id": "o003",
+      "category": "airplane",
+      "bbox": [
+        297.0,
+        168.0,
+        394.0,
+        244.0
+      ],
+      "center": [
+        345.5,
+        206.0
+      ],
+      "attributes": {
+        "obb_corners": [
+          [
+            301.0,
+            174.0
+          ],
+          [
+            395.0,
+            174.0
+          ],
+          [
+            395.0,
+            245.0
+          ],
+          [
+            301.0,
+            245.0
+          ]
+        ],
+        "axis_orientation_deg": 0.0,
+        "axis_length_px": 94.0,
+        "minor_axis_length_px": 71.0,
+        "axis_aspect_ratio": 1.323943661971831,
+        "axis_status": "valid",
+        "axis_reason": null,
+        "tool_axis_ambiguous": false,
+        "confidence": 1.0
+      },
+      "provenance": {
+        "tool": "hbb_detect",
+        "source_id": "o003",
+        "measurements": [
+          {
+            "tool": "hbb_detect",
+            "source_id": "o003",
+            "bbox": [
+              297.0,
+              168.0,
+              394.0,
+              244.0
+            ],
+            "confidence": 1.0
+          },
+          {
+            "tool": "obb_detect",
+            "source_id": "native_obb:3",
+            "bbox": [
+              301.0,
+              174.0,
+              395.0,
+              245.0
+            ],
+            "confidence": 1.0
+          }
+        ]
+      }
+    }
+  ],
+  "reason": "The rightmost airplane is o005 (center x=580) and the leftmost is o001 (center x=110.5). For each other airplane, the absolute difference between its distance to o005 and to o001 is computed: o002 |352.01-117.59|=234.43, o003 |234.52-235.04|=0.52, o004 |111.57-358.02|=246.45, o006 |437.10-268.48|=168.63, o007 |283.25-431.34|=148.09. Only o003 has a difference (0.52 px) within the 25-pixel threshold, making it approximately equidistant from both references.",
+  "raw_answer": {
+    "answer_type": "objects",
+    "answer": [
+      "o003"
+    ],
+    "evidence": [
+      {
+        "kind": "node",
+        "object_id": "o001",
+        "attribute": "center",
+        "value": [
+          110.5,
+          210.5
+        ]
+      },
+      {
+        "kind": "node",
+        "object_id": "o005",
+        "attribute": "center",
+        "value": [
+          580.0,
+          203.0
+        ]
+      },
+      {
+        "kind": "edge",
+        "source": "o003",
+        "relation": "dist_center_px",
+        "target": "o005",
+        "value": 234.519189,
+        "unit": "pixel"
+      },
+      {
+        "kind": "edge",
+        "source": "o003",
+        "relation": "dist_center_px",
+        "target": "o001",
+        "value": 235.043081,
+        "unit": "pixel"
+      }
+    ],
+    "reason": "The rightmost airplane is o005 (center x=580) and the leftmost is o001 (center x=110.5). For each other airplane, the absolute difference between its distance to o005 and to o001 is computed: o002 |352.01-117.59|=234.43, o003 |234.52-235.04|=0.52, o004 |111.57-358.02|=246.45, o006 |437.10-268.48|=168.63, o007 |283.25-431.34|=148.09. Only o003 has a difference (0.52 px) within the 25-pixel threshold, making it approximately equidistant from both references."
+  },
+  "finish_reason": "stop",
+  "unit": null,
+  "calculation": null,
+  "strict_json_valid": true,
+  "evidence_consistency": "consistent",
+  "checks": {
+    "ids_exist": true,
+    "evidence_matches_graph": true,
+    "declared_relation_consistent": true
+  },
+  "feedback": [],
+  "validation_scope": "graph_facts_declared_axis_mask_topology_and_mask_arithmetic",
+  "question_semantics_certified": false,
+  "selection_completeness": "not_certified",
+  "observation_coverage_certified": false,
+  "upstream_coverage": "unknown",
+  "transport_format": "json",
+  "transport_wrapper_removed": false,
+  "model_answer_format": "spatial_answers_v2",
+  "sample_id": "dior-difficult-SC-E03",
+  "model_call_count": 3,
+  "model_called": true,
+  "condition": "D_graph_board",
+  "route": "graph_board"
+}

@@ -1,0 +1,50 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "tenniscourt",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "vehicle"
+      ],
+      "conf": 0.2
+    },
+    "evidence_sufficient": false,
+    "reason": "当前切片覆盖左侧施工/堆料区，可见一辆蓝色卡车状目标（原图约 x78-103, y542-599）未被全图 OBB 覆盖；在切片上补检 vehicle 的 OBB 轴向，避免漏检候选。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "tenniscourt",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

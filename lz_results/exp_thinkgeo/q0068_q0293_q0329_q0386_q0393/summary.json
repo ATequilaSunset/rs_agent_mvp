@@ -1,0 +1,696 @@
+{
+  "scope": "five fixed random upstream tests and deterministic spatial_v2 transition; no final QA accuracy claim",
+  "updated_at": "2026-12-12T20:49:23.922966+08:00",
+  "samples": 5,
+  "completed": 3,
+  "failed": 2,
+  "selection_seed": 16283651958896678073,
+  "selection_seed_decimal": "16283651958896678073",
+  "cases": [
+    {
+      "sample_id": "thinkgeo_q0068",
+      "status": "completed",
+      "requirements": [
+        {
+          "category": "airplane",
+          "attributes": [
+            "area_px2",
+            "bbox",
+            "mask"
+          ]
+        }
+      ],
+      "missing_evidence": [],
+      "failure": null,
+      "counters": {
+        "acquisition_slots_used": 2,
+        "action_attempts": 2,
+        "actions_executed": 2,
+        "main_decision_requests": 3,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 2,
+        "processed_images": 5,
+        "input_tokens": 23209,
+        "output_tokens": 234,
+        "backend_generation_requests": 3,
+        "backend_elapsed_seconds": 68.43032846599817
+      },
+      "elapsed_seconds": 160.417,
+      "objects": 5,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "question": "Determine the wingspan of the large airplane located at the top of the image, in meters, rounded to the nearest integer. Use a ground sampling distance (GSD) of 0.1405 meters per pixel.",
+      "question_zh": "确定图像顶部那架大飞机的翼展，以米为单位并四舍五入到最近的整数。地面采样距离为 0.1405 米/像素。",
+      "transition_passed": true,
+      "graph_entities": 5,
+      "graph_relations": 148,
+      "category_counts": {
+        "airplane": 5
+      },
+      "actions": [
+        {
+          "round": 1,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "airplane",
+                "attributes": [
+                  "bbox",
+                  "mask",
+                  "area_px2"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "hbb_detect",
+            "arguments": {
+              "categories": [
+                "airplane"
+              ]
+            },
+            "evidence_sufficient": false,
+            "reason": "需要检测图像中的飞机以定位顶部的大型飞机，并获取其边界框。"
+          },
+          "slot_consumed": true,
+          "execution": "observed"
+        },
+        {
+          "round": 2,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "airplane",
+                "attributes": [
+                  "area_px2",
+                  "bbox",
+                  "mask"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "segment_objects",
+            "arguments": {
+              "categories": [
+                "airplane"
+              ]
+            },
+            "evidence_sufficient": false,
+            "reason": "需要获取飞机的mask和area_px2属性，以便计算翼展。HBB已检测到飞机，现在调用SAM3进行分割。"
+          },
+          "slot_consumed": true,
+          "execution": "observed"
+        },
+        {
+          "round": 3,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "airplane",
+                "attributes": [
+                  "area_px2",
+                  "bbox",
+                  "mask"
+                ]
+              }
+            ],
+            "action": "finish",
+            "evidence_sufficient": true,
+            "reason": "已获取所有飞机的bbox、mask和area_px2属性，顶部大型飞机（o003）的证据齐全，可供下游计算翼展。"
+          },
+          "finish_accepted": true
+        }
+      ],
+      "trajectory": "hbb_detect → segment_objects → finish",
+      "saved_generation_requests": 3,
+      "complete_generation_responses": 3,
+      "reference_gt_answer": [
+        "The wingspan of the large airplane located at the top of the image is approximately 47 meters."
+      ],
+      "reference_evaluation": [
+        {
+          "question": "Is the wingspan of the large airplane located at the top of the image approximately between 42 and 52 meters?",
+          "answer": "Yes"
+        }
+      ]
+    },
+    {
+      "sample_id": "thinkgeo_q0293",
+      "status": "completed",
+      "requirements": [
+        {
+          "category": "airplane",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": [],
+      "failure": null,
+      "counters": {
+        "acquisition_slots_used": 1,
+        "action_attempts": 1,
+        "actions_executed": 1,
+        "main_decision_requests": 2,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 1,
+        "processed_images": 3,
+        "input_tokens": 7561,
+        "output_tokens": 178,
+        "backend_generation_requests": 2,
+        "backend_elapsed_seconds": 43.50869079306722
+      },
+      "elapsed_seconds": 43.978,
+      "objects": 6,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "question": "Detect the planes on the runway, and are they on the same runway?",
+      "question_zh": "检测跑道上的飞机，并判断它们是否位于同一条跑道上。",
+      "transition_passed": true,
+      "graph_entities": 6,
+      "graph_relations": 120,
+      "category_counts": {
+        "airplane": 6
+      },
+      "actions": [
+        {
+          "round": 1,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "airplane",
+                "attributes": [
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "hbb_detect",
+            "arguments": {
+              "categories": [
+                "airplane"
+              ]
+            },
+            "evidence_sufficient": false,
+            "reason": "Need to detect all airplanes in the image to answer the question about planes on the runway."
+          },
+          "slot_consumed": true,
+          "execution": "observed"
+        },
+        {
+          "round": 2,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "airplane",
+                "attributes": [
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "finish",
+            "evidence_sufficient": true,
+            "reason": "All airplanes have been detected with their bounding boxes. The downstream can analyze their positions to determine if they are on the same runway."
+          },
+          "finish_accepted": true
+        }
+      ],
+      "trajectory": "hbb_detect → finish",
+      "saved_generation_requests": 2,
+      "complete_generation_responses": 2,
+      "reference_gt_answer": [
+        "There are 6 planes in total, and 2 of them are on the same runway."
+      ],
+      "reference_evaluation": [
+        {
+          "question": "Are there a total of 6 planes detected in the image?",
+          "answer": "Yes"
+        },
+        {
+          "question": "Are 2 of the detected planes on the same runway?",
+          "answer": "Yes"
+        }
+      ]
+    },
+    {
+      "sample_id": "thinkgeo_q0329",
+      "status": "failed",
+      "requirements": [
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": [],
+      "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 3,
+        "actions_executed": 3,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 1,
+        "external_tool_calls": 2,
+        "processed_images": 7,
+        "input_tokens": 15674,
+        "output_tokens": 661,
+        "backend_generation_requests": 5,
+        "backend_elapsed_seconds": 150.47020661830902
+      },
+      "elapsed_seconds": 151.487,
+      "objects": 1,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "question": "How many cars are currently on the road in this image?",
+      "question_zh": "图中当前道路上有多少辆汽车？",
+      "transition_passed": false,
+      "graph_entities": null,
+      "graph_relations": null,
+      "category_counts": {
+        "vehicle": 1
+      },
+      "actions": [
+        {
+          "round": 1,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "car",
+                "attributes": [
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "hbb_detect",
+            "arguments": {
+              "categories": [
+                "car"
+              ]
+            },
+            "evidence_sufficient": false,
+            "reason": "需要检测图像中所有汽车的位置，以确定哪些汽车在道路上"
+          },
+          "slot_consumed": true,
+          "execution": "observed"
+        },
+        {
+          "round": 2,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "vehicle",
+                "attributes": [
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "perceive",
+            "arguments": {
+              "mode": "detect",
+              "categories": [
+                "vehicle"
+              ],
+              "fallback_reason": "HBB有效调用未检出vehicle类别"
+            },
+            "evidence_sufficient": false,
+            "reason": "HBB未检出车辆，使用自身视觉能力补检图像中的车辆"
+          },
+          "slot_consumed": true,
+          "error": "ValueError: Model response was truncated or did not stop normally"
+        },
+        {
+          "round": 3,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "vehicle",
+                "attributes": [
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "hbb_detect",
+            "arguments": {
+              "categories": [
+                "vehicle",
+                "car"
+              ],
+              "conf": 0.1
+            },
+            "evidence_sufficient": false,
+            "reason": "HBB首次未检出，自身视觉补检失败，最后一次机会用更宽泛类别和低阈值重试HBB检测"
+          },
+          "slot_consumed": true,
+          "execution": "observed"
+        },
+        {
+          "round": 4,
+          "read_only": true,
+          "decision": {
+            "requirements": [
+              {
+                "category": "vehicle",
+                "attributes": [
+                  "bbox"
+                ]
+              }
+            ],
+            "action": "finish",
+            "evidence_sufficient": false,
+            "reason": "取证预算已用尽(read_only=true)。HBB仅检出一个低置信度车辆(o001)，位于停车场区域，明显遗漏了道路上可见的红色车辆和深色车辆。自身视觉补检因模型截断失败。当前证据不足以覆盖所有道路上的车辆。"
+          },
+          "error": "ValueError: finish must only declare evidence sufficiency, not supply new facts"
+        }
+      ],
+      "trajectory": "hbb_detect → perceive:detect（拒绝/异常） → hbb_detect → finish（拒绝/异常）",
+      "saved_generation_requests": 5,
+      "complete_generation_responses": 4,
+      "reference_gt_answer": [
+        "There are 2 cars currently on the road in this image."
+      ],
+      "reference_evaluation": [
+        {
+          "question": "Are there exactly 2 cars currently on the road in this image?",
+          "answer": "Yes"
+        }
+      ]
+    },
+    {
+      "sample_id": "thinkgeo_q0386",
+      "status": "completed",
+      "requirements": [
+        {
+          "category": "airplane",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        }
+      ],
+      "missing_evidence": [],
+      "failure": null,
+      "counters": {
+        "acquisition_slots_used": 2,
+        "action_attempts": 1,
+        "actions_executed": 1,
+        "main_decision_requests": 3,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 1,
+        "processed_images": 4,
+        "input_tokens": 9461,
+        "output_tokens": 166,
+        "backend_generation_requests": 3,
+        "backend_elapsed_seconds": 44.387058068066835
+      },
+      "elapsed_seconds": 44.875,
+      "objects": 2,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "question": "Locate and estimate the distance between aircrafts in the scene. Assuming GSD 0.6px/meter",
+      "question_zh": "定位场景中的飞机并估计它们之间的距离。题目给定 GSD 为 0.6 像素/米。",
+      "transition_passed": true,
+      "graph_entities": 2,
+      "graph_relations": 8,
+      "category_counts": {
+        "airplane": 2
+      },
+      "actions": [
+        {
+          "round": 1,
+          "read_only": false,
+          "error": "JSONDecodeError: Extra data: line 2 column 1 (char 214)",
+          "slot_consumed": true
+        },
+        {
+          "round": 2,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "airplane",
+                "attributes": [
+                  "bbox",
+                  "center"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "hbb_detect",
+            "arguments": {
+              "categories": [
+                "airplane"
+              ]
+            },
+            "evidence_sufficient": false,
+            "reason": "需要检测场景中所有飞机的位置以计算距离"
+          },
+          "slot_consumed": true,
+          "execution": "observed"
+        },
+        {
+          "round": 3,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "airplane",
+                "attributes": [
+                  "bbox",
+                  "center"
+                ]
+              }
+            ],
+            "action": "finish",
+            "evidence_sufficient": true,
+            "reason": "已通过HBB检测到两架飞机，均具有bbox和center属性，missing_evidence为空，证据齐全可供下游计算距离"
+          },
+          "finish_accepted": true
+        }
+      ],
+      "trajectory": "invalid_output（拒绝/异常） → hbb_detect → finish",
+      "saved_generation_requests": 3,
+      "complete_generation_responses": 3,
+      "reference_gt_answer": [
+        "The estimated distance between the two aircrafts is approximately 137 meters."
+      ],
+      "reference_evaluation": [
+        {
+          "question": "Is the estimated distance between the two aircrafts in the scene between 123.3 meters and 150.7 meters?",
+          "answer": "Yes"
+        }
+      ]
+    },
+    {
+      "sample_id": "thinkgeo_q0393",
+      "status": "failed",
+      "requirements": [
+        {
+          "category": "above_ground_swimming_pool",
+          "attributes": [
+            "area_px2",
+            "bbox",
+            "mask"
+          ]
+        }
+      ],
+      "missing_evidence": [
+        {
+          "code": "attribute_missing",
+          "object_id": "o001",
+          "attribute": "area_px2",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o001",
+          "attribute": "mask",
+          "status": "unknown"
+        }
+      ],
+      "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 3,
+        "actions_executed": 1,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 1,
+        "processed_images": 5,
+        "input_tokens": 11558,
+        "output_tokens": 371,
+        "backend_generation_requests": 4,
+        "backend_elapsed_seconds": 93.05504452437162
+      },
+      "elapsed_seconds": 93.641,
+      "objects": 1,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "question": "Detect every above-ground swimming pool, infer its shape (rectangular, oval, or circular).",
+      "question_zh": "检测所有地上式游泳池，并推断它们的形状：矩形、椭圆形或圆形。",
+      "transition_passed": false,
+      "graph_entities": null,
+      "graph_relations": null,
+      "category_counts": {
+        "above_ground_swimming_pool": 1
+      },
+      "actions": [
+        {
+          "round": 1,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "above-ground swimming pool",
+                "attributes": [
+                  "bbox",
+                  "mask",
+                  "area_px2"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "hbb_detect",
+            "arguments": {
+              "categories": [
+                "above-ground swimming pool"
+              ]
+            },
+            "evidence_sufficient": false,
+            "reason": "Need to detect all above-ground swimming pools in the image to determine their locations and subsequently infer their shapes."
+          },
+          "slot_consumed": true,
+          "execution": "observed"
+        },
+        {
+          "round": 2,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "above_ground_swimming_pool",
+                "attributes": [
+                  "area_px2",
+                  "bbox",
+                  "mask"
+                ]
+              }
+            ],
+            "action": "call_tool",
+            "name": "segment_objects",
+            "arguments": {
+              "categories": [
+                "above-ground swimming pool"
+              ]
+            },
+            "evidence_sufficient": false,
+            "reason": "Need to segment the detected above-ground swimming pool to obtain its mask and area, which are required to infer its shape."
+          },
+          "slot_consumed": true,
+          "error": "ValueError: HBB has no boxes for requested categories: ['above-ground swimming pool']; segmentation cannot start"
+        },
+        {
+          "round": 3,
+          "read_only": false,
+          "decision": {
+            "requirements": [
+              {
+                "category": "above_ground_swimming_pool",
+                "attributes": [
+                  "area_px2",
+                  "bbox",
+                  "mask"
+                ]
+              }
+            ],
+            "action": "perceive",
+            "arguments": {
+              "mode": "attributes",
+              "object_ids": [
+                "o001"
+              ],
+              "attributes": [
+                "color"
+              ],
+              "fallback_reason": "现有工具不提供颜色属性，且SAM3不支持该类别分割，需通过视觉取证辅助判断形状"
+            },
+            "evidence_sufficient": false,
+            "reason": "SAM3不支持该类别分割，无法获取mask和area_px2。通过视觉取证获取对象属性，辅助下游推断形状。"
+          },
+          "slot_consumed": true,
+          "error": "ValueError: Perception must address declared evidence requirements"
+        },
+        {
+          "round": 4,
+          "read_only": true,
+          "decision": {
+            "requirements": [
+              {
+                "category": "above_ground_swimming_pool",
+                "attributes": [
+                  "area_px2",
+                  "bbox",
+                  "mask"
+                ]
+              }
+            ],
+            "action": "finish",
+            "evidence_sufficient": false,
+            "reason": "Budget exhausted (read_only=true). HBB detected one candidate (o001) with bbox, but mask and area_px2 remain unknown because SAM3 does not support this category and previous perception attempts failed. Cannot acquire further evidence."
+          },
+          "error": "ValueError: finish must only declare evidence sufficiency, not supply new facts"
+        }
+      ],
+      "trajectory": "hbb_detect → segment_objects（拒绝/异常） → perceive:attributes（拒绝/异常） → finish（拒绝/异常）",
+      "saved_generation_requests": 4,
+      "complete_generation_responses": 4,
+      "reference_gt_answer": [
+        "There is 1 above-ground swimming pool, and its shape is oval."
+      ],
+      "reference_evaluation": [
+        {
+          "question": "Is there exactly 1 above-ground swimming pool detected, and is its shape oval?",
+          "answer": "Yes"
+        }
+      ]
+    }
+  ],
+  "counters_total": {
+    "acquisition_slots_used": 11,
+    "main_decision_requests": 16,
+    "vision_generation_requests": 1,
+    "external_tool_calls": 7,
+    "backend_generation_requests": 17,
+    "input_tokens": 67463,
+    "output_tokens": 1610
+  },
+  "validation": {
+    "passed": true,
+    "errors": [],
+    "cases": 5,
+    "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+  },
+  "runtime_source_prompts_configs_unchanged": true,
+  "source_changed_files": [],
+  "downstream_model_calls": 0,
+  "graph_protocol": "spatial_v2",
+  "answer_protocol": "spatial_answers_v2",
+  "original_dataset_sha256": "21f2f90eef2c984dfec44fee13245c83fb893fc5371ab826c7afab8033200f1c",
+  "source_dataset_unchanged": true,
+  "task_coverage_review": "task_coverage_review.json",
+  "observed_limitations": [
+    "q0293 missing runway evidence despite completed status",
+    "q0329 visual fallback truncated at its configured output budget",
+    "q0393 category guidance binding and missing shape acquisition path",
+    "q0386 question/reference GSD unit conflict"
+  ]
+}

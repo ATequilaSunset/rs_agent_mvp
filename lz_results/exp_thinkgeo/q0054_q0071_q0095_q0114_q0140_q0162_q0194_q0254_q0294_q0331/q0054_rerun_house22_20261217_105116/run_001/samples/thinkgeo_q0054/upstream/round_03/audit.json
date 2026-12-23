@@ -1,0 +1,51 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "house",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "house"
+      ],
+      "fallback_reason": "HBB full-vocabulary call returned no house detections despite visible houses in the image"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB detected 7 vehicles with colors (o005 is red) but returned no house detections. Using self-perception detect mode to find houses as a fallback since the image clearly contains residential buildings."
+  },
+  "normalized_requirements": [
+    {
+      "category": "house",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox",
+        "color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 0
+  },
+  "execution": "observed"
+}

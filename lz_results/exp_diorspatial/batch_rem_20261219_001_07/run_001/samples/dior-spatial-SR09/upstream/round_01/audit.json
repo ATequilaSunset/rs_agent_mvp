@@ -1,0 +1,45 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "bridge",
+        "attributes": [
+          "bbox",
+          "mask"
+        ]
+      },
+      {
+        "category": "river_corridor",
+        "attributes": [
+          "bbox",
+          "mask"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {},
+    "evidence_sufficient": false,
+    "reason": "题目需要判断桥与河流区域是否重叠，需先取得 dam 右下方 bridge 与 river_corridor 候选框，再取 mask 作为重叠证据"
+  },
+  "normalized_requirements": [
+    {
+      "category": "bridge",
+      "attributes": [
+        "bbox",
+        "mask"
+      ]
+    },
+    {
+      "category": "river_corridor",
+      "attributes": [
+        "bbox",
+        "mask"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

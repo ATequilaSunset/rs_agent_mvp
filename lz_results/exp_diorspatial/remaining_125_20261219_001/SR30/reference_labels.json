@@ -1,0 +1,109 @@
+{
+  "sample_id": "dior-spatial-SR30",
+  "task_id": "SR30",
+  "image_id": "18404",
+  "source_dataset": "pilot27",
+  "answer_kind": "bboxes",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "position",
+    "area",
+    "disjoint"
+  ],
+  "requires_masks": true,
+  "answer_available": true,
+  "answer_status": "computed_from_current_GT_pending_answer_review",
+  "human_review_status": "pending",
+  "image_categories": {
+    "vehicle": 3,
+    "expressway-service-area": 2
+  },
+  "source_labels": {
+    "task_id": "SR30",
+    "image_id": "18404",
+    "question": "Among the vehicles outside the lower service area, which has the larger area? Return its bounding box.",
+    "expression": {
+      "op": "bboxes",
+      "items": {
+        "op": "rank_area",
+        "items": {
+          "op": "filter_disjoint",
+          "items": {
+            "op": "category",
+            "category": "vehicle"
+          },
+          "reference": {
+            "op": "extreme",
+            "items": {
+              "op": "category",
+              "category": "expresswayservicearea"
+            },
+            "side": "bottom"
+          }
+        }
+      }
+    },
+    "answer_kind": "bboxes",
+    "source_review_file": "questions_modified.jsonl",
+    "sample_id": "dior-spatial-SR30",
+    "branches": [
+      "semantic",
+      "position",
+      "area",
+      "disjoint"
+    ],
+    "required_mask_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005"
+    ],
+    "target_ids": [
+      "o001"
+    ],
+    "candidate_ids": [
+      "o001",
+      "o002",
+      "o003"
+    ],
+    "reference_id": "o005"
+  },
+  "required_masks": [
+    {
+      "object_id": "o001",
+      "path": "masks/instance_gt/18404/o001.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o002",
+      "path": "masks/instance_gt/18404/o002.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o003",
+      "path": "masks/instance_gt/18404/o003.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o004",
+      "path": "masks/instance_gt/18404/o004.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o005",
+      "path": "masks/instance_gt/18404/o005.png",
+      "status": "approved"
+    }
+  ],
+  "independent_masks_available": 5,
+  "independent_masks_required": 5,
+  "id_semantics": "annotations/18404/id_semantics.json",
+  "label_origin": "original Pilot expression evaluated against approved masks",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_004/review.json",
+  "mask_review_followup": "provenance/question_reviews/20261218_004/18404_mask_review.json"
+}

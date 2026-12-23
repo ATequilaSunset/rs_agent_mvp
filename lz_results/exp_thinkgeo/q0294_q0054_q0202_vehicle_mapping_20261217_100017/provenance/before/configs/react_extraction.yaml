@@ -1,0 +1,33 @@
+# The end-to-end runner reuses the upstream Qwen4 instance for spatial QA.
+base_config: configs/spatial_v2.yaml
+tool_device: '1'
+physical_tool_gpu: '6'
+downstream:
+  max_model_len: 40960
+  max_tokens: 4096
+  thinking: true
+obb:
+  backend: openrsd
+  python: /data/wrj/sr_harness/bin/python
+  repo_dir: /data/lz/pythonProjects/OpenRSD
+  model_config: /data/lz/pythonProjects/OpenRSD/M_configs/Step3_A12_SelfTrain/A12_flex_rtm_v3_1_self_training_Labelver5.py
+  checkpoint: /data/lz/models/OpenRSD/epoch_24.pth
+  support: /data/lz/models/OpenRSD/Step5_3_Prepare_Visual_Text_DINOv2_support.pkl
+  imgsz: 800
+  support_shot: 8
+  seed: 42
+  startup_timeout_seconds: 180
+  inference_timeout_seconds: 120
+upstream:
+  mode: react_extraction
+  physical_gpus: '3,6,2,7'
+  prompt_path: prompts/planner_extraction.txt
+  step_timeout_seconds: 300
+  decision_tokens: 1024
+  perception_tokens: 1024
+  backend:
+    model_path: /data/Qwen4-35B-A3B
+    max_context_tokens: 16384
+    cpu_threads: 8
+    seed: 42
+    extra_python_path: .cache/upstream-python

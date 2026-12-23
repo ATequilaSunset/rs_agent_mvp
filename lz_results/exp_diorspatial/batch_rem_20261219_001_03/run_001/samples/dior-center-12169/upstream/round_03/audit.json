@@ -1,0 +1,48 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "ship",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "vehicle"
+      ],
+      "fallback_reason": "停车场车辆尺度小，全图 HBB 仅检出两辆；放大切片中左侧与中部仍有疑似车辆状目标，需在当前切片补查 vehicle 候选以确认最左车辆位置"
+    },
+    "evidence_sufficient": false,
+    "reason": "放大切片显示停车场内除已检出的两辆车外，左侧与中部还有疑似车辆目标，最左车辆位置直接影响本题空间条件，需在当前切片补检 vehicle"
+  },
+  "normalized_requirements": [
+    {
+      "category": "ship",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "error": "ValueError: HBB supports this category; a valid HBB attempt must precede VLM fallback",
+  "error_code": "perception_validation_failed",
+  "error_stage": "perception_validation"
+}

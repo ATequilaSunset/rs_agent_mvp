@@ -1,0 +1,158 @@
+{
+  "tool": "obb_detect",
+  "backend": "openrsd",
+  "status": "ok",
+  "image": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0051_q0193_q0297_q0420_q0432/inputs/images/q0193.jpg",
+  "image_sha256": "f38470e98bea5b3368d9a6ed1997405c26df265e06dc87e8f7f646a37c94d158",
+  "image_size": {
+    "width": 940,
+    "height": 806
+  },
+  "model_path": "/data/lz/models/OpenRSD/epoch_24.pth",
+  "model_sha256": "097585080a4c95f23370840da546acfdcb85093480454133ad2a34876cc20bd6",
+  "model_config": "/data/lz/pythonProjects/OpenRSD/M_configs/Step3_A12_SelfTrain/A12_flex_rtm_v3_1_self_training_Labelver5.py",
+  "config_sha256": "096f172bad01c25a8864bac2a08eb1ba45fc1dbf2ec0666d81712922a616f6c0",
+  "support_path": "/data/lz/models/OpenRSD/Step5_3_Prepare_Visual_Text_DINOv2_support.pkl",
+  "support_sha256": "2110d4c329ff01995c71f0dde63351af322f1218101cbb7a391cad2ce21ac5f8",
+  "entry_sha256": "651ef98cc3c2974d371a975287ef5696362df90d0bedbf74ff4cfe246af38f6a",
+  "vocabulary_mode": "cached_text_prompts",
+  "raw_names": {
+    "0": "ship",
+    "1": "airplane"
+  },
+  "category_mapping": {
+    "0": "ship",
+    "1": "airplane"
+  },
+  "supported_categories": [
+    "ship",
+    "airplane"
+  ],
+  "parameters": {
+    "categories": [
+      "ship",
+      "airplane"
+    ],
+    "conf": 0.3,
+    "max_det": 300
+  },
+  "fixed_parameters": {
+    "imgsz": 800,
+    "head": "align",
+    "prompt_type": "text",
+    "support_shot": 8,
+    "seed": 42
+  },
+  "score_filter": "score > conf",
+  "raw_prediction_stage": "model NMS with requested score threshold and max_per_img; before adapter filtering",
+  "raw_prediction_count": 2,
+  "detections": [
+    {
+      "source_id": "obb_detect:0",
+      "raw_class_id": 1,
+      "raw_class_name": "airplane",
+      "category": "airplane",
+      "confidence": 0.7562134861946106,
+      "bbox": [
+        315.9342346191406,
+        672.3347778320312,
+        393.0057678222656,
+        748.7338256835938
+      ],
+      "raw_rbox": [
+        354.4700012207031,
+        710.5343017578125,
+        56.46067810058594,
+        53.3505859375,
+        -0.6318984031677246
+      ],
+      "obb_corners": [
+        [
+          393.0057678222656,
+          715.3837280273438
+        ],
+        [
+          361.4927673339844,
+          672.3347778320312
+        ],
+        [
+          315.9342346191406,
+          705.6848754882812
+        ],
+        [
+          347.4472351074219,
+          748.7338256835938
+        ]
+      ],
+      "axis_orientation_deg": 143.79484731392049,
+      "axis_length_px": 56.460684700160165,
+      "minor_axis_length_px": 53.350551193899676,
+      "axis_orientation_ambiguous": false
+    },
+    {
+      "source_id": "obb_detect:1",
+      "raw_class_id": 1,
+      "raw_class_name": "airplane",
+      "category": "airplane",
+      "confidence": 0.6051984429359436,
+      "bbox": [
+        525.4569702148438,
+        145.45584106445312,
+        603.7200317382812,
+        222.4862060546875
+      ],
+      "raw_rbox": [
+        564.5885009765625,
+        183.9710235595703,
+        58.49446105957031,
+        52.4906120300293,
+        -0.6396933197975159
+      ],
+      "obb_corners": [
+        [
+          603.7200317382812,
+          187.56796264648438
+        ],
+        [
+          572.3858032226562,
+          145.45584106445312
+        ],
+        [
+          525.4569702148438,
+          180.37408447265625
+        ],
+        [
+          556.7911987304688,
+          222.4862060546875
+        ]
+      ],
+      "axis_orientation_deg": 143.34824432909394,
+      "axis_length_px": 58.49443640372709,
+      "minor_axis_length_px": 52.49061497838627,
+      "axis_orientation_ambiguous": false
+    }
+  ],
+  "raw_predictions_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/openrsd_integration_20261213_001/mixed_vocabulary/raw_predictions.json",
+  "raw_predictions_sha256": "8d33a9eb4056a170ec0a25de92b413271e403c79316b12ef05987242709ba2d1",
+  "worker_runtime": {
+    "python": "/data/wrj/sr_harness/bin/python3.11",
+    "torch": "2.6.0+cu124",
+    "torch_cuda": "12.4",
+    "device": "cuda:0",
+    "cuda_visible_devices": "6",
+    "cuda_current_device": 0,
+    "checkpoint_load": "strict",
+    "annotation_loading": false,
+    "sources": {
+      "mmcv": "/data/wrj/sr_harness/lib/python3.11/site-packages/mmcv/__init__.py",
+      "mmengine": "/data/lz/pythonProjects/OpenRSD/mmengine/__init__.py",
+      "mmdet": "/data/lz/pythonProjects/OpenRSD/mmdet/__init__.py",
+      "mmrotate": "/data/lz/pythonProjects/OpenRSD/mmrotate/__init__.py"
+    }
+  },
+  "worker_log": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/openrsd_integration_20261213_001/q0193/upstream/round_01/tool/worker_stderr.log",
+  "warnings": [
+    "OpenRSD with cached text prompts only. supported_categories is an allowlist in this integration; no online new-category encoder. Requires categories. Returns original-pixel OBB corners and an undirected 0..180 degree long axis, not head/tail heading, masks or measured area. Detection completeness/accuracy is not guaranteed."
+  ],
+  "latency_seconds": 0.043057
+}

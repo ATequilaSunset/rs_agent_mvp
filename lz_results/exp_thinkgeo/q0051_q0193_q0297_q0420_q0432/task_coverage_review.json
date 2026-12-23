@@ -1,0 +1,176 @@
+{
+  "scope": "post-run human task coverage review; controller statuses, requirements, objects and graphs remain native",
+  "created_at": "2026-12-12T23:53:28.104189+08:00",
+  "controller_completed": 2,
+  "controller_failed": 3,
+  "final_qa_accuracy_measured": false,
+  "downstream_model_calls": 0,
+  "model_reruns_for_case_failures": 0,
+  "startup_attempts": [
+    {
+      "command": [
+        "/data/wrj/sr_harness/bin/python",
+        "-u",
+        "-B",
+        "-m",
+        "rs_agent.upstream_cli",
+        "--config",
+        "configs/react_extraction.yaml",
+        "--input-jsonl",
+        "lz_results/exp_thinkgeo/q0051_q0193_q0297_q0420_q0432/inputs/inputs.jsonl",
+        "--output-dir",
+        "lz_results/exp_thinkgeo/q0051_q0193_q0297_q0420_q0432/run_001"
+      ],
+      "output_dir": "run_001",
+      "log": "inference.log",
+      "driver_exit_code": 143,
+      "stage": "checkpoint_loading",
+      "samples_started": 0,
+      "error": "Process terminated by SIGTERM; no model exception or case outputs were produced; cause unconfirmed"
+    },
+    {
+      "command": [
+        "/data/wrj/sr_harness/bin/python",
+        "-u",
+        "-B",
+        "-m",
+        "rs_agent.upstream_cli",
+        "--config",
+        "configs/react_extraction.yaml",
+        "--input-jsonl",
+        "lz_results/exp_thinkgeo/q0051_q0193_q0297_q0420_q0432/inputs/inputs.jsonl",
+        "--output-dir",
+        "lz_results/exp_thinkgeo/q0051_q0193_q0297_q0420_q0432/run_002"
+      ],
+      "output_dir": "run_002",
+      "log": "inference_run_002.log",
+      "driver_exit_code": 1,
+      "samples_started": 5,
+      "samples_finished": 5,
+      "completed": 2,
+      "failed": 3
+    }
+  ],
+  "cases": {
+    "thinkgeo_q0051": {
+      "controller_status": "completed",
+      "coverage": "bridge_boxes_present_lane_counts_missing",
+      "note": "Two bridge bboxes do not encode lane markings/counts. Planner finish assumes lanes can be inspected within boxes, but the downstream input is a text graph without those pixels or lane_count facts.",
+      "requirements": [
+        {
+          "category": "bridge",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "trajectory": "hbb_detect → finish",
+      "successful_tool_observations": 1
+    },
+    "thinkgeo_q0193": {
+      "controller_status": "failed",
+      "coverage": "mask_area_present_axis_missing",
+      "note": "OBB categories parameter was rejected. HBB and SAM3 used the remaining two acquisitions; both airplane axes stayed unknown. Directed tail-to-nose north heading is also distinct from an undirected 0..180 axis.",
+      "measured_areas_px2": {
+        "o001": 1472,
+        "o002": 1548
+      },
+      "requirements": [
+        {
+          "category": "airplane",
+          "attributes": [
+            "area_px2",
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "trajectory": "obb_detect（拒绝/异常） → hbb_detect → segment_objects → finish（拒绝/异常）",
+      "successful_tool_observations": 2
+    },
+    "thinkgeo_q0297": {
+      "controller_status": "failed",
+      "coverage": "four_buildings_only_garbage_observations_rejected",
+      "note": "Both complete VLM detection JSONs include forbidden per-detection visual_evidence keys. No garbage candidates were committed; fixed visual subrequest did not receive the prior schema error.",
+      "vision_complete": [
+        true,
+        true
+      ],
+      "vision_output_tokens": [
+        250,
+        250
+      ],
+      "vision_outputs_identical_tokens": true,
+      "requirements": [
+        {
+          "category": "building_structure",
+          "attributes": [
+            "bbox"
+          ]
+        },
+        {
+          "category": "domestic_garbage",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "trajectory": "hbb_detect → perceive:detect（拒绝/异常） → perceive:detect（拒绝/异常） → finish（拒绝/异常）",
+      "successful_tool_observations": 1
+    },
+    "thinkgeo_q0420": {
+      "controller_status": "failed",
+      "coverage": "three_ship_axes_present_finish_context_overflow",
+      "note": "First OBB call had invalid categories, corrected call retained 3 ships, 19 storage tanks and 4 harbors. Required ship facts were present, but following decision contexts exceeded the 16K budget before generation. No candidates were silently dropped.",
+      "category_counts": {
+        "harbor": 4,
+        "ship": 3,
+        "storagetank": 19
+      },
+      "program_missing_evidence": [],
+      "rejected_contexts": [
+        {
+          "round": 3,
+          "input_tokens": 18372,
+          "max_new_tokens": 1024,
+          "total_budget": 19396,
+          "context_limit": 16384
+        },
+        {
+          "round": 4,
+          "input_tokens": 18488,
+          "max_new_tokens": 1024,
+          "total_budget": 19512,
+          "context_limit": 16384
+        }
+      ],
+      "requirements": [
+        {
+          "category": "ship",
+          "attributes": [
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "trajectory": "obb_detect（拒绝/异常） → obb_detect → context_limit（拒绝/异常） → context_limit（拒绝/异常）",
+      "successful_tool_observations": 1
+    },
+    "thinkgeo_q0432": {
+      "controller_status": "completed",
+      "coverage": "undirected_axes_present_directed_motion_evidence_missing",
+      "note": "Seven vehicle bboxes and undirected long axes cannot distinguish opposite headings (northwest vs southeast), or establish actual motion from one frame. Seven is a candidate count, not a northwest-moving-car answer.",
+      "requirements": [
+        {
+          "category": "vehicle",
+          "attributes": [
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "trajectory": "obb_detect（拒绝/异常） → obb_detect → finish",
+      "successful_tool_observations": 1
+    }
+  }
+}

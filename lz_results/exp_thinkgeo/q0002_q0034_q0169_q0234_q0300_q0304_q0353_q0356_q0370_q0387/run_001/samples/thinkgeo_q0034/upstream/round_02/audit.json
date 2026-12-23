@@ -1,0 +1,52 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "construction_waste",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "tree",
+        "attributes": [
+          "bbox",
+          "visible_condition"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "construction_waste",
+        "tree"
+      ],
+      "fallback_reason": "construction_waste and tree are outside HBB fixed vocabulary; need self-perception detection"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB does not support construction_waste or tree categories. Using self-perception detect mode to find candidates for both categories."
+  },
+  "normalized_requirements": [
+    {
+      "category": "construction_waste",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "tree",
+      "attributes": [
+        "bbox",
+        "visible_condition"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 0
+  },
+  "execution": "observed"
+}

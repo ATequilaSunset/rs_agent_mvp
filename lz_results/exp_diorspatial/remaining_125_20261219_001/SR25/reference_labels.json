@@ -1,0 +1,77 @@
+{
+  "sample_id": "dior-spatial-SR25",
+  "task_id": "SR25",
+  "image_id": "14762",
+  "source_dataset": "pilot27",
+  "answer_kind": "ordered_bboxes",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "position",
+    "distance",
+    "direction"
+  ],
+  "requires_masks": false,
+  "answer_available": true,
+  "answer_status": "computed_draft_pending_review",
+  "human_review_status": "pending",
+  "image_categories": {
+    "windmill": 6
+  },
+  "source_labels": {
+    "task_id": "SR25",
+    "image_id": "14762",
+    "question": "Find the two wind turbines above and to the right of the leftmost wind turbine that have the shortest center distances to it. Return their bounding boxes in nearest-to-farthest order.",
+    "expression": {
+      "op": "bboxes",
+      "items": {
+        "op": "rank_distance",
+        "items": {
+          "op": "filter_direction",
+          "items": {
+            "op": "category",
+            "category": "windmill"
+          },
+          "reference": {
+            "op": "extreme",
+            "items": {
+              "op": "category",
+              "category": "windmill"
+            },
+            "side": "left"
+          },
+          "direction": "right+above"
+        },
+        "reference": {
+          "op": "extreme",
+          "items": {
+            "op": "category",
+            "category": "windmill"
+          },
+          "side": "left"
+        },
+        "rank": "nearest",
+        "k": 2,
+        "ordered": true
+      }
+    },
+    "answer_kind": "ordered_bboxes",
+    "source_review_file": "questions_modified.jsonl",
+    "sample_id": "dior-spatial-SR25",
+    "branches": [
+      "semantic",
+      "position",
+      "distance",
+      "direction"
+    ],
+    "required_mask_ids": []
+  },
+  "required_masks": [],
+  "independent_masks_available": 0,
+  "independent_masks_required": 0,
+  "id_semantics": "annotations/14762/id_semantics.json",
+  "label_origin": "existing annotation reference; not a new model prediction",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json"
+}

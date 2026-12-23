@@ -1,0 +1,35 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "basketballcourt",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "person",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "person"
+      ],
+      "fallback_reason": "HBB有效调用未检出person，需用自身视觉能力补检"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB未检出person，但问题需要判断篮球场是否被占用，需确认是否存在人员。使用自身视觉检测模式补检person类别。"
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 0
+  },
+  "execution": "observed"
+}

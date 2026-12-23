@@ -1,0 +1,114 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "excavator",
+            "attributes": [
+              "bbox",
+              "center"
+            ]
+          },
+          {
+            "category": "container",
+            "attributes": [
+              "bbox",
+              "center"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {
+          "categories": [
+            "excavator",
+            "container"
+          ]
+        },
+        "evidence_sufficient": false,
+        "reason": "需要检测挖掘机和集装箱的位置以计算距离"
+      },
+      "slot_consumed": true,
+      "execution": "observed"
+    },
+    {
+      "round": 2,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "container",
+            "attributes": [
+              "bbox",
+              "center"
+            ]
+          },
+          {
+            "category": "excavator",
+            "attributes": [
+              "bbox",
+              "center"
+            ]
+          }
+        ],
+        "action": "perceive",
+        "arguments": {
+          "mode": "detect",
+          "categories": [
+            "container"
+          ],
+          "fallback_reason": "HBB有效调用未检出container，需要自身视觉补检"
+        },
+        "evidence_sufficient": false,
+        "reason": "HBB未检出container，使用自身视觉能力补检该类别候选"
+      },
+      "slot_consumed": true,
+      "perception_results": {
+        "detections": 2
+      },
+      "execution": "observed"
+    },
+    {
+      "round": 3,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "container",
+            "attributes": [
+              "bbox",
+              "center"
+            ]
+          },
+          {
+            "category": "excavator",
+            "attributes": [
+              "bbox",
+              "center"
+            ]
+          }
+        ],
+        "action": "finish",
+        "evidence_sufficient": true,
+        "reason": "已检出2个excavator和2个container，均具有bbox和center，missing_evidence为空，可计算距离"
+      },
+      "finish_accepted": true
+    }
+  ],
+  "counters": {
+    "acquisition_slots_used": 2,
+    "action_attempts": 2,
+    "actions_executed": 2,
+    "main_decision_requests": 3,
+    "vision_generation_requests": 1,
+    "external_tool_calls": 1,
+    "processed_images": 5,
+    "input_tokens": 26666,
+    "output_tokens": 333,
+    "backend_generation_requests": 4,
+    "backend_elapsed_seconds": 67.72608110308647
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "color",
+          "shape"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o003",
+        "o004",
+        "o005"
+      ],
+      "attributes": [
+        "color",
+        "shape"
+      ],
+      "fallback_reason": "HBB 仅提供 category/bbox/center，题目要求区分驾驶室与白色长方形货厢，需对全部车辆候选补取颜色与形状"
+    },
+    "evidence_sufficient": false,
+    "reason": "右上象限三辆 vehicle 候选已有 bbox，但缺少题目所需的颜色与形状证据，批量取证以判断是否有分离驾驶室和白色长方形货厢。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox",
+        "color",
+        "shape"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o003",
+      "o004",
+      "o005"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

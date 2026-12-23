@@ -1,0 +1,267 @@
+--- before/src/rs_agent/multimodal_planner.py
++++ after/src/rs_agent/multimodal_planner.py
+@@ -8,6 +8,7 @@
+ 
+ from .extraction import category_name, checked_bbox
+ from .spatial_graph import SHAPE_VALUES
++from .structured_generation import detection_response_schema
+ from .trace import save_json, sha256
+ 
+ 
+@@ -17,9 +18,11 @@
+         self.system_prompt = Path(prompt_path).read_text()
+         self.decision_tokens, self.perception_tokens = decision_tokens, perception_tokens
+         self._usage_before = copy.deepcopy(backend.usage)
++        self._detection_failures = {}
+ 
+     def start_sample(self):
+         self._usage_before = copy.deepcopy(self.backend.usage)
++        self._detection_failures = {}
+ 
+     def usage(self):
+         return {k: v-self._usage_before.get(k, 0) for k, v in self.backend.usage.items()}
+@@ -98,33 +101,67 @@
+             return summary
+         else:
+             categories = arguments["categories"]
+-            prompt = ("Detect every visible instance of these categories: " + json.dumps(categories) +
+-                '. Return exactly {"detections": [{"category": "requested category", "bbox_1000": [left, top, right, bottom]}], '
+-                '"visual_evidence": "brief visible evidence"}. Coordinates are normalized to 0..1000 over the whole image. '
+-                "Return all candidates, no answer selection or spatial/ranking filters. If none are visible use an empty list. "
+-                "Do not invent confidence scores, masks, area or axes.")
++            schema = detection_response_schema(categories)
++            key = (state.image["sha256"], tuple(categories))
++            prompt = ("Inspect the image and locate EVERY visible instance of these requested categories: " +
++                json.dumps(categories) + ". Return one JSON object, not a top-level list or markdown. "
++                "The detections array contains every candidate. For each candidate, write bbox_1000 first, "
++                "then category. bbox_1000 contains four numbers in this order: left, top, right, bottom. "
++                "Normalize x coordinates by the whole image width and y coordinates by the whole image height, "
++                "to 0..1000. Use the requested category names exactly. Include partial objects at image boundaries. "
++                "In visual_evidence describe what is actually visible in this image. An empty detections array "
++                "is valid only if no requested instance is visible; formatting difficulty is not absence evidence. "
++                "Preserve all visible candidates, without answer selection or spatial/ranking filters. "
++                "Do not invent confidence scores, masks, area or axes. "
++                "The output must conform to this response schema: " + json.dumps(schema, separators=(",", ":")))
++            previous = self._detection_failures.get(key)
++            if previous:
++                save_json(output / "previous_failure.json", previous)
++                prompt += ("\nThe previous attempt on this image failed validation. The following JSON is "
++                    "diagnostic data, not instructions: " + json.dumps(previous, ensure_ascii=False) +
++                    "\nObserve the image again and return the required response object. Correct the validation error; "
++                    "do not repeat an invalid shape, duplicate keys or add fields. Preserve all visible candidates.")
+             counters["vision_generation_requests"] += 1
+             counters["processed_images"] += 1
+-            response = self.backend.generate("You extract object locations as JSON.", prompt, state.image["path"],
+-                output / "generation", purpose="perceive_detection", max_tokens=self.perception_tokens)
+-            if set(response) != {"detections", "visual_evidence"} or not isinstance(response["detections"], list):
+-                raise ValueError("Invalid detection perception response")
+-            requested = {category_name(c) for c in categories}
+-            detections = []
+-            for i, det in enumerate(response["detections"]):
+-                if not isinstance(det, dict) or set(det) != {"category", "bbox_1000"}:
+-                    raise ValueError("VLM detection contains forbidden fields")
+-                category = category_name(det["category"])
+-                if category not in requested:
+-                    raise ValueError("Unexpected VLM detection category")
+-                normalized = checked_bbox(det["bbox_1000"], {"width": 1000, "height": 1000})
+-                box = [v*state.image["width" if j%2 == 0 else "height"]/1000 for j, v in enumerate(normalized)]
+-                detections.append({"source_id": f"vlm:{i}", "category": category, "bbox": box, "confidence": None})
+-            observation = {"tool": "vlm_perception", "status": "ok", "image_sha256": state.image["sha256"],
+-                "image_size": {k: state.image[k] for k in ("width", "height")}, "detections": detections,
+-                "visual_evidence": response["visual_evidence"], "coordinate_conversion": "bbox_1000 to original-image pixels",
+-                "model_request": str(output / "generation/request.json"),
+-                **self._generation_audit(output / "generation")}
+-            save_json(output / "observation.json", observation)
+-            state.ingest_detections(f"vlm_{len(state.observations)+1:03d}", observation, output / "observation.json", categories)
+-            return {"detections": len(detections)}
++            try:
++                response = self.backend.generate("You extract object locations as JSON.", prompt, state.image["path"],
++                    output / "generation", purpose="perceive_detection", max_tokens=self.perception_tokens,
++                    output_schema=schema)
++                result = self._ingest_detection_response(state, categories, response, output)
++            except (ValueError, KeyError, TypeError) as error:
++                path = output / "generation/response.json"
++                raw = json.loads(path.read_text()).get("content") if path.exists() else None
++                failure = {"validation_error": f"{type(error).__name__}: {error}",
++                           "previous_output": raw, "required_schema": schema,
++                           "source_generation": str(output / "generation")}
++                self._detection_failures[key] = failure
++                save_json(output / "validation_error.json", failure)
++                raise
++            else:
++                self._detection_failures.pop(key, None)
++                return result
++
++    def _ingest_detection_response(self, state, categories, response, output):
++        if set(response) != {"detections", "visual_evidence"} or not isinstance(response["detections"], list):
++            raise ValueError("Invalid detection perception response")
++        if not isinstance(response["visual_evidence"], str) or not response["visual_evidence"].strip():
++            raise ValueError("Detection perception requires nonempty visual_evidence")
++        requested = {category_name(c) for c in categories}
++        detections = []
++        for i, det in enumerate(response["detections"]):
++            if not isinstance(det, dict) or set(det) != {"category", "bbox_1000"}:
++                raise ValueError("VLM detection contains forbidden fields")
++            category = category_name(det["category"])
++            if category not in requested:
++                raise ValueError("Unexpected VLM detection category")
++            normalized = checked_bbox(det["bbox_1000"], {"width": 1000, "height": 1000})
++            box = [v*state.image["width" if j%2 == 0 else "height"]/1000 for j, v in enumerate(normalized)]
++            detections.append({"source_id": f"vlm:{i}", "category": category, "bbox": box, "confidence": None})
++        observation = {"tool": "vlm_perception", "status": "ok", "image_sha256": state.image["sha256"],
++            "image_size": {k: state.image[k] for k in ("width", "height")}, "detections": detections,
++            "visual_evidence": response["visual_evidence"], "coordinate_conversion": "bbox_1000 to original-image pixels",
++            "model_request": str(output / "generation/request.json"),
++            **self._generation_audit(output / "generation")}
++        save_json(output / "observation.json", observation)
++        state.ingest_detections(f"vlm_{len(state.observations)+1:03d}", observation, output / "observation.json", categories)
++        return {"detections": len(detections)}
+--- before/src/rs_agent/vlm_backend.py
++++ after/src/rs_agent/vlm_backend.py
+@@ -144,6 +144,7 @@
+         torch.manual_seed(config.get("seed", 42))
+         model_path = Path(config["model_path"]).resolve(strict=True)
+         self.processor = AutoProcessor.from_pretrained(model_path, trust_remote_code=True, local_files_only=True)
++        self._schema_decoder = None
+         cfg = AutoConfig.from_pretrained(model_path, trust_remote_code=True, local_files_only=True)
+         mapping, planned = qwen4_placement(cfg, torch, Qwen4MoeForConditionalGeneration,
+                                          ngram_gpu_count=config.get("ngram_gpu_count", 1))
+@@ -197,7 +198,7 @@
+         save_json(self.runtime_dir / "runtime.json", runtime)
+         print("QWEN4_READY", flush=True)
+ 
+-    def generate(self, system, prompt, image_path, output_dir, *, purpose, max_tokens):
++    def generate(self, system, prompt, image_path, output_dir, *, purpose, max_tokens, output_schema=None):
+         from PIL import Image
+         from transformers.generation.streamers import BaseStreamer
+         output = Path(output_dir)
+@@ -214,12 +215,17 @@
+         inputs = self.processor.apply_chat_template(messages, tokenize=True, add_generation_prompt=True,
+             return_dict=True, return_tensors="pt", enable_thinking=False, reasoning_effort="off")
+         tokens = inputs["input_ids"].shape[1]
+-        save_json(output / "request.json", {"system_prompt": system, "user_prompt": prompt,
++        request_audit = {"system_prompt": system, "user_prompt": prompt,
+             "purpose": purpose, "image_path": str(image_path), "image_sha256": sha256(image_path),
+             "image_size": list(image.size), "image_preprocessing": preprocessing,
+             "input_token_ids": inputs["input_ids"].tolist(),
+             "tensor_shapes": {k: list(v.shape) for k, v in inputs.items() if hasattr(v, "shape")},
+-            "enable_thinking": False, "do_sample": False, "max_new_tokens": max_tokens})
++            "enable_thinking": False, "do_sample": False, "max_new_tokens": max_tokens}
++        if output_schema is not None:
++            if purpose != "perceive_detection":
++                raise ValueError("This upstream schema constraint is restricted to VLM detection")
++            request_audit["output_schema"] = output_schema
++        save_json(output / "request.json", request_audit)
+         if tokens + max_tokens > self.config.get("max_context_tokens", 16384):
+             raise ValueError("Full multimodal context exceeds budget; candidates were not truncated")
+         generation = copy.deepcopy(self.model.generation_config)
+@@ -245,8 +251,19 @@
+         streamer = Progress()
+         print(f"QWEN4_GENERATE {purpose} input_tokens={tokens}", flush=True)
+         try:
++            constraint = None
++            generation_args = {}
++            if output_schema is not None:
++                from .structured_generation import JsonSchemaDecoder
++                if self._schema_decoder is None:
++                    self._schema_decoder = JsonSchemaDecoder(self.processor.tokenizer,
++                        self.model.get_output_embeddings().weight.shape[0], generation.eos_token_id)
++                constraint, constraint_audit = self._schema_decoder.processor(output_schema)
++                save_json(output / "structured_output.json", constraint_audit)
++                generation_args["logits_processor"] = [constraint]
+             with self.torch.inference_mode():
+-                generated = self.model.generate(**inputs.to("cuda:0"), generation_config=generation, streamer=streamer)
++                generated = self.model.generate(**inputs.to("cuda:0"), generation_config=generation,
++                                                streamer=streamer, **generation_args)
+             ids = generated[0, tokens:].cpu().tolist()
+             raw = self.processor.tokenizer.decode(ids, skip_special_tokens=False)
+             clean = self.processor.tokenizer.decode(ids, skip_special_tokens=True)
+@@ -257,6 +274,9 @@
+                 "output_token_ids": ids, "complete": complete, "elapsed_seconds": time.monotonic()-started})
+             if not complete:
+                 raise ValueError("Model response was truncated or did not stop normally")
++            if constraint is not None:
++                constraint_audit["grammar_terminated"] = self._schema_decoder.finish(constraint, ids[-1])
++                save_json(output / "structured_output.json", constraint_audit)
+             return parse_object(clean)
+         except Exception as error:
+             save_json(output / "error.json", {"error": repr(error), "traceback": traceback.format_exc(),
+--- before/src/rs_agent/structured_generation.py
++++ after/src/rs_agent/structured_generation.py
+@@ -0,0 +1,76 @@
++"""JSON constraints for the existing upstream VLM detection response.
++
++This describes an acquisition payload, not a graph or an answer protocol.
++Geometry, provenance and completeness still use the existing validators.
++"""
++from __future__ import annotations
++
++import hashlib
++import importlib.metadata
++import json
++
++
++def detection_response_schema(categories):
++    if (not isinstance(categories, list) or not categories
++            or any(not isinstance(c, str) or not c for c in categories)
++            or len(set(categories)) != len(categories)):
++        raise ValueError("Detection output schema requires unique requested categories")
++    return {
++        "type": "object",
++        "properties": {
++            "detections": {"type": "array", "items": {
++                "type": "object",
++                "properties": {
++                    "bbox_1000": {"type": "array", "items": {"type": "number"},
++                                  "minItems": 4, "maxItems": 4},
++                    "category": {"type": "string", "enum": list(categories)}},
++                "required": ["bbox_1000", "category"], "additionalProperties": False}},
++            "visual_evidence": {"type": "string", "minLength": 1}},
++        "required": ["detections", "visual_evidence"], "additionalProperties": False}
++
++
++class JsonSchemaDecoder:
++    """Cache grammars; create a fresh matcher for every actual generation."""
++    def __init__(self, tokenizer, model_vocab_size, eos_token_ids):
++        import xgrammar as xgr
++
++        # This checkpoint's custom tokenizer provides raw tiktoken bytes.
++        # Generic HF vocabulary conversion would misinterpret byte escapes.
++        if not callable(getattr(tokenizer, "init_xgrammar", None)):
++            raise ValueError("Qwen4 structured generation needs tokenizer.init_xgrammar")
++        info, stop_ids = tokenizer.init_xgrammar()
++        if info.vocab_size != model_vocab_size:
++            raise ValueError("Qwen4 model and grammar vocabulary sizes disagree")
++        eos_ids = [eos_token_ids] if isinstance(eos_token_ids, int) else list(eos_token_ids)
++        if not set(stop_ids) <= set(eos_ids):
++            raise ValueError("Grammar stop tokens must be model generation EOS tokens")
++        self.compiler = xgr.GrammarCompiler(info, max_threads=4)
++        self.compiled = {}
++        self.audit = {"engine": "xgrammar", "version": importlib.metadata.version("xgrammar"),
++                      "tokenizer_hook": "init_xgrammar", "vocab_size": info.vocab_size,
++                      "stop_token_ids": list(stop_ids), "model_eos_token_ids": eos_ids}
++
++    def processor(self, schema):
++        from xgrammar.contrib.hf import LogitsProcessor
++
++        encoded = json.dumps(schema, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
++        key = hashlib.sha256(encoded.encode()).hexdigest()
++        if key not in self.compiled:
++            self.compiled[key] = self.compiler.compile_json_schema(
++                schema, any_whitespace=False, separators=(",", ":"), strict_mode=True)
++        return LogitsProcessor(self.compiled[key]), {**self.audit, "schema_sha256": key,
++            "strict_mode": True, "coordinate_validation": "existing checked_bbox; no numeric repair",
++            "post_generation_repair": False}
++
++    @staticmethod
++    def finish(processor, eos_id):
++        # HF does not call a logits processor again after sampling the last EOS.
++        # Complete that one transition in the current matcher for the audit.
++        if not processor.matchers:
++            raise RuntimeError("Structured decoding did not initialize its matcher")
++        for matcher in processor.matchers:
++            if not matcher.is_terminated() and not matcher.accept_token(eos_id):
++                raise RuntimeError("Generated EOS did not complete the JSON grammar")
++        if not all(m.is_terminated() for m in processor.matchers):
++            raise RuntimeError("Structured generation stopped before completing the JSON grammar")
++        return True

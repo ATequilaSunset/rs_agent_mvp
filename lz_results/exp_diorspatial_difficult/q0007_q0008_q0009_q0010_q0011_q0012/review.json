@@ -1,0 +1,3269 @@
+[
+  {
+    "move_ok": true,
+    "shift_ok": true,
+    "geometry_ok": true,
+    "radius_ok": true,
+    "number": "q0007",
+    "tid": "C2",
+    "kind": "count",
+    "group": "平移后计数",
+    "time": {
+      "time": "2026-12-22T18:20:02.042+08:00",
+      "event": "finish",
+      "sample_id": "dior-difficult-C2",
+      "status": "answered",
+      "elapsed_s": 66.32160985097289,
+      "model_s": 66.25999999999999,
+      "stages": {
+        "board_selection": 9.155,
+        "board_gating": 13.849,
+        "answer": 43.256
+      },
+      "folder": "run1/samples/0001_dior-difficult-C2"
+    },
+    "source_edges": 42,
+    "kept": 12,
+    "needed": 6,
+    "missing": [],
+    "raw": {
+      "answer_type": "objects",
+      "reason": "After moving o001 200px right, its new center is (435.5,201.5). Pairwise distances: o001-o002=231.02, o001-o003=465.45, o001-o004=457.50, o002-o003=411.06, o002-o004=427.00, o003-o004=427.00. Only o001 and o002 have at least one other tank within 300px (distance 231.02). Count = 2.",
+      "answer": [
+        "o001",
+        "o002"
+      ],
+      "evidence": [
+        {
+          "kind": "node",
+          "object_id": "o001",
+          "attribute": "center",
+          "value": [
+            235.5,
+            201.5
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o002",
+          "attribute": "center",
+          "value": [
+            666.5,
+            198.5
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o003",
+          "attribute": "center",
+          "value": [
+            659.5,
+            609.5
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o004",
+          "attribute": "center",
+          "value": [
+            232.5,
+            611.5
+          ]
+        }
+      ]
+    },
+    "stages": [
+      {
+        "stage": "board_selection",
+        "called": true,
+        "reply": "{\"tool\":\"edit\",\"category\":\"storagetank\",\"description\":\"upper-left storage tank\",\"radius_px\":300}",
+        "decoder": "xgrammar",
+        "status": "selected",
+        "requirements": null,
+        "elapsed": 9.155,
+        "prompt": 2126,
+        "tokens": 26
+      },
+      {
+        "stage": "board_gating",
+        "called": true,
+        "reply": "{\"edit_reason\":\"o001 中心 [235.5, 201.5] 位于左上角（x 最小且 y 最小），为最左上的储油罐。\",\"tool_call\":{\"tool\":\"edit\",\"object_id\":\"o001\",\"operation\":\"translate\",\"delta_x\":200,\"delta_y\":0},\"revision\":null,\"gates\":[{\"board\":\"metric\",\"layers\":[\"dist_center_px\"],\"close_rows\":\"none\",\"close_columns\":\"none\"}]}",
+        "decoder": "xgrammar",
+        "status": "planned",
+        "requirements": null,
+        "elapsed": 13.849,
+        "prompt": 1990,
+        "tokens": 106
+      },
+      {
+        "stage": "answer",
+        "called": true,
+        "reply": "{\"answer_type\":\"objects\",\"reason\":\"After moving o001 200px right, its new center is (435.5,201.5). Pairwise distances: o001-o002=231.02, o001-o003=465.45, o001-o004=457.50, o002-o003=411.06, o002-o004=427.00, o003-o004=427.00. Only o001 and o002 have at least one other tank within 300px (distance 231.02). Count = 2.\",\"answer\":[\"o001\",\"o002\"],\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"center\",\"value\":[235.5, 201.5]},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"center\",\"value\":[666.5, 198.5]},{\"kind\":\"node\",\"object_id\":\"o003\",\"attribute\":\"center\",\"value\":[659.5, 609.5]},{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"center\",\"value\":[232.5, 611.5]}]}",
+        "decoder": "xgrammar",
+        "status": "answered",
+        "requirements": null,
+        "elapsed": 43.256,
+        "prompt": 5100,
+        "tokens": 319
+      }
+    ],
+    "got": "2 个，o001、o002",
+    "matched": true,
+    "accepted": true,
+    "scope": true,
+    "full": true,
+    "board": "views/q0007_board.svg",
+    "plan": {
+      "edit_intent": {
+        "tool": "edit",
+        "category": "storagetank",
+        "description": "upper-left storage tank",
+        "radius_px": 300
+      },
+      "semantic_plan": {
+        "target": {
+          "category": "storagetank",
+          "description": "全部同类候选",
+          "operator": "all"
+        },
+        "references": [],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "target",
+            "description": "平移后同类对象两两比较中心距离，含移动对象"
+          }
+        ]
+      },
+      "selected_boards": [
+        "metric"
+      ],
+      "resolution": {
+        "references": {},
+        "target": {
+          "category": [
+            "o001",
+            "o002",
+            "o003",
+            "o004"
+          ],
+          "filters": {},
+          "operators": [
+            "all"
+          ],
+          "steps": [
+            {
+              "op": "all",
+              "ids": [
+                "o001",
+                "o002",
+                "o003",
+                "o004"
+              ]
+            }
+          ],
+          "filtered": [
+            "o001",
+            "o002",
+            "o003",
+            "o004"
+          ],
+          "ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004"
+          ]
+        },
+        "bindings": {},
+        "errors": {}
+      },
+      "revision": null,
+      "gate_expressions": [
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "close_rows": "none",
+          "close_columns": "none"
+        }
+      ],
+      "effective_plan": {
+        "target": {
+          "category": "storagetank",
+          "description": "全部同类候选",
+          "operator": "all"
+        },
+        "references": [],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "target",
+            "description": "平移后同类对象两两比较中心距离，含移动对象"
+          }
+        ]
+      },
+      "effective_resolution": {
+        "references": {},
+        "target": {
+          "category": [
+            "o001",
+            "o002",
+            "o003",
+            "o004"
+          ],
+          "filters": {},
+          "operators": [
+            "all"
+          ],
+          "steps": [
+            {
+              "op": "all",
+              "ids": [
+                "o001",
+                "o002",
+                "o003",
+                "o004"
+              ]
+            }
+          ],
+          "filtered": [
+            "o001",
+            "o002",
+            "o003",
+            "o004"
+          ],
+          "ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004"
+          ]
+        },
+        "bindings": {},
+        "errors": {}
+      },
+      "gates": [
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "mode": "candidate_pair",
+          "rows": [
+            "o001",
+            "o002",
+            "o003",
+            "o004"
+          ],
+          "columns": [
+            "o001",
+            "o002",
+            "o003",
+            "o004"
+          ]
+        }
+      ],
+      "exclusions": [
+        {
+          "board": "metric",
+          "roles": [
+            "target"
+          ],
+          "closed_rows": [],
+          "closed_columns": []
+        }
+      ],
+      "bindings": {},
+      "edit_reason": "o001 中心 [235.5, 201.5] 位于左上角（x 最小且 y 最小），为最左上的储油罐。",
+      "tool_call": {
+        "tool": "edit",
+        "object_id": "o001",
+        "operation": "translate",
+        "delta_x": 200,
+        "delta_y": 0
+      }
+    },
+    "matrix": "### metric / dist_center_px (pixel)\n\n| 主体 / 参照 | o001 | o002 | o003 | o004 |\n|---|---|---|---|---|\n| o001 | 自身 | 431.010441 | 588.421618 | 410.010975 |\n| o002 | 431.010441 | 自身 | 411.059606 | 599.103497 |\n| o003 | 588.421618 | 411.059606 | 自身 | 427.004684 |\n| o004 | 410.010975 | 599.103497 | 427.004684 | 自身 |",
+    "tool": {
+      "moved_id": "o001",
+      "original_center": [
+        235.5,
+        201.5
+      ],
+      "translated_center": [
+        435.5,
+        201.5
+      ],
+      "nearest_dist_center_px": {
+        "o001": 231.01947969814148,
+        "o002": 231.01947969814148,
+        "o003": 411.059606,
+        "o004": 427.004684
+      },
+      "updated_distances_from_moved_px": {
+        "o002": 231.01947969814148,
+        "o003": 465.4460226492434,
+        "o004": 457.503005454609
+      },
+      "radius_px": 300
+    },
+    "feedback": [],
+    "ref": {
+      "label": "2 个，o001、o002",
+      "gold": {
+        "count": 2
+      },
+      "selected": [
+        "o001",
+        "o002"
+      ],
+      "ref": [
+        "o001"
+      ],
+      "need": [
+        [
+          "o001",
+          "o002"
+        ],
+        [
+          "o001",
+          "o003"
+        ],
+        [
+          "o001",
+          "o004"
+        ],
+        [
+          "o002",
+          "o003"
+        ],
+        [
+          "o002",
+          "o004"
+        ],
+        [
+          "o003",
+          "o004"
+        ]
+      ],
+      "expr": {
+        "op": "counterfactual_translation",
+        "answer_kind": "count",
+        "distance_metric": "dist_center_px",
+        "subject": "upper_left storage tank",
+        "delta_xy": [
+          200,
+          0
+        ],
+        "threshold_px": 300,
+        "inclusive": true,
+        "count": "unique tanks with a qualifying other tank"
+      },
+      "c": {
+        "moved": "o001",
+        "old_center": [
+          235.5,
+          201.5
+        ],
+        "new_center": [
+          435.5,
+          201.5
+        ],
+        "pairs": [
+          {
+            "ids": [
+              "o001",
+              "o002"
+            ],
+            "before_px": 431.010440708807,
+            "after_px": 231.01947969814148
+          },
+          {
+            "ids": [
+              "o001",
+              "o003"
+            ],
+            "before_px": 588.4216175498653,
+            "after_px": 465.4460226492434
+          },
+          {
+            "ids": [
+              "o001",
+              "o004"
+            ],
+            "before_px": 410.0109754628527,
+            "after_px": 457.503005454609
+          },
+          {
+            "ids": [
+              "o002",
+              "o003"
+            ],
+            "before_px": 411.0596063833079,
+            "after_px": 411.0596063833079
+          },
+          {
+            "ids": [
+              "o002",
+              "o004"
+            ],
+            "before_px": 599.1034969018291,
+            "after_px": 599.1034969018291
+          },
+          {
+            "ids": [
+              "o003",
+              "o004"
+            ],
+            "before_px": 427.00468381506073,
+            "after_px": 427.00468381506073
+          }
+        ],
+        "threshold_inclusive_px": 300,
+        "selected_ids": [
+          "o001",
+          "o002"
+        ],
+        "reference_ids": [
+          "o001"
+        ],
+        "answer": {
+          "count": 2
+        }
+      },
+      "note": "o001 的中心由 [235.5, 201.5] 移至 [435.5, 201.5]。符合阈值的配对为 o001 与 o002（231.02 px）。",
+      "a": "references/dior-difficult-C2.json",
+      "source": "references/dior-difficult-C2_source.json",
+      "image": "images/07403.jpg",
+      "picture": "views/dior-difficult-C2.png"
+    },
+    "extra": "模型选定 o001，临时中心为 [435.5, 201.5]。",
+    "query": "Move only the upper-left storage tank 200 pixels to the right. After the move, how many tanks have at least one other tank at a center-to-center distance of 300 pixels or less? Use horizontal bounding box centers and Euclidean distance. Count each qualifying tank once, including the moved tank if it qualifies.",
+    "zh": "仅把左上方储罐向右平移 200 像素。平移后，有几个储罐到至少一个其他储罐的水平框中心欧氏距离不超过 300 像素？包含符合条件的移动储罐，每个储罐只计一次。",
+    "status": "answered"
+  },
+  {
+    "move_ok": true,
+    "shift_ok": true,
+    "geometry_ok": true,
+    "radius_ok": true,
+    "number": "q0008",
+    "tid": "C2-01",
+    "kind": "count",
+    "group": "平移后计数",
+    "time": {
+      "time": "2026-12-22T18:20:59.349+08:00",
+      "event": "finish",
+      "sample_id": "dior-difficult-C2-01",
+      "status": "answered",
+      "elapsed_s": 57.305878691375256,
+      "model_s": 57.285,
+      "stages": {
+        "board_selection": 3.878,
+        "board_gating": 11.748,
+        "answer": 41.659
+      },
+      "folder": "run1/samples/0002_dior-difficult-C2-01"
+    },
+    "source_edges": 68,
+    "kept": 20,
+    "needed": 10,
+    "missing": [],
+    "raw": {
+      "answer_type": "objects",
+      "reason": "The bottommost storage tank is o004 (center y=734.5). After moving it 200 pixels upward, its new center is (612, 534.5). Checking all tanks for at least one other tank within 225 pixels: o004 is within 225px of o003 (dist ~118.5px). o003 is within 225px of o004 (dist ~118.5px). o001, o002, and o005 are all farther than 225px from every other tank. Thus 2 tanks qualify.",
+      "answer": [
+        "o003",
+        "o004"
+      ],
+      "evidence": [
+        {
+          "kind": "node",
+          "object_id": "o001",
+          "attribute": "center",
+          "value": [
+            267.0,
+            97.0
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o002",
+          "attribute": "center",
+          "value": [
+            612.0,
+            100.0
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o003",
+          "attribute": "center",
+          "value": [
+            613.0,
+            416.0
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o004",
+          "attribute": "center",
+          "value": [
+            612.0,
+            734.5
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o005",
+          "attribute": "center",
+          "value": [
+            190.5,
+            638.5
+          ]
+        }
+      ]
+    },
+    "stages": [
+      {
+        "stage": "board_selection",
+        "called": true,
+        "reply": "{\"tool\":\"edit\",\"category\":\"storagetank\",\"description\":\"bottommost storage tank\",\"radius_px\":225}",
+        "decoder": "xgrammar",
+        "status": "selected",
+        "requirements": null,
+        "elapsed": 3.878,
+        "prompt": 2120,
+        "tokens": 26
+      },
+      {
+        "stage": "board_gating",
+        "called": true,
+        "reply": "{\"edit_reason\":\"o004 的 y 坐标 734.5 最大，为最底部的储罐。\",\"tool_call\":{\"tool\":\"edit\",\"object_id\":\"o004\",\"operation\":\"translate\",\"delta_x\":0,\"delta_y\":-200},\"revision\":null,\"gates\":[{\"board\":\"metric\",\"layers\":[\"dist_center_px\"],\"close_rows\":\"none\",\"close_columns\":\"none\"}]}",
+        "decoder": "xgrammar",
+        "status": "planned",
+        "requirements": null,
+        "elapsed": 11.748,
+        "prompt": 2286,
+        "tokens": 88
+      },
+      {
+        "stage": "answer",
+        "called": true,
+        "reply": "{\"answer_type\":\"objects\",\"reason\":\"The bottommost storage tank is o004 (center y=734.5). After moving it 200 pixels upward, its new center is (612, 534.5). Checking all tanks for at least one other tank within 225 pixels: o004 is within 225px of o003 (dist ~118.5px). o003 is within 225px of o004 (dist ~118.5px). o001, o002, and o005 are all farther than 225px from every other tank. Thus 2 tanks qualify.\",\"answer\":[\"o003\",\"o004\"],\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"center\",\"value\":[267.0, 97.0]},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"center\",\"value\":[612.0, 100.0]},{\"kind\":\"node\",\"object_id\":\"o003\",\"attribute\":\"center\",\"value\":[613.0, 416.0]},{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"center\",\"value\":[612.0, 734.5]},{\"kind\":\"node\",\"object_id\":\"o005\",\"attribute\":\"center\",\"value\":[190.5, 638.5]}]}",
+        "decoder": "xgrammar",
+        "status": "answered",
+        "requirements": null,
+        "elapsed": 41.659,
+        "prompt": 5418,
+        "tokens": 332
+      }
+    ],
+    "got": "2 个，o003、o004",
+    "matched": true,
+    "accepted": true,
+    "scope": true,
+    "full": true,
+    "board": "views/q0008_board.svg",
+    "plan": {
+      "edit_intent": {
+        "tool": "edit",
+        "category": "storagetank",
+        "description": "bottommost storage tank",
+        "radius_px": 225
+      },
+      "semantic_plan": {
+        "target": {
+          "category": "storagetank",
+          "description": "全部同类候选",
+          "operator": "all"
+        },
+        "references": [],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "target",
+            "description": "平移后同类对象两两比较中心距离，含移动对象"
+          }
+        ]
+      },
+      "selected_boards": [
+        "metric"
+      ],
+      "resolution": {
+        "references": {},
+        "target": {
+          "category": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ],
+          "filters": {},
+          "operators": [
+            "all"
+          ],
+          "steps": [
+            {
+              "op": "all",
+              "ids": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ]
+            }
+          ],
+          "filtered": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ],
+          "ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ]
+        },
+        "bindings": {},
+        "errors": {}
+      },
+      "revision": null,
+      "gate_expressions": [
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "close_rows": "none",
+          "close_columns": "none"
+        }
+      ],
+      "effective_plan": {
+        "target": {
+          "category": "storagetank",
+          "description": "全部同类候选",
+          "operator": "all"
+        },
+        "references": [],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "target",
+            "description": "平移后同类对象两两比较中心距离，含移动对象"
+          }
+        ]
+      },
+      "effective_resolution": {
+        "references": {},
+        "target": {
+          "category": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ],
+          "filters": {},
+          "operators": [
+            "all"
+          ],
+          "steps": [
+            {
+              "op": "all",
+              "ids": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ]
+            }
+          ],
+          "filtered": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ],
+          "ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ]
+        },
+        "bindings": {},
+        "errors": {}
+      },
+      "gates": [
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "mode": "candidate_pair",
+          "rows": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ],
+          "columns": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ]
+        }
+      ],
+      "exclusions": [
+        {
+          "board": "metric",
+          "roles": [
+            "target"
+          ],
+          "closed_rows": [],
+          "closed_columns": []
+        }
+      ],
+      "bindings": {},
+      "edit_reason": "o004 的 y 坐标 734.5 最大，为最底部的储罐。",
+      "tool_call": {
+        "tool": "edit",
+        "object_id": "o004",
+        "operation": "translate",
+        "delta_x": 0,
+        "delta_y": -200
+      }
+    },
+    "matrix": "### metric / dist_center_px (pixel)\n\n| 主体 / 参照 | o001 | o002 | o003 | o004 | o005 |\n|---|---|---|---|---|---|\n| o001 | 自身 | 345.013043 | 470.613429 | 724.866367 | 546.877043 |\n| o002 | 345.013043 | 自身 | 316.001582 | 634.5 | 683.845377 |\n| o003 | 470.613429 | 316.001582 | 自身 | 318.50157 | 477.506544 |\n| o004 | 724.866367 | 634.5 | 318.50157 | 自身 | 432.294171 |\n| o005 | 546.877043 | 683.845377 | 477.506544 | 432.294171 | 自身 |",
+    "tool": {
+      "moved_id": "o004",
+      "original_center": [
+        612.0,
+        734.5
+      ],
+      "translated_center": [
+        612.0,
+        534.5
+      ],
+      "nearest_dist_center_px": {
+        "o001": 345.013043,
+        "o002": 316.001582,
+        "o003": 118.50421933416548,
+        "o004": 118.50421933416548,
+        "o005": 434.14081816848324
+      },
+      "updated_distances_from_moved_px": {
+        "o001": 557.1635756220968,
+        "o002": 434.5,
+        "o003": 118.50421933416548,
+        "o005": 434.14081816848324
+      },
+      "radius_px": 225
+    },
+    "feedback": [],
+    "ref": {
+      "label": "2 个，o003、o004",
+      "gold": {
+        "count": 2
+      },
+      "selected": [
+        "o003",
+        "o004"
+      ],
+      "ref": [
+        "o004"
+      ],
+      "need": [
+        [
+          "o001",
+          "o002"
+        ],
+        [
+          "o001",
+          "o003"
+        ],
+        [
+          "o001",
+          "o004"
+        ],
+        [
+          "o001",
+          "o005"
+        ],
+        [
+          "o002",
+          "o003"
+        ],
+        [
+          "o002",
+          "o004"
+        ],
+        [
+          "o002",
+          "o005"
+        ],
+        [
+          "o003",
+          "o004"
+        ],
+        [
+          "o003",
+          "o005"
+        ],
+        [
+          "o004",
+          "o005"
+        ]
+      ],
+      "expr": {
+        "op": "counterfactual_translation",
+        "answer_kind": "count",
+        "distance_metric": "dist_center_px",
+        "subject": "bottommost storage tank",
+        "delta_xy": [
+          0,
+          -200
+        ],
+        "threshold_px": 225,
+        "inclusive": true,
+        "count": "unique tanks with a qualifying other tank"
+      },
+      "c": {
+        "moved": "o004",
+        "old_center": [
+          612.0,
+          734.5
+        ],
+        "new_center": [
+          612.0,
+          534.5
+        ],
+        "pairs": [
+          {
+            "ids": [
+              "o001",
+              "o002"
+            ],
+            "before_px": 345.0130432317016,
+            "after_px": 345.0130432317016
+          },
+          {
+            "ids": [
+              "o001",
+              "o003"
+            ],
+            "before_px": 470.6134294726405,
+            "after_px": 470.6134294726405
+          },
+          {
+            "ids": [
+              "o001",
+              "o004"
+            ],
+            "before_px": 724.8663669946344,
+            "after_px": 557.1635756220968
+          },
+          {
+            "ids": [
+              "o001",
+              "o005"
+            ],
+            "before_px": 546.8770428533273,
+            "after_px": 546.8770428533273
+          },
+          {
+            "ids": [
+              "o002",
+              "o003"
+            ],
+            "before_px": 316.00158227451965,
+            "after_px": 316.00158227451965
+          },
+          {
+            "ids": [
+              "o002",
+              "o004"
+            ],
+            "before_px": 634.5,
+            "after_px": 434.5
+          },
+          {
+            "ids": [
+              "o002",
+              "o005"
+            ],
+            "before_px": 683.8453772600938,
+            "after_px": 683.8453772600938
+          },
+          {
+            "ids": [
+              "o003",
+              "o004"
+            ],
+            "before_px": 318.50156985484386,
+            "after_px": 118.50421933416548
+          },
+          {
+            "ids": [
+              "o003",
+              "o005"
+            ],
+            "before_px": 477.50654445776973,
+            "after_px": 477.50654445776973
+          },
+          {
+            "ids": [
+              "o004",
+              "o005"
+            ],
+            "before_px": 432.2941706754788,
+            "after_px": 434.14081816848324
+          }
+        ],
+        "threshold_inclusive_px": 225,
+        "before_ids": [],
+        "selected_ids": [
+          "o003",
+          "o004"
+        ],
+        "reference_ids": [
+          "o004"
+        ],
+        "answer": {
+          "count": 2
+        }
+      },
+      "note": "o004 的中心由 [612.0, 734.5] 移至 [612.0, 534.5]。符合阈值的配对为 o003 与 o004（118.50 px）。",
+      "a": "references/dior-difficult-C2-01.json",
+      "source": "references/dior-difficult-C2-01_source.json",
+      "image": "images/12933.jpg",
+      "picture": "views/dior-difficult-C2-01.png"
+    },
+    "extra": "模型选定 o004，临时中心为 [612.0, 534.5]。",
+    "query": "Move only the bottommost storage tank 200 pixels upward. After the move, how many tanks have at least one other tank within 225 pixels (inclusive)? Use horizontal bounding box centers for position and Euclidean distance. Count each qualifying tank once, including the moved tank if it qualifies.",
+    "zh": "仅把最下方的储罐向上平移 200 像素。平移后，有多少个储罐到至少一个其他储罐的距离不超过 225 像素？位置及欧氏距离均按水平框中心计算。符合条件的移动储罐也计入，每个储罐只计一次。",
+    "status": "answered"
+  },
+  {
+    "move_ok": true,
+    "shift_ok": true,
+    "geometry_ok": true,
+    "radius_ok": true,
+    "number": "q0009",
+    "tid": "C2-02",
+    "kind": "count",
+    "group": "平移后计数",
+    "time": {
+      "time": "2026-12-22T18:28:58.022+08:00",
+      "event": "finish",
+      "sample_id": "dior-difficult-C2-02",
+      "status": "answered",
+      "elapsed_s": 87.88941230252385,
+      "model_s": 87.816,
+      "stages": {
+        "board_selection": 15.295,
+        "board_gating": 13.295,
+        "answer": 59.226
+      },
+      "folder": "run2/samples/0001_dior-difficult-C2-02"
+    },
+    "source_edges": 70,
+    "kept": 20,
+    "needed": 10,
+    "missing": [],
+    "raw": {
+      "answer_type": "objects",
+      "reason": "The bottommost tank is o005 (center y=686.0). After moving it 150px right, its new center is (694.0, 686.0). Checking each tank for at least one other tank within 325px: o001's nearest is o002 at ~182px (qualifies). o002's nearest is o003 at ~163px (qualifies). o003's nearest is o002 at ~163px (qualifies). o004's nearest is o005 at ~403px (fails). o005's nearest is o004 at ~403px (fails). 3 tanks qualify.",
+      "answer": [
+        "o001",
+        "o002",
+        "o003"
+      ],
+      "reference_ids": [],
+      "relation": null,
+      "evidence": [
+        {
+          "kind": "node",
+          "object_id": "o001",
+          "attribute": "center",
+          "value": [
+            302.5,
+            96.5
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o002",
+          "attribute": "center",
+          "value": [
+            456.0,
+            195.0
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o003",
+          "attribute": "center",
+          "value": [
+            592.0,
+            285.0
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o004",
+          "attribute": "center",
+          "value": [
+            311.0,
+            560.5
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o005",
+          "attribute": "center",
+          "value": [
+            544.0,
+            686.0
+          ]
+        }
+      ]
+    },
+    "stages": [
+      {
+        "stage": "board_selection",
+        "called": true,
+        "reply": "{\"tool\":\"edit\",\"category\":\"storage_tank\",\"description\":\"bottommost storage tank\",\"radius_px\":325}",
+        "decoder": "xgrammar",
+        "status": "selected",
+        "requirements": null,
+        "elapsed": 15.295,
+        "prompt": 2122,
+        "tokens": 26
+      },
+      {
+        "stage": "board_gating",
+        "called": true,
+        "reply": "{\"edit_reason\":\"o005 的 y 坐标 686.0 最大，为最底部的储罐。\",\"tool_call\":{\"tool\":\"edit\",\"object_id\":\"o005\",\"operation\":\"translate\",\"delta_x\":150,\"delta_y\":0},\"revision\":null,\"gates\":[{\"board\":\"metric\",\"layers\":[\"dist_center_px\"],\"close_rows\":\"none\",\"close_columns\":\"none\"}]}",
+        "decoder": "xgrammar",
+        "status": "planned",
+        "requirements": null,
+        "elapsed": 13.295,
+        "prompt": 2293,
+        "tokens": 88
+      },
+      {
+        "stage": "answer",
+        "called": true,
+        "reply": "{\"answer_type\":\"objects\",\"reason\":\"The bottommost tank is o005 (center y=686.0). After moving it 150px right, its new center is (694.0, 686.0). Checking each tank for at least one other tank within 325px: o001's nearest is o002 at ~182px (qualifies). o002's nearest is o003 at ~163px (qualifies). o003's nearest is o002 at ~163px (qualifies). o004's nearest is o005 at ~403px (fails). o005's nearest is o004 at ~403px (fails). 3 tanks qualify.\",\"answer\":[\"o001\",\"o002\",\"o003\"],\"reference_ids\":[],\"relation\":null,\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"center\",\"value\":[302.5, 96.5]},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"center\",\"value\":[456.0, 195.0]},{\"kind\":\"node\",\"object_id\":\"o003\",\"attribute\":\"center\",\"value\":[592.0, 285.0]},{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"center\",\"value\":[311.0, 560.5]},{\"kind\":\"node\",\"object_id\":\"o005\",\"attribute\":\"center\",\"value\":[544.0, 686.0]}]}",
+        "decoder": "xgrammar",
+        "status": "answered",
+        "requirements": null,
+        "elapsed": 59.226,
+        "prompt": 5426,
+        "tokens": 367
+      }
+    ],
+    "got": "3 个，o001、o002、o003",
+    "matched": true,
+    "accepted": true,
+    "scope": true,
+    "full": true,
+    "board": "views/q0009_board.svg",
+    "plan": {
+      "edit_intent": {
+        "tool": "edit",
+        "category": "storage_tank",
+        "description": "bottommost storage tank",
+        "radius_px": 325
+      },
+      "semantic_plan": {
+        "target": {
+          "category": "storage_tank",
+          "description": "全部同类候选",
+          "operator": "all"
+        },
+        "references": [],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "target",
+            "description": "平移后同类对象两两比较中心距离，含移动对象"
+          }
+        ]
+      },
+      "selected_boards": [
+        "metric"
+      ],
+      "resolution": {
+        "references": {},
+        "target": {
+          "category": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ],
+          "filters": {},
+          "operators": [
+            "all"
+          ],
+          "steps": [
+            {
+              "op": "all",
+              "ids": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ]
+            }
+          ],
+          "filtered": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ],
+          "ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ]
+        },
+        "bindings": {},
+        "errors": {}
+      },
+      "revision": null,
+      "gate_expressions": [
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "close_rows": "none",
+          "close_columns": "none"
+        }
+      ],
+      "effective_plan": {
+        "target": {
+          "category": "storage_tank",
+          "description": "全部同类候选",
+          "operator": "all"
+        },
+        "references": [],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "target",
+            "description": "平移后同类对象两两比较中心距离，含移动对象"
+          }
+        ]
+      },
+      "effective_resolution": {
+        "references": {},
+        "target": {
+          "category": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ],
+          "filters": {},
+          "operators": [
+            "all"
+          ],
+          "steps": [
+            {
+              "op": "all",
+              "ids": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ]
+            }
+          ],
+          "filtered": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ],
+          "ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ]
+        },
+        "bindings": {},
+        "errors": {}
+      },
+      "gates": [
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "mode": "candidate_pair",
+          "rows": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ],
+          "columns": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ]
+        }
+      ],
+      "exclusions": [
+        {
+          "board": "metric",
+          "roles": [
+            "target"
+          ],
+          "closed_rows": [],
+          "closed_columns": []
+        }
+      ],
+      "bindings": {},
+      "edit_reason": "o005 的 y 坐标 686.0 最大，为最底部的储罐。",
+      "tool_call": {
+        "tool": "edit",
+        "object_id": "o005",
+        "operation": "translate",
+        "delta_x": 150,
+        "delta_y": 0
+      }
+    },
+    "matrix": "### metric / dist_center_px (pixel)\n\n| 主体 / 参照 | o001 | o002 | o003 | o004 | o005 |\n|---|---|---|---|---|---|\n| o001 | 自身 | 182.385581 | 345.459838 | 464.077849 | 637.049841 |\n| o002 | 182.385581 | 自身 | 163.082801 | 393.211457 | 498.823616 |\n| o003 | 345.459838 | 163.082801 | 自身 | 393.524142 | 403.8626 |\n| o004 | 464.077849 | 393.211457 | 393.524142 | 自身 | 264.649296 |\n| o005 | 637.049841 | 498.823616 | 403.8626 | 264.649296 | 自身 |",
+    "tool": {
+      "moved_id": "o005",
+      "original_center": [
+        544.0,
+        686.0
+      ],
+      "translated_center": [
+        694.0,
+        686.0
+      ],
+      "nearest_dist_center_px": {
+        "o001": 182.385581,
+        "o002": 163.082801,
+        "o003": 163.082801,
+        "o004": 393.211457,
+        "o005": 403.03752926991797
+      },
+      "updated_distances_from_moved_px": {
+        "o001": 707.6598759291077,
+        "o002": 545.6418239101545,
+        "o003": 413.7692593704854,
+        "o004": 403.03752926991797
+      },
+      "radius_px": 325
+    },
+    "feedback": [],
+    "ref": {
+      "label": "3 个，o001、o002、o003",
+      "gold": {
+        "count": 3
+      },
+      "selected": [
+        "o001",
+        "o002",
+        "o003"
+      ],
+      "ref": [
+        "o005"
+      ],
+      "need": [
+        [
+          "o001",
+          "o002"
+        ],
+        [
+          "o001",
+          "o003"
+        ],
+        [
+          "o001",
+          "o004"
+        ],
+        [
+          "o001",
+          "o005"
+        ],
+        [
+          "o002",
+          "o003"
+        ],
+        [
+          "o002",
+          "o004"
+        ],
+        [
+          "o002",
+          "o005"
+        ],
+        [
+          "o003",
+          "o004"
+        ],
+        [
+          "o003",
+          "o005"
+        ],
+        [
+          "o004",
+          "o005"
+        ]
+      ],
+      "expr": {
+        "op": "counterfactual_translation",
+        "answer_kind": "count",
+        "distance_metric": "dist_center_px",
+        "subject": "bottommost storage tank",
+        "delta_xy": [
+          150,
+          0
+        ],
+        "threshold_px": 325,
+        "inclusive": true,
+        "count": "unique tanks with a qualifying other tank"
+      },
+      "c": {
+        "moved": "o005",
+        "old_center": [
+          544.0,
+          686.0
+        ],
+        "new_center": [
+          694.0,
+          686.0
+        ],
+        "pairs": [
+          {
+            "ids": [
+              "o001",
+              "o002"
+            ],
+            "before_px": 182.38558057039486,
+            "after_px": 182.38558057039486
+          },
+          {
+            "ids": [
+              "o001",
+              "o003"
+            ],
+            "before_px": 345.4598384761968,
+            "after_px": 345.4598384761968
+          },
+          {
+            "ids": [
+              "o001",
+              "o004"
+            ],
+            "before_px": 464.0778490727606,
+            "after_px": 464.0778490727606
+          },
+          {
+            "ids": [
+              "o001",
+              "o005"
+            ],
+            "before_px": 637.0498410642608,
+            "after_px": 707.6598759291077
+          },
+          {
+            "ids": [
+              "o002",
+              "o003"
+            ],
+            "before_px": 163.0828010551695,
+            "after_px": 163.0828010551695
+          },
+          {
+            "ids": [
+              "o002",
+              "o004"
+            ],
+            "before_px": 393.21145710673284,
+            "after_px": 393.21145710673284
+          },
+          {
+            "ids": [
+              "o002",
+              "o005"
+            ],
+            "before_px": 498.8236161209692,
+            "after_px": 545.6418239101545
+          },
+          {
+            "ids": [
+              "o003",
+              "o004"
+            ],
+            "before_px": 393.52414157202605,
+            "after_px": 393.52414157202605
+          },
+          {
+            "ids": [
+              "o003",
+              "o005"
+            ],
+            "before_px": 403.8626003977095,
+            "after_px": 413.7692593704854
+          },
+          {
+            "ids": [
+              "o004",
+              "o005"
+            ],
+            "before_px": 264.64929623938167,
+            "after_px": 403.03752926991797
+          }
+        ],
+        "threshold_inclusive_px": 325,
+        "before_ids": [
+          "o001",
+          "o002",
+          "o003",
+          "o004",
+          "o005"
+        ],
+        "selected_ids": [
+          "o001",
+          "o002",
+          "o003"
+        ],
+        "reference_ids": [
+          "o005"
+        ],
+        "answer": {
+          "count": 3
+        }
+      },
+      "note": "o005 的中心由 [544.0, 686.0] 移至 [694.0, 686.0]。符合阈值的配对为 o001 与 o002（182.39 px）、o002 与 o003（163.08 px）。",
+      "a": "references/dior-difficult-C2-02.json",
+      "source": "references/dior-difficult-C2-02_source.json",
+      "image": "images/19350.jpg",
+      "picture": "views/dior-difficult-C2-02.png"
+    },
+    "extra": "模型选定 o005，临时中心为 [694.0, 686.0]。",
+    "query": "Move only the bottommost storage tank 150 pixels to the right. After the move, how many tanks have at least one other tank within 325 pixels (inclusive)? Use horizontal bounding box centers for position and Euclidean distance. Count each qualifying tank once, including the moved tank if it qualifies.",
+    "zh": "仅把最下方的储罐向右平移 150 像素。平移后，有多少个储罐到至少一个其他储罐的距离不超过 325 像素？位置及欧氏距离均按水平框中心计算。符合条件的移动储罐也计入，每个储罐只计一次。",
+    "status": "answered"
+  },
+  {
+    "move_ok": true,
+    "shift_ok": true,
+    "geometry_ok": true,
+    "radius_ok": true,
+    "number": "q0010",
+    "tid": "C2-03",
+    "kind": "count",
+    "group": "平移后计数",
+    "time": {
+      "time": "2026-12-22T18:30:21.221+08:00",
+      "event": "finish",
+      "sample_id": "dior-difficult-C2-03",
+      "status": "answered",
+      "elapsed_s": 83.1964214257896,
+      "model_s": 83.15100000000001,
+      "stages": {
+        "board_selection": 4.304,
+        "board_gating": 16.909,
+        "answer": 61.938
+      },
+      "folder": "run2/samples/0002_dior-difficult-C2-03"
+    },
+    "source_edges": 105,
+    "kept": 30,
+    "needed": 15,
+    "missing": [],
+    "raw": {
+      "answer_type": "objects",
+      "reason": "The rightmost tank is o006 (center x=723). After moving it 150px left, its new center is (573, 611.5). Checking all pairwise distances within 225px: o002-o003=153.76, o005-o006=152.87, o002-o005=227.50 (>225), o003-o005=174.07. Qualifying tanks: o002 (within 225 of o003), o003 (within 225 of o002 and o005), o005 (within 225 of o006), o006 (within 225 of o005). Count = 4.",
+      "answer": [
+        "o002",
+        "o003",
+        "o005",
+        "o006"
+      ],
+      "evidence": [
+        {
+          "kind": "node",
+          "object_id": "o001",
+          "attribute": "center",
+          "value": [
+            113.5,
+            261.5
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o002",
+          "attribute": "center",
+          "value": [
+            446.0,
+            256.0
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o003",
+          "attribute": "center",
+          "value": [
+            597.0,
+            285.0
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o004",
+          "attribute": "center",
+          "value": [
+            115.0,
+            570.5
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o005",
+          "attribute": "center",
+          "value": [
+            423.0,
+            582.0
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o006",
+          "attribute": "center",
+          "value": [
+            723.0,
+            611.5
+          ]
+        }
+      ]
+    },
+    "stages": [
+      {
+        "stage": "board_selection",
+        "called": true,
+        "reply": "{\"tool\":\"edit\",\"category\":\"storage_tank\",\"description\":\"rightmost storage tank\",\"radius_px\":225}",
+        "decoder": "xgrammar",
+        "status": "selected",
+        "requirements": null,
+        "elapsed": 4.304,
+        "prompt": 2122,
+        "tokens": 26
+      },
+      {
+        "stage": "board_gating",
+        "called": true,
+        "reply": "{\"edit_reason\":\"o006 中心 x=723 为所有候选中最大，是最右侧储罐，原始中心 [723.0,611.5]。\",\"tool_call\":{\"tool\":\"edit\",\"object_id\":\"o006\",\"operation\":\"translate\",\"delta_x\":-150,\"delta_y\":0},\"revision\":null,\"gates\":[{\"board\":\"metric\",\"layers\":[\"dist_center_px\"],\"close_rows\":\"none\",\"close_columns\":\"none\"}]}",
+        "decoder": "xgrammar",
+        "status": "planned",
+        "requirements": null,
+        "elapsed": 16.909,
+        "prompt": 2602,
+        "tokens": 103
+      },
+      {
+        "stage": "answer",
+        "called": true,
+        "reply": "{\"answer_type\":\"objects\",\"reason\":\"The rightmost tank is o006 (center x=723). After moving it 150px left, its new center is (573, 611.5). Checking all pairwise distances within 225px: o002-o003=153.76, o005-o006=152.87, o002-o005=227.50 (>225), o003-o005=174.07. Qualifying tanks: o002 (within 225 of o003), o003 (within 225 of o002 and o005), o005 (within 225 of o006), o006 (within 225 of o005). Count = 4.\",\"answer\":[\"o002\",\"o003\",\"o005\",\"o006\"],\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"center\",\"value\":[113.5, 261.5]},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"center\",\"value\":[446.0, 256.0]},{\"kind\":\"node\",\"object_id\":\"o003\",\"attribute\":\"center\",\"value\":[597.0, 285.0]},{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"center\",\"value\":[115.0, 570.5]},{\"kind\":\"node\",\"object_id\":\"o005\",\"attribute\":\"center\",\"value\":[423.0, 582.0]},{\"kind\":\"node\",\"object_id\":\"o006\",\"attribute\":\"center\",\"value\":[723.0, 611.5]}]}",
+        "decoder": "xgrammar",
+        "status": "answered",
+        "requirements": null,
+        "elapsed": 61.938,
+        "prompt": 5770,
+        "tokens": 426
+      }
+    ],
+    "got": "4 个，o002、o003、o005、o006",
+    "matched": true,
+    "accepted": true,
+    "scope": true,
+    "full": true,
+    "board": "views/q0010_board.svg",
+    "plan": {
+      "edit_intent": {
+        "tool": "edit",
+        "category": "storage_tank",
+        "description": "rightmost storage tank",
+        "radius_px": 225
+      },
+      "semantic_plan": {
+        "target": {
+          "category": "storage_tank",
+          "description": "全部同类候选",
+          "operator": "all"
+        },
+        "references": [],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "target",
+            "description": "平移后同类对象两两比较中心距离，含移动对象"
+          }
+        ]
+      },
+      "selected_boards": [
+        "metric"
+      ],
+      "resolution": {
+        "references": {},
+        "target": {
+          "category": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006"
+          ],
+          "filters": {},
+          "operators": [
+            "all"
+          ],
+          "steps": [
+            {
+              "op": "all",
+              "ids": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005",
+                "o006"
+              ]
+            }
+          ],
+          "filtered": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006"
+          ],
+          "ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006"
+          ]
+        },
+        "bindings": {},
+        "errors": {}
+      },
+      "revision": null,
+      "gate_expressions": [
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "close_rows": "none",
+          "close_columns": "none"
+        }
+      ],
+      "effective_plan": {
+        "target": {
+          "category": "storage_tank",
+          "description": "全部同类候选",
+          "operator": "all"
+        },
+        "references": [],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "target",
+            "description": "平移后同类对象两两比较中心距离，含移动对象"
+          }
+        ]
+      },
+      "effective_resolution": {
+        "references": {},
+        "target": {
+          "category": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006"
+          ],
+          "filters": {},
+          "operators": [
+            "all"
+          ],
+          "steps": [
+            {
+              "op": "all",
+              "ids": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005",
+                "o006"
+              ]
+            }
+          ],
+          "filtered": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006"
+          ],
+          "ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006"
+          ]
+        },
+        "bindings": {},
+        "errors": {}
+      },
+      "gates": [
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "mode": "candidate_pair",
+          "rows": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006"
+          ],
+          "columns": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006"
+          ]
+        }
+      ],
+      "exclusions": [
+        {
+          "board": "metric",
+          "roles": [
+            "target"
+          ],
+          "closed_rows": [],
+          "closed_columns": []
+        }
+      ],
+      "bindings": {},
+      "edit_reason": "o006 中心 x=723 为所有候选中最大，是最右侧储罐，原始中心 [723.0,611.5]。",
+      "tool_call": {
+        "tool": "edit",
+        "object_id": "o006",
+        "operation": "translate",
+        "delta_x": -150,
+        "delta_y": 0
+      }
+    },
+    "matrix": "### metric / dist_center_px (pixel)\n\n| 主体 / 参照 | o001 | o002 | o003 | o004 | o005 | o006 |\n|---|---|---|---|---|---|---|\n| o001 | 自身 | 332.545486 | 484.070759 | 309.003641 | 445.545172 | 702.8444 |\n| o002 | 332.545486 | 自身 | 153.759553 | 456.58652 | 326.810343 | 450.676436 |\n| o003 | 484.070759 | 153.759553 | 自身 | 560.209113 | 344.216502 | 349.968927 |\n| o004 | 309.003641 | 456.58652 | 560.209113 | 自身 | 308.214617 | 609.380833 |\n| o005 | 445.545172 | 326.810343 | 344.216502 | 308.214617 | 自身 | 301.446927 |\n| o006 | 702.8444 | 450.676436 | 349.968927 | 609.380833 | 301.446927 | 自身 |",
+    "tool": {
+      "moved_id": "o006",
+      "original_center": [
+        723.0,
+        611.5
+      ],
+      "translated_center": [
+        573.0,
+        611.5
+      ],
+      "nearest_dist_center_px": {
+        "o001": 309.003641,
+        "o002": 153.759553,
+        "o003": 153.759553,
+        "o004": 308.214617,
+        "o005": 152.87331356387878,
+        "o006": 152.87331356387878
+      },
+      "updated_distances_from_moved_px": {
+        "o001": 577.616005664663,
+        "o002": 377.5039734890217,
+        "o003": 327.3808943722892,
+        "o004": 459.83149087464636,
+        "o005": 152.87331356387878
+      },
+      "radius_px": 225
+    },
+    "feedback": [],
+    "ref": {
+      "label": "4 个，o002、o003、o005、o006",
+      "gold": {
+        "count": 4
+      },
+      "selected": [
+        "o002",
+        "o003",
+        "o005",
+        "o006"
+      ],
+      "ref": [
+        "o006"
+      ],
+      "need": [
+        [
+          "o001",
+          "o002"
+        ],
+        [
+          "o001",
+          "o003"
+        ],
+        [
+          "o001",
+          "o004"
+        ],
+        [
+          "o001",
+          "o005"
+        ],
+        [
+          "o001",
+          "o006"
+        ],
+        [
+          "o002",
+          "o003"
+        ],
+        [
+          "o002",
+          "o004"
+        ],
+        [
+          "o002",
+          "o005"
+        ],
+        [
+          "o002",
+          "o006"
+        ],
+        [
+          "o003",
+          "o004"
+        ],
+        [
+          "o003",
+          "o005"
+        ],
+        [
+          "o003",
+          "o006"
+        ],
+        [
+          "o004",
+          "o005"
+        ],
+        [
+          "o004",
+          "o006"
+        ],
+        [
+          "o005",
+          "o006"
+        ]
+      ],
+      "expr": {
+        "op": "counterfactual_translation",
+        "answer_kind": "count",
+        "distance_metric": "dist_center_px",
+        "subject": "rightmost storage tank",
+        "delta_xy": [
+          -150,
+          0
+        ],
+        "threshold_px": 225,
+        "inclusive": true,
+        "count": "unique tanks with a qualifying other tank"
+      },
+      "c": {
+        "moved": "o006",
+        "old_center": [
+          723.0,
+          611.5
+        ],
+        "new_center": [
+          573.0,
+          611.5
+        ],
+        "pairs": [
+          {
+            "ids": [
+              "o001",
+              "o002"
+            ],
+            "before_px": 332.5454856106154,
+            "after_px": 332.5454856106154
+          },
+          {
+            "ids": [
+              "o001",
+              "o003"
+            ],
+            "before_px": 484.07075929041616,
+            "after_px": 484.07075929041616
+          },
+          {
+            "ids": [
+              "o001",
+              "o004"
+            ],
+            "before_px": 309.0036407552507,
+            "after_px": 309.0036407552507
+          },
+          {
+            "ids": [
+              "o001",
+              "o005"
+            ],
+            "before_px": 445.5451716717397,
+            "after_px": 445.5451716717397
+          },
+          {
+            "ids": [
+              "o001",
+              "o006"
+            ],
+            "before_px": 702.8443995650815,
+            "after_px": 577.616005664663
+          },
+          {
+            "ids": [
+              "o002",
+              "o003"
+            ],
+            "before_px": 153.7595525487766,
+            "after_px": 153.7595525487766
+          },
+          {
+            "ids": [
+              "o002",
+              "o004"
+            ],
+            "before_px": 456.5865197309268,
+            "after_px": 456.5865197309268
+          },
+          {
+            "ids": [
+              "o002",
+              "o005"
+            ],
+            "before_px": 326.8103425535979,
+            "after_px": 326.8103425535979
+          },
+          {
+            "ids": [
+              "o002",
+              "o006"
+            ],
+            "before_px": 450.67643603809597,
+            "after_px": 377.5039734890217
+          },
+          {
+            "ids": [
+              "o003",
+              "o004"
+            ],
+            "before_px": 560.2091127427328,
+            "after_px": 560.2091127427328
+          },
+          {
+            "ids": [
+              "o003",
+              "o005"
+            ],
+            "before_px": 344.2165016381405,
+            "after_px": 344.2165016381405
+          },
+          {
+            "ids": [
+              "o003",
+              "o006"
+            ],
+            "before_px": 349.96892719211513,
+            "after_px": 327.3808943722892
+          },
+          {
+            "ids": [
+              "o004",
+              "o005"
+            ],
+            "before_px": 308.21461678512264,
+            "after_px": 308.21461678512264
+          },
+          {
+            "ids": [
+              "o004",
+              "o006"
+            ],
+            "before_px": 609.3808333054134,
+            "after_px": 459.83149087464636
+          },
+          {
+            "ids": [
+              "o005",
+              "o006"
+            ],
+            "before_px": 301.4469273354764,
+            "after_px": 152.87331356387878
+          }
+        ],
+        "threshold_inclusive_px": 225,
+        "before_ids": [
+          "o002",
+          "o003"
+        ],
+        "selected_ids": [
+          "o002",
+          "o003",
+          "o005",
+          "o006"
+        ],
+        "reference_ids": [
+          "o006"
+        ],
+        "answer": {
+          "count": 4
+        }
+      },
+      "note": "o006 的中心由 [723.0, 611.5] 移至 [573.0, 611.5]。符合阈值的配对为 o002 与 o003（153.76 px）、o005 与 o006（152.87 px）。",
+      "a": "references/dior-difficult-C2-03.json",
+      "source": "references/dior-difficult-C2-03_source.json",
+      "image": "images/18935.jpg",
+      "picture": "views/dior-difficult-C2-03.png"
+    },
+    "extra": "模型选定 o006，临时中心为 [573.0, 611.5]。",
+    "query": "Move only the rightmost storage tank 150 pixels to the left. After the move, how many tanks have at least one other tank within 225 pixels (inclusive)? Use horizontal bounding box centers for position and Euclidean distance. Count each qualifying tank once, including the moved tank if it qualifies.",
+    "zh": "仅把最右侧的储罐向左平移 150 像素。平移后，有多少个储罐到至少一个其他储罐的距离不超过 225 像素？位置及欧氏距离均按水平框中心计算。符合条件的移动储罐也计入，每个储罐只计一次。",
+    "status": "answered"
+  },
+  {
+    "move_ok": true,
+    "shift_ok": true,
+    "geometry_ok": true,
+    "radius_ok": true,
+    "number": "q0011",
+    "tid": "C2-04",
+    "kind": "count",
+    "group": "平移后计数",
+    "time": {
+      "time": "2026-12-22T18:31:53.114+08:00",
+      "event": "finish",
+      "sample_id": "dior-difficult-C2-04",
+      "status": "answered",
+      "elapsed_s": 91.89199613779783,
+      "model_s": 91.86500000000001,
+      "stages": {
+        "board_selection": 4.536,
+        "board_gating": 17.822,
+        "answer": 69.507
+      },
+      "folder": "run2/samples/0003_dior-difficult-C2-04"
+    },
+    "source_edges": 42,
+    "kept": 12,
+    "needed": 6,
+    "missing": [],
+    "raw": {
+      "answer_type": "objects",
+      "reason": "o001 is the leftmost tank (center x=416.5) and is moved 250px left to (166.5,482.5). After the move, pairwise distances: o001-o002=331.50, o001-o003=436.70, o001-o004=550.25, o002-o003=103.5, o002-o004=217.5, o003-o004=114.01. Within 225px (inclusive): o002 (neighbors o003 at 103.5 and o004 at 217.5), o003 (neighbors o002 at 103.5 and o004 at 114.01), o004 (neighbors o002 at 217.5 and o003 at 114.01). o001's nearest neighbor is o002 at 331.50 > 225, so it does not qualify. 3 tanks qualify.",
+      "answer": [
+        "o002",
+        "o003",
+        "o004"
+      ],
+      "reference_ids": [],
+      "evidence": [
+        {
+          "kind": "node",
+          "object_id": "o001",
+          "attribute": "center",
+          "value": [
+            416.5,
+            482.5
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o002",
+          "attribute": "center",
+          "value": [
+            498.0,
+            483.5
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o003",
+          "attribute": "center",
+          "value": [
+            601.5,
+            444.0
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o004",
+          "attribute": "center",
+          "value": [
+            715.5,
+            445.5
+          ]
+        }
+      ]
+    },
+    "stages": [
+      {
+        "stage": "board_selection",
+        "called": true,
+        "reply": "{\"tool\":\"edit\",\"category\":\"storagetank\",\"description\":\"leftmost storage tank\",\"radius_px\":225}",
+        "decoder": "xgrammar",
+        "status": "selected",
+        "requirements": null,
+        "elapsed": 4.536,
+        "prompt": 2122,
+        "tokens": 26
+      },
+      {
+        "stage": "board_gating",
+        "called": true,
+        "reply": "{\"edit_reason\":\"o001 中心 x=416.5 为所有储罐中最小，即最左侧对象。\",\"tool_call\":{\"tool\":\"edit\",\"object_id\":\"o001\",\"operation\":\"translate\",\"delta_x\":-250,\"delta_y\":0},\"revision\":null,\"gates\":[{\"board\":\"metric\",\"layers\":[\"dist_center_px\"],\"close_rows\":\"none\",\"close_columns\":\"none\"}]}",
+        "decoder": "xgrammar",
+        "status": "planned",
+        "requirements": null,
+        "elapsed": 17.822,
+        "prompt": 1981,
+        "tokens": 90
+      },
+      {
+        "stage": "answer",
+        "called": true,
+        "reply": "{\"answer_type\":\"objects\",\"reason\":\"o001 is the leftmost tank (center x=416.5) and is moved 250px left to (166.5,482.5). After the move, pairwise distances: o001-o002=331.50, o001-o003=436.70, o001-o004=550.25, o002-o003=103.5, o002-o004=217.5, o003-o004=114.01. Within 225px (inclusive): o002 (neighbors o003 at 103.5 and o004 at 217.5), o003 (neighbors o002 at 103.5 and o004 at 114.01), o004 (neighbors o002 at 217.5 and o003 at 114.01). o001's nearest neighbor is o002 at 331.50 > 225, so it does not qualify. 3 tanks qualify.\",\"answer\":[\"o002\",\"o003\",\"o004\"],\"reference_ids\":[],\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"center\",\"value\":[416.5, 482.5]},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"center\",\"value\":[498.0, 483.5]},{\"kind\":\"node\",\"object_id\":\"o003\",\"attribute\":\"center\",\"value\":[601.5, 444.0]},{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"center\",\"value\":[715.5, 445.5]}]}",
+        "decoder": "xgrammar",
+        "status": "answered",
+        "requirements": null,
+        "elapsed": 69.507,
+        "prompt": 5076,
+        "tokens": 442
+      }
+    ],
+    "got": "3 个，o002、o003、o004",
+    "matched": true,
+    "accepted": true,
+    "scope": true,
+    "full": true,
+    "board": "views/q0011_board.svg",
+    "plan": {
+      "edit_intent": {
+        "tool": "edit",
+        "category": "storagetank",
+        "description": "leftmost storage tank",
+        "radius_px": 225
+      },
+      "semantic_plan": {
+        "target": {
+          "category": "storagetank",
+          "description": "全部同类候选",
+          "operator": "all"
+        },
+        "references": [],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "target",
+            "description": "平移后同类对象两两比较中心距离，含移动对象"
+          }
+        ]
+      },
+      "selected_boards": [
+        "metric"
+      ],
+      "resolution": {
+        "references": {},
+        "target": {
+          "category": [
+            "o001",
+            "o002",
+            "o003",
+            "o004"
+          ],
+          "filters": {},
+          "operators": [
+            "all"
+          ],
+          "steps": [
+            {
+              "op": "all",
+              "ids": [
+                "o001",
+                "o002",
+                "o003",
+                "o004"
+              ]
+            }
+          ],
+          "filtered": [
+            "o001",
+            "o002",
+            "o003",
+            "o004"
+          ],
+          "ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004"
+          ]
+        },
+        "bindings": {},
+        "errors": {}
+      },
+      "revision": null,
+      "gate_expressions": [
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "close_rows": "none",
+          "close_columns": "none"
+        }
+      ],
+      "effective_plan": {
+        "target": {
+          "category": "storagetank",
+          "description": "全部同类候选",
+          "operator": "all"
+        },
+        "references": [],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "target",
+            "description": "平移后同类对象两两比较中心距离，含移动对象"
+          }
+        ]
+      },
+      "effective_resolution": {
+        "references": {},
+        "target": {
+          "category": [
+            "o001",
+            "o002",
+            "o003",
+            "o004"
+          ],
+          "filters": {},
+          "operators": [
+            "all"
+          ],
+          "steps": [
+            {
+              "op": "all",
+              "ids": [
+                "o001",
+                "o002",
+                "o003",
+                "o004"
+              ]
+            }
+          ],
+          "filtered": [
+            "o001",
+            "o002",
+            "o003",
+            "o004"
+          ],
+          "ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004"
+          ]
+        },
+        "bindings": {},
+        "errors": {}
+      },
+      "gates": [
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "mode": "candidate_pair",
+          "rows": [
+            "o001",
+            "o002",
+            "o003",
+            "o004"
+          ],
+          "columns": [
+            "o001",
+            "o002",
+            "o003",
+            "o004"
+          ]
+        }
+      ],
+      "exclusions": [
+        {
+          "board": "metric",
+          "roles": [
+            "target"
+          ],
+          "closed_rows": [],
+          "closed_columns": []
+        }
+      ],
+      "bindings": {},
+      "edit_reason": "o001 中心 x=416.5 为所有储罐中最小，即最左侧对象。",
+      "tool_call": {
+        "tool": "edit",
+        "object_id": "o001",
+        "operation": "translate",
+        "delta_x": -250,
+        "delta_y": 0
+      }
+    },
+    "matrix": "### metric / dist_center_px (pixel)\n\n| 主体 / 参照 | o001 | o002 | o003 | o004 |\n|---|---|---|---|---|\n| o001 | 自身 | 81.506135 | 188.963621 | 301.2806 |\n| o002 | 81.506135 | 自身 | 110.781316 | 220.794588 |\n| o003 | 188.963621 | 110.781316 | 自身 | 114.009868 |\n| o004 | 301.2806 | 220.794588 | 114.009868 | 自身 |",
+    "tool": {
+      "moved_id": "o001",
+      "original_center": [
+        416.5,
+        482.5
+      ],
+      "translated_center": [
+        166.5,
+        482.5
+      ],
+      "nearest_dist_center_px": {
+        "o001": 331.50150829219467,
+        "o002": 110.781316,
+        "o003": 110.781316,
+        "o004": 114.009868
+      },
+      "updated_distances_from_moved_px": {
+        "o002": 331.50150829219467,
+        "o003": 436.70041218208166,
+        "o004": 550.2453997990351
+      },
+      "radius_px": 225
+    },
+    "feedback": [],
+    "ref": {
+      "label": "3 个，o002、o003、o004",
+      "gold": {
+        "count": 3
+      },
+      "selected": [
+        "o002",
+        "o003",
+        "o004"
+      ],
+      "ref": [
+        "o001"
+      ],
+      "need": [
+        [
+          "o001",
+          "o002"
+        ],
+        [
+          "o001",
+          "o003"
+        ],
+        [
+          "o001",
+          "o004"
+        ],
+        [
+          "o002",
+          "o003"
+        ],
+        [
+          "o002",
+          "o004"
+        ],
+        [
+          "o003",
+          "o004"
+        ]
+      ],
+      "expr": {
+        "op": "counterfactual_translation",
+        "answer_kind": "count",
+        "distance_metric": "dist_center_px",
+        "subject": "leftmost storage tank",
+        "delta_xy": [
+          -250,
+          0
+        ],
+        "threshold_px": 225,
+        "inclusive": true,
+        "count": "unique tanks with a qualifying other tank"
+      },
+      "c": {
+        "moved": "o001",
+        "old_center": [
+          416.5,
+          482.5
+        ],
+        "new_center": [
+          166.5,
+          482.5
+        ],
+        "pairs": [
+          {
+            "ids": [
+              "o001",
+              "o002"
+            ],
+            "before_px": 81.50613473843549,
+            "after_px": 331.50150829219467
+          },
+          {
+            "ids": [
+              "o001",
+              "o003"
+            ],
+            "before_px": 188.96362083745115,
+            "after_px": 436.70041218208166
+          },
+          {
+            "ids": [
+              "o001",
+              "o004"
+            ],
+            "before_px": 301.2806001056158,
+            "after_px": 550.2453997990351
+          },
+          {
+            "ids": [
+              "o002",
+              "o003"
+            ],
+            "before_px": 110.78131611422569,
+            "after_px": 110.78131611422569
+          },
+          {
+            "ids": [
+              "o002",
+              "o004"
+            ],
+            "before_px": 220.79458779598744,
+            "after_px": 220.79458779598744
+          },
+          {
+            "ids": [
+              "o003",
+              "o004"
+            ],
+            "before_px": 114.00986799395919,
+            "after_px": 114.00986799395919
+          }
+        ],
+        "threshold_inclusive_px": 225,
+        "before_ids": [
+          "o001",
+          "o002",
+          "o003",
+          "o004"
+        ],
+        "selected_ids": [
+          "o002",
+          "o003",
+          "o004"
+        ],
+        "reference_ids": [
+          "o001"
+        ],
+        "answer": {
+          "count": 3
+        }
+      },
+      "note": "o001 的中心由 [416.5, 482.5] 移至 [166.5, 482.5]。符合阈值的配对为 o002 与 o003（110.78 px）、o002 与 o004（220.79 px）、o003 与 o004（114.01 px）。",
+      "a": "references/dior-difficult-C2-04.json",
+      "source": "references/dior-difficult-C2-04_source.json",
+      "image": "images/17282.jpg",
+      "picture": "views/dior-difficult-C2-04.png"
+    },
+    "extra": "模型选定 o001，临时中心为 [166.5, 482.5]。",
+    "query": "Move only the leftmost storage tank 250 pixels to the left. After the move, how many tanks have at least one other tank within 225 pixels (inclusive)? Use horizontal bounding box centers for position and Euclidean distance. Count each qualifying tank once, including the moved tank if it qualifies.",
+    "zh": "仅把最左侧的储罐向左平移 250 像素。平移后，有多少个储罐到至少一个其他储罐的距离不超过 225 像素？位置及欧氏距离均按水平框中心计算。符合条件的移动储罐也计入，每个储罐只计一次。",
+    "status": "answered"
+  },
+  {
+    "move_ok": true,
+    "shift_ok": true,
+    "geometry_ok": true,
+    "radius_ok": true,
+    "number": "q0012",
+    "tid": "C2-05",
+    "kind": "count",
+    "group": "平移后计数",
+    "time": {
+      "time": "2026-12-22T18:33:46.868+08:00",
+      "event": "finish",
+      "sample_id": "dior-difficult-C2-05",
+      "status": "answered",
+      "elapsed_s": 113.75295463949442,
+      "model_s": 113.723,
+      "stages": {
+        "board_selection": 5.449,
+        "board_gating": 16.372,
+        "answer": 91.902
+      },
+      "folder": "run2/samples/0004_dior-difficult-C2-05"
+    },
+    "source_edges": 147,
+    "kept": 42,
+    "needed": 21,
+    "missing": [],
+    "raw": {
+      "answer_type": "objects",
+      "reason": "The topmost storage tank is o005 (center y=360.0). After moving it 250 pixels upward, its new center is (646.0, 110.0). The tool result provides the updated distances from the moved tank o005 to all other tanks. The distances from o005 to the other tanks are: o001 (749.98), o002 (692.24), o003 (641.83), o004 (588.78), o006 (318.33), and o007 (339.58). All these distances are strictly greater than 200 pixels, so the moved tank o005 does not qualify. The other tanks (o001, o002, o003, o004) are clustered together with pairwise distances well under 200 pixels (e.g., o001 to o002 is ~66.5 pixels), so they all qualify. Tanks o006 and o007 are also close to each other (distance ~76.3 pixels), so they both qualify. Thus, 6 tanks qualify.",
+      "answer": [
+        "o001",
+        "o002",
+        "o003",
+        "o004",
+        "o006",
+        "o007"
+      ],
+      "evidence": [
+        {
+          "kind": "node",
+          "object_id": "o005",
+          "attribute": "center",
+          "value": [
+            646.0,
+            360.0
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o001",
+          "attribute": "center",
+          "value": [
+            158.0,
+            679.5
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o002",
+          "attribute": "center",
+          "value": [
+            172.0,
+            614.5
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o003",
+          "attribute": "center",
+          "value": [
+            183.0,
+            554.5
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o004",
+          "attribute": "center",
+          "value": [
+            195.0,
+            488.5
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o006",
+          "attribute": "center",
+          "value": [
+            631.5,
+            428.0
+          ]
+        },
+        {
+          "kind": "node",
+          "object_id": "o007",
+          "attribute": "center",
+          "value": [
+            704.5,
+            444.5
+          ]
+        }
+      ]
+    },
+    "stages": [
+      {
+        "stage": "board_selection",
+        "called": true,
+        "reply": "{\"tool\":\"edit\",\"category\":\"storagetank\",\"description\":\"topmost storage tank\",\"radius_px\":200}",
+        "decoder": "xgrammar",
+        "status": "selected",
+        "requirements": null,
+        "elapsed": 5.449,
+        "prompt": 2120,
+        "tokens": 26
+      },
+      {
+        "stage": "board_gating",
+        "called": true,
+        "reply": "{\"edit_reason\":\"o005 的 y 坐标为 360.0，是所有储罐中最小的，即最顶部的储罐。\",\"tool_call\":{\"tool\":\"edit\",\"object_id\":\"o005\",\"operation\":\"translate\",\"delta_x\":0,\"delta_y\":-250},\"revision\":null,\"gates\":[{\"board\":\"metric\",\"layers\":[\"dist_center_px\"],\"close_rows\":\"none\",\"close_columns\":\"none\"}]}",
+        "decoder": "xgrammar",
+        "status": "planned",
+        "requirements": null,
+        "elapsed": 16.372,
+        "prompt": 2900,
+        "tokens": 93
+      },
+      {
+        "stage": "answer",
+        "called": true,
+        "reply": "{\"answer_type\":\"objects\",\"reason\":\"The topmost storage tank is o005 (center y=360.0). After moving it 250 pixels upward, its new center is (646.0, 110.0). The tool result provides the updated distances from the moved tank o005 to all other tanks. The distances from o005 to the other tanks are: o001 (749.98), o002 (692.24), o003 (641.83), o004 (588.78), o006 (318.33), and o007 (339.58). All these distances are strictly greater than 200 pixels, so the moved tank o005 does not qualify. The other tanks (o001, o002, o003, o004) are clustered together with pairwise distances well under 200 pixels (e.g., o001 to o002 is ~66.5 pixels), so they all qualify. Tanks o006 and o007 are also close to each other (distance ~76.3 pixels), so they both qualify. Thus, 6 tanks qualify.\",\"answer\":[\"o001\",\"o002\",\"o003\",\"o004\",\"o006\",\"o007\"],\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o005\",\"attribute\":\"center\",\"value\":[646.0, 360.0]},{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"center\",\"value\":[158.0, 679.5]},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"center\",\"value\":[172.0, 614.5]},{\"kind\":\"node\",\"object_id\":\"o003\",\"attribute\":\"center\",\"value\":[183.0, 554.5]},{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"center\",\"value\":[195.0, 488.5]},{\"kind\":\"node\",\"object_id\":\"o006\",\"attribute\":\"center\",\"value\":[631.5, 428.0]},{\"kind\":\"node\",\"object_id\":\"o007\",\"attribute\":\"center\",\"value\":[704.5, 444.5]}]}",
+        "decoder": "xgrammar",
+        "status": "answered",
+        "requirements": null,
+        "elapsed": 91.902,
+        "prompt": 6066,
+        "tokens": 547
+      }
+    ],
+    "got": "6 个，o001、o002、o003、o004、o006、o007",
+    "matched": true,
+    "accepted": true,
+    "scope": true,
+    "full": true,
+    "board": "views/q0012_board.svg",
+    "plan": {
+      "edit_intent": {
+        "tool": "edit",
+        "category": "storagetank",
+        "description": "topmost storage tank",
+        "radius_px": 200
+      },
+      "semantic_plan": {
+        "target": {
+          "category": "storagetank",
+          "description": "全部同类候选",
+          "operator": "all"
+        },
+        "references": [],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "target",
+            "description": "平移后同类对象两两比较中心距离，含移动对象"
+          }
+        ]
+      },
+      "selected_boards": [
+        "metric"
+      ],
+      "resolution": {
+        "references": {},
+        "target": {
+          "category": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "filters": {},
+          "operators": [
+            "all"
+          ],
+          "steps": [
+            {
+              "op": "all",
+              "ids": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005",
+                "o006",
+                "o007"
+              ]
+            }
+          ],
+          "filtered": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ]
+        },
+        "bindings": {},
+        "errors": {}
+      },
+      "revision": null,
+      "gate_expressions": [
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "close_rows": "none",
+          "close_columns": "none"
+        }
+      ],
+      "effective_plan": {
+        "target": {
+          "category": "storagetank",
+          "description": "全部同类候选",
+          "operator": "all"
+        },
+        "references": [],
+        "relations": [
+          {
+            "board": "metric",
+            "subject": "target",
+            "reference": "target",
+            "description": "平移后同类对象两两比较中心距离，含移动对象"
+          }
+        ]
+      },
+      "effective_resolution": {
+        "references": {},
+        "target": {
+          "category": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "filters": {},
+          "operators": [
+            "all"
+          ],
+          "steps": [
+            {
+              "op": "all",
+              "ids": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005",
+                "o006",
+                "o007"
+              ]
+            }
+          ],
+          "filtered": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ]
+        },
+        "bindings": {},
+        "errors": {}
+      },
+      "gates": [
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "mode": "candidate_pair",
+          "rows": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "columns": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ]
+        }
+      ],
+      "exclusions": [
+        {
+          "board": "metric",
+          "roles": [
+            "target"
+          ],
+          "closed_rows": [],
+          "closed_columns": []
+        }
+      ],
+      "bindings": {},
+      "edit_reason": "o005 的 y 坐标为 360.0，是所有储罐中最小的，即最顶部的储罐。",
+      "tool_call": {
+        "tool": "edit",
+        "object_id": "o005",
+        "operation": "translate",
+        "delta_x": 0,
+        "delta_y": -250
+      }
+    },
+    "matrix": "### metric / dist_center_px (pixel)\n\n| 主体 / 参照 | o001 | o002 | o003 | o004 | o005 | o006 | o007 |\n|---|---|---|---|---|---|---|---|\n| o001 | 自身 | 66.490601 | 127.475488 | 194.550765 | 583.287451 | 536.147834 | 594.884232 |\n| o002 | 66.490601 | 自身 | 61.0 | 128.082005 | 538.002091 | 495.905737 | 558.977862 |\n| o003 | 127.475488 | 61.0 | 自身 | 67.082039 | 502.194434 | 465.998391 | 532.974906 |\n| o004 | 194.550765 | 128.082005 | 67.082039 | 自身 | 468.949091 | 440.672781 | 511.396373 |\n| o005 | 583.287451 | 538.002091 | 502.194434 | 468.949091 | 自身 | 69.528771 | 102.774024 |\n| o006 | 536.147834 | 495.905737 | 465.998391 | 440.672781 | 69.528771 | 自身 | 74.841499 |\n| o007 | 594.884232 | 558.977862 | 532.974906 | 511.396373 | 102.774024 | 74.841499 | 自身 |",
+    "tool": {
+      "moved_id": "o005",
+      "original_center": [
+        646.0,
+        360.0
+      ],
+      "translated_center": [
+        646.0,
+        110.0
+      ],
+      "nearest_dist_center_px": {
+        "o001": 66.490601,
+        "o002": 61.0,
+        "o003": 61.0,
+        "o004": 67.082039,
+        "o005": 318.3304101087422,
+        "o006": 74.841499,
+        "o007": 74.841499
+      },
+      "updated_distances_from_moved_px": {
+        "o001": 749.9828331368659,
+        "o002": 692.2400234022879,
+        "o003": 641.8327274298188,
+        "o004": 588.7811562881408,
+        "o006": 318.3304101087422,
+        "o007": 339.57694268015314
+      },
+      "radius_px": 200
+    },
+    "feedback": [],
+    "ref": {
+      "label": "6 个，o001、o002、o003、o004、o006、o007",
+      "gold": {
+        "count": 6
+      },
+      "selected": [
+        "o001",
+        "o002",
+        "o003",
+        "o004",
+        "o006",
+        "o007"
+      ],
+      "ref": [
+        "o005"
+      ],
+      "need": [
+        [
+          "o001",
+          "o002"
+        ],
+        [
+          "o001",
+          "o003"
+        ],
+        [
+          "o001",
+          "o004"
+        ],
+        [
+          "o001",
+          "o005"
+        ],
+        [
+          "o001",
+          "o006"
+        ],
+        [
+          "o001",
+          "o007"
+        ],
+        [
+          "o002",
+          "o003"
+        ],
+        [
+          "o002",
+          "o004"
+        ],
+        [
+          "o002",
+          "o005"
+        ],
+        [
+          "o002",
+          "o006"
+        ],
+        [
+          "o002",
+          "o007"
+        ],
+        [
+          "o003",
+          "o004"
+        ],
+        [
+          "o003",
+          "o005"
+        ],
+        [
+          "o003",
+          "o006"
+        ],
+        [
+          "o003",
+          "o007"
+        ],
+        [
+          "o004",
+          "o005"
+        ],
+        [
+          "o004",
+          "o006"
+        ],
+        [
+          "o004",
+          "o007"
+        ],
+        [
+          "o005",
+          "o006"
+        ],
+        [
+          "o005",
+          "o007"
+        ],
+        [
+          "o006",
+          "o007"
+        ]
+      ],
+      "expr": {
+        "op": "counterfactual_translation",
+        "answer_kind": "count",
+        "distance_metric": "dist_center_px",
+        "subject": "topmost storage tank",
+        "delta_xy": [
+          0,
+          -250
+        ],
+        "threshold_px": 200,
+        "inclusive": true,
+        "count": "unique tanks with a qualifying other tank"
+      },
+      "c": {
+        "moved": "o005",
+        "old_center": [
+          646.0,
+          360.0
+        ],
+        "new_center": [
+          646.0,
+          110.0
+        ],
+        "pairs": [
+          {
+            "ids": [
+              "o001",
+              "o002"
+            ],
+            "before_px": 66.49060083951716,
+            "after_px": 66.49060083951716
+          },
+          {
+            "ids": [
+              "o001",
+              "o003"
+            ],
+            "before_px": 127.47548783981962,
+            "after_px": 127.47548783981962
+          },
+          {
+            "ids": [
+              "o001",
+              "o004"
+            ],
+            "before_px": 194.5507645834372,
+            "after_px": 194.5507645834372
+          },
+          {
+            "ids": [
+              "o001",
+              "o005"
+            ],
+            "before_px": 583.2874505764718,
+            "after_px": 749.9828331368659
+          },
+          {
+            "ids": [
+              "o001",
+              "o006"
+            ],
+            "before_px": 536.1478340905612,
+            "after_px": 536.1478340905612
+          },
+          {
+            "ids": [
+              "o001",
+              "o007"
+            ],
+            "before_px": 594.8842324351857,
+            "after_px": 594.8842324351857
+          },
+          {
+            "ids": [
+              "o002",
+              "o003"
+            ],
+            "before_px": 61.0,
+            "after_px": 61.0
+          },
+          {
+            "ids": [
+              "o002",
+              "o004"
+            ],
+            "before_px": 128.08200498118384,
+            "after_px": 128.08200498118384
+          },
+          {
+            "ids": [
+              "o002",
+              "o005"
+            ],
+            "before_px": 538.0020910740031,
+            "after_px": 692.2400234022879
+          },
+          {
+            "ids": [
+              "o002",
+              "o006"
+            ],
+            "before_px": 495.90573701057343,
+            "after_px": 495.90573701057343
+          },
+          {
+            "ids": [
+              "o002",
+              "o007"
+            ],
+            "before_px": 558.9778618156537,
+            "after_px": 558.9778618156537
+          },
+          {
+            "ids": [
+              "o003",
+              "o004"
+            ],
+            "before_px": 67.08203932499369,
+            "after_px": 67.08203932499369
+          },
+          {
+            "ids": [
+              "o003",
+              "o005"
+            ],
+            "before_px": 502.1944344574121,
+            "after_px": 641.8327274298188
+          },
+          {
+            "ids": [
+              "o003",
+              "o006"
+            ],
+            "before_px": 465.9983905551606,
+            "after_px": 465.9983905551606
+          },
+          {
+            "ids": [
+              "o003",
+              "o007"
+            ],
+            "before_px": 532.9749056006295,
+            "after_px": 532.9749056006295
+          },
+          {
+            "ids": [
+              "o004",
+              "o005"
+            ],
+            "before_px": 468.94909105360256,
+            "after_px": 588.7811562881408
+          },
+          {
+            "ids": [
+              "o004",
+              "o006"
+            ],
+            "before_px": 440.6727810972672,
+            "after_px": 440.6727810972672
+          },
+          {
+            "ids": [
+              "o004",
+              "o007"
+            ],
+            "before_px": 511.3963726895215,
+            "after_px": 511.3963726895215
+          },
+          {
+            "ids": [
+              "o005",
+              "o006"
+            ],
+            "before_px": 69.52877102322462,
+            "after_px": 318.3304101087422
+          },
+          {
+            "ids": [
+              "o005",
+              "o007"
+            ],
+            "before_px": 102.77402395547233,
+            "after_px": 339.57694268015314
+          },
+          {
+            "ids": [
+              "o006",
+              "o007"
+            ],
+            "before_px": 74.84149918327398,
+            "after_px": 74.84149918327398
+          }
+        ],
+        "threshold_inclusive_px": 200,
+        "before_ids": [
+          "o001",
+          "o002",
+          "o003",
+          "o004",
+          "o005",
+          "o006",
+          "o007"
+        ],
+        "selected_ids": [
+          "o001",
+          "o002",
+          "o003",
+          "o004",
+          "o006",
+          "o007"
+        ],
+        "reference_ids": [
+          "o005"
+        ],
+        "answer": {
+          "count": 6
+        }
+      },
+      "note": "o005 的中心由 [646.0, 360.0] 移至 [646.0, 110.0]。符合阈值的配对为 o001 与 o002（66.49 px）、o001 与 o003（127.48 px）、o001 与 o004（194.55 px）、o002 与 o003（61.00 px）、o002 与 o004（128.08 px）、o003 与 o004（67.08 px）、o006 与 o007（74.84 px）。",
+      "a": "references/dior-difficult-C2-05.json",
+      "source": "references/dior-difficult-C2-05_source.json",
+      "image": "images/12799.jpg",
+      "picture": "views/dior-difficult-C2-05.png"
+    },
+    "extra": "模型选定 o005，临时中心为 [646.0, 110.0]。",
+    "query": "Move only the topmost storage tank 250 pixels upward. After the move, how many tanks have at least one other tank within 200 pixels (inclusive)? Use horizontal bounding box centers for position and Euclidean distance. Count each qualifying tank once, including the moved tank if it qualifies.",
+    "zh": "仅把最上方的储罐向上平移 250 像素。平移后，有多少个储罐到至少一个其他储罐的距离不超过 200 像素？位置及欧氏距离均按水平框中心计算。符合条件的移动储罐也计入，每个储罐只计一次。",
+    "status": "answered"
+  }
+]

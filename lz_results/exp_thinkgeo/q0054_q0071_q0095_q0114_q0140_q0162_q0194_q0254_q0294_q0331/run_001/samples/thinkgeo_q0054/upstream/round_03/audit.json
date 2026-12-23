@@ -1,0 +1,37 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "car",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      },
+      {
+        "category": "house",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "car",
+        "house"
+      ],
+      "fallback_reason": "HBB detected vehicle as coarse category but cannot distinguish car subtype; house is outside HBB fixed vocabulary. Need self-detection for both car (with color) and house."
+    },
+    "evidence_sufficient": false,
+    "reason": "Last remaining action. Must detect car (to identify red car among vehicle candidates) and house (unsupported by HBB) simultaneously via self-perception detect mode."
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 15
+  },
+  "execution": "observed"
+}

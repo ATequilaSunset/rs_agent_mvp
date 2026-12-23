@@ -1,0 +1,101 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "basketballcourt",
+            "attributes": [
+              "bbox",
+              "visible_condition"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "hbb_detect",
+        "arguments": {
+          "categories": [
+            "basketballcourt",
+            "person"
+          ]
+        },
+        "evidence_sufficient": false,
+        "reason": "需要检测所有篮球场候选及其位置，同时辅助检测可能的人"
+      },
+      "slot_consumed": true,
+      "execution": "observed"
+    },
+    {
+      "round": 2,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "basketballcourt",
+            "attributes": [
+              "bbox",
+              "visible_condition"
+            ]
+          }
+        ],
+        "action": "perceive",
+        "arguments": {
+          "mode": "attributes",
+          "object_ids": [
+            "o001",
+            "o002"
+          ],
+          "attributes": [
+            "visible_condition"
+          ],
+          "fallback_reason": "现有工具不提供visible_condition属性，需要对每个篮球场候选进行自身视觉取证以判断是否被占用"
+        },
+        "evidence_sufficient": false,
+        "reason": "已检出两个篮球场候选(o001, o002)，但缺少visible_condition属性。需要通过自身视觉能力逐一检查每个篮球场内部是否有人员使用，以判断occupied/unoccupied状态。"
+      },
+      "slot_consumed": true,
+      "perception_results": {
+        "successful": [
+          "o001",
+          "o002"
+        ],
+        "failed": []
+      },
+      "execution": "observed"
+    },
+    {
+      "round": 3,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "basketballcourt",
+            "attributes": [
+              "bbox",
+              "visible_condition"
+            ]
+          }
+        ],
+        "action": "finish",
+        "evidence_sufficient": true,
+        "reason": "所有篮球场候选(o001, o002)均已检出并完成了visible_condition属性的自身视觉取证。o001被判定为occupied，o002被判定为unoccupied。missing_evidence为空，证据齐全。"
+      },
+      "finish_accepted": true
+    }
+  ],
+  "counters": {
+    "acquisition_slots_used": 2,
+    "action_attempts": 2,
+    "actions_executed": 2,
+    "main_decision_requests": 3,
+    "vision_generation_requests": 2,
+    "external_tool_calls": 1,
+    "processed_images": 6,
+    "input_tokens": 14511,
+    "output_tokens": 392,
+    "backend_generation_requests": 5,
+    "backend_elapsed_seconds": 57.343624126166105
+  }
+}

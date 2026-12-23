@@ -1,0 +1,36 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "roundabout",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "vehicle"
+      ],
+      "fallback_reason": "HBB detect with 'car' returned no detections; trying 'vehicle' category via self-perception"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB failed to detect vehicles using 'car'. Need to detect vehicles to determine their positions and colors. Using self-perception detect mode with 'vehicle' category."
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 8
+  },
+  "execution": "observed"
+}

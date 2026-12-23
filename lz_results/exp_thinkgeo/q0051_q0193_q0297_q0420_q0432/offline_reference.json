@@ -1,0 +1,642 @@
+{
+  "scope": "Post-run reference review only; never used for inference",
+  "source_snapshot": "provenance/ThinkGeoBench.snapshot.json",
+  "samples": {
+    "thinkgeo_q0051": {
+      "question_id": "51",
+      "gt_answer": [
+        "Both bridges in the image have 2 lanes each."
+      ],
+      "evaluation": [
+        {
+          "question": "Do both bridges in the image have 2 lanes each?",
+          "answer": "Yes"
+        }
+      ],
+      "reference_tool_calls": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "TextToBbox",
+                "arguments": {
+                  "image": "image/highway_bridge1.jpg",
+                  "text": "bridge",
+                  "top1": false
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "TextToBbox",
+          "content": {
+            "type": "text",
+            "content": "(230, 260, 600, 400), (260, 460, 630, 580)"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/highway_bridge1.jpg",
+                  "bbox": "(230, 260, 600, 400)",
+                  "attribute": "number of lanes"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "This bridge has 2 lanes."
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/highway_bridge1.jpg",
+                  "bbox": "(260, 460, 630, 580)",
+                  "attribute": "number of lanes"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "This bridge also has 2 lanes."
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": null,
+          "name": null,
+          "content": "Both bridges in the image have 2 lanes each."
+        }
+      ]
+    },
+    "thinkgeo_q0193": {
+      "question_id": "193",
+      "gt_answer": [
+        "The largest airplane on the runway has an orientation of approximately 45 degrees clockwise from the north (tail-to-nose heading)."
+      ],
+      "evaluation": [
+        {
+          "question": "Is the tail-to-nose heading of the largest airplane on the runway approximately between 40 and 50 degrees clockwise from north?",
+          "answer": "Yes"
+        }
+      ],
+      "reference_tool_calls": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "TextToBbox",
+                "arguments": {
+                  "image": "image/012.jpg",
+                  "text": "airplane",
+                  "top1": false
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "TextToBbox",
+          "content": {
+            "type": "text",
+            "content": "(537.0, 163.0, 587.0, 209.0), score 95; (332.0, 686.0, 376.0, 735.0), score 94"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "Calculator",
+                "arguments": {
+                  "expression": "(587.0-537.0)*(209.0-163.0),(376.0-332.0)*(735.0-686.0)"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "Calculator",
+          "content": {
+            "type": "text",
+            "content": "2300.0,2156.0"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/012.jpg",
+                  "bbox": "(537.0, 163.0, 587.0, 209.0)",
+                  "attribute": "orientation of airplane in degrees"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "Orientation: 45 degrees clockwise from North."
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": null,
+          "name": null,
+          "content": "The largest airplane on the runway has an orientation of approximately 45 degrees clockwise from the north (tail-to-nose heading)."
+        }
+      ]
+    },
+    "thinkgeo_q0297": {
+      "question_id": "297",
+      "gt_answer": [
+        "The estimated distance between the domestic garbage and the nearby building is approximately 141.65 meters based on centroid positions."
+      ],
+      "evaluation": [
+        {
+          "question": "Is the estimated centroid-to-centroid distance between the domestic garbage and the nearest building structure approximately between 127.49 and 155.82 meters?",
+          "answer": "Yes"
+        }
+      ],
+      "reference_tool_calls": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "TextToBbox",
+                "arguments": {
+                  "image": "image/40039.jpg",
+                  "text": "domestic garbage",
+                  "top1": true
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "TextToBbox",
+          "content": {
+            "type": "text",
+            "content": "(755, 414, 899, 550), score 94"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "TextToBbox",
+                "arguments": {
+                  "image": "image/40039.jpg",
+                  "text": "building near domestic garbage",
+                  "top1": true
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "TextToBbox",
+          "content": {
+            "type": "text",
+            "content": "(382, 259, 749, 487), score 91"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "Calculator",
+                "arguments": {
+                  "expression": "round(((((755+899)/2 - (382+749)/2)**2 + ((414+550)/2 - (259+487)/2)**2)**0.5) * 0.5,2)"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "Calculator",
+          "content": {
+            "type": "text",
+            "content": "141.65"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": null,
+          "name": null,
+          "content": "The estimated distance between the domestic garbage and the nearby building is approximately 141.65 meters based on centroid positions."
+        }
+      ]
+    },
+    "thinkgeo_q0420": {
+      "question_id": "420",
+      "gt_answer": [
+        "No, the detected ships are oriented at 90 , 180, and 150 relative to the north, so they are not aligned in the same direction."
+      ],
+      "evaluation": [
+        {
+          "question": "Are the detected ships oriented in different directions relative to north, with orientations including approximately 90°, 180°, and 150°?",
+          "answer": "Yes"
+        }
+      ],
+      "reference_tool_calls": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "TextToBbox",
+                "arguments": {
+                  "image": "image/310.jpg",
+                  "text": "ship",
+                  "top1": false
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "TextToBbox",
+          "content": {
+            "type": "text",
+            "content": "(70.0, 140.0, 167.0, 175.0), score 0.95\n(685.0, 500.0, 721.0, 619.0), score 0.90\n(846.0, 427.0, 893.0, 523.0), score 0.88"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/310.jpg",
+                  "bbox": "(70.0, 140.0, 167.0, 175.0)",
+                  "attribute": "orientation of ship in degrees with respect to the north"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "90"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/310.jpg",
+                  "bbox": "(685.0, 500.0, 721.0, 619.0)",
+                  "attribute": "orientation of ship in degrees with respect to the north"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "180"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/310.jpg",
+                  "bbox": "(846.0, 427.0, 893.0, 523.0)",
+                  "attribute": "orientation of ship in degrees with respect to the north"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "150"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": null,
+          "name": null,
+          "content": "No, the detected ships are oriented at 90 , 180, and 150 relative to the north, so they are not aligned in the same direction."
+        }
+      ]
+    },
+    "thinkgeo_q0432": {
+      "question_id": "432",
+      "gt_answer": [
+        "There are 3 cars moving northwest in the image."
+      ],
+      "evaluation": [
+        {
+          "question": "Are there exactly 3 cars moving northwest in the image?",
+          "answer": "Yes"
+        }
+      ],
+      "reference_tool_calls": [
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "TextToBbox",
+                "arguments": {
+                  "image": "image/P0213.png",
+                  "text": "car",
+                  "top1": false
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "TextToBbox",
+          "content": {
+            "type": "text",
+            "content": "(225, 118, 302, 205), score 95; (361, 243, 443, 324), score 94; (687, 415, 784, 478), score 94; (598, 193, 678, 246), score 93; (702, 223, 784, 283), score 93; (1121, 328, 1216, 387), score 93"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/P0213.png",
+                  "bbox": "(225, 118, 302, 205)",
+                  "attribute": "direction of the car"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "southeast"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/P0213.png",
+                  "bbox": "(361, 243, 443, 324)",
+                  "attribute": "direction of the car"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "southeast"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/P0213.png",
+                  "bbox": "(687, 415, 784, 478)",
+                  "attribute": "direction of the car"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "southeast"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/P0213.png",
+                  "bbox": "(598, 193, 678, 246)",
+                  "attribute": "direction of the car"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "northwest"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/P0213.png",
+                  "bbox": "(702, 223, 784, 283)",
+                  "attribute": "direction of the car"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "northwest"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "RegionAttributeDescription",
+                "arguments": {
+                  "image": "image/P0213.png",
+                  "bbox": "(1121, 328, 1216, 387)",
+                  "attribute": "direction of the car"
+                }
+              }
+            }
+          ],
+          "name": null,
+          "content": null
+        },
+        {
+          "role": "tool",
+          "tool_calls": null,
+          "name": "RegionAttributeDescription",
+          "content": {
+            "type": "text",
+            "content": "northwest"
+          }
+        },
+        {
+          "role": "assistant",
+          "tool_calls": null,
+          "name": null,
+          "content": "There are 3 cars moving northwest in the image."
+        }
+      ]
+    }
+  }
+}

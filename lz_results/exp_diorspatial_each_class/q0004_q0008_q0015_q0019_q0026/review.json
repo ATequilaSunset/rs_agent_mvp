@@ -1,0 +1,791 @@
+{
+  "totals": {
+    "accepted": 1,
+    "matched": 3,
+    "verified": 1,
+    "elapsed_s": 184.0473,
+    "calls": 9,
+    "constrained": 6,
+    "planning_calls": 6
+  },
+  "cases": [
+    {
+      "number": "q0004",
+      "time": {
+        "time": "2026-12-22T00:36:41.666+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C21",
+        "status": "needs_evidence",
+        "elapsed_s": 38.84932855144143,
+        "model_s": 38.806,
+        "stages": {
+          "board_selection": 11.853,
+          "answer": 26.953
+        },
+        "folder": "run1/samples/0001_dior-spatial-C21"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 11.853,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 1267,
+          "output": 27,
+          "message": "{\"target\":{\"category\":\"ship\",\"description\":\"全部船\",\"operators\":[{\"op\":\"all\"}]},\"references\":[],\"relations\":[]}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 26.953,
+          "status": "needs_evidence",
+          "requirements": null,
+          "prompt": 7786,
+          "output": 190,
+          "message": "{\"answer_type\":\"objects\",\"answer\":[\"o004\"],\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"category\",\"value\":\"ship\"},{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"heading\",\"value\":\"right\"},{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"heading\",\"value\":\"left\"},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"heading\",\"value\":\"left\"},{\"kind\":\"node\",\"object_id\":\"o003\",\"attribute\":\"heading\",\"value\":\"left\"}],\"reason\":\"Among the four ships (o001, o002, o003, o004), only o004 has its heading attribute annotated as 'right', meaning its bow points approximately toward the right of the image. The other three ships all have heading 'left'.\",\"reference_ids\":[],\"relation\":null}"
+        }
+      ],
+      "plan": {
+        "semantic_plan": {
+          "target": {
+            "category": "ship",
+            "description": "全部船",
+            "operators": [
+              {
+                "op": "all"
+              }
+            ]
+          },
+          "references": [],
+          "relations": []
+        },
+        "selected_boards": [],
+        "bindings": {},
+        "gates": []
+      },
+      "status": "needs_evidence",
+      "accepted": false,
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o004"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "category",
+            "value": "ship"
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "heading",
+            "value": "right"
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "heading",
+            "value": "left"
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "heading",
+            "value": "left"
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "heading",
+            "value": "left"
+          }
+        ],
+        "reason": "Among the four ships (o001, o002, o003, o004), only o004 has its heading attribute annotated as 'right', meaning its bow points approximately toward the right of the image. The other three ships all have heading 'left'.",
+        "reference_ids": [],
+        "relation": null
+      },
+      "feedback": [
+        {
+          "stage": "spatial_evidence",
+          "code": "attribute_missing",
+          "message": "图中缺少模型引用的实体属性。"
+        }
+      ],
+      "matrix": "",
+      "route": "attribute_only",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 336,
+        "kept_edges": 0,
+        "source_nodes": 7,
+        "kept_nodes": 7,
+        "retained_edge_indices": [],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 336,
+      "kept": 0,
+      "mode": "skip",
+      "review_plot": "views/q0004_review.svg",
+      "gate_plot": "views/q0004_gate.svg",
+      "error": "下游答题时把四艘船的朝向证据均写成节点根路径 heading。校验器从节点根逐级查找，实际路径为 attributes.heading，因而拒收了正确 ID。图中四个朝向均有值。",
+      "verified": false
+    },
+    {
+      "number": "q0008",
+      "time": {
+        "time": "2026-12-22T00:37:28.168+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-SR37",
+        "status": "needs_evidence",
+        "elapsed_s": 46.50049640238285,
+        "model_s": 46.410000000000004,
+        "stages": {
+          "board_selection": 8.448,
+          "board_gating": 37.962
+        },
+        "folder": "run1/samples/0002_dior-spatial-SR37"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 8.448,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 1274,
+          "output": 60,
+          "message": "{\"target\":{\"category\":\"dock\",\"description\":\"全部码头\",\"operators\":[{\"op\":\"all\"}]},\"references\":[],\"relations\":[{\"board\":\"metric\",\"subject\":\"target\",\"reference\":\"target\",\"description\":\"每个码头与停泊于其内的船只数量比较，取停泊数最多的码头\"}]}"
+        },
+        {
+          "stage": "board_gating",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 37.962,
+          "status": "needs_evidence",
+          "requirements": null,
+          "prompt": 10510,
+          "output": 265,
+          "message": "{\"revision\":{\"reason\":\"The original plan used 'dock' category which doesn't exist; the correct category is 'harbor'. The question asks to count ships berthed at each dock (harbor) and find the one with the most. This requires a containment/assignment relationship (which ships are inside which harbor), not a metric distance. However, since only the metric board is available and the question is about counting berthed ships per dock, we need to determine which ships are inside each harbor. The metric board with dist_center_px can help determine containment by checking if ship centers fall within harbor bounds. We need all harbors as targets and all ships as references to compute distances, then the answer phase determines containment and counts.\",\"plan\":{\"target\":{\"category\":\"harbor\",\"description\":\"All docks/harbors\",\"operators\":[{\"op\":\"all\"}]},\"references\":[{\"role_id\":\"R1\",\"category\":\"ship\",\"description\":\"All ships\",\"operators\":[{\"op\":\"unique\"}]}],\"relations\":[{\"board\":\"metric\",\"subject\":\"target\",\"reference\":\"R1\",\"description\":\"Distance from each harbor center to each ship center to determine berth assignments and count ships per dock\"}]}},\"gates\":[{\"board\":\"metric\",\"layers\":[\"dist_center_px\"],\"mode\":\"multi_reference\",\"rows\":\"target\",\"columns\":[\"R1\"]}]}"
+        }
+      ],
+      "plan": {
+        "semantic_plan": {
+          "target": {
+            "category": "dock",
+            "description": "全部码头",
+            "operators": [
+              {
+                "op": "all"
+              }
+            ]
+          },
+          "references": [],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "target",
+              "description": "每个码头与停泊于其内的船只数量比较，取停泊数最多的码头"
+            }
+          ]
+        },
+        "selected_boards": [
+          "metric"
+        ],
+        "resolution": {
+          "references": {},
+          "target": {
+            "category": [],
+            "filters": {},
+            "operators": [
+              "all"
+            ],
+            "steps": [],
+            "error": "no_observed_category"
+          },
+          "bindings": {},
+          "errors": {
+            "target": "no_observed_category"
+          }
+        },
+        "revision": {
+          "reason": "The original plan used 'dock' category which doesn't exist; the correct category is 'harbor'. The question asks to count ships berthed at each dock (harbor) and find the one with the most. This requires a containment/assignment relationship (which ships are inside which harbor), not a metric distance. However, since only the metric board is available and the question is about counting berthed ships per dock, we need to determine which ships are inside each harbor. The metric board with dist_center_px can help determine containment by checking if ship centers fall within harbor bounds. We need all harbors as targets and all ships as references to compute distances, then the answer phase determines containment and counts.",
+          "plan": {
+            "target": {
+              "category": "harbor",
+              "description": "All docks/harbors",
+              "operators": [
+                {
+                  "op": "all"
+                }
+              ]
+            },
+            "references": [
+              {
+                "role_id": "R1",
+                "category": "ship",
+                "description": "All ships",
+                "operators": [
+                  {
+                    "op": "unique"
+                  }
+                ]
+              }
+            ],
+            "relations": [
+              {
+                "board": "metric",
+                "subject": "target",
+                "reference": "R1",
+                "description": "Distance from each harbor center to each ship center to determine berth assignments and count ships per dock"
+              }
+            ]
+          }
+        },
+        "gate_expressions": [
+          {
+            "board": "metric",
+            "layers": [
+              "dist_center_px"
+            ],
+            "mode": "multi_reference",
+            "rows": "target",
+            "columns": [
+              "R1"
+            ]
+          }
+        ],
+        "effective_plan": {
+          "target": {
+            "category": "harbor",
+            "description": "All docks/harbors",
+            "operators": [
+              {
+                "op": "all"
+              }
+            ]
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "ship",
+              "description": "All ships",
+              "operators": [
+                {
+                  "op": "unique"
+                }
+              ]
+            }
+          ],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "R1",
+              "description": "Distance from each harbor center to each ship center to determine berth assignments and count ships per dock"
+            }
+          ]
+        },
+        "effective_resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "o006",
+                "o007",
+                "o008",
+                "o009",
+                "o010",
+                "o011",
+                "o012",
+                "o013",
+                "o014",
+                "o015",
+                "o016",
+                "o017",
+                "o018",
+                "o019",
+                "o020"
+              ],
+              "filters": {},
+              "operators": [
+                "unique"
+              ],
+              "steps": [
+                {
+                  "op": "unique",
+                  "ids": [
+                    "o006",
+                    "o007",
+                    "o008",
+                    "o009",
+                    "o010",
+                    "o011",
+                    "o012",
+                    "o013",
+                    "o014",
+                    "o015",
+                    "o016",
+                    "o017",
+                    "o018",
+                    "o019",
+                    "o020"
+                  ]
+                }
+              ],
+              "filtered": [
+                "o006",
+                "o007",
+                "o008",
+                "o009",
+                "o010",
+                "o011",
+                "o012",
+                "o013",
+                "o014",
+                "o015",
+                "o016",
+                "o017",
+                "o018",
+                "o019",
+                "o020"
+              ],
+              "ids": [
+                "o006",
+                "o007",
+                "o008",
+                "o009",
+                "o010",
+                "o011",
+                "o012",
+                "o013",
+                "o014",
+                "o015",
+                "o016",
+                "o017",
+                "o018",
+                "o019",
+                "o020"
+              ],
+              "error": "ambiguous_selection"
+            }
+          },
+          "target": {
+            "category": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005"
+            ],
+            "filters": {},
+            "operators": [
+              "all"
+            ],
+            "steps": [
+              {
+                "op": "all",
+                "ids": [
+                  "o001",
+                  "o002",
+                  "o003",
+                  "o004",
+                  "o005"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005"
+            ],
+            "ids": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005"
+            ]
+          },
+          "bindings": {},
+          "errors": {
+            "R1": "ambiguous_selection"
+          }
+        },
+        "error": {
+          "stage": "board_gating",
+          "reason": "{\"R1\":\"ambiguous_selection\"}"
+        }
+      },
+      "status": "needs_evidence",
+      "accepted": false,
+      "raw": {},
+      "feedback": [
+        {
+          "stage": "downstream",
+          "code": "needs_evidence",
+          "message": "{\"R1\":\"ambiguous_selection\"}",
+          "details": {
+            "stage_name": "board_gating"
+          }
+        }
+      ],
+      "matrix": null,
+      "route": "graph_board",
+      "audit": {},
+      "matched": false,
+      "source_edges": 3035,
+      "kept": null,
+      "mode": "proposal",
+      "review_plot": "views/q0008_review.svg",
+      "gate_plot": "views/q0008_gate.svg",
+      "error": "下游首轮选了度量板。Gate 将码头类别改为 harbor 后，把 15 艘船放在同一参照 R1 并使用 unique，无法解析为唯一对象，未生成子图。模型提出用中心距离推断实际停靠，这也不符合题意。固定图另缺少停靠观测，即使消除参照歧义也不足以完成本题。",
+      "verified": false
+    },
+    {
+      "number": "q0015",
+      "time": {
+        "time": "2026-12-22T00:38:23.333+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C26",
+        "status": "invalid_response",
+        "elapsed_s": 55.16362614184618,
+        "model_s": 55.113,
+        "stages": {
+          "board_selection": 4.215,
+          "answer": 50.898
+        },
+        "folder": "run1/samples/0003_dior-spatial-C26"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 4.215,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 1274,
+          "output": 28,
+          "message": "{\"target\":{\"category\":\"airplane\",\"description\":\"全部飞机\",\"operators\":[{\"op\":\"all\"}]},\"references\":[],\"relations\":[]}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 50.898,
+          "status": "invalid_response",
+          "requirements": null,
+          "prompt": 13232,
+          "output": 369,
+          "message": "{\"answer_type\":\"number\",\"answer\":114.18,\"unit\":\"pixel\",\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"category\",\"value\":\"airplane\"},{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"attributes.axis_length_px\",\"value\":90.0},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"category\",\"value\":\"airplane\"},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"attributes.axis_length_px\",\"value\":83.93},{\"kind\":\"node\",\"object_id\":\"o003\",\"attribute\":\"category\",\"value\":\"airplane\"},{\"kind\":\"node\",\"object_id\":\"o003\",\"attribute\":\"attributes.axis_length_px\",\"value\":114.18},{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"category\",\"value\":\"airplane\"},{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"attributes.axis_length_px\",\"value\":95.75},{\"kind\":\"node\",\"object_id\":\"o005\",\"attribute\":\"category\",\"value\":\"airplane\"},{\"kind\":\"node\",\"object_id\":\"o005\",\"attribute\":\"attributes.axis_length_px\",\"value\":101.0}],\"reason\":\"There are 5 airplanes (o001–o005). Their axis_length_px values are 90.0, 83.93, 114.18, 95.75, and 101.00 respectively. The longest is o003 with axis_length_px = 114.17968295629481, rounded to 114.18.\"}"
+        }
+      ],
+      "plan": {
+        "semantic_plan": {
+          "target": {
+            "category": "airplane",
+            "description": "全部飞机",
+            "operators": [
+              {
+                "op": "all"
+              }
+            ]
+          },
+          "references": [],
+          "relations": []
+        },
+        "selected_boards": [],
+        "bindings": {},
+        "gates": []
+      },
+      "status": "invalid_response",
+      "accepted": false,
+      "raw": {
+        "answer_type": "number",
+        "answer": 114.18,
+        "unit": "pixel",
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "category",
+            "value": "airplane"
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "attributes.axis_length_px",
+            "value": 90.0
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "category",
+            "value": "airplane"
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "attributes.axis_length_px",
+            "value": 83.93
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "category",
+            "value": "airplane"
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "attributes.axis_length_px",
+            "value": 114.18
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "category",
+            "value": "airplane"
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "attributes.axis_length_px",
+            "value": 95.75
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "category",
+            "value": "airplane"
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "attributes.axis_length_px",
+            "value": 101.0
+          }
+        ],
+        "reason": "There are 5 airplanes (o001–o005). Their axis_length_px values are 90.0, 83.93, 114.18, 95.75, and 101.00 respectively. The longest is o003 with axis_length_px = 114.17968295629481, rounded to 114.18."
+      },
+      "feedback": [
+        {
+          "stage": "spatial_evidence",
+          "code": "invalid_final_JSON",
+          "message": "模型输出未通过答案协议校验。",
+          "details": {
+            "error": "Expected answer_type/answer/evidence/reason, optional reference_ids/relation"
+          }
+        }
+      ],
+      "matrix": "",
+      "route": "attribute_only",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 1918,
+        "kept_edges": 0,
+        "source_nodes": 16,
+        "kept_nodes": 16,
+        "retained_edge_indices": [],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 1918,
+      "kept": 0,
+      "mode": "skip",
+      "review_plot": "views/q0015_review.svg",
+      "gate_plot": "views/q0015_gate.svg",
+      "error": "下游已找到最长的 o003 并正确保留两位小数，但 number 回答缺少必填的 calculation，程序在答案结构校验时拒收。当前允许的像素数值运算只覆盖中心距离，未定义直接读取或求最大 OBB 长轴长度的运算。",
+      "verified": false
+    },
+    {
+      "number": "q0019",
+      "time": {
+        "time": "2026-12-22T00:44:02.891+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-SR32",
+        "status": "answered",
+        "elapsed_s": 31.41037380322814,
+        "model_s": 31.331000000000003,
+        "stages": {
+          "board_selection": 10.144,
+          "answer": 21.187
+        },
+        "folder": "run2/samples/0001_dior-spatial-SR32"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 10.144,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 1263,
+          "output": 28,
+          "message": "{\"target\":{\"category\":\"object\",\"description\":\"上方物体\",\"operators\":[{\"op\":\"topmost\"}]},\"references\":[],\"relations\":[]}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 21.187,
+          "status": "answered",
+          "requirements": null,
+          "prompt": 5036,
+          "output": 178,
+          "message": "{\"answer_type\":\"objects\",\"answer\":[\"o002\"],\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"center\",\"value\":[429.5,343.0]},{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"center\",\"value\":[339.5,470.0]},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"category\",\"value\":\"bridge\"},{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"category\",\"value\":\"dam\"}],\"reason\":\"Comparing the center y-coordinates of the two objects, o002 (center y=343.0) is positioned above o001 (center y=470.0). The object o002 is categorized as a bridge.\"}"
+        }
+      ],
+      "plan": {
+        "semantic_plan": {
+          "target": {
+            "category": "object",
+            "description": "上方物体",
+            "operators": [
+              {
+                "op": "topmost"
+              }
+            ]
+          },
+          "references": [],
+          "relations": []
+        },
+        "selected_boards": [],
+        "bindings": {},
+        "gates": []
+      },
+      "status": "answered",
+      "accepted": true,
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o002"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "center",
+            "value": [
+              429.5,
+              343.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "center",
+            "value": [
+              339.5,
+              470.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "category",
+            "value": "bridge"
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "category",
+            "value": "dam"
+          }
+        ],
+        "reason": "Comparing the center y-coordinates of the two objects, o002 (center y=343.0) is positioned above o001 (center y=470.0). The object o002 is categorized as a bridge."
+      },
+      "feedback": [],
+      "matrix": "",
+      "route": "attribute_only",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 47,
+        "kept_edges": 0,
+        "source_nodes": 3,
+        "kept_nodes": 3,
+        "retained_edge_indices": [],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 47,
+      "kept": 0,
+      "mode": "skip",
+      "review_plot": "views/q0019_review.svg",
+      "gate_plot": "views/q0019_gate.svg",
+      "error": null,
+      "verified": true
+    },
+    {
+      "number": "q0026",
+      "time": {
+        "time": "2026-12-22T00:44:15.016+08:00",
+        "event": "finish",
+        "sample_id": "dior-difficult-C2-03",
+        "status": "invalid_semantic_plan",
+        "elapsed_s": 12.12347474694252,
+        "model_s": 12.111,
+        "stages": {
+          "board_selection": 12.111
+        },
+        "folder": "run2/samples/0002_dior-difficult-C2-03"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 12.111,
+          "status": "invalid_semantic_plan",
+          "requirements": null,
+          "prompt": 1316,
+          "output": 97,
+          "message": "{\"target\":{\"category\":\"storage_tank\",\"description\":\"全部储罐\",\"operators\":[{\"op\":\"all\"}]},\"references\":[{\"role_id\":\"R1\",\"category\":\"storage_tank\",\"description\":\"最右侧储罐\",\"operators\":[{\"op\":\"rightmost\"}]}],\"relations\":[{\"board\":\"metric\",\"subject\":\"target\",\"reference\":\"target\",\"description\":\"移动后，每个储罐与其余储罐之间的欧氏距离，判断是否存在至少一个距离 ≤ 225 像素的储罐\"}]}"
+        }
+      ],
+      "plan": {
+        "error": {
+          "stage": "board_selection",
+          "reason": "Every reference must participate in a relation"
+        }
+      },
+      "status": "invalid_semantic_plan",
+      "accepted": false,
+      "raw": {},
+      "feedback": [
+        {
+          "stage": "downstream",
+          "code": "invalid_semantic_plan",
+          "message": "Every reference must participate in a relation",
+          "details": {
+            "stage_name": "board_selection"
+          }
+        }
+      ],
+      "matrix": null,
+      "route": "graph_board",
+      "audit": {},
+      "matched": false,
+      "source_edges": 105,
+      "kept": null,
+      "mode": "proposal",
+      "review_plot": "views/q0026_review.svg",
+      "gate_plot": "views/q0026_gate.svg",
+      "error": "首轮语义计划将最右侧储罐声明为 R1，但唯一的关系是 target 与 target 配对，未使用 R1。校验器要求每个参照都参与关系，因而在选板阶段拒绝计划。被平移的对象与最终比较的对象集合承担不同角色。模型未进入 Gate 或答题，也未实际计算移动后的距离。",
+      "verified": false
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "sample_id": "dior-spatial-SR40",
+  "task_id": "SR40",
+  "image_id": "18351",
+  "source_dataset": "user_revision",
+  "answer_kind": "count",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "position",
+    "containment"
+  ],
+  "requires_masks": true,
+  "answer_available": true,
+  "answer_status": "computed_from_current_GT_pending_answer_review",
+  "human_review_status": "pending",
+  "image_categories": {
+    "vehicle": 7,
+    "ship": 3,
+    "bridge": 1
+  },
+  "source_labels": {
+    "task_id": "SR40",
+    "image_id": "18351",
+    "question": "How many vehicles are on the bridge?",
+    "answer_kind": "count",
+    "source_review_file": "provenance/question_reviews/20261218_004/review.json",
+    "sample_id": "dior-spatial-SR40",
+    "branches": [
+      "semantic",
+      "position",
+      "containment"
+    ],
+    "required_mask_ids": [
+      "o011",
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005",
+      "o006",
+      "o007"
+    ],
+    "expression": {
+      "op": "count",
+      "items": {
+        "op": "filter_on_surface",
+        "items": {
+          "op": "category",
+          "category": "vehicle"
+        },
+        "reference": {
+          "op": "unique",
+          "items": {
+            "op": "category",
+            "category": "bridge"
+          }
+        },
+        "minimum_coverage": 0.5,
+        "center_inside": true
+      }
+    },
+    "reference_id": "o011",
+    "target_ids": [
+      "o001",
+      "o002",
+      "o003"
+    ],
+    "candidate_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005",
+      "o006",
+      "o007"
+    ],
+    "expected_target_count": 3,
+    "spatial_relation": "on_surface",
+    "counting_principle": "车辆 HBB 中心位于目标表面掩码内，且车辆掩码至少一半前景像素位于该表面内，按独立车辆 ID 计数。"
+  },
+  "required_masks": [
+    {
+      "object_id": "o011",
+      "path": "masks/instance_gt/18351/o011.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o001",
+      "path": "masks/instance_gt/18351/o001.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o002",
+      "path": "masks/instance_gt/18351/o002.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o003",
+      "path": "masks/instance_gt/18351/o003.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o004",
+      "path": "masks/instance_gt/18351/o004.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o005",
+      "path": "masks/instance_gt/18351/o005.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o006",
+      "path": "masks/instance_gt/18351/o006.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o007",
+      "path": "masks/instance_gt/18351/o007.png",
+      "status": "approved"
+    }
+  ],
+  "independent_masks_available": 8,
+  "independent_masks_required": 8,
+  "id_semantics": "annotations/18351/id_semantics.json",
+  "label_origin": "user question, derived from current GT",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_004/review.json"
+}

@@ -1,0 +1,36 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "car",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      },
+      {
+        "category": "roundabout",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "car"
+      ],
+      "fallback_reason": "HBB有效调用未检出car类别，需要用自身视觉能力补检"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB对car类别返回no_detections，roundabout已检出。需要用自身视觉检测补检所有car候选，后续再对候选做颜色取证。"
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 0
+  },
+  "execution": "observed"
+}

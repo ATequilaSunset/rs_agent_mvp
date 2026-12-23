@@ -1,0 +1,137 @@
+{
+  "sample_id": "dior-spatial-C38",
+  "task_id": "C38",
+  "image_id": "18351",
+  "source_dataset": "user_revision",
+  "answer_kind": "percentage",
+  "task_type": "hbb",
+  "branches": [
+    "semantic",
+    "containment",
+    "overlap",
+    "count"
+  ],
+  "requires_masks": true,
+  "answer_available": true,
+  "answer_status": "computed_from_existing_geometry",
+  "human_review_status": "pending",
+  "image_categories": {
+    "vehicle": 7,
+    "ship": 3,
+    "bridge": 1
+  },
+  "source_labels": {
+    "task_id": "C38",
+    "image_id": "18351",
+    "question": "What percentage of all vehicles are on the bridge? Count a vehicle if its HBB center lies inside the bridge mask and at least 50% of its mask lies inside the bridge mask. Round to two decimal places.",
+    "answer_kind": "percentage",
+    "source_review_file": "provenance/question_reviews/20261218_candidate_questions_009/review.json",
+    "sample_id": "dior-spatial-C38",
+    "branches": [
+      "semantic",
+      "containment",
+      "overlap",
+      "count"
+    ],
+    "required_mask_ids": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005",
+      "o006",
+      "o007",
+      "o011"
+    ],
+    "candidate_id": "C38",
+    "expression": {
+      "op": "ratio",
+      "answer_kind": "percentage",
+      "first": {
+        "category": "vehicle",
+        "reference": {
+          "category": "bridge"
+        },
+        "relations": [
+          [
+            "center_in_mask",
+            "eq",
+            true
+          ],
+          [
+            "mask_coverage_fraction",
+            "ge",
+            0.5
+          ]
+        ]
+      },
+      "second": {
+        "category": "vehicle"
+      },
+      "metric": "count"
+    },
+    "target_ids": [
+      "o001",
+      "o002",
+      "o003"
+    ],
+    "reference_ids": [
+      "o011"
+    ],
+    "expected_target_count": 3,
+    "distance_metric": "dist_center_px",
+    "reference_graph": "graphs/reviewed_hbb_obb_geometry_v4/graphs/18351.json",
+    "reference_quality": "existing_geometry",
+    "reference_id": "o011"
+  },
+  "required_masks": [
+    {
+      "object_id": "o001",
+      "path": "masks/instance_gt/18351/o001.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o002",
+      "path": "masks/instance_gt/18351/o002.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o003",
+      "path": "masks/instance_gt/18351/o003.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o004",
+      "path": "masks/instance_gt/18351/o004.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o005",
+      "path": "masks/instance_gt/18351/o005.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o006",
+      "path": "masks/instance_gt/18351/o006.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o007",
+      "path": "masks/instance_gt/18351/o007.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o011",
+      "path": "masks/instance_gt/18351/o011.png",
+      "status": "approved"
+    }
+  ],
+  "independent_masks_available": 8,
+  "independent_masks_required": 8,
+  "id_semantics": "annotations/18351/id_semantics.json",
+  "label_origin": "Candidate question and independently annotated scene observations",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_candidate_questions_009/review.json"
+}

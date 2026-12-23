@@ -1,0 +1,150 @@
+{
+  "schema_version": "spatial_v2",
+  "E": [
+    {
+      "id": "o001",
+      "category": "vehicle",
+      "bbox": [
+        464,
+        406,
+        500,
+        428
+      ],
+      "center": [
+        482.0,
+        417.0
+      ],
+      "attributes": {
+        "axis_status": "missing",
+        "axis_reason": "obb_corners_missing",
+        "area_px2": 669,
+        "area_unit": "pixel^2",
+        "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0017_q0027_q0056_q0058_q0163_q0202_q0285_q0312_q0409_q0413/run_001/samples/thinkgeo_q0163/upstream/round_02/tool/masks/category_00_instance_0000.npz",
+        "mask_sha256": "87dc5fe99949506f5f007e4b8603d4dbf7429b776d73b9adbc2b6cb00d51ed12",
+        "confidence": 0.9289507269859314
+      },
+      "provenance": {
+        "tool": "segment_objects",
+        "source_id": "obs_02:segment_objects:0:0",
+        "measurements": [
+          {
+            "tool": "hbb_detect",
+            "source_id": "obs_01:hbb_detect:0",
+            "bbox": [
+              463.8996276855469,
+              407.1725769042969,
+              500.1270751953125,
+              425.9524230957031
+            ],
+            "confidence": 0.43589407205581665
+          },
+          {
+            "tool": "segment_objects",
+            "source_id": "obs_02:segment_objects:0:0",
+            "bbox": [
+              464,
+              406,
+              500,
+              428
+            ],
+            "confidence": 0.9289507269859314
+          }
+        ],
+        "attribute_sources": {
+          "category": [
+            {
+              "observation_id": "obs_02",
+              "source_id": "obs_02:segment_objects:0:0",
+              "value": "vehicle"
+            }
+          ],
+          "bbox": [
+            {
+              "observation_id": "obs_02",
+              "source_id": "obs_02:segment_objects:0:0",
+              "value": [
+                464,
+                406,
+                500,
+                428
+              ]
+            }
+          ],
+          "center": [
+            {
+              "observation_id": "obs_02",
+              "source_id": "obs_02:segment_objects:0:0",
+              "value": [
+                482.0,
+                417.0
+              ]
+            }
+          ],
+          "mask": [
+            {
+              "observation_id": "obs_02",
+              "source_id": "obs_02:segment_objects:0:0",
+              "value": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0017_q0027_q0056_q0058_q0163_q0202_q0285_q0312_q0409_q0413/run_001/samples/thinkgeo_q0163/upstream/round_02/tool/masks/category_00_instance_0000.npz"
+            }
+          ],
+          "area_px2": [
+            {
+              "observation_id": "obs_02",
+              "source_id": "obs_02:segment_objects:0:0",
+              "value": 669
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "V": [],
+  "metadata": {
+    "measurement_source": "fused",
+    "measurement_sources": [
+      "hbb_detect",
+      "segment_objects"
+    ],
+    "graph_revision": "multi_measurement_center_v1",
+    "association": {
+      "method": "same_category_one_to_one_bbox_iou",
+      "iou_threshold": 0.5,
+      "unmatched": "retained_without_missing_measurements"
+    },
+    "bbox_priority": "segment_mask_extent > obb_envelope > hbb",
+    "scope": "all_detected_objects",
+    "axis_convention": "image x-right y-down; undirected modulo 180 degrees",
+    "direction_convention": "subject center compared strictly to reference center",
+    "distance_convention": "original-image pixels; dist_box_px is center-to-box",
+    "policy": {
+      "min_axis_aspect_ratio": 0,
+      "parallel_tolerance_deg": 10.0,
+      "perpendicular_tolerance_deg": 10.0
+    },
+    "upstream_coverage": "unknown",
+    "image_size": {
+      "width": 1164,
+      "height": 1327
+    },
+    "area_definition": "visible foreground pixels; holes preserved; no occlusion completion",
+    "topology_definition": "predicted foreground pixel sets only; intersection includes zero; IoU is intersection/union; coverage is intersection/source area",
+    "area_comparison": {
+      "scope": "all_measured_objects",
+      "comparison": "strict",
+      "equal_areas": "no_edge"
+    },
+    "extraction_observations": {
+      "obs_01": {
+        "path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0017_q0027_q0056_q0058_q0163_q0202_q0285_q0312_q0409_q0413/run_001/samples/thinkgeo_q0163/upstream/round_01/observation.json",
+        "sha256": "01c3ea69f095baea2ec43f03c25e3c43ae34e0728957549dc105fb6607671b40",
+        "source": "hbb_detect"
+      },
+      "obs_02": {
+        "path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0017_q0027_q0056_q0058_q0163_q0202_q0285_q0312_q0409_q0413/run_001/samples/thinkgeo_q0163/upstream/round_02/observation.json",
+        "sha256": "fc528831db7371b1f49d883c2b0852d197865e8e4f9cb48ead934f903fddcd61",
+        "source": "segment_objects"
+      }
+    },
+    "image_sha256": "39453b56d3931f50483c3a58fbbaa2be32ea2244f065a05ada8e0c02591ec80c"
+  }
+}

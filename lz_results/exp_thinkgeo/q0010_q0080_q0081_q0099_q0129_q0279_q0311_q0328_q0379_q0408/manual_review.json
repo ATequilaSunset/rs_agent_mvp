@@ -1,0 +1,96 @@
+{
+  "thinkgeo_q0010": {
+    "controller_status": "failed",
+    "assessment": "HBB 与 VLM 对 tenniscourt、parking_lot 均为空，未取得候选。原始输入与题库指定文件 P1492.png 字节一致；目视却主要为机场停机坪和飞机，没有清楚看到题目中的网球场及停车场，疑似题图不一致，应先核对数据来源，不能只归为感知能力不足。需求也只声明两类 bbox，没有入口朝向属性。第三轮在两次实际取证后选择 evidence_sufficient=false 的 finish，被拒后耗尽机会，第四轮仍失败。历史参考停车场框未传入推理，未据此切换图片或补框。",
+    "limitations": [
+      "suspected question/image mismatch",
+      "missing requested objects",
+      "entrance orientation not acquired",
+      "insufficient finish rejected"
+    ]
+  },
+  "thinkgeo_q0080": {
+    "controller_status": "completed",
+    "assessment": "执行 HBB → SAM3，得到 4 个 baseballfield 标签及真实面积，但目视 o003、o004 分别覆盖田径场内场和跑道整体，不是棒球场；其面积 125667、180113 像素远大于两个真实棒球场的 15223、22844 像素，按当前标签直接选最大会选错目标。需求只有 bbox/area_px2，没有本垒朝向证据。另有原题/参考口径差异：原题要求南北或东西向，参考却答西北；不能把这一差异直接视为模型方位计算错误。",
+    "limitations": [
+      "athletics track misclassified as baseballfield",
+      "largest selection corrupted by wrong-category masks",
+      "home-plate orientation not extracted",
+      "question/reference orientation wording differs"
+    ]
+  },
+  "thinkgeo_q0081": {
+    "controller_status": "completed",
+    "assessment": "首轮空 requirements、第二轮重复 airplane 需求均被拒，第三轮 HBB 检出 4 架飞机，第四轮 finish；OBB 动作没有实际执行。四个位置与参考基本对应，最终只有 bbox，没有真实 OBB 轴或机身端点。参考本身以外接框尺寸给出 84/69/96/94 像素；本轮可提供外接框几何近似，但不能把它表述为精确机身长度。本轮没有下游长度比较答案。",
+    "limitations": [
+      "empty and duplicate requirements consumed two slots",
+      "only HBB geometry acquired",
+      "bbox extent is a proxy rather than explicit fuselage measurement"
+    ]
+  },
+  "thinkgeo_q0099": {
+    "controller_status": "failed",
+    "assessment": "HBB 检出 10 个棒球场，soccerball_field 在 HBB 与 VLM 补检中均为空。第三轮尝试证据充分的 finish 被程序按缺类拒绝，第四轮证据不足仍失败。参考轨迹实际有 1 个足球场框和 11 个棒球场框，因此本例不能将足球空检测解释为零，棒球场召回也比参考少一个。该题也暴露计数任务中空检测与可靠缺席证据的区分问题，但本次直接阻塞是参考足球场没有被取证。",
+    "limitations": [
+      "soccer field missing",
+      "baseball candidates 10 versus reference 11",
+      "empty detections are not proof of zero count"
+    ]
+  },
+  "thinkgeo_q0129": {
+    "controller_status": "failed",
+    "assessment": "HBB 仅检出环岛，未检出 car；VLM 补检 car 仍为空，未执行颜色取证。第三轮改用 vehicle、conf=0.1，但未在需求中声明 vehicle，且粗类不能代替 car 细类，被执行器拒绝；这次请求没有实际送入 HBB。最终没有汽车或颜色证据。另原题未给 GSD，不能偷偷用参考尺度完成 20 米范围判断。",
+    "limitations": [
+      "no car candidates",
+      "no red-color evidence",
+      "undeclared coarse vehicle request rejected",
+      "GSD absent from question"
+    ]
+  },
+  "thinkgeo_q0279": {
+    "controller_status": "completed",
+    "assessment": "HBB 对两类均为空，VLM 补检获得 2 个 domestic_garbage 候选及 1 个 waterbody 框。o001 与参考垃圾位置相近；额外的 o002 可能带来目标选择歧义，需要目视核实其类别。题目已给水体参考点 (75,387)，后续应使用这个坐标，不能直接以整条水体框的中心替代。按本轮 o001 外接框中心到该点做生成后诊断约 50.54 米，接近参考 49.5 米；o002 对应约 480.05 米。未把参考位置用于候选筛选，也未调用下游作答。",
+    "limitations": [
+      "additional garbage hypothesis needs verification",
+      "question reference point differs from waterbody bbox center",
+      "post-generation numerical diagnostic is not model answer"
+    ]
+  },
+  "thinkgeo_q0311": {
+    "controller_status": "failed",
+    "assessment": "HBB 检出 2 个篮球场，位置与参考对应；同时把 person 声明为必须类别。HBB 与 VLM 对 person 均为空，第三轮即使声明 evidence_sufficient=true，也因缺 person 被拒。参考为两场均无人使用；更合适的证据应是对每个球场取 occupied/empty 等可见状态，而不是要求无人场景必须出现 person。空检测本身也不能直接证明无人，当前没有实际执行场地占用状态属性取证。",
+    "limitations": [
+      "person made mandatory in an occupancy negative case",
+      "court visible-condition attributes not acquired",
+      "absence is not represented by an empty detection list alone"
+    ]
+  },
+  "thinkgeo_q0328": {
+    "controller_status": "completed",
+    "assessment": "首轮把同一个 storagetank 类别重复声明，被拒；随后 HBB 检出两个储罐、SAM3 得到两个独立掩码，最终只读 finish 通过。位置与参考两罐对应。以真实 mask 外接框横向宽度作生成后直径诊断为 83.4、81.6 米，参考使用其检测框横向宽度得到 85.2、84.0 米；以等面积圆换算又约为 80.32、78.39 米，说明直径口径与边界会影响结果，不能混用。原生图仍保留像素框和真实掩码，没有将诊断数值回填为模型答案。",
+    "limitations": [
+      "duplicate requirement rejected on first round",
+      "diameter definition and boundary differ from reference",
+      "no downstream diameter answer"
+    ]
+  },
+  "thinkgeo_q0379": {
+    "controller_status": "completed",
+    "assessment": "一次 HBB 得到垃圾区域并 finish，位置接近参考，但本轮框下边界到 y=637.78，参考到 y=589，范围偏大使中心下移。以本轮框中心到题给参考点 (717,642)、GSD=0.5 做生成后核对约 109.31 米，参考为 117.3 米。该差异对应定位范围/中心差异，未通过修改尺度或参考点来校准。本轮没有下游距离答案。",
+    "limitations": [
+      "garbage bbox extends farther down than reference",
+      "centroid proxy shifts numerical distance",
+      "post-generation calculation only"
+    ]
+  },
+  "thinkgeo_q0408": {
+    "controller_status": "failed",
+    "assessment": "HBB 初检 3 框，其中 2 框指向同一长码头；SAM3 实际返回 5 个码头掩码。现有同类一对一 IoU 关联只给重复 HBB 框之一绑定了掩码，另一个 o001 保留且 mask/area_px2 未知，最终得到 6 个候选并阻塞 finish，不能说五个真实码头都未分割。原题假定码头沿 x 轴，横向跨度本可作为长度证据，但 Planner 预先承诺全部候选的 mask/area，之后不能删需求规避失败。掩码还可能覆盖岸上连接段，长度终点需明确；只用已分割最大横向跨度作诊断约 68.56 米，参考约 67 米，不是本轮下游答案。",
+    "limitations": [
+      "duplicate HBB hypothesis without mask blocks completion",
+      "same-category one-to-one association leaves one duplicate unmatched",
+      "mask/area requirements may be unnecessary for horizontal length",
+      "pier endpoint includes possible onshore access"
+    ]
+  }
+}

@@ -1,0 +1,1067 @@
+{
+  "totals": {
+    "accepted": 2,
+    "matched": 2,
+    "verified": 2,
+    "hits": 7,
+    "required": 7,
+    "elapsed_s": 217.05703699999998,
+    "calls": 6,
+    "constrained": 4
+  },
+  "cases": [
+    {
+      "number": "q0023",
+      "time": {
+        "time": "2026-12-22T00:23:00.762+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C49",
+        "status": "answered",
+        "elapsed_s": 113.12712789699435,
+        "model_s": 113.005,
+        "stages": {
+          "board_selection": 23.101,
+          "board_gating": 28.152,
+          "answer": 61.752
+        },
+        "folder": "run2/samples/0001_dior-spatial-C49"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 23.101,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 1295,
+          "output": 118
+        },
+        {
+          "stage": "board_gating",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 28.152,
+          "status": "planned",
+          "requirements": null,
+          "prompt": 8425,
+          "output": 190
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 61.752,
+          "status": "answered",
+          "requirements": null,
+          "prompt": 12145,
+          "output": 473
+        }
+      ],
+      "plan": {
+        "semantic_plan": {
+          "target": {
+            "category": "tennis_court",
+            "description": "上排中最靠左的水平网球场地",
+            "operators": [
+              {
+                "op": "top_row"
+              },
+              {
+                "op": "horizontal_axis"
+              },
+              {
+                "op": "leftmost"
+              }
+            ]
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "tennis_court",
+              "description": "下排中最靠右的网球场地",
+              "operators": [
+                {
+                  "op": "bottom_row"
+                },
+                {
+                  "op": "rightmost"
+                }
+              ]
+            }
+          ],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "R1",
+              "description": "两对象OBB长轴无向夹角是否近似垂直（容差10度）"
+            }
+          ]
+        },
+        "selected_boards": [
+          "metric"
+        ],
+        "resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "o002",
+                "o003",
+                "o004",
+                "o005",
+                "o006",
+                "o007",
+                "o008",
+                "o009",
+                "o010",
+                "o011"
+              ],
+              "filters": {},
+              "operators": [
+                "bottom_row",
+                "rightmost"
+              ],
+              "steps": [
+                {
+                  "op": "bottom_row",
+                  "axis": 1,
+                  "anchor_px": 706.5,
+                  "radius_px": 28.5,
+                  "ids": [
+                    "o005",
+                    "o006",
+                    "o007",
+                    "o008"
+                  ]
+                },
+                {
+                  "op": "rightmost",
+                  "ids": [
+                    "o005"
+                  ]
+                }
+              ],
+              "filtered": [
+                "o002",
+                "o003",
+                "o004",
+                "o005",
+                "o006",
+                "o007",
+                "o008",
+                "o009",
+                "o010",
+                "o011"
+              ],
+              "ids": [
+                "o005"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011"
+            ],
+            "filters": {},
+            "operators": [
+              "top_row",
+              "horizontal_axis",
+              "leftmost"
+            ],
+            "steps": [
+              {
+                "op": "top_row",
+                "axis": 1,
+                "anchor_px": 555.5,
+                "radius_px": 28.5,
+                "ids": [
+                  "o002",
+                  "o003"
+                ]
+              },
+              {
+                "op": "horizontal_axis",
+                "ids": [
+                  "o002",
+                  "o003"
+                ]
+              },
+              {
+                "op": "leftmost",
+                "ids": [
+                  "o002"
+                ]
+              }
+            ],
+            "filtered": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011"
+            ],
+            "ids": [
+              "o002"
+            ]
+          },
+          "bindings": {
+            "R1": "o005"
+          },
+          "errors": {}
+        },
+        "revision": {
+          "reason": "The question asks about OBB long axis angle (perpendicularity), not center distance. The original plan incorrectly used dist_center_px. Need to use axis_angle_difference layer instead.",
+          "plan": {
+            "target": {
+              "category": "tenniscourt",
+              "description": "上排中最靠左的水平网球场地",
+              "operators": [
+                {
+                  "op": "top_row"
+                },
+                {
+                  "op": "horizontal_axis"
+                },
+                {
+                  "op": "leftmost"
+                }
+              ]
+            },
+            "references": [
+              {
+                "role_id": "R1",
+                "category": "tenniscourt",
+                "description": "下排中最靠右的网球场地",
+                "operators": [
+                  {
+                    "op": "bottom_row"
+                  },
+                  {
+                    "op": "rightmost"
+                  }
+                ]
+              }
+            ],
+            "relations": [
+              {
+                "board": "metric",
+                "subject": "target",
+                "reference": "R1",
+                "description": "两对象OBB长轴无向夹角是否近似垂直（容差10度）"
+              }
+            ]
+          }
+        },
+        "gate_expressions": [
+          {
+            "board": "metric",
+            "layers": [
+              "axis_angle_difference"
+            ],
+            "mode": "single_reference",
+            "rows": "target",
+            "columns": [
+              "R1"
+            ]
+          }
+        ],
+        "effective_plan": {
+          "target": {
+            "category": "tenniscourt",
+            "description": "上排中最靠左的水平网球场地",
+            "operators": [
+              {
+                "op": "top_row"
+              },
+              {
+                "op": "horizontal_axis"
+              },
+              {
+                "op": "leftmost"
+              }
+            ]
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "tenniscourt",
+              "description": "下排中最靠右的网球场地",
+              "operators": [
+                {
+                  "op": "bottom_row"
+                },
+                {
+                  "op": "rightmost"
+                }
+              ]
+            }
+          ],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "R1",
+              "description": "两对象OBB长轴无向夹角是否近似垂直（容差10度）"
+            }
+          ]
+        },
+        "effective_resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "o002",
+                "o003",
+                "o004",
+                "o005",
+                "o006",
+                "o007",
+                "o008",
+                "o009",
+                "o010",
+                "o011"
+              ],
+              "filters": {},
+              "operators": [
+                "bottom_row",
+                "rightmost"
+              ],
+              "steps": [
+                {
+                  "op": "bottom_row",
+                  "axis": 1,
+                  "anchor_px": 706.5,
+                  "radius_px": 28.5,
+                  "ids": [
+                    "o005",
+                    "o006",
+                    "o007",
+                    "o008"
+                  ]
+                },
+                {
+                  "op": "rightmost",
+                  "ids": [
+                    "o005"
+                  ]
+                }
+              ],
+              "filtered": [
+                "o002",
+                "o003",
+                "o004",
+                "o005",
+                "o006",
+                "o007",
+                "o008",
+                "o009",
+                "o010",
+                "o011"
+              ],
+              "ids": [
+                "o005"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011"
+            ],
+            "filters": {},
+            "operators": [
+              "top_row",
+              "horizontal_axis",
+              "leftmost"
+            ],
+            "steps": [
+              {
+                "op": "top_row",
+                "axis": 1,
+                "anchor_px": 555.5,
+                "radius_px": 28.5,
+                "ids": [
+                  "o002",
+                  "o003"
+                ]
+              },
+              {
+                "op": "horizontal_axis",
+                "ids": [
+                  "o002",
+                  "o003"
+                ]
+              },
+              {
+                "op": "leftmost",
+                "ids": [
+                  "o002"
+                ]
+              }
+            ],
+            "filtered": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011"
+            ],
+            "ids": [
+              "o002"
+            ]
+          },
+          "bindings": {
+            "R1": "o005"
+          },
+          "errors": {}
+        },
+        "bindings": {
+          "R1": "o005"
+        },
+        "gates": [
+          {
+            "board": "metric",
+            "layers": [
+              "axis_angle_difference"
+            ],
+            "mode": "single_reference",
+            "rows": [
+              "o002"
+            ],
+            "columns": [
+              "o005"
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "status": "answered",
+      "accepted": true,
+      "raw": {
+        "answer_type": "boolean",
+        "answer": true,
+        "relation": "perpendicular",
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "category",
+            "value": "tenniscourt"
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "center",
+            "value": [
+              352.5,
+              555.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "attributes.axis_orientation_deg",
+            "value": 0.0
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "category",
+            "value": "tenniscourt"
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "center",
+            "value": [
+              464.5,
+              706.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "attributes.axis_orientation_deg",
+            "value": 90.0
+          },
+          {
+            "kind": "edge",
+            "source": "o002",
+            "relation": "axis_angle_difference",
+            "target": "o005",
+            "value": 90.0,
+            "unit": "degree"
+          }
+        ],
+        "reason": "o002 is the leftmost horizontal tennis court in the upper row (center y=555.5, leftmost x=352.5 among the two horizontal courts o002 and o003). o005 is the rightmost tennis court in the bottom row (center y=706.5, rightmost x=464.5 among the four bottom-row courts). Their OBB long axes are 0° and 90° respectively, giving an axis_angle_difference of 90.0°. With a perpendicular tolerance of 10° from 90°, the condition 90-90=0 ≤ 10 is satisfied, so the axes are approximately perpendicular."
+      },
+      "feedback": [],
+      "matrix": "### metric / axis_angle_difference (degree)\n\n| 主体 / 参照 | o005 |\n|---|---|\n| o002 | 90.0 |",
+      "matched": true,
+      "required": 1,
+      "hits": 1,
+      "source_edges": 1654,
+      "kept": 1,
+      "board_match": true,
+      "review_plot": "views/q0023_review.svg",
+      "gate_plot": "views/q0023_gate.svg",
+      "error": null,
+      "verified": true
+    },
+    {
+      "number": "q0029",
+      "time": {
+        "time": "2026-12-22T00:24:44.693+08:00",
+        "event": "finish",
+        "sample_id": "dior-difficult-SC-E01",
+        "status": "answered",
+        "elapsed_s": 103.92990928515792,
+        "model_s": 103.905,
+        "stages": {
+          "board_selection": 18.861,
+          "board_gating": 5.577,
+          "answer": 79.467
+        },
+        "folder": "run2/samples/0002_dior-difficult-SC-E01"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 18.861,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 1321,
+          "output": 149
+        },
+        {
+          "stage": "board_gating",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 5.577,
+          "status": "planned",
+          "requirements": null,
+          "prompt": 3015,
+          "output": 37
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 79.467,
+          "status": "answered",
+          "requirements": null,
+          "prompt": 5317,
+          "output": 672
+        }
+      ],
+      "plan": {
+        "semantic_plan": {
+          "target": {
+            "category": "baseball_field",
+            "description": "除最上方和最右方之外的其他棒球场",
+            "operators": [
+              {
+                "op": "all"
+              },
+              {
+                "op": "exclude"
+              }
+            ]
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "baseball_field",
+              "description": "最上方的棒球场",
+              "operators": [
+                {
+                  "op": "topmost"
+                }
+              ]
+            },
+            {
+              "role_id": "R2",
+              "category": "baseball_field",
+              "description": "最右方的棒球场",
+              "operators": [
+                {
+                  "op": "rightmost"
+                }
+              ]
+            }
+          ],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "R1",
+              "description": "中心欧氏距离"
+            },
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "R2",
+              "description": "中心欧氏距离，与到R1的距离之差不超过25像素"
+            }
+          ]
+        },
+        "selected_boards": [
+          "metric"
+        ],
+        "resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ],
+              "filters": {},
+              "operators": [
+                "topmost"
+              ],
+              "steps": [
+                {
+                  "op": "topmost",
+                  "ids": [
+                    "o002"
+                  ]
+                }
+              ],
+              "filtered": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ],
+              "ids": [
+                "o002"
+              ]
+            },
+            "R2": {
+              "category": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ],
+              "filters": {},
+              "operators": [
+                "rightmost"
+              ],
+              "steps": [
+                {
+                  "op": "rightmost",
+                  "ids": [
+                    "o005"
+                  ]
+                }
+              ],
+              "filtered": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ],
+              "ids": [
+                "o005"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005"
+            ],
+            "filters": {},
+            "operators": [
+              "all",
+              "exclude"
+            ],
+            "steps": [
+              {
+                "op": "all",
+                "ids": [
+                  "o001",
+                  "o002",
+                  "o003",
+                  "o004",
+                  "o005"
+                ]
+              },
+              {
+                "op": "exclude",
+                "ids": [
+                  "o001",
+                  "o003",
+                  "o004"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005"
+            ],
+            "ids": [
+              "o001",
+              "o003",
+              "o004"
+            ]
+          },
+          "bindings": {
+            "R1": "o002",
+            "R2": "o005"
+          },
+          "errors": {}
+        },
+        "revision": null,
+        "gate_expressions": [
+          {
+            "board": "metric",
+            "layers": [
+              "dist_center_px"
+            ],
+            "mode": "multi_reference",
+            "rows": "target",
+            "columns": [
+              "R1",
+              "R2"
+            ]
+          }
+        ],
+        "effective_plan": {
+          "target": {
+            "category": "baseball_field",
+            "description": "除最上方和最右方之外的其他棒球场",
+            "operators": [
+              {
+                "op": "all"
+              },
+              {
+                "op": "exclude"
+              }
+            ]
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "baseball_field",
+              "description": "最上方的棒球场",
+              "operators": [
+                {
+                  "op": "topmost"
+                }
+              ]
+            },
+            {
+              "role_id": "R2",
+              "category": "baseball_field",
+              "description": "最右方的棒球场",
+              "operators": [
+                {
+                  "op": "rightmost"
+                }
+              ]
+            }
+          ],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "R1",
+              "description": "中心欧氏距离"
+            },
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "R2",
+              "description": "中心欧氏距离，与到R1的距离之差不超过25像素"
+            }
+          ]
+        },
+        "effective_resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ],
+              "filters": {},
+              "operators": [
+                "topmost"
+              ],
+              "steps": [
+                {
+                  "op": "topmost",
+                  "ids": [
+                    "o002"
+                  ]
+                }
+              ],
+              "filtered": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ],
+              "ids": [
+                "o002"
+              ]
+            },
+            "R2": {
+              "category": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ],
+              "filters": {},
+              "operators": [
+                "rightmost"
+              ],
+              "steps": [
+                {
+                  "op": "rightmost",
+                  "ids": [
+                    "o005"
+                  ]
+                }
+              ],
+              "filtered": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ],
+              "ids": [
+                "o005"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005"
+            ],
+            "filters": {},
+            "operators": [
+              "all",
+              "exclude"
+            ],
+            "steps": [
+              {
+                "op": "all",
+                "ids": [
+                  "o001",
+                  "o002",
+                  "o003",
+                  "o004",
+                  "o005"
+                ]
+              },
+              {
+                "op": "exclude",
+                "ids": [
+                  "o001",
+                  "o003",
+                  "o004"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005"
+            ],
+            "ids": [
+              "o001",
+              "o003",
+              "o004"
+            ]
+          },
+          "bindings": {
+            "R1": "o002",
+            "R2": "o005"
+          },
+          "errors": {}
+        },
+        "bindings": {
+          "R1": "o002",
+          "R2": "o005"
+        },
+        "gates": [
+          {
+            "board": "metric",
+            "layers": [
+              "dist_center_px"
+            ],
+            "mode": "multi_reference",
+            "rows": [
+              "o001",
+              "o003",
+              "o004"
+            ],
+            "columns": [
+              "o002",
+              "o005"
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "status": "answered",
+      "accepted": true,
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o003"
+        ],
+        "reference_ids": [
+          "o002",
+          "o005"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "center",
+            "value": [
+              460.5,
+              189.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "center",
+            "value": [
+              646.5,
+              398.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "center",
+            "value": [
+              225.5,
+              588.0
+            ]
+          },
+          {
+            "kind": "edge",
+            "source": "o003",
+            "relation": "dist_center_px",
+            "target": "o002",
+            "value": 463.061551,
+            "unit": "pixel"
+          },
+          {
+            "kind": "edge",
+            "source": "o003",
+            "relation": "dist_center_px",
+            "target": "o005",
+            "value": 461.683062,
+            "unit": "pixel"
+          },
+          {
+            "kind": "edge",
+            "source": "o001",
+            "relation": "dist_center_px",
+            "target": "o002",
+            "value": 271.22039,
+            "unit": "pixel"
+          },
+          {
+            "kind": "edge",
+            "source": "o001",
+            "relation": "dist_center_px",
+            "target": "o005",
+            "value": 466.174055,
+            "unit": "pixel"
+          },
+          {
+            "kind": "edge",
+            "source": "o004",
+            "relation": "dist_center_px",
+            "target": "o002",
+            "value": 451.599934,
+            "unit": "pixel"
+          },
+          {
+            "kind": "edge",
+            "source": "o004",
+            "relation": "dist_center_px",
+            "target": "o005",
+            "value": 286.271287,
+            "unit": "pixel"
+          }
+        ],
+        "reason": "Topmost baseball field is o002 (center y=189.0, smallest y). Rightmost baseball field is o005 (center x=646.5, largest x). For each candidate: o001 has |271.22−466.17|=194.95 px diff; o003 has |463.06−461.68|=1.38 px diff; o004 has |451.60−286.27|=165.33 px diff. Only o003 has an absolute difference ≤25 pixels, making it approximately equidistant from both references."
+      },
+      "feedback": [],
+      "matrix": "### metric / dist_center_px (pixel)\n\n| 主体 / 参照 | o002 | o005 |\n|---|---|---|\n| o001 | 271.22039 | 466.174055 |\n| o003 | 463.061551 | 461.683062 |\n| o004 | 451.599934 | 286.271287 |",
+      "matched": true,
+      "required": 6,
+      "hits": 6,
+      "source_edges": 70,
+      "kept": 6,
+      "board_match": true,
+      "review_plot": "views/q0029_review.svg",
+      "gate_plot": "views/q0029_gate.svg",
+      "error": null,
+      "verified": true
+    }
+  ]
+}

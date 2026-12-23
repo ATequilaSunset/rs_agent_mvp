@@ -1,0 +1,766 @@
+diff --git a/docs/downstream_graph_board.md b/docs/downstream_graph_board.md
+index 55143791..2afb2320 100644
+--- a/docs/downstream_graph_board.md
++++ b/docs/downstream_graph_board.md
+@@ -14,7 +14,7 @@
+ 
+ ## 1. 研究目标与边界
+ 
+-让 MLLM 根据问题选择关系类型、对象定位算子与集合表达式，使新问法也能通过行列筛选缩小关系集。评估时分别检查必要证据是否保留、最终提交的答案是否正确，以及包含规划在内的总输入是否减少。
++让 MLLM 根据问题选择关系类型、参照定位算子与行列关闭规则，使新问法也能通过行列筛选缩小关系集。评估时分别检查必要证据是否保留、最终提交的答案是否正确，以及包含规划在内的总输入是否减少。
+ 
+ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上有 N × N 个位置，行表示主体，列表示参照。实现可按实际关系建稀疏索引，无需分配稠密矩阵。上游已经生成原始关系，本轮能减少的是下游呈现的关系及其输入开销。是否节省总 token 要靠实测。
+ 
+@@ -25,10 +25,10 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上
+ | 阶段 | 执行者 | 输入 | 输出 |
+ |---|---|---|---|
+ | 语义规划 | MLLM，第 1 次调用 | 原题、公共选板指导、三份知识库摘要 | 主体、参照、待比较关系，或一条 read / edit 工具调用 |
+-| 节点定位 | Python | 完整 E、角色类别、属性筛选与定位算子 | 参照 ID、目标候选、缺测与并列信息 |
++| 节点定位 | Python | 完整 E、角色类别、属性筛选与定位算子 | 参照 ID、主体整类 ID、缺测与并列信息 |
+ | 读取知识库 | Python | 关系中的板名按首次出现顺序去重 | 仅载入选中项的 Markdown 正文 |
+-| 制定 Gate | MLLM，第 2 次调用 | 原题、原计划、定位记录、完整节点 E、选中的知识库正文 | 每块板的层、模式、行集合名和列角色名，可附修订 |
+-| 复核与展开 | Python | 原计划或显式修订后的计划、节点和 Gate 表达式 | 实际行列 ID、候选覆盖检查和冗余警告 |
++| 制定 Gate | MLLM，第 2 次调用 | 原题、原计划、定位记录、完整节点 E、选中的知识库正文 | 每块板的层和行列关闭规则，可附修订 |
++| 展开行列 | Python | 原计划或显式修订后的计划、节点和 Gate 表达式 | 实际行列 ID 及关闭记录 |
+ | 组装子图 | Python | 原始图和 Gate 计划 | 各层原始边的并集及 Markdown 矩阵 |
+ | 执行可选工具 | Python | 工具参数、原始节点和已核验的候选范围 | 当前题的属性值或平移后计算结果 |
+ | 最终推理 | MLLM，第 2 或 3 次调用 | 原题、完整节点、图元数据、定位提示、选中关系的 Markdown 矩阵或工具结果、答案要求 | `spatial_answers_v2` 答案 |
+@@ -55,7 +55,7 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上
+ 
+ **Gate 提示词**
+ 
+-> 对照原题与定位结果，按板选择层和模式，行写集合名，列按参照顺序写角色名。每块板只使用所需参照。发现首轮漏掉角色或定位条件不正确时，显式提交修改原因和修订后的完整语义计划。不得根据待判断的方向、距离阈值、拓扑结果或排名删除候选。
++> 哪些对象可以确定无需参与计算？只关闭有依据的行和列，其余全部保留。每块板独立选择层。不得根据待判断的方向、距离阈值、拓扑结果或排名关闭候选。
+ 
+ **最终推理提示词**
+ 
+@@ -85,18 +85,17 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上
+ | 多参照 | 候选 ID | 按题目顺序列出的多个参照 ID | 同时满足三个半径的飞机 |
+ | 集合参照 | 全部船 | 全部码头 | 按实际停靠数量选择码头或统计船数 |
+ | 候选配对 | 全部相关候选 ID | 同一组候选 ID | 中心距离最近的两辆车 |
+-| 全局 | 所有相关对象 ID | 所有相关对象 ID | 需要全局两两关系的题目 |
+ 
+-同一层如有两组不同的行列范围，分别计算各组的行集合与列集合的笛卡尔积，再合并索引。先合并所有行和所有列会引入跨组无关边。过滤自环，保留题意需要的候选。多组之间不按边取交集。
++全局同类两两比较也使用候选配对。同一层如有两组不同的行列范围，分别计算各组的行集合与列集合的笛卡尔积，再合并索引。先合并所有行和所有列会引入跨组无关边。过滤自环，保留题意需要的候选。多组之间不按边取交集。
+ 
+ ### 船与码头的集合筛选
+ 
+ 首轮可选用已有的 `berth_rank`（哪个码头停靠船最多）或 `berth_count`（全部码头共停靠多少船）算子。模型输出例如 `{"operation":"berth_rank"}`。执行器把船集合展开为主体，把全部码头作为集合角色 R1，绑定结果存入 `set_bindings`。普通单参照仍须唯一。船组排列、紧凑度等问题不属于这两项操作。
+ 
+-第二轮按需加载拓扑知识库，模型应提交如下 Gate。程序检查全部船与码头均在范围内，禁止修订为单个参照或替换成距离层。
++第二轮按需加载拓扑知识库，模型应提交如下 Gate。程序保留全部船与码头，禁止修订为单个参照或替换成距离层。
+ 
+ ```json
+-{"revision":null,"gates":[{"board":"topology","layers":["berthed_at"],"mode":"set_reference","rows":"target","columns":["R1"]}]}
++{"revision":null,"gates":[{"board":"topology","layers":["berthed_at"],"close_rows":"none","close_columns":"none"}]}
+ ```
+ 
+ 1. 在集合范围内，按原图水平框 IoU 大于零筛出候选。仅有一个候选的船计入对应码头的几何候选数。零候选与多候选的船分别保留，均不强制分配。查看 `prepared.json` 的 `projection_audit.berth_candidates` 和 `board_markdown`。
+@@ -113,7 +112,7 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上
+ 
+ ## 5. 三参照飞机定位示例
+ 
+-以下展示 DIOR Spatial 每类一题的 q0028（`dior-difficult-SC-M01`）可对应的理想 Gate。示例由设计者编写，实际输出以每次运行的记录为准。
++以下展示 DIOR Spatial Difficult 的 q0019（`dior-difficult-SC-M01`）可对应的理想 Gate。示例由设计者编写，实际输出以每次运行的记录为准。
+ 
+ **选板**　度量 Board。**模式**　多参照。**层**　中心距离。三个参照依次为最左、最右和最上方飞机。候选集合包含全部其余飞机。
+ 
+@@ -121,7 +120,7 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上
+ 
+ ```json
+ {
+-  "target": {"category": "airplane", "description": "other airplanes", "operators": [{"op": "exclude"}]},
++  "target": {"category": "airplane", "description": "other airplanes"},
+   "references": [
+     {"role_id": "R1", "category": "airplane", "description": "leftmost", "operators": [{"op": "leftmost"}]},
+     {"role_id": "R2", "category": "airplane", "description": "rightmost", "operators": [{"op": "rightmost"}]},
+@@ -135,7 +134,7 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上
+ }
+ ```
+ 
+-程序得到 R1 = o001、R2 = o008、R3 = o005，排除三个角色后剩余五行。第二轮接收第一轮计划和定位记录，提交下面的表达式。
++程序得到 R1 = o001、R2 = o008、R3 = o005，此时八架飞机均在主体范围内。第二轮接收第一轮计划和定位记录，提交下面的表达式。
+ 
+ ```json
+ {
+@@ -144,9 +143,8 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上
+     {
+       "board": "metric",
+       "layers": ["dist_center_px"],
+-      "mode": "multi_reference",
+-      "rows": "target",
+-      "columns": ["R1", "R2", "R3"]
++      "close_rows": "explicit_other_references",
++      "close_columns": "non_references"
+     }
+   ]
+ }
+@@ -168,7 +166,7 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上
+ 
+ ### 定位只读取节点
+ 
+-模型为每个角色指定英文单数类别、描述、有序的 operators 和可选的 filters。程序复用类别映射与已有极值计算，先按类别取候选，再按属性等值筛选，最后依次执行算子。filters 支持 subtype、color、part_colors.top。卡车应使用 vehicle 与 subtype=truck，不能将全部车辆都当成卡车。缺测、空集合和单一定位出现并列时，保留详细原因与可用的候选信息。
++普通关系题的主体只有 category 和 description。选板阶段看不到节点，不能提交主体 ID、filters 或 operators。模型为每个参照指定英文单数类别、描述、有序的 operators 和可选的 filters。程序复用类别映射与已有极值计算，先按类别取候选，再按属性等值筛选，最后依次执行算子。filters 支持 subtype、color、part_colors.top。卡车参照应使用 vehicle 与 subtype=truck，不能将全部车辆都当成卡车。缺测、空集合和单一定位出现并列时，保留详细原因与可用的候选信息。
+ 
+ | 算子 | 规则 |
+ |---|---|
+@@ -179,25 +177,27 @@ Graph-Board 是已有图的逻辑索引。对象数为 N 时，每层逻辑上
+ | leftmost、rightmost、topmost、bottommost | HBB 中心 x 最小、x 最大、y 最小、y 最大 |
+ | top_left、top_right、bottom_left、bottom_right | 同时满足筛选集合内两个坐标极值，交集不唯一时报告歧义 |
+ | largest_area、smallest_area | 实测掩码面积的最大或最小值 |
+-| all、exclude | 仅用于主体，保留筛选集合全部对象或排除已绑定的参照 |
+ 
+-例如“上排水平目标中最靠左的一个”可用以下序列。相邻步骤共用上一步留下的候选，保留 E 的原始顺序。中间极值可保留并列项，最终参照和单一主体仍须唯一确定。已有单步 operator 继续可读，与 operators 二选一。
++例如“上排水平目标中最靠左的一个”可用以下序列。相邻步骤共用上一步留下的候选，保留 E 的原始顺序。中间极值可保留并列项，最终参照仍须唯一确定。
+ 
+ ```json
+-{"category":"tenniscourt","description":"上排水平场地中靠左者","operators":[{"op":"top_row"},{"op":"horizontal_axis"},{"op":"leftmost"}]}
++{"role_id":"R1","category":"tenniscourt","description":"上排水平场地中靠左者","operators":[{"op":"top_row"},{"op":"horizontal_axis"},{"op":"leftmost"}]}
+ ```
+ 
+ **分组依据**　选最外排或列时，以该轴极端中心坐标为锚点。分排容差为当前候选 HBB 高度中位数的一半，分列用宽度中位数的一半。只按中心与锚点的差筛选，避免相邻项逐个串起不同行。该启发式适用于图像坐标中的近似水平排和竖直列。明显倾斜的排列、间距过小或尺度差异过大时仍有误分风险。resolution 内每步保留 ids，分排分列另记 anchor_px、radius_px 和轴编号。
+ 
+ **长轴依据**　沿用 horizontal_count 的有效性与阈值常量。要求 axis_status 为 valid，长短轴比至少 1.5，无向水平或垂直偏差至多 10°。所需的轴测量缺失时不猜测方向。单对象方向只用于定位，对象间夹角保留原始 axis_angle_difference 边供答题。
+ 
+-**先后顺序**　最上方卡车和桥的夹角用 topmost 定位一行。与桥夹角最小的车用 all 保留所有车。区域内面积最大的车也使用 all，先由答题模型判断区域包含，再对符合范围的车辆比较面积。纯节点属性题仍跳过 Gate，不把算子直接当作最终答案。
++**先后顺序**　最上方卡车和桥的夹角、与桥夹角最小的车都保留车辆整类行。前者由答题阶段先根据节点属性定位卡车，后者比较全部车的角度。区域内面积最大的车需先判断包含，再对合格车辆比较面积。纯属性题仍跳过 Gate。程序内部的工具参数不受普通关系题的主体语法限制。
+ 
+ ### Gate 表达式
+ 
+-每项包含 board、layers、mode、rows、columns。rows 默认建议写 target，应用完整定位。filtered 仅应用类别和属性筛选，category 只取类别，others 从 filtered 排除全部参照。程序逐项检查所有已定位的必要候选是否仍然存在。多余候选原样保留并记入 warnings，遗漏则拦截。仅冗余候选的缺测在投影审计 missing_extra_candidates 中单列，矩阵仍显示缺测。固定参照对应的必要测量缺失时继续拦截。检查保证相对有效计划的覆盖，无法证明计划本身完全符合自然语言。
++每块板提交一项，包含 board、layers、close_rows、close_columns。行列在各自角色类别范围内默认全开。程序一次展开，模型没有写入任意 ID 列表的接口。主体类别由语义计划给定，参照类别由该板所有关系引用的角色确定。类别、关系或层选错仍可能丢失证据。
+ 
+-columns 使用角色名数组。单参照 single_reference 和多参照 multi_reference 按角色顺序展开实际列。candidate_pair、global 使用 ["target"]，展开为与行相同的集合。每个板应覆盖该板使用的所有角色，不要求板之间的参照相同。程序拒绝直接提交 ID、非法层名、错误模式与未声明的角色。
++- `close_rows=none` 保留主体整类。使用 `explicit_other_references` 时，还需要题干明确询问其他对象或明确排除参照、参照均已唯一绑定，且没有集合或配对需求。只关闭绑定 ID 与主体行的交集。文字依据采取保守匹配，无法确认时整类保留。未识别的措辞可能留下额外行。
++- `close_columns=none` 保留该板参照的整类列。`non_references` 关闭该板已定位参照之外的列。程序按角色顺序汇总全部参照，同一 ID 只展示一次。并列或缺测不能作为排除依据。若无法确定必要的唯一参照，记录原因并停止答题。
++- 同集合配对按完整主体集合展开两轴。集合停靠使用所有船与码头。一个对象的行被关闭不影响其参照列。多板投影取原始边并集，答题提示的 `target_candidates` 来自全部实际行的并集。
++- 打开的关系缺测时报告证据不足。此举不会改变行列选择，不会补边或再次请求模型。
+ 
+ | 板 | 可选层名 |
+ |---|---|
+@@ -209,11 +209,13 @@ columns 使用角色名数组。单参照 single_reference 和多参照 multi_re
+ 
+ ### 修订与核验
+ 
+-第二轮默认提交 `"revision": null`。若首轮漏掉独立参照，可提交 `"revision": {"reason": "修订依据", "plan": ...}`。plan 使用第一轮的完整结构。修订必须保留选板集合，不得减少每块板的关系数量或总参照数。按新条件从完整 E 重新定位，无须增加模型调用。原计划、修订原因和生效计划均可追溯。若同一角色在两块板的语义不同，应拆成独立角色并分别指向对应板。
++第二轮默认提交 `"revision": null`。可用 `{"reason":"修订依据","plan":完整计划}` 补充遗漏参照或修订无法定位的类别。必须保留选板集合及原先各板与角色之间的比较，不可更换已观测的主体集合或已成功绑定的参照。工具与集合操作禁止修订。修订在同一次 Gate 调用中完成。
+ 
+-检查 `prepared.json` 的 board_plan。semantic_plan、resolution 是首轮计划与算子结果，revision、gate_expressions 是第二轮提案，effective_plan、effective_resolution 是用于检查的计划与定位结果。通过后 bindings、gates 才记录实际 ID。额外行见 warnings 中的 extra_candidates。完整模型原文保留在 steps.json。projection_audit.retained_edge_indices 对应原 V 下标，TEXT_star 为子图，board_markdown 为关系表。
++查看 `prepared.json` 的 `board_plan`。semantic_plan 是原计划，resolution 记录 Gate 开始时的整类主体范围和参照定位。revision、gate_expressions 是第二轮提案，effective_plan、effective_resolution 记录生效计划与定位。bindings、gates、exclusions 分别记录绑定、实际行列、相对各角色类别关闭的 ID。原始输出在 steps.json。projection_audit.retained_edge_indices 对应原 V 下标，TEXT_star 为子图，board_markdown 为实际关系表。
+ 
+-原始语义计划结构错误记为 invalid_semantic_plan，非法修订记为 invalid_revision 或 invalid_semantic_plan，Gate 表达式错误记为 invalid_gates，角色或必要行不匹配记为 invalid_bindings。无法解除并列或缺少必要测量时记为 needs_evidence。没有自动重试或全图回退。
++只有节点定位返回错误时，Gate 的生成约束才提供 `needs_evidence` 分支。定位成功时须提交关闭规则，无法确认关行或关列的依据就用 `none`。所需关系是否实测由读取 V 的投影阶段判定。提示词、XGrammar 和运行时结构检查使用相同条件。
++
++结构错误记为 invalid_semantic_plan、invalid_revision 或 invalid_gates。无法解除并列或缺少必要测量时记为 needs_evidence。没有自动重试或全图回退。
+ 
+ **规划输出**　下游本地 Qwen4 在 D 策略、关闭思考时，对选板与 Gate 分别应用 XGrammar 的 JSON Schema。使用分词器提供的原始词表，编译器按客户端缓存，每次调用重建匹配器。约束只限定可生成的结构和算子名，仍需执行角色与证据校验。解码器状态见 steps.json 的 response.planning_decoder。规划约束初始化不可用时记录 prompt_only 和 grammar_error，按提示词生成，不自动重试。
+ 
+diff --git a/knowledge_base/downstream/direction.md b/knowledge_base/downstream/direction.md
+index 3df63e7c..03ead200 100644
+--- a/knowledge_base/downstream/direction.md
++++ b/knowledge_base/downstream/direction.md
+@@ -5,9 +5,8 @@
+ - horizontal 保留 left 和 right。vertical 保留 above 和 below。斜向同时开启两层。
+ - 按水平框中心判断，x 向右、y 向下。主体在行，参照在列。不要交换两者。
+ - 面积与位置组合时，按 attributes.area_px2 确认面积条件所指对象，再使用同一对象的中心。颜色等描述也用于定位参照。
+-- 仅按颜色、面积、中心极值识别的明确主体可直接放到行中。若题目要求找出某方位上的目标，行必须包含所有候选，保留两个方向的证据。
+ 
+-## 选择行列
++## 关闭行列
+ 
+-单参照用 single_reference。多参照用 multi_reference，列按原题顺序填写。无固定参照的同集合配对用 candidate_pair，行和列为相同的候选集合。全局比较用 global。
+-若同时按距离排序，两板均保留完整候选。按原题分别指定参照，同一对象可跨板复用。不要提前筛出某个方向或排名。
++主体类别的行默认保留。不要根据方向、位置极值、属性、距离或排名关闭行。只有明确询问其他对象时才用 explicit_other_references。
++明确参照用 non_references。每块板按原题独立汇总参照。同集合配对时两项均为 none。
+diff --git a/knowledge_base/downstream/metric.md b/knowledge_base/downstream/metric.md
+index 50511f4c..0e7316e6 100644
+--- a/knowledge_base/downstream/metric.md
++++ b/knowledge_base/downstream/metric.md
+@@ -6,11 +6,9 @@
+ - `axis_angle_difference` 用于两个对象的 OBB 长轴夹角。单个对象的长度、角度和面积只需节点属性。
+ - “最左”“最上”等定位描述可读节点中心。只有还需比较对象间方位时才同时选方向板。
+ 
+-## 选择行列
++## 关闭行列
+ 
+-- 单参照用 single_reference。行用 target 引用定位后的候选，列写一个角色名。若只比较两个已指明对象，行放主体，列放参照。
+-- 多参照用 multi_reference。按问题提及的先后顺序列出所有参照。若题目问其他对象，用 target 引用已排除参照的集合。不同参照可有不同阈值。
+-- 无固定参照，求同类对象中最近或最远的一对时用 candidate_pair。行和列都放全部候选，不能只挑出两个。
+-- 无固定参照且确需遍历整体时用 global。保留相关集合间所有待比较的组合。
+-
+-不要根据距离、夹角或待判断的条件提前去掉任何候选。面积条件使用 attributes.area_px2 确定参照，再沿用同一 ID。
++- 选定主体类别后默认保留整类。位置极值、最近、最远、夹角、阈值均不能作为关行依据。
++- 明确问其他或剩余对象时才用 explicit_other_references。关闭已唯一定位的同类参照行，保留参照列。其他情形用 none。
++- 参照明确时用 non_references。多参照的列按原题顺序自动汇总，分别核对各自阈值。参照不确定时用 none。
++- 同类配对、全局比较、平移和分组时两项均为 none，保留整组行列。
+diff --git a/knowledge_base/downstream/selection.md b/knowledge_base/downstream/selection.md
+index 881069d9..c7a8726e 100644
+--- a/knowledge_base/downstream/selection.md
++++ b/knowledge_base/downstream/selection.md
+@@ -19,11 +19,11 @@
+ 
+ 同一参照可被多条关系复用。一个条件涉及多个参照时逐个列出，保留各自的距离阈值、单位和先后顺序。未指定的关系不要补充。
+ 
+-**定位与比较的顺序**　先判断极值是否依赖关系。最左侧船与桥的夹角，只需定位最左船和桥。与桥夹角最小的船，需要所有船。问某区域内最大的船，面积排名依赖包含判断，主体也应保留全部船。只有“其他、剩余”等排除参照的要求才用 exclude。
++**定位与比较的顺序**　先判断极值是否依赖关系。最左侧船与桥的夹角，只需定位最左船和桥。与桥夹角最小的船，需要所有船。问某区域内最大的船，面积排名依赖包含判断，主体也应保留全部船。主体只写类别与描述。即使题目明确说“其他、剩余”，也只记在描述里，交给 Gate 决定。
+ 
+ **独立参照**　即使一个区域只出现在定语里，也要单独给它角色。例如在西侧港口内、离东侧港口最近的船，主体为所有船，R1 是西侧港口，R2 是东侧港口。拓扑指向 R1，度量指向 R2。
+ 
+-**有序定位**　“最上方一个”与“最上一排中某一个”要区分。排内比较先取整排，再按条件筛选，最后取极值。比如“最下排中最靠左的竖直船只”用 `[{"op":"bottom_row"},{"op":"vertical_axis"},{"op":"leftmost"}]`。“最右列中最上方的仓库”用 `[{"op":"right_column"},{"op":"topmost"}]`。不要遗漏排、列、长轴条件。单个物体的水平或竖直长轴属于节点属性，两个物体是否垂直或平行则需要度量板。
++**参照的有序定位**　“最上方一个”与“最上一排中某一个”要区分。排内比较先取整排，再按条件筛选，最后取极值。比如“最下排中最靠左的竖直船只”用 `[{"op":"bottom_row"},{"op":"vertical_axis"},{"op":"leftmost"}]`。“最右列中最上方的仓库”用 `[{"op":"right_column"},{"op":"topmost"}]`。不要遗漏排、列、长轴条件。单个物体的水平或竖直长轴属于节点属性，两个物体是否垂直或平行则需要度量板。
+ 
+ ## 集合计算和像素工具
+ 
+diff --git a/knowledge_base/downstream/topology.md b/knowledge_base/downstream/topology.md
+index fd319aca..ac8b0e9e 100644
+--- a/knowledge_base/downstream/topology.md
++++ b/knowledge_base/downstream/topology.md
+@@ -13,10 +13,10 @@
+ berth_rank 和 berth_count 都用船集合为行，码头集合 R1 为列。集合角色可以绑定多个 ID。只提交以下 Gate，不改写角色。程序根据 HBB 正面积交集列出几何候选，逐项检查原图 V 中的真实停靠观测。零候选或多个候选不能强行分配。
+ 
+ ```json
+-{"revision":null,"gates":[{"board":"topology","layers":["berthed_at"],"mode":"set_reference","rows":"target","columns":["R1"]}]}
++{"revision":null,"gates":[{"board":"topology","layers":["berthed_at"],"close_rows":"none","close_columns":"none"}]}
+ ```
+ 
+-## 选择行列
++## 关闭行列
+ 
+-单个区域用 single_reference。不同板各自引用所需角色，多个区域用 multi_reference，按题目顺序列出区域。候选集合内两两比较用 candidate_pair，行列集合相同。全部相关对象间比较用 global。
+-保留全部候选，不能按猜测的包含、相交或计数结果关闭候选行。
++主体类别行默认保留。明确问其他对象时才用 explicit_other_references。不可按猜测的包含、相交或计数结果关行。
++明确参照时用 non_references，各板独立汇总本板区域参照。集合配对、停靠、覆盖率工具均用 none 保留整组。
+diff --git a/src/rs_agent/downstream.py b/src/rs_agent/downstream.py
+index d4058595..91b2c880 100644
+--- a/src/rs_agent/downstream.py
++++ b/src/rs_agent/downstream.py
+@@ -261,16 +261,17 @@ def _plan_boards(prepared, cfg, client, steps):
+     def ask(stage, messages):
+         request = _request(messages, cfg, cfg.locator_max_tokens)
+         if isinstance(client, Qwen4TextClient) and not cfg.thinking:
+-            request["extra_body"]["planning_schema"] = graph_board.planning_schema(stage)
++            request["extra_body"]["planning_schema"] = graph_board.planning_schema(
++                stage, resolution_errors=bool(plan.get("resolution", {}).get("errors")))
+         return _call(request, stage, cfg, client, steps, {})
+ 
+     try:
+         response = ask("board_selection", graph_board.select_messages(query))
+-        plan.update(graph_board.selection(response, graph["E"]))
++        plan.update(graph_board.selection(response))
+         steps[-1]["status"] = "selected"
+         if plan["selected_boards"]:
+             response = ask("board_gating", graph_board.gate_messages(query, graph["E"], plan))
+-            plan.update(graph_board.gate_plan(response, plan, graph["E"]))
++            graph_board.gate_plan(response, plan, graph["E"], query)
+             steps[-1]["status"] = "planned"
+         else:
+             prepared["route"] = "attribute_only"
+@@ -280,8 +281,7 @@ def _plan_boards(prepared, cfg, client, steps):
+         plan["error"] = {"stage": steps[-1]["stage"], "reason": str(exc)}
+         return _failure(exc.status, exc, stage_name=steps[-1]["stage"])
+ 
+-    target_ids = plan["effective_resolution"]["target"]["ids"] if plan.get("warnings") else None
+-    view, audit, markdown = graph_board.project(graph, plan["gates"], target_ids=target_ids)
++    view, audit, markdown = graph_board.project(graph, plan["gates"])
+     prepared.update(TEXT_star=view, projection_audit=audit, board_markdown=markdown)
+     prepared["audit"].update(projection=audit["mode"], output_edge_count=len(view["V"]),
+                              graph_unchanged=prepared["audit"]["graph_unchanged"] and view == graph)
+diff --git a/src/rs_agent/downstream_core/board_selectors.py b/src/rs_agent/downstream_core/board_selectors.py
+index 79f05bf4..a0ab9489 100644
+--- a/src/rs_agent/downstream_core/board_selectors.py
++++ b/src/rs_agent/downstream_core/board_selectors.py
+@@ -87,9 +87,15 @@ def _axis_filter(nodes, op):
+ def _category(label):
+     if label.casefold() in {"service area", "service-area", "service_area"}:
+         return "expressway-service-area"
++    if label.casefold() in {"wind turbine", "wind-turbine", "wind_turbine", "windturbine"}:
++        return "windmill"
+     return canonical_category(label)
+ 
+ 
++def same_category(a, b):
++    return _category(a.strip().casefold()) == _category(b.strip().casefold())
++
++
+ def _field(node, path):
+     value = node.get("attributes")
+     for part in path.split("."):
+@@ -110,7 +116,7 @@ def _evaluate(role, nodes, exclude):
+     filters = dict(role.get("filters", {}))
+     if label in {"truck", "bus"}:
+         if filters.setdefault("subtype", label).casefold() != label:
+-            return {"error": "conflicting_subtype"}
++            return {"category": _ids(candidates), "error": "conflicting_subtype"}
+     ops = operators(role)
+     audit = {"category": _ids(candidates), "filters": filters, "operators": ops, "steps": []}
+     if not candidates:
+@@ -168,9 +174,15 @@ def resolve(semantic, nodes):
+     refs = {ref["role_id"]: _evaluate(ref, nodes, ()) for ref in semantic["references"]}
+     sets = {rid: r["ids"] for rid, r in refs.items() if "error" not in r and r["operators"] == ["all"]}
+     bindings = {rid: r["ids"][0] for rid, r in refs.items() if "error" not in r and rid not in sets}
+-    target = _evaluate(semantic["target"], nodes, set(bindings.values()))
+-    if "exclude" in operators(semantic["target"]) and len(bindings) != len(refs):
+-        target.update(ids=[], error="unresolved_exclusion")
++    role = semantic["target"]
++    if operators(role):
++        # Only program-defined tools have executable target selectors.
++        target = _evaluate(role, nodes, set(bindings.values()))
++    else:
++        ids = [n["id"] for n in nodes if same_category(n["category"], role["category"])]
++        target = {"category": ids, "ids": ids}
++        if not ids:
++            target["error"] = "no_observed_category"
+     errors = {rid: r["error"] for rid, r in {**refs, "target": target}.items() if "error" in r}
+     result = {"references": refs, "target": target, "bindings": bindings, "errors": errors}
+     if sets:
+diff --git a/src/rs_agent/downstream_core/graph_board.py b/src/rs_agent/downstream_core/graph_board.py
+index 2cf6fe88..0932c847 100644
+--- a/src/rs_agent/downstream_core/graph_board.py
++++ b/src/rs_agent/downstream_core/graph_board.py
+@@ -2,6 +2,7 @@
+ from __future__ import annotations
+ 
+ import json
++import re
+ from collections import Counter
+ from pathlib import Path
+ 
+@@ -21,30 +22,30 @@ LAYERS = {
+ AXES = {"horizontal": ("left", "right"), "vertical": ("above", "below")}
+ INTERSECTION = "intersection_area_px2"
+ MASK_LABELS = {"mask_inside", "mask_intersects"}
+-MODES = {"single_reference", "multi_reference", "candidate_pair", "global", "set_reference"}
+ BERTH_OPERATIONS = {"berth_rank": "bboxes", "berth_count": "count"}
+ 
+-SELECTORS = """每个角色写英文单数 category、description 和有序数组 operators。参照加 role_id。先按类别和可选 filters 筛选，再依次执行每项 {"op":"算子名"}，每步仅作用于前一步的结果。
+-filters 只允许 subtype、color、part_colors.top 等值筛选。卡车用 vehicle 和 {"subtype":"truck"}。方向和排布写入 operators。
+-排或列用 top_row、bottom_row、left_column、right_column 先取整组。水平或竖直长轴用 horizontal_axis、vertical_axis。组内再用 leftmost、rightmost、topmost、bottommost 取位置极值。角落 top_left/top_right/bottom_left/bottom_right 要同时满足两个全局极值。掩码面积用 largest_area、smallest_area。唯一对象用 unique。
+-主体可用 all 取全部，或 exclude 排除参照。关系决定的排名留给答题阶段。参照按出现顺序编号 R1、R2 等。"""
++SELECTORS = """主体 target 只能写英文单数 category 和 description。保留主体的文字条件，不执行任何筛选，不给主体指定算子、属性过滤器或 ID。
++只有参照写 role_id、英文单数 category、description 和有序数组 operators。按出现顺序编号 R1、R2 等。每个参照独立定位，先按类别和可选 filters 筛选，再依次执行每项 {"op":"算子名"}。
++参照 filters 只允许 subtype、color、part_colors.top 等值筛选。卡车参照用 vehicle 和 {"subtype":"truck"}。
++排或列用 top_row、bottom_row、left_column、right_column 先取整组。水平或竖直长轴用 horizontal_axis、vertical_axis。组内再用 leftmost、rightmost、topmost、bottommost 取位置极值。角落 top_left/top_right/bottom_left/bottom_right 要同时满足两个全局极值。掩码面积用 largest_area、smallest_area。唯一对象用 unique。"""
+ 
+ SELECT = SELECTORS + """
+-普通关系计划只返回 JSON，字段为 target、references、relations。以第一对象为主体。每项关系的 subject 固定为 target，reference 是角色名，同集合配对填 target。纯属性两个数组为空。先检查所有工具和集合运算，仅当全部不适用时返回 {"unsupported":"原因"}。不输出对象 ID 或答案。
+-例如“与最右侧码头距离最近的船”：
+-{"target":{"category":"ship","description":"全部船","operators":[{"op":"all"}]},"references":[{"role_id":"R1","category":"harbor","description":"最右码头","operators":[{"op":"rightmost"}]}],"relations":[{"board":"metric","subject":"target","reference":"R1","description":"中心距离最近"}]}"""
+-
+-GATE = """只输出一个 JSON 对象，首字符 {，末字符 }。只决定读取哪些关系，不计算距离、夹角、阈值或答案，不写分析、解释前缀或代码围栏。
+-{"revision":null,"gates":[{"board":"metric","layers":["dist_center_px"],"mode":"multi_reference","rows":"target","columns":["R1","R2"]}]}
+-按已选板与 resolution 的角色选择知识库中的层和模式。rows 用 target，必要时可用 category、filtered 或 others，必须覆盖所有候选。columns 按序写角色名数组，配对或全局写 ["target"]。各板分别覆盖其参照。
+-原计划正确时 revision 必须为 null。确需修改时用 {"reason":"修改依据","plan":完整修订版语义计划}，保留全部板和比较。无法定位时只返回 {"needs_evidence":"原因"}。
+-修订时沿用以下角色语法。
++普通关系计划只返回 JSON，字段为 target、references、relations。主体是被查询对象。各项关系的 subject 固定为 target，reference 是角色名，同集合配对填 target。纯属性两个数组为空。先检查所有工具和集合运算，仅当全部不适用时返回 {"unsupported":"原因"}。不输出对象 ID 或答案。
++例如“与最右侧码头距离最近的船”
++{"target":{"category":"ship","description":"船"},"references":[{"role_id":"R1","category":"harbor","description":"最右码头","operators":[{"op":"rightmost"}]}],"relations":[{"board":"metric","subject":"target","reference":"R1","description":"中心距离最近"}]}"""
++
++GATE = """只输出一个 JSON 对象。先问哪些对象确定无需计算。每板的主体类别行和参照类别列默认全开。只关闭有明确依据的行和列。其余全部保留。禁止按距离、夹角、方向、包含、排名或猜测的答案筛选。
++{"revision":null,"gates":[{"board":"metric","layers":["dist_center_px"],"close_rows":"explicit_other_references","close_columns":"non_references"}]}
++每个已选板写一项并选全所需层。不要列 ID 或指定保留集合。各板的角色由 relations 自动汇总。
++close_rows 默认 none。仅在题目明确问其他对象（如 Which other、From the other、明确排除所有参照）时用 explicit_other_references，关闭已确定的同类参照行。配对、工具、停靠归属均用 none。
++close_columns 在明确参照时用 non_references，只关掉该板所有参照之外的列。参照范围不确定用 none。配对和集合工具用 none，保留整组。
++主体类别初始包含全部同类对象，包括同类参照。是否关闭参照行由本轮依据原题决定。原计划正确时 revision 为 null。类别与图不符或遗漏参照时用 {"reason":"修改依据","plan":完整修订版语义计划}，保留已有板、角色和比较。修订语法如下。
+ """ + SELECTORS
+ ANSWER = """下方 JSON 保留完整节点和元数据，V 仅以 Markdown 矩阵展示。每个表格按行主体相对列参照读取。
+ 只引用表中原始关系名、值和单位。反向标记表示沿原边反向展示，引用时交换端点。自身、同坐标、未记录标签都不是关系边。
+ 掩码整体包含和相交需引用 intersection_area_px2 及面积，未记录标签不等于否定。center_in_mask 的值是布尔值，无 unit。
+ 按原题顺序检查所有参照和每个约束。定位框问题用 objects 返回目标 ID。方位题用 objects 返回主体 ID，reference_ids 写参照，引用双方 center 并在 reason 中说明方向。
+-若有定位提示，按各参照角色对应的 ID 使用矩阵。两个对象的长轴是否垂直用 boolean、relation=perpendicular，引用 axis_angle_difference 原边。近似等距时对每个候选计算两列距离之差的绝对值，再与题定阈值比较。只对候选范围判断，距离、夹角或拓扑筛选与排序由你完成。完整包含先检查交集等于目标面积，再比较符合者。多个半径条件必须逐列核对，任一超限即淘汰。
++定位提示的 target_candidates 是全部保留行。按原题核对主体自身的属性和位置限制，再判断关系。参照的定位条件只用于参照，不能再对主体取相同极值。按各参照角色对应的 ID 使用矩阵。两个对象的长轴是否垂直用 boolean、relation=perpendicular，引用 axis_angle_difference 原边。近似等距时对每个候选计算两列距离之差的绝对值，再与题定阈值比较。只对候选范围判断，距离、夹角或拓扑筛选与排序由你完成。完整包含先检查交集等于目标面积，再比较符合者。多个半径条件必须逐列核对，任一超限即淘汰。
+ 问 OBB 长轴无向夹角数值时，用 answer_type="number"、unit="degree"、relation=null、calculation={"operation":"axis_angle_difference","operand_ids":["主体ID","参照ID"]}，引用原始夹角边，按题目精度提交数值。问哪一个夹角最小则比较全部有效候选的原始夹角，用 objects 与 relation=null。
+ 属性路径从节点根开始。category、center、bbox 在根层。朝向使用 attributes.heading，禁止省略 attributes. 前缀。船头朝向不使用无向长轴。先写简短 reason，再写 answer。核对最终 answer 与解释一致。只输出一个符合原答案协议的 JSON。"""
+ 
+@@ -77,20 +78,20 @@ def gate_messages(query, nodes, plan):
+     selected = plan["selected_boards"]
+     # selected has already passed the LAYERS allowlist.
+     docs = [f"## {name}\n" + (KB / f"{name}.md").read_text(encoding="utf-8") for name in selected]
+-    if plan.get("tool_call", {}).get("tool") == "edit":
+-        docs.append('edit 平移后需要整组比较。revision=null，使用一个 metric 的 dist_center_px 层，'
+-                    'mode 为 candidate_pair，rows 为 target，columns 为 ["target"]。不新增参照。')
+-    if plan.get("tool_call", {}).get("tool") == "aggregate":
+-        op = plan["tool_call"]["operation"]
+-        if op == "coverage":
+-            docs.append('覆盖率只用 topology，唯一一层 mask_coverage_fraction，single_reference，'
+-                        'rows 为 target，columns 为 ["R1"]，revision=null。分母对象在行。')
+-        elif op == "compact_groups":
+-            docs.append('完整排分组只需一个 metric Gate。layers 同时包含 dist_center_px 和 axis_angle_difference，'
+-                        'mode 为 candidate_pair，rows 为 target，columns 为 ["target"]，revision=null。')
+-    if "operator" in plan:
+-        docs.append('实际泊位观测在 V 中，本轮只能看到 E。按拓扑知识库提交集合 Gate，'
+-                    '由程序在投影时检查 V。revision 必须为 null。')
++    plan["resolution"] = board_selectors.resolve(plan["semantic_plan"], nodes)
++    if plan["resolution"]["errors"]:
++        docs.append('定位错误无法修订时只返回 {"needs_evidence":"原因"}。')
++    if plan.get("tool_call") or plan.get("operator"):
++        docs.append('工具与集合操作的 revision 必须为 null，close_rows、close_columns 均为 none。')
++        call = plan.get("tool_call", {})
++        if call.get("tool") == "edit":
++            docs.append('edit 平移使用 metric 的 dist_center_px，保留整组。')
++        elif call.get("operation") == "coverage":
++            docs.append('覆盖率只用 topology 的 mask_coverage_fraction，分母对象在行。')
++        elif call.get("operation") == "compact_groups":
++            docs.append('完整排分组用 metric，同时包含 dist_center_px 和 axis_angle_difference。')
++        elif "operator" in plan:
++            docs.append('实际泊位观测在 V 中，按拓扑知识库提交集合 Gate，程序在投影时检查 V。')
+     return _messages(GATE + "\n" + "\n".join(docs) + "\n直接输出 Gate JSON，禁止计算或解释。",
+                      compact({"query": query, "semantic_plan": plan["semantic_plan"],
+                               "selected_boards": selected, "resolution": plan["resolution"], "E": nodes}))
+@@ -112,7 +113,7 @@ def _payload(response, status, refusal, fields, *, audit):
+             audit["transport_warning"] = "gate_" + warning
+         else:
+             audit["selection_transport_warning"] = warning
+-    if isinstance(obj, dict) and set(obj) == {refusal} and isinstance(obj[refusal], str) and obj[refusal].strip():
++    if refusal and isinstance(obj, dict) and set(obj) == {refusal} and isinstance(obj[refusal], str) and obj[refusal].strip():
+         raise PlanError("unsupported_query" if refusal == "unsupported" else refusal, obj[refusal])
+     if status == "invalid_semantic_plan" and isinstance(obj, dict) and "tool" in obj:
+         return obj
+@@ -133,13 +134,16 @@ def _valid_list(values, allowed):
+             and len(values) == len(set(values)))
+ 
+ 
+-def _validate_plan(semantic, *, allow_set=False):
++def _validate_plan(semantic, *, internal=False, allow_set=False):
+     error = "invalid_semantic_plan"
+     if not isinstance(semantic, dict) or set(semantic) != {"target", "references", "relations"}:
+         raise PlanError(error, "Expected target, references and relations")
+     target, refs, relations = semantic["target"], semantic["references"], semantic["relations"]
+-    if not board_selectors.valid_selector(target, target=True):
+-        raise PlanError(error, "Invalid target selector")
++    if internal:
++        if not board_selectors.valid_selector(target, target=True):
++            raise PlanError(error, "Invalid tool target")
++    elif not _description(target, ("category", "description")):
++        raise PlanError(error, "Board selection cannot filter target rows")
+     if not isinstance(refs, list) or not isinstance(relations, list):
+         raise PlanError(error, "Expected reference and relation arrays")
+     roles = set()
+@@ -147,8 +151,6 @@ def _validate_plan(semantic, *, allow_set=False):
+         if not board_selectors.valid_selector(ref, allow_set=allow_set) or ref["role_id"] != f"R{i}":
+             raise PlanError(error, f"Invalid selector for R{i}")
+         roles.add(ref["role_id"])
+-    if not roles and "exclude" in board_selectors.operators(target):
+-        raise PlanError(error, "No references to exclude")
+     used = set()
+     for rel in relations:
+         if (not _description(rel, ("board", "subject", "reference", "description"))
+@@ -156,18 +158,16 @@ def _validate_plan(semantic, *, allow_set=False):
+             raise PlanError(error, "Invalid relation description, subject or board")
+         role = rel["reference"]
+         if role == "target":
+-            if board_selectors.operators(target)[-1] not in board_selectors.SETS:
+-                raise PlanError(error, "Pair comparison needs multiple candidates")
+-        elif role not in roles:
++            continue
++        if role not in roles:
+             raise PlanError(error, f"Undeclared reference {role}")
+-        else:
+-            used.add(role)
++        used.add(role)
+     if used != roles:
+         raise PlanError(error, "Every reference must participate in a relation")
+     return list(dict.fromkeys(rel["board"] for rel in relations))
+ 
+ 
+-def selection(response, nodes):
++def selection(response):
+     plan = {}
+     semantic = _payload(response, "invalid_semantic_plan", "unsupported", ("target", "references", "relations"), audit=plan)
+     if "tool" in semantic:
+@@ -184,10 +184,8 @@ def selection(response, nodes):
+         semantic = dict(target=dict(category="ship", description="全部船", operator="all"),
+                         references=[dict(role_id="R1", category="harbor", description="全部码头", operator="all")],
+                         relations=[dict(board="topology", subject="target", reference="R1", description=op)])
+-    selected = _validate_plan(semantic, allow_set="operator" in plan)
++    selected = _validate_plan(semantic, internal="tool_call" in plan or "operator" in plan, allow_set="operator" in plan)
+     plan.update(semantic_plan=semantic, selected_boards=selected)
+-    if selected:
+-        plan["resolution"] = board_selectors.resolve(semantic, nodes)
+     return plan
+ 
+ 
+@@ -199,81 +197,106 @@ def _revise(original, revision):
+         raise PlanError("invalid_revision", "A revision requires a reason and a complete plan")
+     updated = revision["plan"]
+     boards = _validate_plan(updated)
+-    before = Counter(r["board"] for r in original["relations"])
+-    after = Counter(r["board"] for r in updated["relations"])
+-    if set(boards) != set(before) or before - after or len(updated["references"]) < len(original["references"]):
+-        raise PlanError("invalid_revision", "Revisions cannot change boards or drop required roles or comparisons")
++
++    def comparisons(plan):
++        return Counter((r["board"], r["reference"]) for r in plan["relations"])
++
++    before = comparisons(original)
++    if set(boards) != {b for b, _ in before} or before - comparisons(updated):
++        raise PlanError("invalid_revision", "Revisions cannot drop boards or reference comparisons")
+     return updated
+ 
+ 
+-def _expand_gates(expressions, semantic, resolved):
+-    if not isinstance(expressions, list) or not expressions:
+-        raise PlanError("invalid_gates", "Expected a nonempty gate array")
++def _explicit_others(query, category):
++    """Require a target-scope cue, not e.g. 'each other' or 'one other neighbor'."""
++    if re.search(r"(?:^|[.?!]\s+)exclude (?:the |all )?(?:\w+ )?reference(?:s| \w+s)\b|(?:^|[。？！])排除[^。？]{0,10}参照", query, re.I):
++        return True
++    for match in re.finditer(r"\b(?:which|among the|from the|all|every) (?:other|remaining) (\w+(?:[ -]\w+){0,3})", query.lower()):
++        words = match[1].split()
++        for end in range(1, len(words) + 1):
++            label = " ".join(words[:end])
++            if any(board_selectors.same_category(name, category) for name in (label, label.removesuffix("s"))):
++                return True
++    return False
++
++
++def _expand_gates(expressions, semantic, resolved, query):
++    """Compile exclusions once. A model can neither enumerate nor rank the rows to keep."""
++    expected = {r["board"] for r in semantic["relations"]}
++    if not isinstance(expressions, list) or len(expressions) != len(expected):
++        raise PlanError("invalid_gates", "Expected one gate per selected board")
++    target = resolved["target"]["ids"]
++    refs = resolved["references"]
+     bindings = resolved["bindings"]
+-    target = resolved["target"]
+-    if resolved.get("set_bindings"):
+-        # Only the two berth operators issue a set role. No pruning by the model.
+-        expected_gate = dict(board="topology", mode="set_reference", rows="target",
+-                             columns=["R1"], layers=["berthed_at"])
+-        if expressions != [expected_gate]:
+-            raise PlanError("invalid_gates", "Berth assignment requires all ships × all harbors")
+-        return [dict(expected_gate, rows=target["ids"], columns=resolved["set_bindings"]["R1"])], []
+-    rows_by_name = {"target": target["ids"], "category": target["category"], "filtered": target["filtered"],
+-                    "others": [key for key in target["filtered"] if key not in bindings.values()]}
+-    expected = {(r["board"], r["reference"]) for r in semantic["relations"]}
+-    covered, gates, warnings = set(), [], []
+-    required = set(target["ids"])
+-    for i, expr in enumerate(expressions):
+-        if not isinstance(expr, dict) or set(expr) != {"board", "mode", "rows", "columns", "layers"}:
+-            raise PlanError("invalid_gates", f"Gate {i}: unexpected fields")
+-        board, mode = expr["board"], expr["mode"]
+-        name, roles, layers = expr["rows"], expr["columns"], expr["layers"]
+-        if (not isinstance(board, str) or board not in LAYERS or not isinstance(mode, str) or mode not in MODES
+-                or not layers or not _valid_list(layers, LAYERS[board])
+-                or not isinstance(name, str) or name not in rows_by_name
+-                or not roles or not _valid_list(roles, {*bindings, "target"})):
+-            raise PlanError("invalid_gates", f"Gate {i}: invalid board, mode, layers or set expression")
+-        rows = rows_by_name[name]
+-        if mode == "set_reference" or "berthed_at" in layers:
++    sets = resolved.get("set_bindings", {})
++    # A pair comparison needs the whole class, including any fixed references.
++    allow_other = (bindings and not sets and not resolved["errors"]
++                   and not any(r["reference"] == "target" for r in semantic["relations"])
++                   and _explicit_others(query, semantic["target"]["category"]))
++    gates, decisions = [], []
++    for expr in expressions:
++        if not isinstance(expr, dict) or set(expr) != {"board", "layers", "close_rows", "close_columns"}:
++            raise PlanError("invalid_gates", "Expected board, layers and exclusion policies")
++        board, layers = expr["board"], expr["layers"]
++        if (not isinstance(board, str) or board not in expected or not layers
++                or not _valid_list(layers, LAYERS[board])
++                or expr["close_rows"] not in ("none", "explicit_other_references")
++                or expr["close_columns"] not in ("none", "non_references")):
++            raise PlanError("invalid_gates", "Invalid board, layer or exclusion policy")
++        expected.remove(board)
++        if (sets and layers != ["berthed_at"]) or (not sets and "berthed_at" in layers):
+             raise PlanError("invalid_gates", "Berth layers require a set-valued harbor role")
+-        missing = required - set(rows)
+-        if missing:
+-            raise PlanError("invalid_bindings", f"Gate {i}: omitted candidates {sorted(missing)}")
+-        extra = [key for key in rows if key not in required]
+-        if extra:
+-            warnings.append({"gate": i, "code": "extra_candidates", "ids": extra})
+-        if mode in {"candidate_pair", "global"}:
+-            if roles != ["target"] or len(target["ids"]) < 2:
+-                raise PlanError("invalid_gates", f"Gate {i}: invalid pair comparison")
+-            cols = rows.copy()
+-        else:
+-            if (roles != [role for role in bindings if role in roles]
+-                    or (mode == "single_reference") != (len(roles) == 1)):
+-                raise PlanError("invalid_bindings", f"Gate {i}: wrong reference order or mode")
+-            cols = list(dict.fromkeys(bindings[role] for role in roles))
+-            if len(set(rows + cols)) < 2:
+-                raise PlanError("invalid_gates", f"Gate {i}: no distinct object pair")
+-        covered.update((board, role) for role in roles)
+-        gates.append(dict(expr, rows=rows, columns=cols))
+-    if covered != expected:
+-        raise PlanError("invalid_bindings", "Gate roles disagree with the effective plan for one or more boards")
+-    return gates, warnings
+-
+-
+-def gate_plan(response, plan, nodes):
+-    """Preserve both requests and the resolution of any proposed correction, even on rejection."""
+-    obj = _payload(response, "invalid_gates", "needs_evidence", ("revision", "gates"), audit=plan)
++        closed = set(bindings.values()) if allow_other and expr["close_rows"] == "explicit_other_references" else set()
++        rows = [key for key in target if key not in closed]
++        used = {r["reference"] for r in semantic["relations"] if r["board"] == board}
++        if "target" in used:
++            gates.append(dict(board=board, layers=layers, mode="candidate_pair", rows=rows, columns=rows.copy()))
++            decisions.append(dict(board=board, roles=["target"], closed_rows=[], closed_columns=[]))
++        roles = [rid for rid in refs if rid in used]
++        if not roles:
++            continue
++        domain = list(dict.fromkeys(key for rid in roles for key in refs[rid]["category"]))
++        possible = []
++        for rid in roles:
++            if rid in bindings:
++                possible.append(bindings[rid])
++            elif rid in sets:
++                possible.extend(sets[rid])
++            else:
++                # Never turn a tie or a missing measurement into a guessed binding.
++                possible.extend(refs[rid]["category"])
++        specific = list(dict.fromkeys(possible))
++        columns = specific if expr["close_columns"] == "non_references" or sets else domain
++        mode = "set_reference" if sets else "single_reference" if len(roles) == 1 else "multi_reference"
++        gates.append(dict(board=board, mode=mode, layers=layers, rows=rows, columns=columns))
++        active = set(columns)
++        decisions.append(dict(board=board, roles=roles, closed_rows=[k for k in target if k in closed],
++                              closed_columns=[k for k in domain if k not in active]))
++    return gates, decisions
++
++
++def gate_plan(response, plan, nodes, query):
++    refusal = "needs_evidence" if plan["resolution"]["errors"] else None
++    obj = _payload(response, "invalid_gates", refusal, ("revision", "gates"), audit=plan)
+     plan.update(revision=obj["revision"], gate_expressions=obj["gates"])
+     if (plan.get("tool_call") or plan.get("operator")) and obj["revision"] is not None:
+         raise PlanError("invalid_revision", "A Gate cannot change a tool or operation")
+     semantic = _revise(plan["semantic_plan"], obj["revision"])
+-    resolved = plan["resolution"] if obj["revision"] is None else board_selectors.resolve(semantic, nodes)
++    original = plan["resolution"]
++    resolved = original if obj["revision"] is None else board_selectors.resolve(semantic, nodes)
++    if original["target"].get("category") and original["target"]["category"] != resolved["target"].get("category"):
++        raise PlanError("invalid_revision", "Cannot change an observed target domain")
++    if any(resolved["bindings"].get(rid) != key for rid, key in original["bindings"].items()):
++        raise PlanError("invalid_revision", "Cannot replace an already resolved reference")
+     plan.update(effective_plan=semantic, effective_resolution=resolved)
++    gates, decisions = _expand_gates(obj["gates"], semantic, resolved, query)
++    plan.update(gates=gates, exclusions=decisions, bindings=resolved["bindings"])
+     if resolved["errors"]:
+         raise PlanError("needs_evidence", compact(resolved["errors"]))
+-    gates, warnings = _expand_gates(obj["gates"], semantic, resolved)
+-    return {"bindings": resolved["bindings"], "gates": gates, "warnings": warnings,
+-            **({"set_bindings": resolved["set_bindings"]} if "set_bindings" in resolved else {})}
++    if any(not gate["rows"] or len(set(gate["rows"] + gate["columns"])) < 2 for gate in gates):
++        raise PlanError("needs_evidence", "No distinct pair available for comparison")
++    if "set_bindings" in resolved:
++        plan["set_bindings"] = resolved["set_bindings"]
+ 
+ 
+ def _edge_index(edges):
+@@ -322,17 +345,15 @@ def _berth_candidates(rows, columns, nodes, lookup, edges):
+                 observed_pairs=observed, observed_positive_outside_candidates=outside)
+ 
+ 
+-def project(graph, gates, *, target_ids=None):
++def project(graph, gates):
+     """Select original edge indices per rectangular gate, then union in source order."""
+     edges = graph["V"]
+     lookup = _edge_index(edges)
+     nodes = {n["id"]: n for n in graph["E"]}
+     keep, missing, tables = set(), [], []
+-    required = set(target_ids) if target_ids is not None else set(nodes)
+-    optional_missing = []
+     berth = None
+ 
+-    def cell(layer, a, b, pair):
++    def cell(layer, a, b):
+         if a == b:
+             return "自身"
+         for rel in AXES.get(layer, (layer,)):
+@@ -350,10 +371,7 @@ def project(graph, gates, *, target_ids=None):
+             axis = 0 if layer == "horizontal" else 1
+             if nodes[a]["center"][axis] == nodes[b]["center"][axis]:
+                 return "同坐标"
+-        # Only pair gates expand the candidate set on both axes. A fixed
+-        # reference is required even when it is outside the target set.
+-        bucket = missing if a in required and (not pair or b in required) else optional_missing
+-        bucket.append({"row": a, "column": b, "layer": layer})
++        missing.append({"row": a, "column": b, "layer": layer})
+         return "缺测"
+ 
+     for gate in gates:
+@@ -366,7 +384,6 @@ def project(graph, gates, *, target_ids=None):
+             for ship, hits in berth["candidates_by_ship"].items():
+                 lines.append(f"| {_header(ship)} | {', '.join(map(_header, hits)) or '无'} |")
+             tables.append("\n".join(lines))
+-        pair = gate["mode"] in {"candidate_pair", "global"}
+         layers = list(gate["layers"])
+         if MASK_LABELS.intersection(layers) or "mask_coverage_fraction" in layers:
+             # The shared spatial_v2 validator verifies ratios against the original intersection.
+@@ -378,7 +395,7 @@ def project(graph, gates, *, target_ids=None):
+             lines = [title, "", "| 主体 / 参照 | " + " | ".join(map(_header, cols)) + " |",
+                      "|" + "---|" * (len(cols) + 1)]
+             for row in rows:
+-                cells = [cell(layer, row, col, pair) for col in cols]
++                cells = [cell(layer, row, col) for col in cols]
+                 lines.append(f"| {_header(row)} | " + " | ".join(cells) + " |")
+             tables.append("\n".join(lines))
+ 
+@@ -388,8 +405,6 @@ def project(graph, gates, *, target_ids=None):
+     audit = {"mode": "graph_board", "source_edges": len(edges), "kept_edges": len(indices),
+              "source_nodes": len(nodes), "kept_nodes": len(nodes), "retained_edge_indices": indices,
+              "missing_in_source": missing, "status": "needs_evidence" if missing else "complete"}
+-    if optional_missing:
+-        audit["missing_extra_candidates"] = optional_missing
+     if berth is not None:
+         audit["berth_candidates"] = berth
+     return view, audit, "\n\n".join(tables)
+@@ -404,7 +419,7 @@ def answer_messages(system, prepared):
+         hints = {"ships": plan["gates"][0]["rows"], "harbors": plan["set_bindings"]["R1"]}
+         content += "\n定位提示 " + compact(hints)
+     elif plan["gates"]:
+-        hints = {"target_candidates": plan["effective_resolution"]["target"]["ids"],
++        hints = {"target_candidates": list(dict.fromkeys(k for gate in plan["gates"] for k in gate["rows"])),
+                  "references": [{**role, "id": plan["bindings"][role["role_id"]]}
+                                 for role in plan["effective_plan"]["references"]]}
+         content += "\n定位提示 " + compact(hints)
+@@ -454,7 +469,7 @@ def answer_schema():
+                       branch("number", {"type": "number"})]}
+ 
+ 
+-def planning_schema(stage):
++def planning_schema(stage, *, resolution_errors=False):
+     """Constrain the local decoder's syntax. Runtime validation still checks graph semantics."""
+     def record(required, optional=None):
+         return {"type": "object", "properties": {**required, **(optional or {})},
+@@ -468,17 +483,13 @@ def planning_schema(stage):
+ 
+     text = {"type": "string"}
+ 
+-    def selector(reference):
+-        fields = {"role_id": text} if reference else {}
+-        allowed = board_selectors.SINGLE | board_selectors.SETS
+-        if reference:
+-            allowed = allowed - {"all", "exclude"}
+-        fields.update(category=text, description=text, operators=array(record({"op": choices(allowed)})))
+-        filters = record({}, {k: text for k in sorted(board_selectors.FILTERS)})
+-        return record(fields, {"filters": filters})
+-
++    allowed = board_selectors.SINGLE | board_selectors.BANDS.keys() | board_selectors.AXES.keys()
++    filters = record({}, {k: text for k in sorted(board_selectors.FILTERS)})
++    reference = record(dict(role_id=text, category=text, description=text,
++                            operators=array(record({"op": choices(allowed)}))), {"filters": filters})
++    target = record(dict(category=text, description=text))
+     relation = record(dict(board=choices(LAYERS), subject=choices(["target"]), reference=text, description=text))
+-    plan = record(dict(target=selector(False), references=array(selector(True)), relations=array(relation)))
++    plan = record(dict(target=target, references=array(reference), relations=array(relation)))
+     if stage == "board_selection":
+         read = record(dict(tool=choices(["read"]), category=text, attribute=choices(board_tools.READ_PATHS),
+                            mode=choices(board_tools.READ_MODES)))
+@@ -489,7 +500,11 @@ def planning_schema(stage):
+     if stage != "board_gating":
+         raise ValueError("Expected a board planning stage")
+     gate = record(dict(board=choices(LAYERS), layers=array(choices(set().union(*LAYERS.values()))),
+-                       mode=choices(MODES), rows=choices(["target", "filtered", "others", "category"]),
+-                       columns=array(text)))
++                       close_rows=choices(["none", "explicit_other_references"]),
++                       close_columns=choices(["none", "non_references"])))
+     revision = {"anyOf": [{"type": "null"}, record({"reason": text, "plan": plan})]}
+-    return {"anyOf": [record({"revision": revision, "gates": array(gate)}), record({"needs_evidence": text})]}
++    proposal = record({"revision": revision, "gates": array(gate)})
++    # Relationship measurements are checked during projection. The planner sees only E.
++    if resolution_errors:
++        return {"anyOf": [proposal, record({"needs_evidence": text})]}
++    return proposal

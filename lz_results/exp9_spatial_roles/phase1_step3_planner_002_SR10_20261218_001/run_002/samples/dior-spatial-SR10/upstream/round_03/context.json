@@ -1,0 +1,471 @@
+{
+  "request": {
+    "sample_id": "dior-spatial-SR10",
+    "question": "图中的两座桥梁是平行关系么？"
+  },
+  "category_policy": {
+    "mapping": {
+      "car": "vehicle",
+      "truck": "vehicle",
+      "bus": "vehicle"
+    },
+    "fine_classification": false,
+    "requirement_merge": "union_of_required_attributes",
+    "appearance": "only_when_required_by_question",
+    "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+  },
+  "requirements": [
+    {
+      "category": "bridge",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "extraction_results": {
+    "image": {
+      "path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp9_spatial_roles/phase1_step3_planner_002_SR10_20261218_001/inputs/images/dior-spatial-SR10.jpg",
+      "sha256": "5dcdcb3f797b5ea89f3876a1ca54ae79b5866136ccdc5435f1fee96da37c79cc",
+      "width": 800,
+      "height": 800
+    },
+    "objects": [
+      {
+        "id": "o001",
+        "category": "bridge",
+        "bbox": [
+          352.9493408203125,
+          626.8231201171875,
+          473.14501953125,
+          730.50927734375
+        ],
+        "center": [
+          413.04718017578125,
+          678.6661987304688
+        ],
+        "attributes": {
+          "obb_corners": [
+            [
+              473.14501953125,
+              638.928955078125
+            ],
+            [
+              463.078125,
+              626.8231201171875
+            ],
+            [
+              352.9493408203125,
+              718.4034423828125
+            ],
+            [
+              363.0162353515625,
+              730.50927734375
+            ]
+          ],
+          "axis_orientation_deg": 140.2539430518301,
+          "axis_length_px": 143.23164640250394,
+          "minor_axis_length_px": 15.744637360217853,
+          "axis_aspect_ratio": 9.097170238065242,
+          "axis_status": "valid",
+          "axis_reason": null,
+          "tool_axis_ambiguous": false,
+          "confidence": 0.47454050183296204
+        },
+        "attribute_status": {
+          "category": "available",
+          "bbox": "available",
+          "center": "available",
+          "mask": "unknown",
+          "area_px2": "unknown",
+          "axis_orientation_deg": "available",
+          "axis_length_px": "available"
+        },
+        "attribute_sources": {
+          "category": [
+            {
+              "observation_id": "obs_01",
+              "source": "obb_detect"
+            }
+          ],
+          "bbox": [
+            {
+              "observation_id": "obs_01",
+              "source": "obb_detect"
+            }
+          ],
+          "center": [
+            {
+              "observation_id": "obs_01",
+              "source": "obb_detect"
+            }
+          ],
+          "axis_orientation_deg": [
+            {
+              "observation_id": "obs_01",
+              "source": "obb_detect"
+            }
+          ],
+          "axis_length_px": [
+            {
+              "observation_id": "obs_01",
+              "source": "obb_detect"
+            }
+          ]
+        }
+      }
+    ],
+    "searches": {
+      "bridge": [
+        {
+          "observation_id": "obs_01",
+          "tool": "obb_detect",
+          "status": "detected"
+        }
+      ]
+    }
+  },
+  "task_evidence_policy": {
+    "object_length_measurement": false,
+    "host_occupancy": false,
+    "optional_categories": [],
+    "occupancy_values": [],
+    "contract": "Length requires OBB-derived axis_length_px; host occupancy requires a visible_condition for every host candidate. Optional person search is not a positive-detection requirement; empty person detections do not establish unoccupied."
+  },
+  "missing_evidence": [],
+  "tools": {
+    "hbb_detect": {
+      "backend": "lae_dino",
+      "task": "detect",
+      "vocabulary_mode": "fixed_full_vocabulary",
+      "open_vocabulary": false,
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "house",
+        "overpass",
+        "river_corridor",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "parameters": {
+        "conf": 0.2,
+        "max_det": 300
+      },
+      "allowed_arguments": [
+        "conf",
+        "max_det"
+      ],
+      "required_arguments": [],
+      "fixed_parameters": {
+        "categories": [
+          "airplane",
+          "airport",
+          "groundtrackfield",
+          "harbor",
+          "baseballfield",
+          "overpass",
+          "basketballcourt",
+          "ship",
+          "bridge",
+          "stadium",
+          "storagetank",
+          "tenniscourt",
+          "expressway service area",
+          "trainstation",
+          "expressway toll station",
+          "vehicle",
+          "golffield",
+          "windmill",
+          "chimney",
+          "dam",
+          "river channel",
+          "house"
+        ]
+      },
+      "query_category_adapters": {
+        "car": "vehicle",
+        "truck": "vehicle",
+        "bus": "vehicle"
+      },
+      "category_semantics": "Every call detects the entire configured vocabulary, including vehicle. No Planner categories argument is needed. Task labels car/truck/bus and their aliases all normalize to vehicle; no subtype confirmation is requested. Raw detector labels remain available. Appearance is acquired only when required by the question. Legacy category intents are audited only and never restrict or expand the vocabulary. Categories outside the full list can be acquired with VLM detection.",
+      "parameter_constraints": {
+        "conf": "finite number in [0,1]; retain score > conf",
+        "max_det": "integer in [1,300]"
+      },
+      "coverage_note": "Fixed full-vocabulary text-conditioned HBB. All configured classes are prompted every time, preserving order and all retained detections. The interface does not accept novel classes for model querying. Extra categories are observations, not new task requirements. Detection accuracy/completeness is not guaranteed. SAM3 binds matching actual HBB boxes.",
+      "provided_attributes": [
+        "category",
+        "bbox",
+        "center"
+      ]
+    },
+    "obb_detect": {
+      "backend": "openrsd",
+      "task": "obb",
+      "open_vocabulary": false,
+      "vocabulary_mode": "cached_text_prompts",
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "overpass",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "coarse_category_adapters": {
+        "large_vehicle": "vehicle",
+        "small_vehicle": "vehicle"
+      },
+      "category_semantics": "car/truck/bus task labels and aliases normalize to cached vehicle, and duplicate vehicle queries are combined. Keep the original vehicle node and its actual OBB geometry; no subtype classification or derived car/truck/bus node is needed. Raw cached labels remain available. OBB axes are undirected, not travel heading.",
+      "parameters": {
+        "conf": 0.3,
+        "max_det": 300
+      },
+      "required_arguments": [
+        "categories"
+      ],
+      "allowed_arguments": [
+        "categories",
+        "conf",
+        "max_det"
+      ],
+      "parameter_constraints": {
+        "categories": "required nonempty unique list from supported_categories; known English aliases accepted; only requested categories are detected; uncached classes rejected",
+        "conf": "finite number in [0,1]; retain score > conf",
+        "max_det": "integer in [1,300]"
+      },
+      "fixed_parameters": {
+        "imgsz": 800,
+        "head": "align",
+        "prompt_type": "text",
+        "support_shot": 8,
+        "seed": 42
+      },
+      "provided_attributes": [
+        "category",
+        "bbox",
+        "center",
+        "axis_orientation_deg",
+        "axis_length_px"
+      ],
+      "coverage_note": "OpenRSD with cached text prompts only. supported_categories is an allowlist in this integration; no online new-category encoder. Requires categories. Returns original-pixel OBB corners, axis_length_px measured from the OBB major side and an undirected 0..180 degree long axis, not head/tail heading, masks or measured area. The major side is an image-plane extent, not a guaranteed semantic fuselage length. Detection completeness/accuracy is not guaranteed."
+    },
+    "segment_objects": {
+      "backend": "sam3",
+      "task": "segment",
+      "vocabulary_mode": "category_text_prompts",
+      "open_vocabulary": true,
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "overpass",
+        "river_corridor",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "allowed_arguments": [
+        "categories"
+      ],
+      "parameters": {},
+      "requires_tools": [
+        "hbb_detect"
+      ],
+      "required_arguments": [
+        "categories"
+      ],
+      "box_prompt_binding": "executor alone binds all matching detections from the latest successful HBB call on the same unchanged image with full-precision coordinates; do not supply box_prompts",
+      "fixed_parameters": {
+        "confidence_threshold": 0.5,
+        "mask_threshold": 0.5,
+        "resolution": 1008,
+        "seed": 0
+      },
+      "parameter_constraints": {
+        "categories": "unique English category names, including novel HBB categories; aliases are canonicalized; all matching HBB instances required; no spatial/ranking prompts; no text-only fallback"
+      },
+      "coverage_note": "Open-vocabulary HBB-guided segmentation. supported_categories lists known aliases, not an allowlist. Novel categories use their canonical noun phrase and all matching real HBB boxes. Correct and complete segmentation is not certified.",
+      "provided_attributes": [
+        "category",
+        "bbox",
+        "center",
+        "mask",
+        "area_px2"
+      ]
+    },
+    "zoom_in": {
+      "task": "crop original image, auto resize",
+      "allowed_arguments": [
+        "mode",
+        "roi",
+        "object_id",
+        "padding_ratio"
+      ],
+      "parameter_constraints": {
+        "region": "roi [left,top,right,bottom] in original image 0..1000",
+        "object": "object_id and optional padding_ratio per side in [0,2]"
+      },
+      "provided_attributes": []
+    }
+  },
+  "budget": {
+    "used": 2,
+    "remaining": 1,
+    "read_only": false,
+    "zoom_remaining": 2
+  },
+  "self_perception": {
+    "modes": [
+      "attributes",
+      "detect"
+    ],
+    "mode_capabilities": {
+      "detect": {
+        "input": "whole original image; no existing object IDs or crops required",
+        "provided_attributes": [
+          "category",
+          "bbox",
+          "center"
+        ],
+        "center_source": "executor computes center from the observed bbox",
+        "categories": "declared required or question-policy optional categories; not limited to tool vocabularies",
+        "tool_priority": "Outside HBB vocabulary: direct detect allowed. HBB-supported categories: valid HBB attempt required first",
+        "scope": "all visible candidates of missing categories; no answer filters or measured masks/axes"
+      },
+      "attributes": {
+        "input": "existing object IDs; executor-bound crops",
+        "provided_attributes": [
+          "color",
+          "fuselage_color",
+          "material",
+          "part_colors.tail",
+          "shape",
+          "visible_condition"
+        ],
+        "shape_values": [
+          "circular",
+          "irregular",
+          "other",
+          "oval",
+          "rectangular",
+          "triangular"
+        ],
+        "unknown_value": null,
+        "scope": "only question-required missing intrinsic appearance attributes"
+      }
+    }
+  },
+  "history": [
+    {
+      "round": 1,
+      "read_only": false,
+      "normalized_requirements": [
+        {
+          "category": "bridge",
+          "attributes": [
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "slot_consumed": true,
+      "execution": "observed",
+      "action": {
+        "action": "call_tool",
+        "name": "obb_detect",
+        "arguments": {
+          "categories": [
+            "bridge"
+          ],
+          "conf": 0.3
+        },
+        "reason": "题目涉及两座桥梁的轴向关系，需要每座桥自身的 OBB 长轴方向证据；图中可见一条斜跨河道的高架/桥与一条横跨水体的道路结构，先用支持 bridge 的 OBB 全量检测候选。"
+      },
+      "audit_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp9_spatial_roles/phase1_step3_planner_002_SR10_20261218_001/run_002/samples/dior-spatial-SR10/upstream/round_01/audit.json"
+    },
+    {
+      "round": 2,
+      "read_only": false,
+      "normalized_requirements": [
+        {
+          "category": "bridge",
+          "attributes": [
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "slot_consumed": true,
+      "error": "ValueError: OpenRSD OBB categories must match declared requirements or an explicit coarse parent",
+      "error_code": "tool_execution_failed",
+      "error_stage": "tool_execution",
+      "action": {
+        "action": "call_tool",
+        "name": "obb_detect",
+        "arguments": {
+          "categories": [
+            "bridge",
+            "overpass"
+          ],
+          "conf": 0.2
+        },
+        "reason": "题目需判断两座桥是否平行，当前 OBB 仅检出一座 bridge(o001)。图中另有一条斜贯画面的长条高架/桥梁结构，补充 overpass 类别并降低阈值以定位第二座桥梁候选及其长轴方向。"
+      },
+      "audit_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp9_spatial_roles/phase1_step3_planner_002_SR10_20261218_001/run_002/samples/dior-spatial-SR10/upstream/round_02/audit.json"
+    }
+  ],
+  "contract": "Object facts only; preserve all candidates; no final answer or pairwise relations",
+  "decision_policy": {
+    "requirements_status": "declared",
+    "requirements_rule": "declare_nonempty_or_extend_existing",
+    "acquisition_allowed": true,
+    "successful_finish_allowed": true,
+    "failed_finish_allowed": false,
+    "budget_authority": "Use budget.used/remaining/read_only exactly; reason cannot change the budget"
+  },
+  "zoom_allowed": true
+}

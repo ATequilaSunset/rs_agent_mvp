@@ -1,0 +1,53 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "storagetank",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004",
+        "o005"
+      ],
+      "attributes": [
+        "color"
+      ],
+      "fallback_reason": "HBB 仅提供 bbox/center，无颜色属性，需对全部储罐候选取证顶部颜色"
+    },
+    "evidence_sufficient": false,
+    "reason": "已检出 5 个储罐候选，题目要求顶部以白色为主，需逐个取得顶部颜色"
+  },
+  "normalized_requirements": [
+    {
+      "category": "storagetank",
+      "attributes": [
+        "bbox",
+        "color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

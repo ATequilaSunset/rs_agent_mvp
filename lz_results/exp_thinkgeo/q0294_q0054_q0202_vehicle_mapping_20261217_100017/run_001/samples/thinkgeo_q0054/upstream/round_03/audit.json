@@ -1,0 +1,51 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "house",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "house"
+      ],
+      "fallback_reason": "house is outside HBB fixed vocabulary, need VLM detection"
+    },
+    "evidence_sufficient": false,
+    "reason": "House category is not in HBB vocabulary. Need to detect houses using self-perception detect mode to get their bounding boxes for distance comparison with the red car (o005)."
+  },
+  "normalized_requirements": [
+    {
+      "category": "house",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox",
+        "color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 0
+  },
+  "execution": "observed"
+}

@@ -1,0 +1,43 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "parking_spot",
+        "attributes": [
+          "bbox",
+          "visible_condition"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {},
+    "evidence_sufficient": false,
+    "reason": "Need to detect airplanes and parking spots to determine how many parking spots are empty. HBB supports airplane but not parking_spot, so I will also need to use self-perception to detect parking spots."
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "parking_spot",
+      "attributes": [
+        "bbox",
+        "visible_condition"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

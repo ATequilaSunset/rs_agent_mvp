@@ -1,0 +1,92 @@
+{
+  "thinkgeo_q0017": {
+    "controller_status": "failed",
+    "assessment": "HBB 检出 14 辆车，与参考中的 14 个已占用车位数量相符，但 parking_slot 在 HBB 和 VLM 补检中均为空，没有取得空车位几何，不能统计参考中的 27 个空位。第三轮在两次实际取证后就选择 evidence_sufficient=false 的 finish，拒绝后消耗第三次机会；第四轮仍不足而失败。结束错误文案提及“不能提供新事实”，实际轨迹没有补写事实，直接原因是证据不足的 finish 不被当前执行器接受。",
+    "limitations": [
+      "parking-slot geometry missing",
+      "empty-slot count unsupported",
+      "premature insufficient finish"
+    ]
+  },
+  "thinkgeo_q0027": {
+    "controller_status": "completed",
+    "assessment": "程序只声明 garbage 与 agricultural_zone 的 bbox，HBB 返回两类完全相同的框 [4.49,154.66,411.97,797.33]。可视化显示该框覆盖左侧大水塘；参考垃圾位于另一处 [586,649,699,719]，本轮垃圾定位明显不符。两类共用同一框还会产生虚假的零中心距离。没有农田边界掩码或实际缓冲区证据，completed 不能证明垃圾位于农业敏感区或其 50 米缓冲范围内。",
+    "limitations": [
+      "garbage localization inconsistent with reference and visual scene",
+      "two labels share identical pond bbox",
+      "bbox-only requirements insufficient for region/buffer semantics"
+    ]
+  },
+  "thinkgeo_q0056": {
+    "controller_status": "completed",
+    "assessment": "交付 3 个挖掘机候选并逐个识别颜色，结果为 yellow、orange、red；参考轨迹列出 5 个候选，其中右侧两台均标为 orange。本轮少检了参考中的两台黄色机械，且将右侧一台参考橙色目标标为 red。严格按 orange 筛选只剩一个对象，不能直接形成题目要求的“两台橙色挖掘机”距离。右侧机械的颜色命名与参考存在差异，不能据程序完成认定目标筛选正确。",
+    "limitations": [
+      "candidate recall 3 versus reference 5",
+      "orange-versus-red label discrepancy",
+      "orange pair not fully represented by extracted color labels"
+    ]
+  },
+  "thinkgeo_q0058": {
+    "controller_status": "completed",
+    "assessment": "只声明 vehicle[bbox]，没有要求或取得 sedan/SUV/truck 细分类别证据。HBB 仅检出图像右下边缘的 1 个局部车辆候选；参考中三辆主要车辆位于住宅车道，均未被这些输出框覆盖。Planner 在第一次检测后直接 finish，没有识别明显召回不足，也没有执行区域属性分类。此例同时暴露漏检和任务需求规划遗漏。",
+    "limitations": [
+      "visible driveway vehicles missed",
+      "no vehicle subtype extraction",
+      "premature acceptance of incomplete candidate set"
+    ]
+  },
+  "thinkgeo_q0163": {
+    "controller_status": "completed",
+    "assessment": "真实执行 HBB → SAM3 → finish，交付 1 个车辆对象、原始二值掩码及实测面积 669 像素；掩码和来源通过共享校验。从局部可视化看掩码覆盖建筑旁车辆。参考像素数为 409，本轮比参考高约 63.6%；没有参考逐像素掩码，不能仅凭面积差判断具体边界错误或同一实例是否完全一致。以题目 GSD=0.1403 米/像素作生成后诊断换算，面积约 13.1687 平方米、按长=2宽得到宽约 2.5660 米，与参考约 8.0508 平方米、2.0063 米存在差异。这不是下游模型结果。见[掩码局部图](figures/thinkgeo_q0163_mask_detail.png)、[原图掩码叠加](figures/thinkgeo_q0163_mask_overlay.png)及[测量核对](q0163_measurement_diagnostic.json)。",
+    "limitations": [
+      "mask area differs from scalar reference",
+      "no reference per-pixel mask for boundary accuracy scoring",
+      "no downstream answer generated"
+    ]
+  },
+  "thinkgeo_q0202": {
+    "controller_status": "failed",
+    "assessment": "三轮均分别声明 car 与 truck，现有规范化层把两者合并为同一 vehicle 类别，normalize_requirements 因重复类别拒绝整个决策。三次取证机会全耗在需求校验，没有实际调用 HBB，最终 requirements 仍为空，第四轮 finish 再因空需求失败。主要阻塞在类别归一化及 Planner 未修正冲突，不是检测模型没有看见卡车或汽车，也不是 JSON 解析失败。",
+    "limitations": [
+      "car/truck canonicalization collision",
+      "three rejected decisions before any tool execution",
+      "no object evidence"
+    ]
+  },
+  "thinkgeo_q0285": {
+    "controller_status": "failed",
+    "assessment": "HBB 对 construction waste region 空检测，随后 VLM 补检仍为空，未取得建筑废弃物区域。第三、四轮 evidence_sufficient=false 的 finish 均被拒。题目给了主路参考点 (442,352)，但本轮没有形成可用于距离测量的废弃物质心。另一个潜在需求问题是只声明 bbox/center，真正的区域质心不一定等于 bbox 中心；若后续取得候选，仍需确认所用质心定义。",
+    "limitations": [
+      "no construction waste candidate",
+      "region centroid not acquired",
+      "bbox-center versus region-centroid distinction"
+    ]
+  },
+  "thinkgeo_q0312": {
+    "controller_status": "completed",
+    "assessment": "HBB 未检出沙滩排球场，VLM 补检后仅交付整块沙地区域的一个框 [509.69,0,823.65,165.01]，并将其类别命名为 beach_volleyball_court。框位置覆盖参考沙地区域，但参考在区域内计数为 3 个球场。本轮没有取得每个球场的独立实例或内部边界，把承载多个场地的区域当成一个场地，属于对象粒度错误，不能直接用节点数回答 3 个球场。",
+    "limitations": [
+      "one sand-region bbox used as one court instance",
+      "three court instances not separately extracted"
+    ]
+  },
+  "thinkgeo_q0409": {
+    "controller_status": "completed",
+    "assessment": "通过 car、vehicle、低阈值 vehicle 三次 HBB 请求最终保留 3 辆车，位置与参考三个车辆框对应。但需求只有 bbox/center，没有逐车南行/北行属性，也没有南行道路区域；参考中只有两辆是南行目标。因此交付图虽具备位置和像素距离，仍缺少选择正确车辆对的证据，不能认为已回答 141 米。第三次调用使用 conf=0.05，是 Planner 本轮选择的参数，实验没有改动默认阈值。",
+    "limitations": [
+      "southbound membership not extracted",
+      "all three car positions include opposite-direction vehicle",
+      "no downstream distance answer"
+    ]
+  },
+  "thinkgeo_q0413": {
+    "controller_status": "completed",
+    "assessment": "前两轮 requirements=[] 被拒并消耗机会，第三轮才声明 vehicle[bbox] 并成功 HBB 检出 2 辆车，第四轮 finish。参考有 5 个小型车辆框，本轮仅覆盖主路右侧两辆，没有取得其余环岛车辆，也没有取得任何逐车有向朝向或行驶证据。空 requirements 的内容问题在语法约束下仍会发生；最终 bbox 需求齐全不能证明“无车朝北”的否定结论。",
+    "limitations": [
+      "two empty-requirement decisions consumed budget",
+      "only two of reference five vehicle positions acquired",
+      "no northbound heading evidence",
+      "negative conclusion not supported by partial detections"
+    ]
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "tool": "segment_objects",
+  "backend": "sam3",
+  "status": "ok",
+  "image_size": {
+    "width": 1164,
+    "height": 1327
+  },
+  "model_path": "/data/lz/models/sam3/sam3.pt",
+  "model_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+  "supported_categories": [
+    "airplane",
+    "airport",
+    "baseballfield",
+    "basketballcourt",
+    "bridge",
+    "chimney",
+    "dam",
+    "expressway-service-area",
+    "expressway-toll-station",
+    "golffield",
+    "groundtrackfield",
+    "harbor",
+    "overpass",
+    "river_corridor",
+    "ship",
+    "stadium",
+    "storagetank",
+    "tenniscourt",
+    "trainstation",
+    "vehicle",
+    "windmill"
+  ],
+  "vocabulary_mode": "category_text_prompts",
+  "vocabulary_version": "sam3_dior20_plus_river_experimental_v1",
+  "vocabulary_sha256": "ffa51a54e75e603a9e8994ed99c9ef548f138add53a2757e368f39ee32e69fbe",
+  "fixed_parameters": {
+    "confidence_threshold": 0.5,
+    "mask_threshold": 0.5,
+    "resolution": 1008,
+    "seed": 0
+  },
+  "bpe_sha256": "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
+  "parameters": {
+    "categories": [
+      "vehicle"
+    ],
+    "box_prompts": [
+      {
+        "category": "vehicle",
+        "bbox": [
+          463.8996276855469,
+          407.1725769042969,
+          500.1270751953125,
+          425.9524230957031
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:0"
+      }
+    ]
+  },
+  "prompts": [
+    {
+      "category": "vehicle",
+      "text": "vehicle",
+      "boxes": [
+        {
+          "category": "vehicle",
+          "bbox": [
+            463.8996276855469,
+            407.1725769042969,
+            500.1270751953125,
+            425.9524230957031
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:0",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.4141008173886853,
+            0.31391296156744536,
+            0.031123236692238508,
+            0.014152107152529202
+          ]
+        }
+      ]
+    }
+  ],
+  "detections": [
+    {
+      "source_id": "segment_objects:0:0",
+      "raw_class_id": 0,
+      "raw_class_name": "vehicle",
+      "category": "vehicle",
+      "confidence": 0.9289507269859314,
+      "bbox": [
+        464,
+        406,
+        500,
+        428
+      ],
+      "model_bbox": [
+        463.8005676269531,
+        406.2925109863281,
+        500.2160949707031,
+        426.7614440917969
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0017_q0027_q0056_q0058_q0163_q0202_q0285_q0312_q0409_q0413/run_001/samples/thinkgeo_q0163/upstream/round_02/tool/masks/category_00_instance_0000.npz",
+      "mask_area_px": 669
+    }
+  ],
+  "worker_runtime": {
+    "python": "/data/wgq/anaconda3/envs/rs_agent/bin/python3.10",
+    "python_version": "3.10.22",
+    "sam3_source": "/data/lz/pythonProjects/sam3/sam3/__init__.py",
+    "sam3_version": "0.1.0",
+    "packages": {
+      "torch": "2.6.0+cu124",
+      "torchvision": "0.21.0+cu124",
+      "numpy": "2.2.6",
+      "Pillow": "12.3.0"
+    },
+    "device": "cuda:1",
+    "cuda_visible_devices": "3,6,0,1,7,4",
+    "cuda_current_device": 1,
+    "checkpoint_load": "strict",
+    "checkpoint_audit": {
+      "policy": "strict_active_detector_with_audited_unused_interactive_neck",
+      "allowed_unused_prefix": "backbone.vision_backbone.sam2_convs.",
+      "detector_key_count": 1156,
+      "loaded_key_count": 1134,
+      "ignored_key_count": 22,
+      "ignored_unused_keys": [
+        "backbone.vision_backbone.sam2_convs.0.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.0.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.0.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.0.conv_3x3.weight",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_0.bias",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_0.weight",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_1.bias",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_1.weight",
+        "backbone.vision_backbone.sam2_convs.1.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.1.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.1.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.1.conv_3x3.weight",
+        "backbone.vision_backbone.sam2_convs.1.dconv_2x2.bias",
+        "backbone.vision_backbone.sam2_convs.1.dconv_2x2.weight",
+        "backbone.vision_backbone.sam2_convs.2.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.2.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.2.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.2.conv_3x3.weight",
+        "backbone.vision_backbone.sam2_convs.3.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.3.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.3.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.3.conv_3x3.weight"
+      ],
+      "missing_keys": [],
+      "unexpected_keys": []
+    },
+    "precision": "float32",
+    "seed": 0,
+    "confidence_threshold": 0.5,
+    "mask_threshold": 0.5,
+    "resolution": 1008,
+    "annotation_loading": false
+  },
+  "worker_log": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0017_q0027_q0056_q0058_q0163_q0202_q0285_q0312_q0409_q0413/run_001/samples/thinkgeo_q0163/upstream/round_02/tool/worker_stderr.log",
+  "raw_predictions_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0017_q0027_q0056_q0058_q0163_q0202_q0285_q0312_q0409_q0413/run_001/samples/thinkgeo_q0163/upstream/round_02/tool/raw_predictions.json",
+  "warnings": [
+    "Category-prompt coverage does not certify instance correctness or completeness."
+  ],
+  "latency_seconds": 40.364841,
+  "hbb_guidance": {
+    "source_tool": "hbb_detect",
+    "image": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0017_q0027_q0056_q0058_q0163_q0202_q0285_q0312_q0409_q0413/inputs/images/q0163.png",
+    "image_sha256": "39453b56d3931f50483c3a58fbbaa2be32ea2244f065a05ada8e0c02591ec80c",
+    "model_sha256": "f7eb68d62fc4e2f038ec247fb83ba8a4cf09f9a4703a284d82a1ad1260b7a96f",
+    "source_ids": [
+      "hbb_detect:0"
+    ]
+  },
+  "image_sha256": "39453b56d3931f50483c3a58fbbaa2be32ea2244f065a05ada8e0c02591ec80c"
+}

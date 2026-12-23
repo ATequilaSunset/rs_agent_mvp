@@ -1,0 +1,46 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o005",
+        "o006",
+        "o007",
+        "o008",
+        "o009"
+      ],
+      "attributes": [
+        "color",
+        "visible_condition"
+      ],
+      "fallback_reason": "HBB 仅提供 category/bbox/center，题目要求白色且货斗开放可见，需对全部车辆候选补取颜色与可见状态"
+    },
+    "evidence_sufficient": false,
+    "reason": "五个车辆候选均缺 color，题目限定白色并需货斗开放可见，故对全部候选批量取证 color 与 visible_condition，不预先筛选答案对象。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox",
+        "color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "error": "ValueError: Perception must address declared evidence requirements",
+  "error_code": "perception_validation_failed",
+  "error_stage": "perception_validation"
+}

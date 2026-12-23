@@ -1,0 +1,27 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "car",
+        "attributes": [
+          "bbox",
+          "axis_orientation_deg"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "vehicle"
+      ],
+      "conf": 0.2
+    },
+    "evidence_sufficient": false,
+    "reason": "问题要求统计桥上向东北和西南方向行驶的汽车数量。首先需要获取桥上车辆的位置和朝向（axis_orientation_deg）。由于HBB词表中car对应vehicle，且OBB支持vehicle并返回朝向，故优先调用OBB检测vehicle以获取方向信息。"
+  },
+  "slot_consumed": true,
+  "execution": "observed"
+}

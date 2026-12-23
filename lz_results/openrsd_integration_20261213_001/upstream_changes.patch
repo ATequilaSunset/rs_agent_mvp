@@ -1,0 +1,760 @@
+--- before/configs/react_extraction.yaml
++++ after/configs/react_extraction.yaml
+@@ -3,6 +3,18 @@
+ tool_device: '1'
+ physical_tool_gpu: '6'
+ downstream_python: /data/wgq/anaconda3/envs/rs_agent/bin/python
++obb:
++  backend: openrsd
++  python: /data/wrj/sr_harness/bin/python
++  repo_dir: /data/lz/pythonProjects/OpenRSD
++  model_config: /data/lz/pythonProjects/OpenRSD/M_configs/Step3_A12_SelfTrain/A12_flex_rtm_v3_1_self_training_Labelver5.py
++  checkpoint: /data/lz/models/OpenRSD/epoch_24.pth
++  support: /data/lz/models/OpenRSD/Step5_3_Prepare_Visual_Text_DINOv2_support.pkl
++  imgsz: 800
++  support_shot: 8
++  seed: 42
++  startup_timeout_seconds: 180
++  inference_timeout_seconds: 120
+ upstream:
+   mode: react_extraction
+   physical_gpus: '3,6,2,7'
+--- before/prompts/planner_extraction.txt
++++ after/prompts/planner_extraction.txt
+@@ -13,7 +13,8 @@
+ 
+ 1. 外部工具：
+ {"requirements":[{"category":"ship","attributes":["bbox"]}],"action":"call_tool","name":"hbb_detect","arguments":{"categories":["ship"]},"evidence_sufficient":false,"reason":"需要船舶的位置证据"}
+-OBB 调用 name="obb_detect"，参数遵守工具说明。SAM3 调用 name="segment_objects"，仅传 categories，推荐使用 extraction_results 中的规范类别名，执行器也会统一英文别名；不能给框。SAM3 接收 HBB 已检出的新类别，不限于 supported_categories 中的已知类别；必须先有同图成功 HBB，执行器绑定该类别全部真实框，不允许纯文本回退。开放词汇支持不保证检测或分割正确；OBB 仍有固定类别限制。
++OBB 调用 name="obb_detect"，严格依据 tools.obb_detect 的实际 backend、required_arguments、allowed_arguments 和 supported_categories 填参。backend="openrsd" 时，本轮仅提供缓存文本类别，categories 必填且只能选 supported_categories 中的问题所需类别，例如 arguments={"categories":["airplane"],"conf":0.3}；不能请求缓存外类别，不能传 imgsz、head、prompt_type 或坐标。支持模型的开放提示不等于本接口支持任意新类别。旧 ultralytics 后端只接受其工具说明列出的参数，不接受 categories。OBB 提供无向长轴，不提供机头/机尾或有向航向。
++SAM3 调用 name="segment_objects"，仅传 categories，推荐使用 extraction_results 中的规范类别名，执行器也会统一英文别名；不能给框。SAM3 接收 HBB 已检出的新类别，不限于 supported_categories 中的已知类别；必须先有同图成功 HBB，执行器绑定该类别全部真实框，不允许纯文本回退。开放词汇支持不保证检测或分割正确。
+ 
+ 2. 自身视觉取证，仍由执行器显式执行并保存原始输出：
+ 属性模式 arguments={"mode":"attributes","object_ids":["当前已有真实ID"],"attributes":["color"],"fallback_reason":"现有工具不提供颜色属性"}；action="perceive"，不传 name。对所有需要属性的候选取证，允许一次批处理多个对象，但不能只检查猜测的答案对象。框和裁剪由执行器绑定，不能传坐标。
+--- before/src/rs_agent/cli.py
++++ after/src/rs_agent/cli.py
+@@ -40,6 +40,9 @@
+     if config.get("segmentation") is not None:
+         for key in ("python", "checkpoint", "bpe_path", "vocabulary_file"):
+             config["segmentation"][key] = str((ROOT / config["segmentation"][key]).resolve())
++    if config.get("obb") is not None:
++        for key in ("python", "repo_dir", "model_config", "checkpoint", "support"):
++            config["obb"][key] = str((ROOT / config["obb"][key]).resolve())
+     if config.get("upstream"):
+         config["upstream"]["prompt_path"] = str((ROOT / config["upstream"]["prompt_path"]).resolve())
+     return config
+@@ -76,7 +79,7 @@
+ def tool_registry(config):
+     from .tools import ToolRegistry
+     return ToolRegistry(config["weights_dir"], device=config["tool_device"], hbb=config["hbb"],
+-                        segmentation=config.get("segmentation"))
++                        segmentation=config.get("segmentation"), obb=config.get("obb"))
+ 
+ 
+ def write_report(run_dir, statuses):
+@@ -170,7 +173,7 @@
+         statuses = []
+         for name, sample in zip(capabilities, selected):
+             arguments = {}
+-            if name == "hbb_detect":
++            if "categories" in capabilities[name].get("required_arguments", []):
+                 arguments = {"categories": capabilities[name]["supported_categories"]}
+             if name == "segment_objects" and capabilities[name].get("backend") == "sam3":
+                 hbb = registry.call("hbb_detect", sample["image"],
+--- before/src/rs_agent/tools.py
++++ after/src/rs_agent/tools.py
+@@ -1,4 +1,4 @@
+-"""LAE-DINO HBB, YOLO OBB and selectable SAM3/YOLO instance segmentation."""
++"""LAE-DINO HBB, selectable OpenRSD/YOLO OBB and SAM3/YOLO segmentation."""
+ 
+ from __future__ import annotations
+ 
+@@ -66,10 +66,10 @@
+ 
+ 
+ class ToolRegistry:
+-    """Keep HBB in its own LAE environment; load YOLO metadata on CPU."""
++    """Isolate non-YOLO backends; load any selected YOLO metadata on CPU."""
+ 
+     def __init__(self, weights_dir: str | Path, device: str = "0", hbb: dict | None = None,
+-                 segmentation: dict | None = None) -> None:
++                 segmentation: dict | None = None, obb: dict | None = None) -> None:
+         self.weights_dir = Path(weights_dir).expanduser().resolve()
+         self.device = str(device)
+         self._models: dict[str, Any] = {}
+@@ -77,10 +77,16 @@
+         self._hbb = LaeDinoBackend(hbb, device=self.device)
+         self._hbb_observation = self._hbb_image = self._hbb_image_sha256 = None
+         self._segmentation = None
++        self._obb = None
++        if obb is not None:
++            from .openrsd import OpenRSDBackend
++            self._obb = OpenRSDBackend(obb, device=self.device)
+         if segmentation is not None:
+             from .sam3_backend import Sam3Backend
+             self._segmentation = Sam3Backend(segmentation, device=self.device)
+         for name, spec in TOOL_SPECS.items():
++            if name == "obb_detect" and self._obb is not None:
++                continue
+             if name == "segment_objects" and self._segmentation is not None:
+                 continue
+             if spec["backend"] != "ultralytics":
+@@ -135,12 +141,14 @@
+         return self._models[name]
+ 
+     def capabilities(self) -> dict[str, dict[str, Any]]:
+-        """Report the open-vocabulary HBB contract and actual YOLO class tables."""
++        """Report the selected backends' actual category and parameter contracts."""
+         import copy
+ 
+         for name in TOOL_SPECS:
+             if name == "hbb_detect":
+                 self._capabilities[name] = self._hbb.capabilities()
++            elif name == "obb_detect" and self._obb is not None:
++                self._capabilities[name] = self._obb.capabilities()
+             elif name == "segment_objects" and self._segmentation is not None:
+                 self._capabilities[name] = self._segmentation.capabilities()
+             else:
+@@ -152,8 +160,12 @@
+         try:
+             self._hbb.close()
+         finally:
+-            if self._segmentation is not None:
+-                self._segmentation.close()
++            try:
++                if self._segmentation is not None:
++                    self._segmentation.close()
++            finally:
++                if self._obb is not None:
++                    self._obb.close()
+ 
+     def __enter__(self):
+         return self
+@@ -170,7 +182,9 @@
+             # A new HBB attempt invalidates older guidance even if it fails.
+             self._hbb_observation = self._hbb_image = self._hbb_image_sha256 = None
+         sam3 = name == "segment_objects" and self._segmentation is not None
+-        params = None if sam3 else _parameters(name, arguments)
++        openrsd = name == "obb_detect" and self._obb is not None
++        params = (self._obb.parameters(arguments) if openrsd else
++                  None if sam3 else _parameters(name, arguments))
+         image = Path(image_path).expanduser().resolve()
+         if not image.is_file():
+             raise FileNotFoundError(f"Input image missing: {image}")
+@@ -180,6 +194,8 @@
+             width, height = opened.size
+         if width <= 0 or height <= 0:
+             raise ValueError(f"Invalid image dimensions: {width} x {height}")
++        if openrsd:
++            return self._obb.call(image, width, height, params, artifact_dir)
+         if name == "hbb_detect":
+             digest = _sha256(image)
+             observation = self._hbb.call(image, width, height, params, artifact_dir)
+--- before/src/rs_agent/upstream.py
++++ after/src/rs_agent/upstream.py
+@@ -239,6 +239,12 @@
+         # Registry validates and binds the same original HBB guidance again.
+         arguments = {"categories": categories}
+         save_json(folder / "resolved_arguments.json", resolved)
++    elif name == "obb_detect" and registry.capabilities()[name].get("backend") == "openrsd":
++        from .openrsd import obb_parameters
++        arguments = obb_parameters(arguments, registry.capabilities()[name]["supported_categories"])
++        categories = arguments["categories"]
++        if not set(categories) <= required:
++            raise ValueError("OpenRSD OBB categories must belong to declared requirements")
+     else:
+         categories = sorted(required & set(registry.capabilities()[name]["supported_categories"]))
+         if not categories:
+@@ -257,6 +263,6 @@
+     if observation.get("image") and Path(observation["image"]).resolve() != image:
+         raise ValueError("Tool returned a different image path")
+     if name == "obb_detect":
+-        # OBB is fixed-vocabulary: retain all its real detections, even unrelated ones.
++        # Preserve every real candidate; legacy YOLO can also return unrequested classes.
+         categories = sorted({d["category"] for d in observation["detections"]} | set(categories))
+     return observation, categories
+--- before/src/rs_agent/openrsd.py
++++ after/src/rs_agent/openrsd.py
+@@ -0,0 +1,205 @@
++"""OpenRSD OBB adapter using only the configured, trusted support cache.
++
++The model can use open prompts, but this adapter does not encode new classes.
++MMDetection/MMRotate imports are confined to a persistent child interpreter.
++"""
++from __future__ import annotations
++
++import copy
++import math
++import os
++import pickle
++from pathlib import Path
++import time
++
++from .categories import canonical_category
++from .lae_dino import JsonLineWorker, hbb_parameters
++from .spatial_graph import axis_attributes
++from .trace import save_json, sha256
++
++
++DEFAULT_PARAMETERS = {"conf": 0.3, "max_det": 300}
++
++
++def obb_parameters(arguments, supported_categories):
++    """Require explicit cached categories, resolving known English aliases."""
++    if not isinstance(arguments, dict):
++        raise TypeError("Tool arguments must be a JSON object")
++    unknown = set(arguments) - {"categories", "conf", "max_det"}
++    if unknown:
++        raise ValueError(f"Unsupported arguments for OpenRSD obb_detect: {sorted(unknown)}")
++    if "categories" not in arguments:
++        raise ValueError("OpenRSD obb_detect requires categories from supported_categories")
++    params = hbb_parameters({**DEFAULT_PARAMETERS, **arguments})
++    categories = [canonical_category(c) for c in params["categories"]]
++    missing = [c for c, canonical in zip(params["categories"], categories)
++               if canonical not in supported_categories]
++    if missing:
++        raise ValueError(f"OpenRSD categories missing from support cache: {missing}; "
++                         f"supported_categories={sorted(supported_categories)}")
++    if len(set(categories)) != len(categories):
++        raise ValueError("OpenRSD categories must be unique after alias normalization")
++    return {**params, "categories": categories}
++
++
++def normalize_predictions(raw, classes, width, height, conf, max_det):
++    """Keep raw rboxes/polygons; derive the shared undirected axis from corners."""
++    if not isinstance(raw, dict):
++        raise RuntimeError("OpenRSD predictions must be an object")
++    values = [raw.get(k) for k in ("labels", "scores", "rboxes", "polygons")]
++    if not all(isinstance(v, list) for v in values) or len({len(v) for v in values}) != 1:
++        raise RuntimeError("OpenRSD labels/scores/rboxes/polygons must be aligned lists")
++    detections = []
++    for index, (label, score, rbox, quad) in enumerate(zip(*values)):
++        if type(label) is not int or not 0 <= label < len(classes):
++            raise RuntimeError("OpenRSD label is outside the request vocabulary")
++        if isinstance(score, bool) or not isinstance(score, (int, float)) or not math.isfinite(score) or not 0 <= score <= 1:
++            raise RuntimeError("OpenRSD score must be finite and in [0,1]")
++        if (not isinstance(rbox, list) or len(rbox) != 5 or any(
++                isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in rbox)
++                or rbox[2] <= 0 or rbox[3] <= 0):
++            raise RuntimeError("Invalid OpenRSD cx/cy/w/h/angle_radians box")
++        attrs = axis_attributes({"obb_corners": quad}, min_aspect_ratio=0)
++        if score <= conf:
++            continue
++        xs, ys = [p[0] for p in quad], [p[1] for p in quad]
++        box = [max(0., min(float(width), min(xs))), max(0., min(float(height), min(ys))),
++               max(0., min(float(width), max(xs))), max(0., min(float(height), max(ys)))]
++        if box[0] >= box[2] or box[1] >= box[3]:
++            raise RuntimeError("OpenRSD retained box has no area inside the original image")
++        detections.append({"source_id": f"obb_detect:{index}", "raw_class_id": label,
++            "raw_class_name": classes[label], "category": canonical_category(classes[label]),
++            "confidence": float(score), "bbox": box, "raw_rbox": list(rbox),
++            **{k: attrs[k] for k in ("obb_corners", "axis_orientation_deg", "axis_length_px", "minor_axis_length_px")},
++            "axis_orientation_ambiguous": attrs["minor_axis_length_px"] / attrs["axis_length_px"] > .95})
++    return sorted(detections, key=lambda d: -d["confidence"])[:max_det]
++
++
++class OpenRSDBackend:
++    def __init__(self, config, device="0"):
++        if not isinstance(config, dict) or config.get("backend") != "openrsd":
++            raise ValueError("obb.backend must be openrsd")
++        self.config = copy.deepcopy(config)
++        for key in ("python", "repo_dir", "model_config", "checkpoint", "support"):
++            path = Path(config.get(key, "")).expanduser().resolve()
++            if not config.get(key) or not (path.is_dir() if key == "repo_dir" else path.is_file()):
++                raise FileNotFoundError(f"Missing OpenRSD {key}: {path}")
++            self.config[key] = str(path)
++        self.entry = Path(self.config["repo_dir"]) / "SimpleRun/inference_single_image.py"
++        if not self.entry.is_file():
++            raise FileNotFoundError(self.entry)
++        for key, default in (("startup_timeout_seconds", 180), ("inference_timeout_seconds", 120)):
++            value = config.get(key, default)
++            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
++                raise ValueError(f"obb.{key} must be finite and positive")
++            self.config[key] = value
++        for key, default, upper in (("imgsz", 800, 2048), ("support_shot", 8, 1000), ("seed", 42, 2**32-1)):
++            value = config.get(key, default)
++            if type(value) is not int or not (0 if key == "seed" else 1) <= value <= upper:
++                raise ValueError(f"Invalid obb.{key}")
++            self.config[key] = value
++        # Only load the local administrator-configured pickle, never request data.
++        import numpy as np
++        with Path(self.config["support"]).open("rb") as stream:
++            support = pickle.load(stream)
++        if not isinstance(support, dict) or not support:
++            raise ValueError("OpenRSD support must be a nonempty class dictionary")
++        self.class_by_category = {}
++        for name, info in support.items():
++            if not isinstance(name, str):
++                raise ValueError("OpenRSD support class names must be strings")
++            category = canonical_category(name)
++            if category.startswith("unmapped:") or category in self.class_by_category:
++                raise ValueError(f"Unmapped or ambiguous OpenRSD support category: {name}")
++            for field, width in (("text_embeds", 768), ("visual_embeds", 1024)):
++                values = np.asarray(info.get(field)) if isinstance(info, dict) else np.asarray(None)
++                if values.ndim != 2 or not len(values) or values.shape[1] != width or not np.isfinite(values).all():
++                    raise ValueError(f"Invalid OpenRSD {field} for {name}")
++            self.class_by_category[category] = name
++        self.device = f"cuda:{device}" if str(device).isdigit() else str(device)
++        self._worker = self._runtime = self._capability = None
++
++    def parameters(self, arguments):
++        return obb_parameters(arguments, self.class_by_category)
++
++    def capabilities(self):
++        if self._capability is None:
++            names = list(self.class_by_category.values())
++            self._capability = {
++                "backend": "openrsd", "task": "obb", "geometry": "obb",
++                "model_path": self.config["checkpoint"], "model_sha256": sha256(self.config["checkpoint"]),
++                "model_config": self.config["model_config"], "config_sha256": sha256(self.config["model_config"]),
++                "support_path": self.config["support"], "support_sha256": sha256(self.config["support"]),
++                "entry_sha256": sha256(self.entry), "python": self.config["python"],
++                "open_vocabulary": False, "vocabulary_mode": "cached_text_prompts",
++                "raw_names": {str(i): n for i, n in enumerate(names)},
++                "category_mapping": {str(i): canonical_category(n) for i, n in enumerate(names)},
++                "supported_categories": sorted(self.class_by_category),
++                "parameters": dict(DEFAULT_PARAMETERS), "required_arguments": ["categories"],
++                "allowed_arguments": ["categories", "conf", "max_det"],
++                "parameter_constraints": {
++                    "categories": "required nonempty unique list from supported_categories; known English aliases accepted; only requested categories are detected; uncached classes rejected",
++                    "conf": "finite number in [0,1]; retain score > conf",
++                    "max_det": "integer in [1,300]"},
++                "fixed_parameters": {"imgsz": self.config["imgsz"], "head": "align", "prompt_type": "text",
++                                     "support_shot": self.config["support_shot"], "seed": self.config["seed"]},
++                "provided_attributes": ["category", "bbox", "center", "axis_orientation_deg"],
++                "coverage_note": "OpenRSD with cached text prompts only. supported_categories is an allowlist in this integration; no online new-category encoder. Requires categories. Returns original-pixel OBB corners and an undirected 0..180 degree long axis, not head/tail heading, masks or measured area. Detection completeness/accuracy is not guaranteed."}
++        return copy.deepcopy(self._capability)
++
++    def _start(self, folder):
++        if self._worker is not None:
++            return
++        env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": self.config["repo_dir"],
++               "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "MPLBACKEND": "Agg",
++               "OMP_NUM_THREADS": "4", "MKL_NUM_THREADS": "4"}
++        cache = Path(__file__).resolve().parents[2] / ".cache/openrsd"
++        env.update(MPLCONFIGDIR=str(cache / "matplotlib"), TORCH_HOME=str(cache / "torch"))
++        self._worker = JsonLineWorker([self.config["python"], "-B", "-u", str(Path(__file__).with_name("openrsd_worker.py"))],
++            self.config["repo_dir"], env, folder / "worker_stderr.log", label="OpenRSD")
++        payload = {**self.config, "device": self.device, "classes": list(self.class_by_category.values())}
++        save_json(folder / "worker_init_request.json", payload)
++        self._runtime = self._worker.request("initialize", payload, self.config["startup_timeout_seconds"])
++
++    def call(self, image, width, height, parameters, artifact_dir):
++        started = time.monotonic()
++        params = self.parameters(parameters)
++        classes = [self.class_by_category[c] for c in params["categories"]]
++        folder = Path(artifact_dir).resolve()
++        folder.mkdir(parents=True, exist_ok=True)
++        cap = self.capabilities()
++        digest = sha256(image)
++        request = {"image": str(image), "image_size": {"width": width, "height": height},
++                   "classes": classes, "parameters": params}
++        save_json(folder / "worker_request.json", request)
++        try:
++            self._start(folder)
++            save_json(folder / "worker_runtime.json", self._runtime)
++            result = self._worker.request("infer", request, self.config["inference_timeout_seconds"])
++            save_json(folder / "raw_predictions.json", result)
++            if result.get("image_size") != request["image_size"] or result.get("classes") != classes:
++                raise RuntimeError("OpenRSD worker image size or vocabulary differs from the request")
++            if sha256(image) != digest:
++                raise RuntimeError("Source image changed during OpenRSD inference")
++            detections = normalize_predictions(result.get("predictions"), classes, width, height, params["conf"], params["max_det"])
++        except BaseException:
++            self.close()
++            raise
++        return {"tool": "obb_detect", "backend": "openrsd", "status": "ok", "image": str(image),
++            "image_sha256": digest, "image_size": request["image_size"],
++            **{k: cap[k] for k in ("model_path", "model_sha256", "model_config", "config_sha256", "support_path", "support_sha256", "entry_sha256", "vocabulary_mode")},
++            "raw_names": {str(i): n for i, n in enumerate(classes)},
++            "category_mapping": {str(i): c for i, c in enumerate(params["categories"])},
++            "supported_categories": params["categories"], "parameters": params,
++            "fixed_parameters": cap["fixed_parameters"], "score_filter": "score > conf",
++            "raw_prediction_stage": "model NMS with requested score threshold and max_per_img; before adapter filtering",
++            "raw_prediction_count": len(result["predictions"]["scores"]), "detections": detections,
++            "raw_predictions_file": str(folder / "raw_predictions.json"),
++            "raw_predictions_sha256": sha256(folder / "raw_predictions.json"),
++            "worker_runtime": copy.deepcopy(self._runtime), "worker_log": str(self._worker.log_path),
++            "warnings": [cap["coverage_note"]], "latency_seconds": round(time.monotonic()-started, 6)}
++
++    def close(self):
++        worker, self._worker = self._worker, None
++        if worker is not None:
++            worker.close()
+--- before/src/rs_agent/openrsd_worker.py
++++ after/src/rs_agent/openrsd_worker.py
+@@ -0,0 +1,125 @@
++"""Isolated JSONL worker for the locally verified OpenRSD single-image entry."""
++import contextlib
++import importlib.util
++import json
++import os
++from pathlib import Path
++import random
++import sys
++import time
++import traceback
++from types import SimpleNamespace
++
++
++def initialize(request):
++    sys.path.insert(0, request["repo_dir"])
++    import torch
++    if request["device"].startswith("cuda"):
++        if not torch.cuda.is_available():
++            raise RuntimeError("OpenRSD CUDA device is unavailable")
++        torch.cuda.set_device(request["device"])
++    torch.set_num_threads(4)
++    entry = Path(request["repo_dir"]) / "SimpleRun/inference_single_image.py"
++    spec = importlib.util.spec_from_file_location("openrsd_single_image", entry)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    support = module.load_support(Path(request["support"]))
++    if list(support) != request["classes"]:
++        raise ValueError("OpenRSD support vocabulary changed since initialization")
++    args = SimpleNamespace(config=Path(request["model_config"]), support=Path(request["support"]),
++        checkpoint=Path(request["checkpoint"]), prompt_type="text", head="align",
++        support_shot=request["support_shot"], score_thr=.3, device=request["device"])
++    reset_seed(request["seed"])
++    model = module.build_model(args, request["classes"])
++    runtime = {"python": sys.executable, "torch": torch.__version__, "torch_cuda": torch.version.cuda,
++               "device": request["device"], "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
++               "cuda_current_device": torch.cuda.current_device() if request["device"].startswith("cuda") else None,
++               "checkpoint_load": "strict", "annotation_loading": False,
++               "sources": {n: str(__import__(n).__file__) for n in ("mmcv", "mmengine", "mmdet", "mmrotate")}}
++    return {"model": model, "support": dict(model.val_support_data), "config": request, "module": module}, runtime
++
++
++def reset_seed(seed):
++    import numpy as np
++    import torch
++    random.seed(seed)
++    np.random.seed(seed)
++    torch.manual_seed(seed)
++
++
++def bind_request(state, classes, parameters):
++    """Reset all class-dependent state and active-head thresholds per request."""
++    if not isinstance(classes, list) or not classes or len(set(classes)) != len(classes) or any(c not in state["support"] for c in classes):
++        raise ValueError("OpenRSD request classes must be unique cached support keys")
++    model = state["model"]
++    model.val_support_data = {c: state["support"][c] for c in classes}
++    model.val_name2id = {c: i for i, c in enumerate(classes)}
++    model.val_id2name = dict(enumerate(classes))
++    model.val_support_classes = list(classes)
++    model.num_val_prompts = state["config"]["support_shot"]
++    for cfg in (model.test_cfg, model.bbox_head.test_cfg):
++        cfg["score_thr"] = parameters["conf"]
++        cfg["max_per_img"] = parameters["max_det"]
++    reset_seed(state["config"]["seed"])
++
++
++def infer(state, request):
++    import torch
++    from PIL import Image
++    module = state["module"]
++    with Image.open(request["image"]) as im:
++        size = {"width": im.width, "height": im.height}
++    if size != request["image_size"]:
++        raise ValueError("OpenRSD source image size differs from request")
++    bind_request(state, request["classes"], request["parameters"])
++    imgsz = state["config"]["imgsz"]
++    pipeline = module.Compose([
++        dict(type="mmdet.LoadImageFromFile"),
++        dict(type="mmdet.Resize", scale=(imgsz, imgsz), keep_ratio=True),
++        dict(type="mmdet.Pad", size_divisor=32, pad_val=dict(img=(114, 114, 114))),
++        dict(type="mmdet.PackDetInputs", meta_keys=("img_id", "img_path", "ori_shape", "img_shape", "scale_factor"))])
++    sample = pipeline(dict(img_path=request["image"], img_id=0))
++    device = state["config"]["device"]
++    if device.startswith("cuda"):
++        torch.cuda.synchronize(device)
++    started = time.monotonic()
++    with torch.inference_mode():
++        prediction = state["model"].test_step(dict(inputs=[sample["inputs"]], data_samples=[sample["data_samples"]]))[0]
++    if device.startswith("cuda"):
++        torch.cuda.synchronize(device)
++    elapsed = time.monotonic() - started
++    instances = prediction.pred_instances.cpu()
++    boxes = module.get_box_tensor(instances.bboxes)
++    polygons = module.rbox2qbox(boxes).reshape(-1, 4, 2)
++    return {"image_size": size, "classes": request["classes"], "inference_seconds": elapsed,
++            "effective_support_shot": min(state["config"]["support_shot"],
++                min(len(v["text_embeds"]) for v in state["model"].val_support_data.values())),
++            "bbox_format": "cx,cy,w,h,angle_radians; original image pixels",
++            "predictions": {"labels": instances.labels.tolist(), "scores": instances.scores.tolist(),
++                            "rboxes": boxes.tolist(), "polygons": polygons.tolist()}}
++
++
++def main():
++    protocol = sys.stdout
++    state = None
++    for line in sys.stdin:
++        request = {}
++        try:
++            request = json.loads(line)
++            with contextlib.redirect_stdout(sys.stderr):
++                if request["action"] == "initialize" and state is None:
++                    state, result = initialize(request)
++                elif request["action"] == "infer" and state is not None:
++                    result = infer(state, request)
++                else:
++                    raise ValueError("Expected one initialize followed by infer requests")
++            response = {"id": request["id"], "status": "ok", "result": result}
++        except Exception as error:
++            traceback.print_exc(file=sys.stderr)
++            response = {"id": request.get("id"), "status": "error", "error": f"{type(error).__name__}: {error}"}
++        protocol.write(json.dumps(response, ensure_ascii=False, allow_nan=False) + "\n")
++        protocol.flush()
++
++
++if __name__ == "__main__":
++    main()
+--- before/tests/test_openrsd.py
++++ after/tests/test_openrsd.py
+@@ -0,0 +1,246 @@
++"""Offline regressions for cached-class OpenRSD; not detection accuracy tests."""
++import copy
++import json
++from pathlib import Path
++import pickle
++import random
++import sys
++import tempfile
++from types import SimpleNamespace
++import unittest
++from unittest.mock import Mock, patch
++
++import numpy as np
++from PIL import Image
++
++from rs_agent.cli import load_config, tool_registry
++from rs_agent.extraction_graph import extractions_to_graph
++from rs_agent.openrsd import OpenRSDBackend, normalize_predictions, obb_parameters
++from rs_agent.openrsd_worker import bind_request
++from rs_agent.spatial_graph import validate_spatial_graph
++from rs_agent.tools import ToolRegistry
++from rs_agent.upstream import run_upstream
++
++
++def fixture(root):
++    repo = root / "repo"
++    (repo / "SimpleRun").mkdir(parents=True)
++    (repo / "SimpleRun/inference_single_image.py").write_text("# local entry")
++    for name in ("config.py", "model.pth"):
++        (root / name).write_text("fixture")
++    support = {c: {"text_embeds": np.ones((15, 768)), "visual_embeds": np.ones((15, 1024))}
++               for c in ("storagetank", "airplane", "ship")}
++    with (root / "support.pkl").open("wb") as stream:
++        pickle.dump(support, stream)
++    return {"backend": "openrsd", "python": sys.executable, "repo_dir": str(repo),
++            "model_config": str(root / "config.py"), "checkpoint": str(root / "model.pth"),
++            "support": str(root / "support.pkl")}
++
++
++def raw_predictions():
++    return {"labels": [0, 0], "scores": [.9, .2],
++            "rboxes": [[20, 15, 20, 10, 0], [60, 45, 20, 10, 0]],
++            "polygons": [[[10, 10], [30, 10], [30, 20], [10, 20]],
++                         [[50, 40], [70, 40], [70, 50], [50, 50]]]}
++
++
++def reply(classes=None):
++    return {"image_size": {"width": 100, "height": 80}, "classes": classes or ["airplane"],
++            "predictions": raw_predictions()}
++
++
++class ParametersTests(unittest.TestCase):
++    def test_required_cached_categories_and_aliases(self):
++        self.assertEqual(obb_parameters({"categories": ["Storage Tank", "Plane"]}, ["storagetank", "airplane"]),
++                         {"categories": ["storagetank", "airplane"], "conf": .3, "max_det": 300})
++        for args in ({}, {"categories": []}, {"categories": ["swimming pool"]},
++                     {"categories": ["plane", "airplane"]}, {"categories": ["ship"], "imgsz": 800},
++                     {"categories": ["ship"], "head": "fusion"}, {"categories": ["ship . airplane"]},
++                     {"categories": ["ship"], "conf": True}, {"categories": ["ship"], "max_det": 301}):
++            with self.subTest(args=args), self.assertRaises(ValueError):
++                obb_parameters(args, ["airplane", "ship"])
++
++    def test_uncached_class_error_is_distinct_from_an_empty_valid_detection(self):
++        with self.assertRaisesRegex(ValueError, "missing from support cache"):
++            obb_parameters({"categories": ["pool"]}, ["ship"])
++        self.assertEqual(normalize_predictions({k: [] for k in raw_predictions()}, ["ship"], 100, 80, .3, 300), [])
++
++
++class PredictionTests(unittest.TestCase):
++    def test_request_label_order_threshold_and_limit(self):
++        raw = raw_predictions()
++        raw["labels"] = [1, 0]
++        original = copy.deepcopy(raw)
++        detections = normalize_predictions(raw, ["ship", "airplane"], 100, 80, .2, 1)
++        self.assertEqual(len(detections), 1)
++        self.assertEqual(detections[0]["category"], "airplane")
++        self.assertEqual(detections[0]["source_id"], "obb_detect:0")
++        self.assertEqual(detections[0]["raw_rbox"], raw["rboxes"][0])
++        self.assertEqual(detections[0]["axis_orientation_deg"], 0)
++        self.assertEqual(raw, original)
++        self.assertEqual(normalize_predictions(raw, ["ship", "airplane"], 100, 80, .9, 300), [])
++
++    def test_axis_comes_from_corners_instead_of_raw_angle(self):
++        raw = raw_predictions()
++        raw["rboxes"][0] = [15, 20, 10, 20, 0]
++        raw["polygons"][0] = [[10, 10], [20, 10], [20, 30], [10, 30]]
++        detection = normalize_predictions(raw, ["airplane"], 100, 80, .3, 300)[0]
++        self.assertEqual(detection["axis_orientation_deg"], 90)
++        self.assertNotIn("heading", detection)
++        self.assertNotIn("mask_area_px", detection)
++
++    def test_clip_only_axis_aligned_envelope_preserving_raw_corners(self):
++        raw = raw_predictions()
++        raw["polygons"][0] = [[-5, 10], [30, 10], [30, 20], [-5, 20]]
++        result = normalize_predictions(raw, ["ship"], 100, 80, .3, 300)[0]
++        self.assertEqual(result["bbox"], [0., 10., 30., 20.])
++        self.assertEqual(result["obb_corners"][0][0], -5)
++
++    def test_invalid_raw_results_are_rejected(self):
++        for change in ({"labels": [True, 0]}, {"labels": [2, 0]}, {"scores": [float("nan"), .2]},
++                       {"scores": [1.1, .2]}, {"polygons": []},
++                       {"rboxes": [[0, 0, 0, 1, 0], [1, 1, 2, 2, 0]]},
++                       {"polygons": [[[10, 10], [30, 20], [30, 10], [10, 20]]] * 2}):
++            with self.subTest(change=change), self.assertRaises((ValueError, RuntimeError)):
++                normalize_predictions({**raw_predictions(), **change}, ["airplane"], 100, 80, .3, 300)
++
++
++class WorkerStateTests(unittest.TestCase):
++    def test_request_switch_updates_head_vocabulary_and_repeats_seed(self):
++        model = SimpleNamespace(test_cfg={}, bbox_head=SimpleNamespace(test_cfg={}))
++        state = {"model": model, "support": {"ship": {"x": 1}, "airplane": {"x": 2}},
++                 "config": {"support_shot": 8, "seed": 42}}
++        bind_request(state, ["ship", "airplane"], {"conf": .3, "max_det": 300})
++        first = (random.random(), np.random.rand())
++        bind_request(state, ["airplane"], {"conf": .7, "max_det": 1})
++        self.assertEqual(list(model.val_support_data), ["airplane"])
++        self.assertEqual(model.val_name2id, {"airplane": 0})
++        self.assertEqual(model.val_id2name, {0: "airplane"})
++        self.assertEqual(model.bbox_head.test_cfg, {"score_thr": .7, "max_per_img": 1})
++        self.assertEqual((random.random(), np.random.rand()), first)
++        self.assertEqual(len(state["support"]), 2)
++
++    def test_unknown_and_duplicate_keys_cannot_corrupt_previous_state(self):
++        model = SimpleNamespace(val_name2id={"ship": 0})
++        for classes in (["pool"], ["ship", "ship"], []):
++            with self.subTest(classes=classes), self.assertRaises(ValueError):
++                bind_request({"model": model, "support": {"ship": {}}}, classes, {})
++        self.assertEqual(model.val_name2id, {"ship": 0})
++
++
++class BackendTests(unittest.TestCase):
++    def setUp(self):
++        temp = tempfile.TemporaryDirectory()
++        self.addCleanup(temp.cleanup)
++        self.root = Path(temp.name)
++        self.config = fixture(self.root)
++        self.backend = OpenRSDBackend(self.config)
++        self.addCleanup(self.backend.close)
++        self.image = self.root / "image.png"
++        Image.new("RGB", (100, 80)).save(self.image)
++
++    def test_truthful_capabilities_do_not_start_gpu_or_expose_mutable_state(self):
++        with patch("rs_agent.openrsd.JsonLineWorker") as start:
++            cap = self.backend.capabilities()
++        start.assert_not_called()
++        self.assertFalse(cap["open_vocabulary"])
++        self.assertEqual(cap["vocabulary_mode"], "cached_text_prompts")
++        self.assertEqual(cap["required_arguments"], ["categories"])
++        self.assertEqual(len(cap["support_sha256"]), 64)
++        cap["supported_categories"].clear()
++        self.assertEqual(len(self.backend.capabilities()["supported_categories"]), 3)
++
++    def test_worker_reuse_archives_raw_scores_and_request_label_mapping(self):
++        with patch("rs_agent.openrsd.JsonLineWorker") as start:
++            worker = Mock(log_path=self.root / "worker.log")
++            worker.request.side_effect = [{"device": "cuda:0"}, reply(), reply(["storagetank"])]
++            start.return_value = worker
++            one = self.backend.call(self.image, 100, 80, {"categories": ["plane"]}, self.root / "one")
++            two = self.backend.call(self.image, 100, 80, {"categories": ["storage tank"]}, self.root / "two")
++            self.assertEqual(one["raw_prediction_count"], 2)
++            self.assertEqual(len(one["detections"]), 1)
++            self.assertEqual(two["category_mapping"], {"0": "storagetank"})
++            self.assertEqual(two["raw_names"], {"0": "storagetank"})
++            self.assertEqual(worker.request.call_args_list[-1].args[1]["classes"], ["storagetank"])
++            self.assertEqual(json.loads((self.root / "one/raw_predictions.json").read_text())["predictions"], raw_predictions())
++            start.assert_called_once()
++            self.backend.close()
++            worker.close.assert_called_once()
++
++    def test_failed_request_closes_worker_and_preserves_error_artifact(self):
++        with patch("rs_agent.openrsd.JsonLineWorker") as start:
++            worker = Mock(log_path=self.root / "worker.log")
++            worker.request.side_effect = [{}, reply(["ship"])]
++            start.return_value = worker
++            with self.assertRaisesRegex(RuntimeError, "differs from the request"):
++                self.backend.call(self.image, 100, 80, {"categories": ["plane"]}, self.root / "out")
++            self.assertTrue((self.root / "out/raw_predictions.json").is_file())
++            worker.close.assert_called_once()
++            self.assertIsNone(self.backend._worker)
++
++    def test_invalid_categories_do_not_start_worker(self):
++        with patch("rs_agent.openrsd.JsonLineWorker") as start:
++            for args in ({}, {"categories": ["pool"]}):
++                with self.assertRaises(ValueError):
++                    self.backend.call(self.image, 100, 80, args, self.root / "unused")
++            start.assert_not_called()
++
++    def test_registry_uses_openrsd_without_requiring_yolo_weights(self):
++        with patch("rs_agent.tools.LaeDinoBackend"), patch("rs_agent.sam3_backend.Sam3Backend"), \
++             ToolRegistry(self.root / "no_yolo", hbb={}, segmentation={}, obb=self.config) as registry:
++            self.assertEqual(registry.capabilities()["obb_detect"]["backend"], "openrsd")
++            with patch.object(registry._obb, "call", return_value={"status": "ok"}) as call:
++                registry.call("obb_detect", str(self.image), {"categories": ["plane"]}, self.root / "tool")
++                self.assertEqual(call.call_args.args[3]["categories"], ["airplane"])
++            with self.assertRaisesRegex(ValueError, "requires categories"):
++                registry.call("obb_detect", str(self.image), {}, self.root / "bad")
++
++    def test_upstream_to_existing_graph_with_real_adapter_and_synthetic_planner(self):
++        requirements = [{"category": "airplane", "attributes": ["bbox", "axis_orientation_deg"]}]
++        actions = iter([{"requirements": requirements, "action": "call_tool", "name": "obb_detect",
++                         "arguments": {"categories": ["plane"]}, "evidence_sufficient": False, "reason": "Get axes"},
++                        {"requirements": requirements, "action": "finish", "evidence_sufficient": True, "reason": "Evidence available"}])
++        planner = SimpleNamespace(decide=lambda *a: next(actions))
++        with patch("rs_agent.tools.LaeDinoBackend"), patch("rs_agent.sam3_backend.Sam3Backend"), \
++             patch("rs_agent.openrsd.JsonLineWorker") as start, \
++             ToolRegistry(self.root / "no_yolo", hbb={}, segmentation={}, obb=self.config) as registry:
++            registry._hbb.capabilities.return_value = {}
++            registry._segmentation.capabilities.return_value = {}
++            start.return_value = Mock(log_path=self.root / "worker.log")
++            start.return_value.request.side_effect = [{}, reply()]
++            status, extraction = run_upstream({"sample_id": "synthetic", "question": "Get all plane axes",
++                "image": str(self.image)}, planner, registry, self.root / "run")
++        self.assertEqual(status["status"], "completed")
++        self.assertEqual(status["counters"]["external_tool_calls"], 1)
++        graph = extractions_to_graph(extraction)
++        validate_spatial_graph(graph, 100, 80)
++        self.assertEqual(graph["schema_version"], "spatial_v2")
++        self.assertEqual(len(graph["E"]), 1)
++
++    def test_undeclared_obb_category_is_rejected_before_registry_execution(self):
++        from rs_agent.extraction import ExtractionState
++        from rs_agent.trace import sha256
++        from rs_agent.upstream import _call_tool
++        state = ExtractionState({"path": str(self.image), "sha256": sha256(self.image), "width": 100, "height": 80})
++        state.set_requirements([{"category": "ship", "attributes": ["bbox"]}])
++        registry = Mock()
++        registry.capabilities.return_value = {"obb_detect": self.backend.capabilities()}
++        with self.assertRaisesRegex(ValueError, "declared requirements"):
++            _call_tool("obb_detect", {"categories": ["plane"]}, self.image, registry, state, self.root, {})
++        registry.call.assert_not_called()
++
++
++class ConfigTests(unittest.TestCase):
++    def test_active_react_config_selects_openrsd_and_legacy_profile_stays_yolo(self):
++        root = Path(__file__).resolve().parents[1]
++        config = load_config(root / "configs/react_extraction.yaml")
++        self.assertEqual(config["obb"]["backend"], "openrsd")
++        self.assertEqual(config["physical_tool_gpu"], "6")
++        self.assertNotIn("obb", load_config(root / "configs/spatial_v2.yaml"))
++        with patch("rs_agent.tools.ToolRegistry") as registry:
++            tool_registry(config)
++            self.assertEqual(registry.call_args.kwargs["obb"], config["obb"])
++
++
++if __name__ == "__main__":
++    unittest.main()

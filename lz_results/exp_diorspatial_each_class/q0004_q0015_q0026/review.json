@@ -1,0 +1,693 @@
+{
+  "totals": {
+    "accepted": 3,
+    "matched": 3,
+    "verified": 3,
+    "elapsed_s": 149.27250800000002,
+    "calls": 7,
+    "constrained": 4,
+    "planning_calls": 4
+  },
+  "cases": [
+    {
+      "tool_ok": true,
+      "tool_result": {
+        "attribute": "attributes.heading",
+        "values": {
+          "o001": "left",
+          "o002": "left",
+          "o003": "left",
+          "o004": "right"
+        }
+      },
+      "tool_audit": {
+        "call": {
+          "tool": "read",
+          "category": "ship",
+          "attribute": "attributes.heading",
+          "mode": "values"
+        },
+        "recomputed": true
+      },
+      "path_audit": null,
+      "number": "q0004",
+      "time": {
+        "time": "2026-12-22T10:10:02.488+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C21",
+        "status": "answered",
+        "elapsed_s": 38.159564055502415,
+        "model_s": 38.102,
+        "stages": {
+          "board_selection": 10.49,
+          "answer": 27.612
+        },
+        "folder": "run1/samples/0001_dior-spatial-C21"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 10.49,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 1480,
+          "output": 19,
+          "message": "{\"tool\":\"read\",\"category\":\"ship\",\"attribute\":\"attributes.heading\",\"mode\":\"values\"}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 27.612,
+          "status": "answered",
+          "requirements": null,
+          "prompt": 7889,
+          "output": 195,
+          "message": "{\"answer_type\":\"objects\",\"answer\":[\"o004\"],\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"category\",\"value\":\"ship\"},{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"attributes.heading\",\"value\":\"right\"},{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"attributes.heading\",\"value\":\"left\"},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"attributes.heading\",\"value\":\"left\"},{\"kind\":\"node\",\"object_id\":\"o003\",\"attribute\":\"attributes.heading\",\"value\":\"left\"}],\"reason\":\"Among the four ships (o001–o004), only o004 has its heading annotated as 'right', meaning its bow points approximately toward the right of the image. The other three ships (o001, o002, o003) all have heading 'left'.\",\"reference_ids\":[]}"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "read",
+          "category": "ship",
+          "attribute": "attributes.heading",
+          "mode": "values"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "ship",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": []
+        },
+        "selected_boards": [],
+        "bindings": {},
+        "gates": []
+      },
+      "status": "answered",
+      "accepted": true,
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o004"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "category",
+            "value": "ship"
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "attributes.heading",
+            "value": "right"
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "attributes.heading",
+            "value": "left"
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "attributes.heading",
+            "value": "left"
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "attributes.heading",
+            "value": "left"
+          }
+        ],
+        "reason": "Among the four ships (o001–o004), only o004 has its heading annotated as 'right', meaning its bow points approximately toward the right of the image. The other three ships (o001, o002, o003) all have heading 'left'.",
+        "reference_ids": []
+      },
+      "feedback": [],
+      "matrix": "",
+      "route": "attribute_only",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 336,
+        "kept_edges": 0,
+        "source_nodes": 7,
+        "kept_nodes": 7,
+        "retained_edge_indices": [],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 336,
+      "kept": 0,
+      "mode": "skip",
+      "review_plot": "views/q0004_review.svg",
+      "gate_plot": "views/q0004_gate.svg",
+      "error": null,
+      "verified": true
+    },
+    {
+      "tool_ok": true,
+      "tool_result": {
+        "attribute": "attributes.axis_length_px",
+        "values": {
+          "o001": 90.0,
+          "o002": 83.93449827097318,
+          "o003": 114.17968295629481,
+          "o004": 95.75489543621255,
+          "o005": 101.00495037373169
+        }
+      },
+      "tool_audit": {
+        "call": {
+          "tool": "read",
+          "category": "airplane",
+          "attribute": "attributes.axis_length_px",
+          "mode": "max"
+        },
+        "recomputed": true
+      },
+      "path_audit": null,
+      "number": "q0015",
+      "time": {
+        "time": "2026-12-22T10:10:40.708+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C26",
+        "status": "answered",
+        "elapsed_s": 38.21888881921768,
+        "model_s": 38.163999999999994,
+        "stages": {
+          "board_selection": 3.501,
+          "answer": 34.663
+        },
+        "folder": "run1/samples/0002_dior-spatial-C26"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 3.501,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 1487,
+          "output": 22,
+          "message": "{\"tool\":\"read\",\"category\":\"airplane\",\"attribute\":\"attributes.axis_length_px\",\"mode\":\"max\"}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 34.663,
+          "status": "answered",
+          "requirements": null,
+          "prompt": 13471,
+          "output": 242,
+          "message": "{\"answer_type\":\"number\",\"answer\":114.18,\"unit\":\"pixel\",\"relation\":null,\"calculation\":{\"operation\":\"axis_length_px\",\"operand_ids\":[\"o003\"]},\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"attributes.axis_length_px\",\"value\":90.0},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"attributes.axis_length_px\",\"value\":83.93},{\"kind\":\"node\",\"object_id\":\"o003\",\"attribute\":\"attributes.axis_length_px\",\"value\":114.18},{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"attributes.axis_length_px\",\"value\":95.75},{\"kind\":\"node\",\"object_id\":\"o005\",\"attribute\":\"attributes.axis_length_px\",\"value\":101.0}],\"reason\":\"Among all five airplanes (o001–o005), o003 has the largest axis_length_px at 114.17968295629481, which rounds to 114.18 pixels.\"}"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "read",
+          "category": "airplane",
+          "attribute": "attributes.axis_length_px",
+          "mode": "max"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "airplane",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": []
+        },
+        "selected_boards": [],
+        "bindings": {},
+        "gates": []
+      },
+      "status": "answered",
+      "accepted": true,
+      "raw": {
+        "answer_type": "number",
+        "answer": 114.18,
+        "unit": "pixel",
+        "relation": null,
+        "calculation": {
+          "operation": "axis_length_px",
+          "operand_ids": [
+            "o003"
+          ]
+        },
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "attributes.axis_length_px",
+            "value": 90.0
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "attributes.axis_length_px",
+            "value": 83.93
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "attributes.axis_length_px",
+            "value": 114.18
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "attributes.axis_length_px",
+            "value": 95.75
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "attributes.axis_length_px",
+            "value": 101.0
+          }
+        ],
+        "reason": "Among all five airplanes (o001–o005), o003 has the largest axis_length_px at 114.17968295629481, which rounds to 114.18 pixels."
+      },
+      "feedback": [],
+      "matrix": "",
+      "route": "attribute_only",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 1918,
+        "kept_edges": 0,
+        "source_nodes": 16,
+        "kept_nodes": 16,
+        "retained_edge_indices": [],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 1918,
+      "kept": 0,
+      "mode": "skip",
+      "review_plot": "views/q0015_review.svg",
+      "gate_plot": "views/q0015_gate.svg",
+      "error": null,
+      "verified": true
+    },
+    {
+      "tool_ok": true,
+      "tool_result": {
+        "moved_id": "o006",
+        "original_center": [
+          723.0,
+          611.5
+        ],
+        "translated_center": [
+          573.0,
+          611.5
+        ],
+        "nearest_dist_center_px": {
+          "o001": 309.0036407552507,
+          "o002": 153.7595525487766,
+          "o003": 153.7595525487766,
+          "o004": 308.21461678512264,
+          "o005": 152.87331356387878,
+          "o006": 152.87331356387878
+        }
+      },
+      "tool_audit": {
+        "call": {
+          "tool": "edit",
+          "category": "storage_tank",
+          "selector": "rightmost",
+          "direction": "left",
+          "pixels": 150,
+          "radius_px": 225
+        },
+        "recomputed": true
+      },
+      "path_audit": null,
+      "number": "q0026",
+      "time": {
+        "time": "2026-12-22T10:19:14.503+08:00",
+        "event": "finish",
+        "sample_id": "dior-difficult-C2-03",
+        "status": "answered",
+        "elapsed_s": 72.89405512809753,
+        "model_s": 72.781,
+        "stages": {
+          "board_selection": 13.183,
+          "board_gating": 7.069,
+          "answer": 52.529
+        },
+        "folder": "run2/sample"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 13.183,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 1529,
+          "output": 34,
+          "message": "{\"tool\":\"edit\",\"category\":\"storage_tank\",\"selector\":\"rightmost\",\"direction\":\"left\",\"pixels\":150,\"radius_px\":225}"
+        },
+        {
+          "stage": "board_gating",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 7.069,
+          "status": "planned",
+          "requirements": null,
+          "prompt": 2863,
+          "output": 33,
+          "message": "{\"revision\":null,\"gates\":[{\"board\":\"metric\",\"layers\":[\"dist_center_px\"],\"mode\":\"candidate_pair\",\"rows\":\"target\",\"columns\":[\"target\"]}]}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 52.529,
+          "status": "answered",
+          "requirements": null,
+          "prompt": 5605,
+          "output": 405,
+          "message": "{\"answer_type\":\"objects\",\"answer\":[\"o002\",\"o003\",\"o005\",\"o006\"],\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"center\",\"value\":[113.5,261.5]},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"center\",\"value\":[446.0,256.0]},{\"kind\":\"node\",\"object_id\":\"o003\",\"attribute\":\"center\",\"value\":[597.0,285.0]},{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"center\",\"value\":[115.0,570.5]},{\"kind\":\"node\",\"object_id\":\"o005\",\"attribute\":\"center\",\"value\":[423.0,582.0]},{\"kind\":\"node\",\"object_id\":\"o006\",\"attribute\":\"center\",\"value\":[723.0,611.5]}],\"reference_ids\":[],\"relation\":null,\"reason\":\"The rightmost tank is o006 (center x=723). After moving it 150 px left, its translated center is (573, 611.5). Using the tool-provided nearest_dist_center_px values: o001=309.0 (>225, fails), o002=153.8 (≤225, qualifies), o003=153.8 (≤225, qualifies), o004=308.2 (>225, fails), o005=152.9 (≤225, qualifies), o006=152.9 (≤225, qualifies). 4 tanks have at least one other tank within 225 pixels.\"}"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "edit",
+          "category": "storage_tank",
+          "selector": "rightmost",
+          "direction": "left",
+          "pixels": 150,
+          "radius_px": 225
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "storage_tank",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "target",
+              "description": "平移后同类对象两两比较中心距离，含移动对象"
+            }
+          ]
+        },
+        "selected_boards": [
+          "metric"
+        ],
+        "resolution": {
+          "references": {},
+          "target": {
+            "category": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006"
+            ],
+            "filters": {},
+            "operators": [
+              "all"
+            ],
+            "steps": [
+              {
+                "op": "all",
+                "ids": [
+                  "o001",
+                  "o002",
+                  "o003",
+                  "o004",
+                  "o005",
+                  "o006"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006"
+            ],
+            "ids": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006"
+            ]
+          },
+          "bindings": {},
+          "errors": {}
+        },
+        "revision": null,
+        "gate_expressions": [
+          {
+            "board": "metric",
+            "layers": [
+              "dist_center_px"
+            ],
+            "mode": "candidate_pair",
+            "rows": "target",
+            "columns": [
+              "target"
+            ]
+          }
+        ],
+        "effective_plan": {
+          "target": {
+            "category": "storage_tank",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "target",
+              "description": "平移后同类对象两两比较中心距离，含移动对象"
+            }
+          ]
+        },
+        "effective_resolution": {
+          "references": {},
+          "target": {
+            "category": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006"
+            ],
+            "filters": {},
+            "operators": [
+              "all"
+            ],
+            "steps": [
+              {
+                "op": "all",
+                "ids": [
+                  "o001",
+                  "o002",
+                  "o003",
+                  "o004",
+                  "o005",
+                  "o006"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006"
+            ],
+            "ids": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006"
+            ]
+          },
+          "bindings": {},
+          "errors": {}
+        },
+        "bindings": {},
+        "gates": [
+          {
+            "board": "metric",
+            "layers": [
+              "dist_center_px"
+            ],
+            "mode": "candidate_pair",
+            "rows": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006"
+            ],
+            "columns": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006"
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "status": "answered",
+      "accepted": true,
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o002",
+          "o003",
+          "o005",
+          "o006"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "center",
+            "value": [
+              113.5,
+              261.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "center",
+            "value": [
+              446.0,
+              256.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "center",
+            "value": [
+              597.0,
+              285.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "center",
+            "value": [
+              115.0,
+              570.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "center",
+            "value": [
+              423.0,
+              582.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o006",
+            "attribute": "center",
+            "value": [
+              723.0,
+              611.5
+            ]
+          }
+        ],
+        "reference_ids": [],
+        "relation": null,
+        "reason": "The rightmost tank is o006 (center x=723). After moving it 150 px left, its translated center is (573, 611.5). Using the tool-provided nearest_dist_center_px values: o001=309.0 (>225, fails), o002=153.8 (≤225, qualifies), o003=153.8 (≤225, qualifies), o004=308.2 (>225, fails), o005=152.9 (≤225, qualifies), o006=152.9 (≤225, qualifies). 4 tanks have at least one other tank within 225 pixels."
+      },
+      "feedback": [],
+      "matrix": "### metric / dist_center_px (pixel)\n\n| 主体 / 参照 | o001 | o002 | o003 | o004 | o005 | o006 |\n|---|---|---|---|---|---|---|\n| o001 | 自身 | 332.545486 | 484.070759 | 309.003641 | 445.545172 | 702.8444 |\n| o002 | 332.545486 | 自身 | 153.759553 | 456.58652 | 326.810343 | 450.676436 |\n| o003 | 484.070759 | 153.759553 | 自身 | 560.209113 | 344.216502 | 349.968927 |\n| o004 | 309.003641 | 456.58652 | 560.209113 | 自身 | 308.214617 | 609.380833 |\n| o005 | 445.545172 | 326.810343 | 344.216502 | 308.214617 | 自身 | 301.446927 |\n| o006 | 702.8444 | 450.676436 | 349.968927 | 609.380833 | 301.446927 | 自身 |",
+      "route": "graph_board",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 105,
+        "kept_edges": 30,
+        "source_nodes": 6,
+        "kept_nodes": 6,
+        "retained_edge_indices": [
+          2,
+          5,
+          8,
+          11,
+          14,
+          17,
+          20,
+          23,
+          26,
+          29,
+          32,
+          35,
+          38,
+          41,
+          44,
+          47,
+          50,
+          53,
+          56,
+          59,
+          62,
+          65,
+          68,
+          71,
+          74,
+          77,
+          80,
+          83,
+          86,
+          89
+        ],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 105,
+      "kept": 30,
+      "mode": "actual",
+      "review_plot": "views/q0026_review.svg",
+      "gate_plot": "views/q0026_gate.svg",
+      "error": null,
+      "verified": true
+    }
+  ]
+}

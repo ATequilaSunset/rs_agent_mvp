@@ -1,0 +1,30 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "categories": [
+        "airplane",
+        "fighter jet",
+        "military aircraft"
+      ],
+      "conf": 0.05,
+      "max_det": 300
+    },
+    "evidence_sufficient": false,
+    "reason": "OBB 和 HBB 均未检出飞机，尝试使用更具体的类别名称和极低置信度阈值进行最后一次检测尝试"
+  },
+  "slot_consumed": true,
+  "error": "ValueError: HBB categories must belong to declared requirements"
+}

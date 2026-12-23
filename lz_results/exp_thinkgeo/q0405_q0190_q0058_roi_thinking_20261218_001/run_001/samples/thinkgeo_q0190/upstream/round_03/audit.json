@@ -1,0 +1,61 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o003",
+        "o004",
+        "o005",
+        "o006",
+        "o007",
+        "o008",
+        "o009",
+        "o010",
+        "o011"
+      ],
+      "attributes": [
+        "color"
+      ],
+      "fallback_reason": "HBB 仅提供 category/bbox/center，题目要求按深浅颜色统计，需对全部车辆候选做自身颜色取证"
+    },
+    "evidence_sufficient": false,
+    "reason": "右下角停车场切片已检出 9 个车辆候选，但全部缺少题目所需的 color 属性，一次性批量取证"
+  },
+  "normalized_requirements": [
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox",
+        "color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o003",
+      "o004",
+      "o005",
+      "o006",
+      "o007",
+      "o008",
+      "o009",
+      "o010",
+      "o011"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

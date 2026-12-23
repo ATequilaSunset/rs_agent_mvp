@@ -1,0 +1,49 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "ship",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "airplane"
+      ],
+      "fallback_reason": "HBB full-vocabulary call returned no airplane detections; airplanes on the carrier deck are small and may need VLM detection to locate them"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB detected 11 ships but zero airplanes. The question requires counting airplanes on the large aircraft carrier. Using self-perception detect mode to find airplane candidates that HBB missed."
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "ship",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 0
+  },
+  "execution": "observed"
+}

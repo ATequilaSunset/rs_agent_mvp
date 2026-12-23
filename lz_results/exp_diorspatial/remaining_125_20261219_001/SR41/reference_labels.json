@@ -1,0 +1,103 @@
+{
+  "sample_id": "dior-spatial-SR41",
+  "task_id": "SR41",
+  "image_id": "18655",
+  "source_dataset": "user_revision",
+  "answer_kind": "count",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "position",
+    "containment"
+  ],
+  "requires_masks": true,
+  "answer_available": true,
+  "answer_status": "computed_from_current_GT_pending_answer_review",
+  "human_review_status": "pending",
+  "image_categories": {
+    "vehicle": 3,
+    "overpass": 1
+  },
+  "source_labels": {
+    "task_id": "SR41",
+    "image_id": "18655",
+    "question": "How many vehicles are on the road?",
+    "answer_kind": "count",
+    "source_review_file": "provenance/question_reviews/20261218_004/review.json",
+    "sample_id": "dior-spatial-SR41",
+    "branches": [
+      "semantic",
+      "position",
+      "containment"
+    ],
+    "required_mask_ids": [
+      "r_road001",
+      "o001",
+      "o002",
+      "o003"
+    ],
+    "expression": {
+      "op": "count",
+      "items": {
+        "op": "filter_on_surface",
+        "items": {
+          "op": "category",
+          "category": "vehicle"
+        },
+        "reference": {
+          "op": "unique",
+          "items": {
+            "op": "category",
+            "category": "road_surface"
+          }
+        },
+        "minimum_coverage": 0.5,
+        "center_inside": true
+      }
+    },
+    "reference_id": "r_road001",
+    "target_ids": [
+      "o001",
+      "o002",
+      "o003"
+    ],
+    "candidate_ids": [
+      "o001",
+      "o002",
+      "o003"
+    ],
+    "expected_target_count": 3,
+    "spatial_relation": "on_surface",
+    "counting_principle": "车辆 HBB 中心位于目标表面掩码内，且车辆掩码至少一半前景像素位于该表面内，按独立车辆 ID 计数。"
+  },
+  "required_masks": [
+    {
+      "object_id": "r_road001",
+      "path": "masks/region_gt/18655/r_road001.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o001",
+      "path": "masks/instance_gt/18655/o001.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o002",
+      "path": "masks/instance_gt/18655/o002.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o003",
+      "path": "masks/instance_gt/18655/o003.png",
+      "status": "approved"
+    }
+  ],
+  "independent_masks_available": 4,
+  "independent_masks_required": 4,
+  "id_semantics": "annotations/18655/id_semantics.json",
+  "label_origin": "user question, derived from current GT",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_004/review.json"
+}

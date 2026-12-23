@@ -1,0 +1,41 @@
+{
+  "round": 4,
+  "read_only": true,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox",
+          "fuselage_color"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "finish",
+    "evidence_sufficient": false,
+    "reason": "Budget exhausted (3/3 used, read_only=true). Airplane candidates (o001–o005) with bbox and fuselage_color are available. However, vehicle detection returned zero candidates from both HBB (obs_01) and self-detect (vlm_007). Without any vehicle bbox evidence, downstream cannot assess 20m proximity to the red-tail airplane. Vehicle category evidence remains missing."
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox",
+        "fuselage_color"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "failed_finish_accepted": true,
+  "termination_reason": "budget_exhausted_with_incomplete_evidence"
+}

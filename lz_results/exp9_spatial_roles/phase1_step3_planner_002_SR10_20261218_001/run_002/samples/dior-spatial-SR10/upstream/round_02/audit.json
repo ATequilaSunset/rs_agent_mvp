@@ -1,0 +1,39 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "bridge",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "bridge",
+        "overpass"
+      ],
+      "conf": 0.2
+    },
+    "evidence_sufficient": false,
+    "reason": "题目需判断两座桥是否平行，当前 OBB 仅检出一座 bridge(o001)。图中另有一条斜贯画面的长条高架/桥梁结构，补充 overpass 类别并降低阈值以定位第二座桥梁候选及其长轴方向。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "bridge",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "error": "ValueError: OpenRSD OBB categories must match declared requirements or an explicit coarse parent",
+  "error_code": "tool_execution_failed",
+  "error_stage": "tool_execution"
+}

@@ -1,0 +1,790 @@
+[
+  {
+    "sample_id": "thinkgeo_q0054",
+    "question_id": "54",
+    "status": "failed",
+    "object_counts": {
+      "vehicle": 7,
+      "car": 7,
+      "house": 8
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "hbb_detect",
+        "arguments": {},
+        "error": null,
+        "accepted_finish": false
+      },
+      {
+        "round": 2,
+        "action": "invalid_output",
+        "arguments": {
+          "mode": "attributes",
+          "object_ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007"
+          ],
+          "attributes": [
+            "color"
+          ],
+          "fallback_reason": "HBB detected vehicle coarse category but does not provide color; need to identify the red car among candidates"
+        },
+        "error": "ValueError: Perception must address declared evidence requirements",
+        "accepted_finish": false
+      },
+      {
+        "round": 3,
+        "action": "perceive",
+        "arguments": {
+          "mode": "detect",
+          "categories": [
+            "car",
+            "house"
+          ],
+          "fallback_reason": "HBB detected vehicle as coarse category but cannot distinguish car subtype; house is outside HBB fixed vocabulary. Need self-detection for both car (with color) and house."
+        },
+        "error": null,
+        "accepted_finish": false
+      },
+      {
+        "round": 4,
+        "action": "invalid_output",
+        "arguments": null,
+        "error": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+        "accepted_finish": false
+      }
+    ],
+    "hbb_calls": [
+      {
+        "sample_id": "thinkgeo_q0054",
+        "round": "round_01",
+        "requested_parameters": {
+          "conf": 0.2,
+          "max_det": 300
+        },
+        "actual_categories": [
+          "airplane",
+          "airport",
+          "groundtrackfield",
+          "harbor",
+          "baseballfield",
+          "overpass",
+          "basketballcourt",
+          "ship",
+          "bridge",
+          "stadium",
+          "storagetank",
+          "tenniscourt",
+          "expressway service area",
+          "trainstation",
+          "expressway toll station",
+          "vehicle",
+          "golffield",
+          "windmill",
+          "chimney",
+          "dam",
+          "river channel"
+        ],
+        "conf": 0.2,
+        "counts": {
+          "vehicle": 7
+        },
+        "vocabulary_mode": "fixed_full_vocabulary",
+        "source": "run_001/samples/thinkgeo_q0054/upstream/round_01/raw_tool_observation.json"
+      }
+    ],
+    "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+    "missing_evidence": [
+      {
+        "code": "attribute_missing",
+        "object_id": "o008",
+        "attribute": "color",
+        "status": "unknown"
+      },
+      {
+        "code": "attribute_missing",
+        "object_id": "o009",
+        "attribute": "color",
+        "status": "unknown"
+      },
+      {
+        "code": "attribute_missing",
+        "object_id": "o010",
+        "attribute": "color",
+        "status": "unknown"
+      },
+      {
+        "code": "attribute_missing",
+        "object_id": "o011",
+        "attribute": "color",
+        "status": "unknown"
+      },
+      {
+        "code": "attribute_missing",
+        "object_id": "o012",
+        "attribute": "color",
+        "status": "unknown"
+      },
+      {
+        "code": "attribute_missing",
+        "object_id": "o013",
+        "attribute": "color",
+        "status": "unknown"
+      },
+      {
+        "code": "attribute_missing",
+        "object_id": "o014",
+        "attribute": "color",
+        "status": "unknown"
+      }
+    ],
+    "transition_passed": false
+  },
+  {
+    "sample_id": "thinkgeo_q0071",
+    "question_id": "71",
+    "status": "failed",
+    "object_counts": {},
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "invalid_output",
+        "arguments": null,
+        "error": "ValueError: requirements must be a nonempty list",
+        "accepted_finish": false
+      },
+      {
+        "round": 2,
+        "action": "invalid_output",
+        "arguments": null,
+        "error": "ValueError: requirements must be a nonempty list",
+        "accepted_finish": false
+      },
+      {
+        "round": 3,
+        "action": "invalid_output",
+        "arguments": null,
+        "error": "ValueError: requirements must be a nonempty list",
+        "accepted_finish": false
+      },
+      {
+        "round": 4,
+        "action": "invalid_output",
+        "arguments": null,
+        "error": "ValueError: requirements must be a nonempty list",
+        "accepted_finish": false
+      }
+    ],
+    "hbb_calls": [],
+    "failure": "ValueError: requirements must be a nonempty list",
+    "missing_evidence": [
+      {
+        "code": "requirements_missing"
+      },
+      {
+        "code": "valid_observation_missing"
+      }
+    ],
+    "transition_passed": false
+  },
+  {
+    "sample_id": "thinkgeo_q0095",
+    "question_id": "95",
+    "status": "completed",
+    "object_counts": {
+      "vehicle": 6
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "obb_detect",
+        "arguments": {
+          "categories": [
+            "vehicle"
+          ],
+          "conf": 0.3
+        },
+        "error": null,
+        "accepted_finish": false
+      },
+      {
+        "round": 2,
+        "action": "invalid_output",
+        "arguments": {
+          "categories": [
+            "overpass"
+          ],
+          "conf": 0.3
+        },
+        "error": "ValueError: Duplicate requirement category",
+        "accepted_finish": false
+      },
+      {
+        "round": 3,
+        "action": "finish",
+        "arguments": null,
+        "error": null,
+        "accepted_finish": true
+      }
+    ],
+    "hbb_calls": [],
+    "failure": null,
+    "missing_evidence": [],
+    "transition_passed": true
+  },
+  {
+    "sample_id": "thinkgeo_q0114",
+    "question_id": "114",
+    "status": "failed",
+    "object_counts": {
+      "vehicle": 6
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "obb_detect",
+        "arguments": {
+          "categories": [
+            "vehicle"
+          ],
+          "conf": 0.3
+        },
+        "error": null,
+        "accepted_finish": false
+      },
+      {
+        "round": 2,
+        "action": "invalid_output",
+        "arguments": {
+          "mode": "attributes",
+          "object_ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006"
+          ],
+          "attributes": [
+            "shape"
+          ],
+          "fallback_reason": "OBB detected vehicle coarse category; need to verify if these are cars (not trucks/buses) via visual inspection of shape and proportions"
+        },
+        "error": "ValueError: Perception must address declared evidence requirements",
+        "accepted_finish": false
+      },
+      {
+        "round": 3,
+        "action": "invalid_output",
+        "arguments": {
+          "mode": "detect",
+          "categories": [
+            "car"
+          ],
+          "fallback_reason": "OBB detected 6 vehicle coarse-category candidates but car subtype evidence is missing; need to detect car instances specifically to confirm which vehicles are cars"
+        },
+        "error": "ValueError: HBB supports this category; a valid HBB attempt must precede VLM fallback",
+        "accepted_finish": false
+      },
+      {
+        "round": 4,
+        "action": "invalid_output",
+        "arguments": null,
+        "error": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+        "accepted_finish": false
+      }
+    ],
+    "hbb_calls": [],
+    "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+    "missing_evidence": [
+      {
+        "code": "category_evidence_missing",
+        "category": "car",
+        "searches": []
+      }
+    ],
+    "transition_passed": false
+  },
+  {
+    "sample_id": "thinkgeo_q0140",
+    "question_id": "140",
+    "status": "completed",
+    "object_counts": {
+      "airplane": 2
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "invalid_output",
+        "arguments": {
+          "categories": [
+            "airplane"
+          ],
+          "conf": 0.3
+        },
+        "error": "ValueError: requirements must be a nonempty list",
+        "accepted_finish": false
+      },
+      {
+        "round": 2,
+        "action": "obb_detect",
+        "arguments": {
+          "categories": [
+            "airplane"
+          ],
+          "conf": 0.3
+        },
+        "error": null,
+        "accepted_finish": false
+      },
+      {
+        "round": 3,
+        "action": "finish",
+        "arguments": null,
+        "error": null,
+        "accepted_finish": true
+      }
+    ],
+    "hbb_calls": [],
+    "failure": null,
+    "missing_evidence": [],
+    "transition_passed": true
+  },
+  {
+    "sample_id": "thinkgeo_q0162",
+    "question_id": "162",
+    "status": "completed",
+    "object_counts": {
+      "vehicle": 7,
+      "car": 7
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "invalid_output",
+        "arguments": {},
+        "error": "ValueError: requirements must be a nonempty list",
+        "accepted_finish": false
+      },
+      {
+        "round": 2,
+        "action": "hbb_detect",
+        "arguments": {},
+        "error": null,
+        "accepted_finish": false
+      },
+      {
+        "round": 3,
+        "action": "perceive",
+        "arguments": {
+          "mode": "detect",
+          "categories": [
+            "car"
+          ],
+          "fallback_reason": "HBB全词表仅检出vehicle粗类候选，未提供car细类证据，需自身检测补充car候选"
+        },
+        "error": null,
+        "accepted_finish": false
+      },
+      {
+        "round": 4,
+        "action": "finish",
+        "arguments": null,
+        "error": null,
+        "accepted_finish": true
+      }
+    ],
+    "hbb_calls": [
+      {
+        "sample_id": "thinkgeo_q0162",
+        "round": "round_02",
+        "requested_parameters": {
+          "conf": 0.2,
+          "max_det": 300
+        },
+        "actual_categories": [
+          "airplane",
+          "airport",
+          "groundtrackfield",
+          "harbor",
+          "baseballfield",
+          "overpass",
+          "basketballcourt",
+          "ship",
+          "bridge",
+          "stadium",
+          "storagetank",
+          "tenniscourt",
+          "expressway service area",
+          "trainstation",
+          "expressway toll station",
+          "vehicle",
+          "golffield",
+          "windmill",
+          "chimney",
+          "dam",
+          "river channel"
+        ],
+        "conf": 0.2,
+        "counts": {
+          "vehicle": 7
+        },
+        "vocabulary_mode": "fixed_full_vocabulary",
+        "source": "run_001/samples/thinkgeo_q0162/upstream/round_02/raw_tool_observation.json"
+      }
+    ],
+    "failure": null,
+    "missing_evidence": [],
+    "transition_passed": true
+  },
+  {
+    "sample_id": "thinkgeo_q0194",
+    "question_id": "194",
+    "status": "completed",
+    "object_counts": {
+      "airplane": 14
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "invalid_output",
+        "arguments": {},
+        "error": "ValueError: requirements must be a nonempty list",
+        "accepted_finish": false
+      },
+      {
+        "round": 2,
+        "action": "hbb_detect",
+        "arguments": {},
+        "error": null,
+        "accepted_finish": false
+      },
+      {
+        "round": 3,
+        "action": "perceive",
+        "arguments": {
+          "mode": "attributes",
+          "object_ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007",
+            "o008",
+            "o009",
+            "o010",
+            "o011",
+            "o012",
+            "o013",
+            "o014"
+          ],
+          "attributes": [
+            "fuselage_color"
+          ],
+          "fallback_reason": "HBB does not provide fuselage_color; need to identify the airplane with a yellow body and determine fuselage colors for all candidates"
+        },
+        "error": null,
+        "accepted_finish": false
+      },
+      {
+        "round": 4,
+        "action": "finish",
+        "arguments": null,
+        "error": null,
+        "accepted_finish": true
+      }
+    ],
+    "hbb_calls": [
+      {
+        "sample_id": "thinkgeo_q0194",
+        "round": "round_02",
+        "requested_parameters": {
+          "conf": 0.2,
+          "max_det": 300
+        },
+        "actual_categories": [
+          "airplane",
+          "airport",
+          "groundtrackfield",
+          "harbor",
+          "baseballfield",
+          "overpass",
+          "basketballcourt",
+          "ship",
+          "bridge",
+          "stadium",
+          "storagetank",
+          "tenniscourt",
+          "expressway service area",
+          "trainstation",
+          "expressway toll station",
+          "vehicle",
+          "golffield",
+          "windmill",
+          "chimney",
+          "dam",
+          "river channel"
+        ],
+        "conf": 0.2,
+        "counts": {
+          "airplane": 14
+        },
+        "vocabulary_mode": "fixed_full_vocabulary",
+        "source": "run_001/samples/thinkgeo_q0194/upstream/round_02/raw_tool_observation.json"
+      }
+    ],
+    "failure": null,
+    "missing_evidence": [],
+    "transition_passed": true
+  },
+  {
+    "sample_id": "thinkgeo_q0254",
+    "question_id": "254",
+    "status": "completed",
+    "object_counts": {
+      "airplane": 1
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "obb_detect",
+        "arguments": {
+          "categories": [
+            "airplane"
+          ],
+          "conf": 0.3
+        },
+        "error": null,
+        "accepted_finish": false
+      },
+      {
+        "round": 2,
+        "action": "perceive",
+        "arguments": {
+          "mode": "attributes",
+          "object_ids": [
+            "o001"
+          ],
+          "attributes": [
+            "color"
+          ],
+          "fallback_reason": "现有工具不提供颜色属性"
+        },
+        "error": null,
+        "accepted_finish": false
+      },
+      {
+        "round": 3,
+        "action": "finish",
+        "arguments": null,
+        "error": null,
+        "accepted_finish": true
+      }
+    ],
+    "hbb_calls": [],
+    "failure": null,
+    "missing_evidence": [],
+    "transition_passed": true
+  },
+  {
+    "sample_id": "thinkgeo_q0294",
+    "question_id": "294",
+    "status": "failed",
+    "object_counts": {
+      "vehicle": 5,
+      "bridge": 1,
+      "car": 5
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "obb_detect",
+        "arguments": {
+          "categories": [
+            "vehicle"
+          ],
+          "conf": 0.2
+        },
+        "error": null,
+        "accepted_finish": false
+      },
+      {
+        "round": 2,
+        "action": "hbb_detect",
+        "arguments": {},
+        "error": null,
+        "accepted_finish": false
+      },
+      {
+        "round": 3,
+        "action": "perceive",
+        "arguments": {
+          "mode": "detect",
+          "categories": [
+            "car"
+          ],
+          "fallback_reason": "HBB全词表仅检出vehicle粗类候选，未检出car细类；需要自身检测补充car候选以满足细类需求"
+        },
+        "error": null,
+        "accepted_finish": false
+      },
+      {
+        "round": 4,
+        "action": "invalid_output",
+        "arguments": null,
+        "error": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+        "accepted_finish": false
+      }
+    ],
+    "hbb_calls": [
+      {
+        "sample_id": "thinkgeo_q0294",
+        "round": "round_02",
+        "requested_parameters": {
+          "conf": 0.2,
+          "max_det": 300
+        },
+        "actual_categories": [
+          "airplane",
+          "airport",
+          "groundtrackfield",
+          "harbor",
+          "baseballfield",
+          "overpass",
+          "basketballcourt",
+          "ship",
+          "bridge",
+          "stadium",
+          "storagetank",
+          "tenniscourt",
+          "expressway service area",
+          "trainstation",
+          "expressway toll station",
+          "vehicle",
+          "golffield",
+          "windmill",
+          "chimney",
+          "dam",
+          "river channel"
+        ],
+        "conf": 0.2,
+        "counts": {
+          "bridge": 1,
+          "vehicle": 5
+        },
+        "vocabulary_mode": "fixed_full_vocabulary",
+        "source": "run_001/samples/thinkgeo_q0294/upstream/round_02/raw_tool_observation.json"
+      }
+    ],
+    "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+    "missing_evidence": [
+      {
+        "code": "attribute_missing",
+        "object_id": "o007",
+        "attribute": "axis_orientation_deg",
+        "status": "unknown"
+      },
+      {
+        "code": "attribute_missing",
+        "object_id": "o008",
+        "attribute": "axis_orientation_deg",
+        "status": "unknown"
+      },
+      {
+        "code": "attribute_missing",
+        "object_id": "o009",
+        "attribute": "axis_orientation_deg",
+        "status": "unknown"
+      },
+      {
+        "code": "attribute_missing",
+        "object_id": "o010",
+        "attribute": "axis_orientation_deg",
+        "status": "unknown"
+      },
+      {
+        "code": "attribute_missing",
+        "object_id": "o011",
+        "attribute": "axis_orientation_deg",
+        "status": "unknown"
+      }
+    ],
+    "transition_passed": false
+  },
+  {
+    "sample_id": "thinkgeo_q0331",
+    "question_id": "331",
+    "status": "completed",
+    "object_counts": {
+      "airplane": 2,
+      "airport": 1
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "hbb_detect",
+        "arguments": {},
+        "error": null,
+        "accepted_finish": false
+      },
+      {
+        "round": 2,
+        "action": "finish",
+        "arguments": null,
+        "error": null,
+        "accepted_finish": true
+      }
+    ],
+    "hbb_calls": [
+      {
+        "sample_id": "thinkgeo_q0331",
+        "round": "round_01",
+        "requested_parameters": {
+          "conf": 0.2,
+          "max_det": 300
+        },
+        "actual_categories": [
+          "airplane",
+          "airport",
+          "groundtrackfield",
+          "harbor",
+          "baseballfield",
+          "overpass",
+          "basketballcourt",
+          "ship",
+          "bridge",
+          "stadium",
+          "storagetank",
+          "tenniscourt",
+          "expressway service area",
+          "trainstation",
+          "expressway toll station",
+          "vehicle",
+          "golffield",
+          "windmill",
+          "chimney",
+          "dam",
+          "river channel"
+        ],
+        "conf": 0.2,
+        "counts": {
+          "airplane": 2,
+          "airport": 1
+        },
+        "vocabulary_mode": "fixed_full_vocabulary",
+        "source": "run_001/samples/thinkgeo_q0331/upstream/round_01/raw_tool_observation.json"
+      }
+    ],
+    "failure": null,
+    "missing_evidence": [],
+    "transition_passed": true
+  }
+]

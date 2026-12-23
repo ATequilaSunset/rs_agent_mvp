@@ -1,0 +1,53 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "overpass",
+        "attributes": [
+          "bbox",
+          "mask",
+          "area_px2"
+        ]
+      },
+      {
+        "category": "road",
+        "attributes": [
+          "bbox",
+          "mask",
+          "area_px2"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "segment_objects",
+    "arguments": {
+      "categories": [
+        "overpass"
+      ]
+    },
+    "evidence_sufficient": false,
+    "reason": "仅剩一次取证机会；overpass 已有 HBB 框 o001 但缺实测 mask/area，SAM3 可绑定该真实框产出实例掩膜与面积。road 不在 HBB 词表且自身 detect 无框，无法绑定分割，故本次只取 overpass 掩膜。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "overpass",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "mask"
+      ]
+    },
+    {
+      "category": "road",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "mask"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

@@ -1,0 +1,65 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox",
+          "part_colors.tail"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004",
+        "o005"
+      ],
+      "attributes": [
+        "part_colors.tail"
+      ],
+      "fallback_reason": "HBB does not provide part_colors.tail attribute; need to identify which airplane has a red tail"
+    },
+    "evidence_sufficient": false,
+    "reason": "Need to determine which airplane has a red tail plane. All 5 airplane candidates lack part_colors.tail. HBB found no vehicles, but will address that after identifying the red tail plane."
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox",
+        "part_colors.tail"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

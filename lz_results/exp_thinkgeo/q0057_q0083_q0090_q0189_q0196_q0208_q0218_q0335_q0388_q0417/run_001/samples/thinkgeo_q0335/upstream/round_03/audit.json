@@ -1,0 +1,89 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "parking_spot",
+        "attributes": [
+          "bbox",
+          "visible_condition"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o005",
+        "o006",
+        "o007",
+        "o008",
+        "o009",
+        "o010",
+        "o011",
+        "o012",
+        "o013",
+        "o014",
+        "o015",
+        "o016",
+        "o017",
+        "o018",
+        "o019",
+        "o020",
+        "o021"
+      ],
+      "attributes": [
+        "visible_condition"
+      ],
+      "fallback_reason": "visible_condition is not provided by HBB or OBB tools; self-perception attributes mode is needed to assess occupancy of each parking spot"
+    },
+    "evidence_sufficient": false,
+    "reason": "All 17 parking spots detected with bbox but visible_condition is missing for every one. This is the last budget slot; must batch-assess occupancy of all parking spots to determine which are empty."
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "parking_spot",
+      "attributes": [
+        "bbox",
+        "visible_condition"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o005",
+      "o006",
+      "o007",
+      "o008",
+      "o009",
+      "o010",
+      "o011",
+      "o012",
+      "o013",
+      "o014",
+      "o015",
+      "o016",
+      "o017",
+      "o018",
+      "o019",
+      "o020",
+      "o021"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

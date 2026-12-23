@@ -1,0 +1,255 @@
+{
+  "status": {
+    "sample_id": "thinkgeo_q0202",
+    "status": "completed",
+    "requirements": [
+      {
+        "category": "car",
+        "attributes": [
+          "bbox",
+          "center"
+        ]
+      },
+      {
+        "category": "truck",
+        "attributes": [
+          "bbox",
+          "center"
+        ]
+      }
+    ],
+    "missing_evidence": [],
+    "failure": null,
+    "counters": {
+      "acquisition_slots_used": 2,
+      "action_attempts": 2,
+      "actions_executed": 2,
+      "main_decision_requests": 3,
+      "vision_generation_requests": 1,
+      "external_tool_calls": 1,
+      "processed_images": 5,
+      "input_tokens": 15491,
+      "output_tokens": 468,
+      "backend_generation_requests": 4,
+      "backend_elapsed_seconds": 76.63976085558534
+    },
+    "elapsed_seconds": 137.686,
+    "objects": 7,
+    "coverage": "unknown",
+    "downstream_called": false
+  },
+  "trajectory": [
+    "hbb_detect",
+    "perceive",
+    "finish"
+  ],
+  "steps": [
+    {
+      "round": 1,
+      "action": "hbb_detect",
+      "requirements": [
+        {
+          "category": "car",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        },
+        {
+          "category": "truck",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        }
+      ],
+      "arguments": {
+        "categories": [
+          "car",
+          "truck"
+        ]
+      },
+      "error": null,
+      "execution": "observed",
+      "finish_accepted": false
+    },
+    {
+      "round": 2,
+      "action": "perceive",
+      "requirements": [
+        {
+          "category": "car",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        },
+        {
+          "category": "truck",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        }
+      ],
+      "arguments": {
+        "mode": "detect",
+        "categories": [
+          "car"
+        ],
+        "fallback_reason": "HBB有效调用未检出car类别，需要通过自身视觉能力补充检测"
+      },
+      "error": null,
+      "execution": "observed",
+      "finish_accepted": false
+    },
+    {
+      "round": 3,
+      "action": "finish",
+      "requirements": [
+        {
+          "category": "car",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        },
+        {
+          "category": "truck",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        }
+      ],
+      "arguments": null,
+      "error": null,
+      "execution": null,
+      "finish_accepted": true
+    }
+  ],
+  "object_counts": {
+    "truck": 3,
+    "car": 4
+  },
+  "graph_category_counts": {
+    "truck": 3,
+    "car": 4
+  },
+  "new_real_generations": [
+    {
+      "path": "run_001/samples/thinkgeo_q0202/upstream/round_01/decision/response.json",
+      "complete": true,
+      "output_tokens": 82,
+      "grammar_terminated": true
+    },
+    {
+      "path": "run_001/samples/thinkgeo_q0202/upstream/round_02/decision/response.json",
+      "complete": true,
+      "output_tokens": 96,
+      "grammar_terminated": true
+    },
+    {
+      "path": "run_001/samples/thinkgeo_q0202/upstream/round_03/decision/response.json",
+      "complete": true,
+      "output_tokens": 75,
+      "grammar_terminated": true
+    }
+  ],
+  "tool_vocabulary_audits": [
+    {
+      "path": "run_001/samples/thinkgeo_q0202/upstream/round_01/tool/worker_request.json",
+      "raw_names": {
+        "0": "car",
+        "1": "truck"
+      },
+      "category_mapping": {
+        "0": "car",
+        "1": "truck"
+      },
+      "parameters": {
+        "categories": [
+          "car",
+          "truck"
+        ],
+        "conf": 0.2,
+        "max_det": 300
+      }
+    }
+  ],
+  "small_sample_scores": {
+    "sample_count": 1,
+    "no_duplicate_requirement_error": true,
+    "external_tool_executed": true,
+    "car_and_truck_both_extracted": true,
+    "upstream_completed": true,
+    "spatial_v2_transition_pass": true,
+    "semantic_categories_preserved_in_graph": true,
+    "subtype_and_truck_extent_visual_pass": false
+  },
+  "coarse_obb_adapter_exercised": false,
+  "native_validation": {
+    "passed": true,
+    "errors": [],
+    "cases": 1,
+    "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+  },
+  "visual_evidence_review": {
+    "normalization_fix_passed": true,
+    "subtype_and_truck_extent_visual_pass": false,
+    "end_to_end_answer_tested": false,
+    "assessment": "原来的检测前 car/truck 重名冲突已消除：首轮 requirements 保留 car 与 truck，真实 HBB 请求 category_mapping 为 0→car、1→truck；没有 Duplicate requirement category，HBB 已执行。随后 VLM 补检获得 4 个 car 候选，位置对应原图四辆小汽车，原生上游完成并生成保留两类名称的 spatial_v2 图。但 HBB 返回的 3 个 truck 标签中，o001、o002 实为小汽车，分别与 VLM 的 o005、o007 指向同一实体；o003 只覆盖真正长卡车的驾驶室，没有包括货厢/拖挂。故 4 car / 3 truck 只是候选标签统计，不是实际车型数量，车型和卡车几何证据仍不可靠。此次归一化修复通过，上游控制流程完成，人工车型/卡车范围复核未通过，不能认定原题已答对。",
+    "false_truck_object_ids": [
+      "o001",
+      "o002"
+    ],
+    "partial_real_truck_object_id": "o003",
+    "same_physical_vehicle_with_conflicting_labels": [
+      [
+        "o001",
+        "o005"
+      ],
+      [
+        "o002",
+        "o007"
+      ]
+    ],
+    "reference_postrun_only": {
+      "truck_bbox": [
+        850,
+        202,
+        1094,
+        324
+      ],
+      "count_region": [
+        783,
+        135,
+        1161,
+        391
+      ],
+      "reference_car_count": 1,
+      "method": "reference expands truck bbox by round(20/0.3)=67 pixels and counts cars; not center-to-center radius"
+    },
+    "coarse_adapter_real_tested": false,
+    "remaining_work": "Detector subtype precision, full-truck extent, and conflicting cross-category candidates need separate upstream work; not replaced by hand labels or reference boxes in this run."
+  },
+  "preservation": {
+    "changed_existing_files": [
+      "src/rs_agent/lae_dino.py",
+      "src/rs_agent/openrsd.py",
+      "src/rs_agent/upstream.py",
+      "prompts/planner_extraction.txt"
+    ],
+    "added_files": [
+      "src/rs_agent/semantic_categories.py"
+    ],
+    "downstream_and_shared_graph_validators_unchanged": true,
+    "legacy_categories_py_unchanged": true,
+    "historical_files_checked": 2499,
+    "historical_files_changed": [],
+    "passed": true
+  },
+  "offline_tests": false,
+  "historical_response_replay": false,
+  "downstream_model_calls": 0
+}

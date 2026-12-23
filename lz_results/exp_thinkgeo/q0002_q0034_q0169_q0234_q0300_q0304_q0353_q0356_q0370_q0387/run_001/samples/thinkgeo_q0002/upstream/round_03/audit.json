@@ -1,0 +1,39 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "helicopter",
+        "attributes": [
+          "bbox",
+          "center"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "helicopter"
+      ],
+      "fallback_reason": "helicopter不在HBB/OBB/SAM3支持类别中，HBB全词表调用未检出helicopter，需自身视觉检测补检"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB词表不含helicopter且全词表调用未检出直升机候选，需通过自身detect模式补检直升机位置"
+  },
+  "normalized_requirements": [
+    {
+      "category": "helicopter",
+      "attributes": [
+        "bbox",
+        "center"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 0
+  },
+  "execution": "observed"
+}

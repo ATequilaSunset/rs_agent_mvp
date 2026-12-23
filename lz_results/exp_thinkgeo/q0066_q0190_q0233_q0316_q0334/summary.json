@@ -1,0 +1,1040 @@
+{
+  "selected": 5,
+  "attempted": 5,
+  "distinct_source_images": 4,
+  "completed": 3,
+  "failed_or_not_started": 2,
+  "graph_count": 3,
+  "decision_format_pass_cases": 5,
+  "cases_without_action_errors": 2,
+  "real_decision_responses": 18,
+  "legal_real_decision_responses": 18,
+  "native_validation": {
+    "passed": true,
+    "errors": [],
+    "cases": 5,
+    "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+  },
+  "graph_protocol": "spatial_v2",
+  "answer_protocol": "spatial_answers_v2",
+  "offline_tests": false,
+  "historical_response_replay": false,
+  "downstream_model_calls": 0,
+  "answer_accuracy_evaluated": false,
+  "source_unchanged": true,
+  "cases": [
+    {
+      "sample_id": "thinkgeo_q0066",
+      "question": "How far are the excavators from the container? GSD = 0.015 m/px",
+      "question_zh": "挖掘机距离集装箱有多远？地面采样距离（GSD）＝0.015 米/像素。",
+      "status": "completed",
+      "objects": 4,
+      "categories": {
+        "excavator": 2,
+        "container": 2
+      },
+      "requirements": [
+        {
+          "category": "container",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        },
+        {
+          "category": "excavator",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        }
+      ],
+      "missing_evidence": [],
+      "failure": null,
+      "trajectory": [
+        "hbb_detect",
+        "perceive",
+        "finish"
+      ],
+      "steps": [
+        {
+          "round": 1,
+          "action": "hbb_detect",
+          "arguments": {
+            "categories": [
+              "excavator",
+              "container"
+            ]
+          },
+          "reason": "需要检测挖掘机和集装箱的位置以计算距离",
+          "error": null,
+          "execution": "observed",
+          "finish_accepted": false
+        },
+        {
+          "round": 2,
+          "action": "perceive",
+          "arguments": {
+            "mode": "detect",
+            "categories": [
+              "container"
+            ],
+            "fallback_reason": "HBB有效调用未检出container，需要自身视觉补检"
+          },
+          "reason": "HBB未检出container，使用自身视觉能力补检该类别候选",
+          "error": null,
+          "execution": "observed",
+          "finish_accepted": false
+        },
+        {
+          "round": 3,
+          "action": "finish",
+          "arguments": null,
+          "reason": "已检出2个excavator和2个container，均具有bbox和center，missing_evidence为空，可计算距离",
+          "error": null,
+          "execution": null,
+          "finish_accepted": true
+        }
+      ],
+      "errors": [],
+      "decision_format_pass": true,
+      "decision_generations": [
+        {
+          "path": "run_001/samples/thinkgeo_q0066/upstream/round_01/decision/response.json",
+          "complete": true,
+          "output_tokens": 69,
+          "input_tokens": 3393,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              4592,
+              3072
+            ],
+            "presented_image_size": [
+              1024,
+              685
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": true,
+            "resize_method": "PIL.thumbnail/LANCZOS",
+            "preview_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0066_q0190_q0233_q0316_q0334/run_001/samples/thinkgeo_q0066/upstream/round_01/decision/planner_preview.png",
+            "preview_sha256": "746e8a6ce4d1f2d632a8c5d842cb729b448577b89751da76ca700ce1d8bc9ed9"
+          }
+        },
+        {
+          "path": "run_001/samples/thinkgeo_q0066/upstream/round_02/decision/response.json",
+          "complete": true,
+          "output_tokens": 85,
+          "input_tokens": 4247,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              4592,
+              3072
+            ],
+            "presented_image_size": [
+              1024,
+              685
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": true,
+            "resize_method": "PIL.thumbnail/LANCZOS",
+            "preview_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0066_q0190_q0233_q0316_q0334/run_001/samples/thinkgeo_q0066/upstream/round_02/decision/planner_preview.png",
+            "preview_sha256": "746e8a6ce4d1f2d632a8c5d842cb729b448577b89751da76ca700ce1d8bc9ed9"
+          }
+        },
+        {
+          "path": "run_001/samples/thinkgeo_q0066/upstream/round_03/decision/response.json",
+          "complete": true,
+          "output_tokens": 68,
+          "input_tokens": 4877,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              4592,
+              3072
+            ],
+            "presented_image_size": [
+              1024,
+              685
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": true,
+            "resize_method": "PIL.thumbnail/LANCZOS",
+            "preview_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0066_q0190_q0233_q0316_q0334/run_001/samples/thinkgeo_q0066/upstream/round_03/decision/planner_preview.png",
+            "preview_sha256": "746e8a6ce4d1f2d632a8c5d842cb729b448577b89751da76ca700ce1d8bc9ed9"
+          }
+        }
+      ],
+      "transition_passed": true,
+      "counters": {
+        "acquisition_slots_used": 2,
+        "action_attempts": 2,
+        "actions_executed": 2,
+        "main_decision_requests": 3,
+        "vision_generation_requests": 1,
+        "external_tool_calls": 1,
+        "processed_images": 5,
+        "input_tokens": 26666,
+        "output_tokens": 333,
+        "backend_generation_requests": 4,
+        "backend_elapsed_seconds": 67.72608110308647
+      },
+      "elapsed_seconds": 138.297,
+      "original_tool_inputs_verified": [
+        "run_001/samples/thinkgeo_q0066/upstream/round_01/tool/worker_request.json"
+      ],
+      "overlay": "figures/thinkgeo_q0066_objects.png",
+      "perception_contacts": [],
+      "manual_review": {
+        "controller_status": "completed",
+        "assessment": "HBB 检出 2 个 excavator 候选；VLM 在原图补检得到 2 个 container 候选，输出与坐标均被接受。题库参考集装箱位置对应本轮 o004 附近，未用参考结果选择或删除候选。局部图中 o002 覆盖相邻机械，实例边界比参考框更宽，中心距离仍需定位质量复核。该题提供的 GSD 保留在原题中；本轮只交付位置证据，没有生成米制答案。另见[机械与集装箱局部候选图](figures/q0066_detections_detail.png)。",
+        "limitations": [
+          "multiple candidate selection remains downstream",
+          "adjacent machinery may share one broad bbox",
+          "no downstream numerical answer"
+        ]
+      }
+    },
+    {
+      "sample_id": "thinkgeo_q0190",
+      "question": "What is the count of dark-colored versus light-colored vehicles in the parking area located at the bottom right quadrant of the image?",
+      "question_zh": "图像右下象限的停车区域内，深色车辆与浅色车辆各有多少辆？",
+      "status": "failed",
+      "objects": 0,
+      "categories": {},
+      "requirements": [
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox",
+            "color"
+          ]
+        }
+      ],
+      "missing_evidence": [
+        {
+          "code": "category_evidence_missing",
+          "category": "vehicle",
+          "searches": [
+            {
+              "observation_id": "obs_02",
+              "tool": "hbb_detect",
+              "status": "no_detections"
+            },
+            {
+              "observation_id": "vlm_002",
+              "tool": "vlm_perception",
+              "status": "no_detections"
+            }
+          ]
+        }
+      ],
+      "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+      "trajectory": [
+        "hbb_detect",
+        "hbb_detect",
+        "perceive",
+        "finish"
+      ],
+      "steps": [
+        {
+          "round": 1,
+          "action": "hbb_detect",
+          "arguments": {
+            "categories": [
+              "vehicle"
+            ],
+            "conf": 0.2,
+            "max_det": 300
+          },
+          "reason": "Need to detect all vehicles in the image to identify those in the bottom right parking area.",
+          "error": "ValueError: requirements must be a nonempty list",
+          "execution": null,
+          "finish_accepted": false
+        },
+        {
+          "round": 2,
+          "action": "hbb_detect",
+          "arguments": {
+            "categories": [
+              "vehicle"
+            ],
+            "conf": 0.2,
+            "max_det": 300
+          },
+          "reason": "Need to detect all vehicles to identify those in the bottom right parking area and count dark vs light colored ones.",
+          "error": null,
+          "execution": "observed",
+          "finish_accepted": false
+        },
+        {
+          "round": 3,
+          "action": "perceive",
+          "arguments": {
+            "mode": "detect",
+            "categories": [
+              "vehicle"
+            ],
+            "fallback_reason": "HBB valid call returned no detections for vehicle category"
+          },
+          "reason": "HBB failed to detect vehicles; using self-perception to detect vehicles in the image.",
+          "error": null,
+          "execution": "observed",
+          "finish_accepted": false
+        },
+        {
+          "round": 4,
+          "action": "finish",
+          "arguments": null,
+          "reason": "Budget exhausted. Both HBB detection and self-perception fallback failed to detect any vehicles in the image. No vehicle candidates or color attributes are available to answer the question about dark vs light vehicles in the parking area.",
+          "error": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+          "execution": null,
+          "finish_accepted": false
+        }
+      ],
+      "errors": [
+        "ValueError: requirements must be a nonempty list",
+        "ValueError: finish must only declare evidence sufficiency, not supply new facts"
+      ],
+      "decision_format_pass": true,
+      "decision_generations": [
+        {
+          "path": "run_001/samples/thinkgeo_q0190/upstream/round_01/decision/response.json",
+          "complete": true,
+          "output_tokens": 64,
+          "input_tokens": 3492,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              1160,
+              881
+            ],
+            "presented_image_size": [
+              1024,
+              778
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": true,
+            "resize_method": "PIL.thumbnail/LANCZOS",
+            "preview_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0066_q0190_q0233_q0316_q0334/run_001/samples/thinkgeo_q0190/upstream/round_01/decision/planner_preview.png",
+            "preview_sha256": "54845eaed7dc45a692e1a544a2eb35eb7b864860e2727ff5e189ae2a7b4dd067"
+          }
+        },
+        {
+          "path": "run_001/samples/thinkgeo_q0190/upstream/round_02/decision/response.json",
+          "complete": true,
+          "output_tokens": 77,
+          "input_tokens": 3667,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              1160,
+              881
+            ],
+            "presented_image_size": [
+              1024,
+              778
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": true,
+            "resize_method": "PIL.thumbnail/LANCZOS",
+            "preview_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0066_q0190_q0233_q0316_q0334/run_001/samples/thinkgeo_q0190/upstream/round_02/decision/planner_preview.png",
+            "preview_sha256": "54845eaed7dc45a692e1a544a2eb35eb7b864860e2727ff5e189ae2a7b4dd067"
+          }
+        },
+        {
+          "path": "run_001/samples/thinkgeo_q0190/upstream/round_03/decision/response.json",
+          "complete": true,
+          "output_tokens": 72,
+          "input_tokens": 3912,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              1160,
+              881
+            ],
+            "presented_image_size": [
+              1024,
+              778
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": true,
+            "resize_method": "PIL.thumbnail/LANCZOS",
+            "preview_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0066_q0190_q0233_q0316_q0334/run_001/samples/thinkgeo_q0190/upstream/round_03/decision/planner_preview.png",
+            "preview_sha256": "54845eaed7dc45a692e1a544a2eb35eb7b864860e2727ff5e189ae2a7b4dd067"
+          }
+        },
+        {
+          "path": "run_001/samples/thinkgeo_q0190/upstream/round_04/decision/response.json",
+          "complete": true,
+          "output_tokens": 72,
+          "input_tokens": 4146,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              1160,
+              881
+            ],
+            "presented_image_size": [
+              1024,
+              778
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": true,
+            "resize_method": "PIL.thumbnail/LANCZOS",
+            "preview_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0066_q0190_q0233_q0316_q0334/run_001/samples/thinkgeo_q0190/upstream/round_04/decision/planner_preview.png",
+            "preview_sha256": "54845eaed7dc45a692e1a544a2eb35eb7b864860e2727ff5e189ae2a7b4dd067"
+          }
+        }
+      ],
+      "transition_passed": false,
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 2,
+        "actions_executed": 2,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 1,
+        "external_tool_calls": 1,
+        "processed_images": 6,
+        "input_tokens": 16550,
+        "output_tokens": 366,
+        "backend_generation_requests": 5,
+        "backend_elapsed_seconds": 53.27637975662947
+      },
+      "elapsed_seconds": 55.496,
+      "original_tool_inputs_verified": [
+        "run_001/samples/thinkgeo_q0190/upstream/round_02/tool/worker_request.json"
+      ],
+      "overlay": "figures/thinkgeo_q0190_objects.png",
+      "perception_contacts": [],
+      "manual_review": {
+        "controller_status": "failed",
+        "assessment": "首轮输出 requirements=[]，虽然 JSON 正常且 grammar 终止，仍被需求校验拒绝并消耗一次机会。第二轮恢复 vehicle[bbox,color] 并调用 HBB，但为空检测；第三轮 VLM 补检也返回空列表，未取得任何车辆、更未执行颜色属性取证。原图右下可见停车车辆，参考为 5 深色、3 浅色，不能将空列表解释为没有车辆。最终 evidence_sufficient=false 的 finish 被既有执行器拒绝。",
+        "limitations": [
+          "empty requirements passed grammar but failed native field validation",
+          "HBB and VLM returned no vehicle candidates",
+          "no color evidence acquired"
+        ]
+      }
+    },
+    {
+      "sample_id": "thinkgeo_q0233",
+      "question": "How many black cars (black small-vehicles) are located within a 10m radius of the roundabout?",
+      "question_zh": "环岛周围 10 米半径范围内有多少辆黑色小型车辆？",
+      "status": "completed",
+      "objects": 10,
+      "categories": {
+        "roundabout": 2,
+        "vehicle": 8
+      },
+      "requirements": [
+        {
+          "category": "roundabout",
+          "attributes": [
+            "bbox"
+          ]
+        },
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox",
+            "color"
+          ]
+        }
+      ],
+      "missing_evidence": [],
+      "failure": null,
+      "trajectory": [
+        "hbb_detect",
+        "perceive",
+        "perceive",
+        "finish"
+      ],
+      "steps": [
+        {
+          "round": 1,
+          "action": "hbb_detect",
+          "arguments": {
+            "categories": [
+              "roundabout",
+              "car"
+            ]
+          },
+          "reason": "Need to detect roundabout and cars to determine their positions and colors.",
+          "error": null,
+          "execution": "observed",
+          "finish_accepted": false
+        },
+        {
+          "round": 2,
+          "action": "perceive",
+          "arguments": {
+            "mode": "detect",
+            "categories": [
+              "vehicle"
+            ],
+            "fallback_reason": "HBB detect with 'car' returned no detections; trying 'vehicle' category via self-perception"
+          },
+          "reason": "HBB failed to detect vehicles using 'car'. Need to detect vehicles to determine their positions and colors. Using self-perception detect mode with 'vehicle' category.",
+          "error": null,
+          "execution": "observed",
+          "finish_accepted": false
+        },
+        {
+          "round": 3,
+          "action": "perceive",
+          "arguments": {
+            "mode": "attributes",
+            "object_ids": [
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010"
+            ],
+            "attributes": [
+              "color"
+            ],
+            "fallback_reason": "现有工具不提供颜色属性"
+          },
+          "reason": "Need to determine the color of all detected vehicles to identify black cars near the roundabout.",
+          "error": null,
+          "execution": "observed",
+          "finish_accepted": false
+        },
+        {
+          "round": 4,
+          "action": "finish",
+          "arguments": null,
+          "reason": "All required evidence has been gathered: roundabout locations (o001, o002) and vehicle locations with colors (o003-o010) are available. No further actions can be taken due to read_only budget.",
+          "error": null,
+          "execution": null,
+          "finish_accepted": true
+        }
+      ],
+      "errors": [],
+      "decision_format_pass": true,
+      "decision_generations": [
+        {
+          "path": "run_001/samples/thinkgeo_q0233/upstream/round_01/decision/response.json",
+          "complete": true,
+          "output_tokens": 72,
+          "input_tokens": 3333,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              693,
+              890
+            ],
+            "presented_image_size": [
+              693,
+              890
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": false,
+            "resize_method": null
+          }
+        },
+        {
+          "path": "run_001/samples/thinkgeo_q0233/upstream/round_02/decision/response.json",
+          "complete": true,
+          "output_tokens": 107,
+          "input_tokens": 4189,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              693,
+              890
+            ],
+            "presented_image_size": [
+              693,
+              890
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": false,
+            "resize_method": null
+          }
+        },
+        {
+          "path": "run_001/samples/thinkgeo_q0233/upstream/round_03/decision/response.json",
+          "complete": true,
+          "output_tokens": 120,
+          "input_tokens": 6371,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              693,
+              890
+            ],
+            "presented_image_size": [
+              693,
+              890
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": false,
+            "resize_method": null
+          }
+        },
+        {
+          "path": "run_001/samples/thinkgeo_q0233/upstream/round_04/decision/response.json",
+          "complete": true,
+          "output_tokens": 92,
+          "input_tokens": 6710,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              693,
+              890
+            ],
+            "presented_image_size": [
+              693,
+              890
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": false,
+            "resize_method": null
+          }
+        }
+      ],
+      "transition_passed": true,
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 3,
+        "actions_executed": 3,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 9,
+        "external_tool_calls": 1,
+        "processed_images": 14,
+        "input_tokens": 23288,
+        "output_tokens": 1161,
+        "backend_generation_requests": 13,
+        "backend_elapsed_seconds": 155.9560876302421
+      },
+      "elapsed_seconds": 157.319,
+      "original_tool_inputs_verified": [
+        "run_001/samples/thinkgeo_q0233/upstream/round_01/tool/worker_request.json"
+      ],
+      "overlay": "figures/thinkgeo_q0233_objects.png",
+      "perception_contacts": [
+        "figures/thinkgeo_q0233_perception_crops_01.png"
+      ],
+      "manual_review": {
+        "controller_status": "completed",
+        "assessment": "交付 2 个 roundabout 候选和 8 个 vehicle 候选，8 辆车均完成颜色取证。但两个 roundabout 框分别覆盖外围环形道路和中心岛，目视对应同一个环岛的不同范围，不应当作两个独立环岛。颜色值混有 dark blue、dark、black、red、white，不能直接保证与题目 black 的分类一致。原题未给 GSD；参考轨迹却使用 0.132580884824 米/像素，并以扩展矩形区域计数，因此 10 米圆形范围的尺度与判定口径仍存在证据缺口。参考尺度未写入本轮输入、对象或图。程序完成仅说明已声明的 bbox/color 需求齐全，未证明原题计数正确。",
+        "limitations": [
+          "two geometries for one roundabout retained as separate candidates",
+          "black versus dark blue color semantics",
+          "GSD absent from question but used in reference",
+          "reference counts within expanded bbox rather than explicit circular-radius geometry"
+        ]
+      }
+    },
+    {
+      "sample_id": "thinkgeo_q0316",
+      "question": "Given a ground sampling distance (GSD) of 0.1257 meters/pixel, determine the center-to-center distance (in meters, rounded to the nearest whole number) between the playground with blue slides and the nearest swimming pool.",
+      "question_zh": "给定地面采样距离（GSD）为 0.1257 米/像素，确定带有蓝色滑梯的游乐场与最近的游泳池之间的中心到中心距离，单位为米，并四舍五入到整数。",
+      "status": "failed",
+      "objects": 2,
+      "categories": {
+        "swimming_pool": 2
+      },
+      "requirements": [
+        {
+          "category": "playground",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        },
+        {
+          "category": "swimming_pool",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        }
+      ],
+      "missing_evidence": [
+        {
+          "code": "category_evidence_missing",
+          "category": "playground",
+          "searches": [
+            {
+              "observation_id": "obs_01",
+              "tool": "hbb_detect",
+              "status": "no_detections"
+            },
+            {
+              "observation_id": "vlm_002",
+              "tool": "vlm_perception",
+              "status": "no_detections"
+            }
+          ]
+        }
+      ],
+      "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+      "trajectory": [
+        "hbb_detect",
+        "perceive",
+        "finish",
+        "finish"
+      ],
+      "steps": [
+        {
+          "round": 1,
+          "action": "hbb_detect",
+          "arguments": {
+            "categories": [
+              "playground",
+              "swimming_pool"
+            ]
+          },
+          "reason": "Need to detect playgrounds and swimming pools to calculate center-to-center distance.",
+          "error": null,
+          "execution": "observed",
+          "finish_accepted": false
+        },
+        {
+          "round": 2,
+          "action": "perceive",
+          "arguments": {
+            "mode": "detect",
+            "categories": [
+              "playground"
+            ],
+            "fallback_reason": "HBB detect with playground category returned no detections"
+          },
+          "reason": "HBB failed to detect the playground, so I will use self-perception to detect it.",
+          "error": null,
+          "execution": "observed",
+          "finish_accepted": false
+        },
+        {
+          "round": 3,
+          "action": "finish",
+          "arguments": null,
+          "reason": "Playground detection failed via both HBB and self-perception detect modes. Swimming pool candidates are available but playground evidence is missing, making it impossible to calculate the center-to-center distance. Budget is exhausted.",
+          "error": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+          "execution": null,
+          "finish_accepted": false
+        },
+        {
+          "round": 4,
+          "action": "finish",
+          "arguments": null,
+          "reason": "Budget exhausted. Playground category was not detected by HBB or self-perception, so its bbox and center are unavailable. Swimming pool candidates exist but the playground evidence is missing, preventing center-to-center distance calculation.",
+          "error": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+          "execution": null,
+          "finish_accepted": false
+        }
+      ],
+      "errors": [
+        "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+        "ValueError: finish must only declare evidence sufficiency, not supply new facts"
+      ],
+      "decision_format_pass": true,
+      "decision_generations": [
+        {
+          "path": "run_001/samples/thinkgeo_q0316/upstream/round_01/decision/response.json",
+          "complete": true,
+          "output_tokens": 79,
+          "input_tokens": 3517,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              1160,
+              881
+            ],
+            "presented_image_size": [
+              1024,
+              778
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": true,
+            "resize_method": "PIL.thumbnail/LANCZOS",
+            "preview_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0066_q0190_q0233_q0316_q0334/run_001/samples/thinkgeo_q0316/upstream/round_01/decision/planner_preview.png",
+            "preview_sha256": "54845eaed7dc45a692e1a544a2eb35eb7b864860e2727ff5e189ae2a7b4dd067"
+          }
+        },
+        {
+          "path": "run_001/samples/thinkgeo_q0316/upstream/round_02/decision/response.json",
+          "complete": true,
+          "output_tokens": 87,
+          "input_tokens": 4389,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              1160,
+              881
+            ],
+            "presented_image_size": [
+              1024,
+              778
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": true,
+            "resize_method": "PIL.thumbnail/LANCZOS",
+            "preview_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0066_q0190_q0233_q0316_q0334/run_001/samples/thinkgeo_q0316/upstream/round_02/decision/planner_preview.png",
+            "preview_sha256": "54845eaed7dc45a692e1a544a2eb35eb7b864860e2727ff5e189ae2a7b4dd067"
+          }
+        },
+        {
+          "path": "run_001/samples/thinkgeo_q0316/upstream/round_03/decision/response.json",
+          "complete": true,
+          "output_tokens": 84,
+          "input_tokens": 4624,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              1160,
+              881
+            ],
+            "presented_image_size": [
+              1024,
+              778
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": true,
+            "resize_method": "PIL.thumbnail/LANCZOS",
+            "preview_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0066_q0190_q0233_q0316_q0334/run_001/samples/thinkgeo_q0316/upstream/round_03/decision/planner_preview.png",
+            "preview_sha256": "54845eaed7dc45a692e1a544a2eb35eb7b864860e2727ff5e189ae2a7b4dd067"
+          }
+        },
+        {
+          "path": "run_001/samples/thinkgeo_q0316/upstream/round_04/decision/response.json",
+          "complete": true,
+          "output_tokens": 85,
+          "input_tokens": 4792,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              1160,
+              881
+            ],
+            "presented_image_size": [
+              1024,
+              778
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": true,
+            "resize_method": "PIL.thumbnail/LANCZOS",
+            "preview_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0066_q0190_q0233_q0316_q0334/run_001/samples/thinkgeo_q0316/upstream/round_04/decision/planner_preview.png",
+            "preview_sha256": "54845eaed7dc45a692e1a544a2eb35eb7b864860e2727ff5e189ae2a7b4dd067"
+          }
+        }
+      ],
+      "transition_passed": false,
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 2,
+        "actions_executed": 2,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 1,
+        "external_tool_calls": 1,
+        "processed_images": 6,
+        "input_tokens": 18657,
+        "output_tokens": 422,
+        "backend_generation_requests": 5,
+        "backend_elapsed_seconds": 59.671341851353645
+      },
+      "elapsed_seconds": 61.826,
+      "original_tool_inputs_verified": [
+        "run_001/samples/thinkgeo_q0316/upstream/round_01/tool/worker_request.json"
+      ],
+      "overlay": "figures/thinkgeo_q0316_objects.png",
+      "perception_contacts": [],
+      "manual_review": {
+        "controller_status": "failed",
+        "assessment": "HBB 取得两个大泳池，但未取得 playground；随后 VLM 对 playground 的补检也为空，距离参照对象缺失。原图左上可见蓝色滑梯游乐区域，空检测不能证明不存在。题库参考另列了一个小圆形泳池，本轮也未检出。第三轮在只用了两次有效取证时就宣称预算耗尽并尝试 evidence_sufficient=false 的 finish，被拒后消耗第三次机会，第四轮仍失败。需求只声明 bbox/center，没有取得蓝色滑梯的属性确认。题目 GSD 为 0.1257 米/像素，而参考算式使用 0.125；本轮未自动改动题意或尺度。",
+        "limitations": [
+          "missing playground candidate",
+          "small circular pool omitted",
+          "premature exhausted-budget reasoning",
+          "blue-slide identification not explicitly acquired",
+          "minor question/reference GSD discrepancy"
+        ]
+      }
+    },
+    {
+      "sample_id": "thinkgeo_q0334",
+      "question": "Out of all planes head towards east belong to same categories?",
+      "question_zh": "所有朝东的飞机是否都属于同一类别？",
+      "status": "completed",
+      "objects": 7,
+      "categories": {
+        "airplane": 7
+      },
+      "requirements": [
+        {
+          "category": "airplane",
+          "attributes": [
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": [],
+      "failure": null,
+      "trajectory": [
+        "obb_detect",
+        "perceive",
+        "finish"
+      ],
+      "steps": [
+        {
+          "round": 1,
+          "action": "obb_detect",
+          "arguments": {
+            "categories": [
+              "airplane"
+            ],
+            "conf": 0.3
+          },
+          "reason": "Question asks about planes heading east. Need to detect all airplanes and obtain their axis orientation to determine heading direction.",
+          "error": null,
+          "execution": "observed",
+          "finish_accepted": false
+        },
+        {
+          "round": 2,
+          "action": "perceive",
+          "arguments": {
+            "mode": "attributes",
+            "object_ids": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007"
+            ],
+            "attributes": [
+              "fuselage_color"
+            ],
+            "fallback_reason": "现有工具不提供机身颜色属性，问题涉及类别归属可能需要颜色区分"
+          },
+          "reason": "问题问'belong to same categories'，需要 fuselage_color 来辅助判断飞机类别（如商用/军用/私人等），OBB 已提供 axis_orientation_deg 和 bbox，现补充颜色属性。",
+          "error": "ValueError: Duplicate requirement category",
+          "execution": null,
+          "finish_accepted": false
+        },
+        {
+          "round": 3,
+          "action": "finish",
+          "arguments": null,
+          "reason": "All 7 airplanes detected with bbox and axis_orientation_deg from OBB. Missing evidence list is empty. Downstream can determine which planes head east and group by category.",
+          "error": null,
+          "execution": null,
+          "finish_accepted": true
+        }
+      ],
+      "errors": [
+        "ValueError: Duplicate requirement category"
+      ],
+      "decision_format_pass": true,
+      "decision_generations": [
+        {
+          "path": "run_001/samples/thinkgeo_q0334/upstream/round_01/decision/response.json",
+          "complete": true,
+          "output_tokens": 75,
+          "input_tokens": 3219,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              1280,
+              659
+            ],
+            "presented_image_size": [
+              1024,
+              527
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": true,
+            "resize_method": "PIL.thumbnail/LANCZOS",
+            "preview_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0066_q0190_q0233_q0316_q0334/run_001/samples/thinkgeo_q0334/upstream/round_01/decision/planner_preview.png",
+            "preview_sha256": "66983fb401a8bde0c6db37cccf5f4d8979a93541208aff6853ddedc16cde0e48"
+          }
+        },
+        {
+          "path": "run_001/samples/thinkgeo_q0334/upstream/round_02/decision/response.json",
+          "complete": true,
+          "output_tokens": 162,
+          "input_tokens": 7402,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              1280,
+              659
+            ],
+            "presented_image_size": [
+              1024,
+              527
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": true,
+            "resize_method": "PIL.thumbnail/LANCZOS",
+            "preview_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0066_q0190_q0233_q0316_q0334/run_001/samples/thinkgeo_q0334/upstream/round_02/decision/planner_preview.png",
+            "preview_sha256": "66983fb401a8bde0c6db37cccf5f4d8979a93541208aff6853ddedc16cde0e48"
+          }
+        },
+        {
+          "path": "run_001/samples/thinkgeo_q0334/upstream/round_03/decision/response.json",
+          "complete": true,
+          "output_tokens": 68,
+          "input_tokens": 7650,
+          "grammar_terminated": true,
+          "preprocessing": {
+            "original_image_size": [
+              1280,
+              659
+            ],
+            "presented_image_size": [
+              1024,
+              527
+            ],
+            "decision_image_longest_edge": 1024,
+            "resize_applied": true,
+            "resize_method": "PIL.thumbnail/LANCZOS",
+            "preview_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0066_q0190_q0233_q0316_q0334/run_001/samples/thinkgeo_q0334/upstream/round_03/decision/planner_preview.png",
+            "preview_sha256": "66983fb401a8bde0c6db37cccf5f4d8979a93541208aff6853ddedc16cde0e48"
+          }
+        }
+      ],
+      "transition_passed": true,
+      "counters": {
+        "acquisition_slots_used": 2,
+        "action_attempts": 1,
+        "actions_executed": 1,
+        "main_decision_requests": 3,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 1,
+        "processed_images": 4,
+        "input_tokens": 18271,
+        "output_tokens": 305,
+        "backend_generation_requests": 3,
+        "backend_elapsed_seconds": 42.7915302105248
+      },
+      "elapsed_seconds": 86.236,
+      "original_tool_inputs_verified": [
+        "run_001/samples/thinkgeo_q0334/upstream/round_01/tool/worker_request.json"
+      ],
+      "overlay": "figures/thinkgeo_q0334_objects.png",
+      "perception_contacts": [],
+      "manual_review": {
+        "controller_status": "completed",
+        "assessment": "OpenRSD 检出 7 架飞机，位置覆盖原图可见飞机，与参考总数一致。第二轮把 airplane 拆成两个重复类别需求，尝试新增 fuselage_color，先被需求归一化拒绝；没有实际执行属性视觉生成。第三轮恢复原有 bbox/axis 需求并 finish。最终只有统一的 airplane 类别和无向长轴，没有飞机细分类别、机头/机尾证据；机身颜色本身也不能证明商用/军用等类别。o003、o006 的 tool_axis_ambiguous=true，当前策略仍将其轴标为 valid。此前约定暂不处理的有向航向限制仍存在，不能把该题 completed 当作已解决“朝东且同类”。",
+        "limitations": [
+          "duplicate requirement category caused one rejected decision",
+          "no subtype evidence",
+          "undirected axes cannot establish eastward heading",
+          "near-square OBB axis ambiguity retained under current policy"
+        ]
+      }
+    }
+  ]
+}

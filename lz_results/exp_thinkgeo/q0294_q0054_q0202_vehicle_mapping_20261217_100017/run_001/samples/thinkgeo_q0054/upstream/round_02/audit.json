@@ -1,0 +1,69 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "house",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004",
+        "o005",
+        "o006",
+        "o007"
+      ],
+      "attributes": [
+        "color"
+      ],
+      "fallback_reason": "HBB does not provide color attribute"
+    },
+    "evidence_sufficient": false,
+    "reason": "Need to identify the color of each detected vehicle to find the red car. House detection will follow in the next step since house is outside HBB vocabulary."
+  },
+  "normalized_requirements": [
+    {
+      "category": "house",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox",
+        "color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005",
+      "o006",
+      "o007"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

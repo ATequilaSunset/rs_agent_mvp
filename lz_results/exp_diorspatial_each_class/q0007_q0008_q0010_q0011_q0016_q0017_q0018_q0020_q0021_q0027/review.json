@@ -1,0 +1,3480 @@
+{
+  "totals": {
+    "accepted": 5,
+    "matched": 6,
+    "verified": 5,
+    "elapsed_s": 489.487694,
+    "calls": 20,
+    "constrained": 13,
+    "planning_calls": 13
+  },
+  "cases": [
+    {
+      "tool_result": {
+        "groups": [
+          {
+            "ids": [
+              "o004",
+              "o005"
+            ],
+            "union_px2": 5099,
+            "hull_px2": 5470.5,
+            "compactness": 0.9320903025317613
+          },
+          {
+            "ids": [
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010"
+            ],
+            "union_px2": 5072,
+            "hull_px2": 5418.499999999999,
+            "compactness": 0.9360524130294363
+          },
+          {
+            "ids": [
+              "o011",
+              "o012",
+              "o013"
+            ],
+            "union_px2": 2084,
+            "hull_px2": 2428.5000000000005,
+            "compactness": 0.8581428865554868
+          }
+        ],
+        "tolerance_pp": 1.0,
+        "parallel_tolerance_deg": 10.0,
+        "max_width_factor": 2,
+        "max_axial_offset_fraction": 0.5
+      },
+      "derived": {},
+      "number": "q0007",
+      "time": {
+        "time": "2026-12-22T11:18:18.676+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-SR43",
+        "status": "answer_conflict",
+        "elapsed_s": 77.83353254199028,
+        "model_s": 77.474,
+        "stages": {
+          "board_selection": 10.782,
+          "board_gating": 8.501,
+          "answer": 58.191
+        },
+        "folder": "run1/samples/0001_dior-spatial-SR43"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 10.782,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 2099,
+          "output": 15,
+          "message": "{\"tool\":\"aggregate\",\"operation\":\"compact_groups\",\"category\":\"ship\"}"
+        },
+        {
+          "stage": "board_gating",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 8.501,
+          "status": "planned",
+          "requirements": null,
+          "prompt": 7712,
+          "output": 37,
+          "message": "{\"revision\":null,\"gates\":[{\"board\":\"metric\",\"layers\":[\"dist_center_px\",\"axis_angle_difference\"],\"mode\":\"candidate_pair\",\"rows\":\"target\",\"columns\":[\"target\"]}]}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 58.191,
+          "status": "answer_conflict",
+          "requirements": null,
+          "prompt": 11722,
+          "output": 476,
+          "message": "{\"answer_type\":\"objects\",\"answer\":[\"o006\",\"o007\",\"o008\",\"o009\",\"o010\"],\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o006\",\"attribute\":\"attributes.area_px2\",\"value\":1096},{\"kind\":\"node\",\"object_id\":\"o007\",\"attribute\":\"attributes.area_px2\",\"value\":1096},{\"kind\":\"node\",\"object_id\":\"o008\",\"attribute\":\"attributes.area_px2\",\"value\":964},{\"kind\":\"node\",\"object_id\":\"o009\",\"attribute\":\"attributes.area_px2\",\"value\":999},{\"kind\":\"node\",\"object_id\":\"o010\",\"attribute\":\"attributes.area_px2\",\"value\":1024},{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"attributes.area_px2\",\"value\":2615},{\"kind\":\"node\",\"object_id\":\"o005\",\"attribute\":\"attributes.area_px2\",\"value\":2494},{\"kind\":\"node\",\"object_id\":\"o011\",\"attribute\":\"attributes.area_px2\",\"value\":743},{\"kind\":\"node\",\"object_id\":\"o012\",\"attribute\":\"attributes.area_px2\",\"value\":615},{\"kind\":\"node\",\"object_id\":\"o013\",\"attribute\":\"attributes.area_px2\",\"value\":729}],\"reason\":\"Three complete berthing groups were identified. Compactness (union/hull): group {o006,o007,o008,o009,o010}=0.9361, group {o004,o005}=0.9321, group {o011,o012,o013}=0.8581. The highest compactness is 0.9361. With a 1 percentage point tolerance (0.01), the threshold is 0.9261. Both the first group (0.9361) and the second group (0.9321) exceed this threshold, while the third (0.8581) does not. All members of both qualifying groups are returned.\",\"reference_ids\":[],\"relation\":null}"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "aggregate",
+          "operation": "compact_groups",
+          "category": "ship"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "ship",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "target",
+              "description": "连续平行排分组"
+            }
+          ]
+        },
+        "selected_boards": [
+          "metric"
+        ],
+        "resolution": {
+          "references": {},
+          "target": {
+            "category": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013"
+            ],
+            "filters": {},
+            "operators": [
+              "all"
+            ],
+            "steps": [
+              {
+                "op": "all",
+                "ids": [
+                  "o002",
+                  "o003",
+                  "o004",
+                  "o005",
+                  "o006",
+                  "o007",
+                  "o008",
+                  "o009",
+                  "o010",
+                  "o011",
+                  "o012",
+                  "o013"
+                ]
+              }
+            ],
+            "filtered": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013"
+            ],
+            "ids": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013"
+            ]
+          },
+          "bindings": {},
+          "errors": {}
+        },
+        "revision": null,
+        "gate_expressions": [
+          {
+            "board": "metric",
+            "layers": [
+              "dist_center_px",
+              "axis_angle_difference"
+            ],
+            "mode": "candidate_pair",
+            "rows": "target",
+            "columns": [
+              "target"
+            ]
+          }
+        ],
+        "effective_plan": {
+          "target": {
+            "category": "ship",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": [
+            {
+              "board": "metric",
+              "subject": "target",
+              "reference": "target",
+              "description": "连续平行排分组"
+            }
+          ]
+        },
+        "effective_resolution": {
+          "references": {},
+          "target": {
+            "category": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013"
+            ],
+            "filters": {},
+            "operators": [
+              "all"
+            ],
+            "steps": [
+              {
+                "op": "all",
+                "ids": [
+                  "o002",
+                  "o003",
+                  "o004",
+                  "o005",
+                  "o006",
+                  "o007",
+                  "o008",
+                  "o009",
+                  "o010",
+                  "o011",
+                  "o012",
+                  "o013"
+                ]
+              }
+            ],
+            "filtered": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013"
+            ],
+            "ids": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013"
+            ]
+          },
+          "bindings": {},
+          "errors": {}
+        },
+        "bindings": {},
+        "gates": [
+          {
+            "board": "metric",
+            "layers": [
+              "dist_center_px",
+              "axis_angle_difference"
+            ],
+            "mode": "candidate_pair",
+            "rows": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013"
+            ],
+            "columns": [
+              "o002",
+              "o003",
+              "o004",
+              "o005",
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013"
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "status": "answer_conflict",
+      "accepted": false,
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o006",
+          "o007",
+          "o008",
+          "o009",
+          "o010"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o006",
+            "attribute": "attributes.area_px2",
+            "value": 1096
+          },
+          {
+            "kind": "node",
+            "object_id": "o007",
+            "attribute": "attributes.area_px2",
+            "value": 1096
+          },
+          {
+            "kind": "node",
+            "object_id": "o008",
+            "attribute": "attributes.area_px2",
+            "value": 964
+          },
+          {
+            "kind": "node",
+            "object_id": "o009",
+            "attribute": "attributes.area_px2",
+            "value": 999
+          },
+          {
+            "kind": "node",
+            "object_id": "o010",
+            "attribute": "attributes.area_px2",
+            "value": 1024
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "attributes.area_px2",
+            "value": 2615
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "attributes.area_px2",
+            "value": 2494
+          },
+          {
+            "kind": "node",
+            "object_id": "o011",
+            "attribute": "attributes.area_px2",
+            "value": 743
+          },
+          {
+            "kind": "node",
+            "object_id": "o012",
+            "attribute": "attributes.area_px2",
+            "value": 615
+          },
+          {
+            "kind": "node",
+            "object_id": "o013",
+            "attribute": "attributes.area_px2",
+            "value": 729
+          }
+        ],
+        "reason": "Three complete berthing groups were identified. Compactness (union/hull): group {o006,o007,o008,o009,o010}=0.9361, group {o004,o005}=0.9321, group {o011,o012,o013}=0.8581. The highest compactness is 0.9361. With a 1 percentage point tolerance (0.01), the threshold is 0.9261. Both the first group (0.9361) and the second group (0.9321) exceed this threshold, while the third (0.8581) does not. All members of both qualifying groups are returned.",
+        "reference_ids": [],
+        "relation": null
+      },
+      "feedback": [
+        {
+          "stage": "spatial_evidence",
+          "code": "aggregate_conflict",
+          "message": "Submitted IDs differ from the complete reduction scope"
+        }
+      ],
+      "matrix": "### metric / dist_center_px (pixel)\n\n| 主体 / 参照 | o002 | o003 | o004 | o005 | o006 | o007 | o008 | o009 | o010 | o011 | o012 | o013 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| o002 | 自身 | 266.346579 | 512.121568 | 505.204909 | 663.281614 | 645.414983 | 630.787207 | 614.84063 | 598.173261 | 687.249045 | 668.14669 | 651.543168 |\n| o003 | 266.346579 | 自身 | 246.018292 | 238.957109 | 398.722961 | 380.75714 | 365.924856 | 350.160677 | 333.294539 | 428.101915 | 409.607739 | 393.935274 |\n| o004 | 512.121568 | 246.018292 | 自身 | 25.54408 | 166.388101 | 149.040263 | 134.104437 | 120.981404 | 104.734187 | 215.683217 | 201.560165 | 191.603758 |\n| o005 | 505.204909 | 238.957109 | 25.54408 | 自身 | 163.335544 | 145.438991 | 130.309248 | 115.572488 | 98.565968 | 206.124356 | 190.546582 | 178.920373 |\n| o006 | 663.281614 | 398.722961 | 166.388101 | 163.335544 | 自身 | 18.0 | 33.060551 | 48.56439 | 65.507633 | 67.329414 | 66.185346 | 72.339477 |\n| o007 | 645.414983 | 380.75714 | 149.040263 | 145.438991 | 18.0 | 自身 | 15.132746 | 30.602287 | 47.510525 | 76.702347 | 71.038722 | 72.835431 |\n| o008 | 630.787207 | 365.924856 | 134.104437 | 130.309248 | 33.060551 | 15.132746 | 自身 | 16.140012 | 32.638168 | 88.041184 | 79.765281 | 78.434686 |\n| o009 | 614.84063 | 350.160677 | 120.981404 | 115.572488 | 48.56439 | 30.602287 | 16.140012 | 自身 | 17.066048 | 96.701861 | 85.632938 | 80.947514 |\n| o010 | 598.173261 | 333.294539 | 104.734187 | 98.565968 | 65.507633 | 47.510525 | 32.638168 | 17.066048 | 自身 | 111.516815 | 98.920423 | 91.995924 |\n| o011 | 687.249045 | 428.101915 | 215.683217 | 206.124356 | 67.329414 | 76.702347 | 88.041184 | 96.701861 | 111.516815 | 自身 | 19.525624 | 37.165172 |\n| o012 | 668.14669 | 409.607739 | 201.560165 | 190.546582 | 66.185346 | 71.038722 | 79.765281 | 85.632938 | 98.920423 | 19.525624 | 自身 | 17.734148 |\n| o013 | 651.543168 | 393.935274 | 191.603758 | 178.920373 | 72.339477 | 72.835431 | 78.434686 | 80.947514 | 91.995924 | 37.165172 | 17.734148 | 自身 |\n\n### metric / axis_angle_difference (degree)\n\n| 主体 / 参照 | o002 | o003 | o004 | o005 | o006 | o007 | o008 | o009 | o010 | o011 | o012 | o013 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| o002 | 自身 | 5.720921186533673 | 1.2263768696040245 | 1.6334602141527057 | 85.94724396561794 | 84.9995537713328 | 86.94618202524272 | 87.8392093839774 | 89.92239503660379 | 85.19193017018061 | 86.09079928558974 | 86.17827369016511 |\n| o003 | 5.720921186533673 (反向) | 自身 | 4.494544316929648 | 4.087460972380967 | 80.22632277908427 | 79.27863258479913 | 81.22526083870905 | 82.11828819744373 | 84.20147385007012 | 89.08714864328572 | 88.18827952787659 | 88.10080512330121 |\n| o004 | 1.2263768696040245 (反向) | 4.494544316929648 (反向) | 自身 | 0.4070833445486812 | 84.72086709601392 | 83.77317690172877 | 85.7198051556387 | 86.61283251437338 | 88.69601816699976 | 86.41830703978464 | 87.31717615519376 | 87.40465055976914 |\n| o005 | 1.6334602141527057 (反向) | 4.087460972380967 (反向) | 0.4070833445486812 (反向) | 自身 | 84.31378375146524 | 83.3660935571801 | 85.31272181109001 | 86.2057491698247 | 88.28893482245108 | 86.82539038433332 | 87.72425949974244 | 87.81173390431782 |\n| o006 | 85.94724396561794 (反向) | 80.22632277908427 (反向) | 84.72086709601392 (反向) | 84.31378375146524 (反向) | 自身 | 0.9476901942851441 | 0.998938059624777 | 1.8919654183594616 | 3.975151070985845 | 8.860825864201445 | 7.961956748792318 | 7.874482344216943 |\n| o007 | 84.9995537713328 (反向) | 79.27863258479913 (反向) | 83.77317690172877 (反向) | 83.3660935571801 (反向) | 0.9476901942851441 (反向) | 自身 | 1.9466282539099211 | 2.8396556126446058 | 4.922841265270989 | 9.808516058486589 | 8.909646943077462 | 8.822172538502087 |\n| o008 | 86.94618202524272 (反向) | 81.22526083870905 (反向) | 85.7198051556387 (反向) | 85.31272181109001 (反向) | 0.998938059624777 (反向) | 1.9466282539099211 (反向) | 自身 | 0.8930273587346846 | 2.976213011361068 | 7.861887804576668 | 6.963018689167541 | 6.875544284592166 |\n| o009 | 87.8392093839774 (反向) | 82.11828819744373 (反向) | 86.61283251437338 (反向) | 86.2057491698247 (反向) | 1.8919654183594616 (反向) | 2.8396556126446058 (反向) | 0.8930273587346846 (反向) | 自身 | 2.0831856526263834 | 6.968860445841983 | 6.069991330432856 | 5.982516925857482 |\n| o010 | 89.92239503660379 (反向) | 84.20147385007012 (反向) | 88.69601816699976 (反向) | 88.28893482245108 (反向) | 3.975151070985845 (反向) | 4.922841265270989 (反向) | 2.976213011361068 (反向) | 2.0831856526263834 (反向) | 自身 | 4.8856747932156 | 3.9868056778064727 | 3.8993312732310983 |\n| o011 | 85.19193017018061 (反向) | 89.08714864328572 (反向) | 86.41830703978464 (反向) | 86.82539038433332 (反向) | 8.860825864201445 (反向) | 9.808516058486589 (反向) | 7.861887804576668 (反向) | 6.968860445841983 (反向) | 4.8856747932156 (反向) | 自身 | 0.8988691154091271 | 0.9863435199845014 |\n| o012 | 86.09079928558974 (反向) | 88.18827952787659 (反向) | 87.31717615519376 (反向) | 87.72425949974244 (反向) | 7.961956748792318 (反向) | 8.909646943077462 (反向) | 6.963018689167541 (反向) | 6.069991330432856 (反向) | 3.9868056778064727 (反向) | 0.8988691154091271 (反向) | 自身 | 0.08747440457537436 |\n| o013 | 86.17827369016511 (反向) | 88.10080512330121 (反向) | 87.40465055976914 (反向) | 87.81173390431782 (反向) | 7.874482344216943 (反向) | 8.822172538502087 (反向) | 6.875544284592166 (反向) | 5.982516925857482 (反向) | 3.8993312732310983 (反向) | 0.9863435199845014 (反向) | 0.08747440457537436 (反向) | 自身 |",
+      "route": "graph_board",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 1250,
+        "kept_edges": 198,
+        "source_nodes": 13,
+        "kept_nodes": 13,
+        "retained_edge_indices": [
+          41,
+          44,
+          47,
+          50,
+          53,
+          56,
+          59,
+          62,
+          65,
+          68,
+          71,
+          77,
+          80,
+          83,
+          86,
+          89,
+          92,
+          95,
+          98,
+          101,
+          104,
+          107,
+          113,
+          116,
+          119,
+          122,
+          125,
+          128,
+          131,
+          134,
+          137,
+          140,
+          143,
+          149,
+          152,
+          155,
+          158,
+          161,
+          164,
+          167,
+          170,
+          173,
+          176,
+          179,
+          185,
+          188,
+          191,
+          194,
+          196,
+          199,
+          202,
+          205,
+          208,
+          211,
+          214,
+          220,
+          223,
+          226,
+          229,
+          231,
+          234,
+          237,
+          240,
+          243,
+          246,
+          249,
+          255,
+          258,
+          261,
+          264,
+          267,
+          270,
+          273,
+          276,
+          279,
+          282,
+          285,
+          291,
+          294,
+          297,
+          300,
+          303,
+          306,
+          309,
+          312,
+          315,
+          318,
+          321,
+          327,
+          330,
+          333,
+          336,
+          339,
+          342,
+          345,
+          348,
+          351,
+          354,
+          357,
+          363,
+          366,
+          369,
+          372,
+          375,
+          378,
+          381,
+          384,
+          387,
+          390,
+          393,
+          399,
+          402,
+          405,
+          408,
+          411,
+          414,
+          417,
+          420,
+          423,
+          426,
+          429,
+          435,
+          438,
+          441,
+          444,
+          447,
+          450,
+          453,
+          456,
+          459,
+          462,
+          465,
+          478,
+          479,
+          480,
+          481,
+          482,
+          483,
+          484,
+          485,
+          486,
+          487,
+          488,
+          489,
+          490,
+          491,
+          492,
+          493,
+          494,
+          495,
+          496,
+          497,
+          498,
+          499,
+          500,
+          501,
+          502,
+          503,
+          504,
+          505,
+          506,
+          507,
+          508,
+          509,
+          510,
+          511,
+          512,
+          513,
+          514,
+          515,
+          516,
+          517,
+          518,
+          519,
+          520,
+          521,
+          522,
+          523,
+          524,
+          525,
+          526,
+          527,
+          528,
+          529,
+          530,
+          531,
+          532,
+          533,
+          534,
+          535,
+          536,
+          537,
+          538,
+          539,
+          540,
+          541,
+          542,
+          543
+        ],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": false,
+      "source_edges": 1250,
+      "kept": 198,
+      "mode": "actual",
+      "review_plot": "views/q0007_review.svg",
+      "gate_plot": "views/q0007_gate.svg",
+      "error": "三排船及各组紧凑度计算正确。模型在说明中认出两组都达到阈值，正式答案只提交最高组五艘船，遗漏 o004、o005，完整集合检查拒绝该答案。",
+      "verified": false
+    },
+    {
+      "tool_result": null,
+      "derived": {},
+      "number": "q0008",
+      "time": {
+        "time": "2026-12-22T11:18:28.490+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-SR37",
+        "status": "needs_evidence",
+        "elapsed_s": 9.81285934522748,
+        "model_s": 9.753,
+        "stages": {
+          "board_selection": 1.742,
+          "board_gating": 8.011
+        },
+        "folder": "run1/samples/0002_dior-spatial-SR37"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 1.742,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 2064,
+          "output": 8,
+          "message": "{\"operation\":\"berth_rank\"}"
+        },
+        {
+          "stage": "board_gating",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 8.011,
+          "status": "planned",
+          "requirements": null,
+          "prompt": 11082,
+          "output": 35,
+          "message": "{\"revision\":null,\"gates\":[{\"board\":\"topology\",\"layers\":[\"berthed_at\"],\"mode\":\"set_reference\",\"rows\":\"target\",\"columns\":[\"R1\"]}]}"
+        }
+      ],
+      "plan": {
+        "operator": {
+          "operation": "berth_rank",
+          "answer_kind": "bboxes",
+          "cat": "ship",
+          "region": "harbor"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "ship",
+            "description": "全部船",
+            "operator": "all"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "harbor",
+              "description": "全部码头",
+              "operator": "all"
+            }
+          ],
+          "relations": [
+            {
+              "board": "topology",
+              "subject": "target",
+              "reference": "R1",
+              "description": "berth_rank"
+            }
+          ]
+        },
+        "selected_boards": [
+          "topology"
+        ],
+        "resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ],
+              "filters": {},
+              "operators": [
+                "all"
+              ],
+              "steps": [
+                {
+                  "op": "all",
+                  "ids": [
+                    "o001",
+                    "o002",
+                    "o003",
+                    "o004",
+                    "o005"
+                  ]
+                }
+              ],
+              "filtered": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ],
+              "ids": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013",
+              "o014",
+              "o015",
+              "o016",
+              "o017",
+              "o018",
+              "o019",
+              "o020"
+            ],
+            "filters": {},
+            "operators": [
+              "all"
+            ],
+            "steps": [
+              {
+                "op": "all",
+                "ids": [
+                  "o006",
+                  "o007",
+                  "o008",
+                  "o009",
+                  "o010",
+                  "o011",
+                  "o012",
+                  "o013",
+                  "o014",
+                  "o015",
+                  "o016",
+                  "o017",
+                  "o018",
+                  "o019",
+                  "o020"
+                ]
+              }
+            ],
+            "filtered": [
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013",
+              "o014",
+              "o015",
+              "o016",
+              "o017",
+              "o018",
+              "o019",
+              "o020"
+            ],
+            "ids": [
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013",
+              "o014",
+              "o015",
+              "o016",
+              "o017",
+              "o018",
+              "o019",
+              "o020"
+            ]
+          },
+          "bindings": {},
+          "errors": {},
+          "set_bindings": {
+            "R1": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005"
+            ]
+          }
+        },
+        "revision": null,
+        "gate_expressions": [
+          {
+            "board": "topology",
+            "layers": [
+              "berthed_at"
+            ],
+            "mode": "set_reference",
+            "rows": "target",
+            "columns": [
+              "R1"
+            ]
+          }
+        ],
+        "effective_plan": {
+          "target": {
+            "category": "ship",
+            "description": "全部船",
+            "operator": "all"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "harbor",
+              "description": "全部码头",
+              "operator": "all"
+            }
+          ],
+          "relations": [
+            {
+              "board": "topology",
+              "subject": "target",
+              "reference": "R1",
+              "description": "berth_rank"
+            }
+          ]
+        },
+        "effective_resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ],
+              "filters": {},
+              "operators": [
+                "all"
+              ],
+              "steps": [
+                {
+                  "op": "all",
+                  "ids": [
+                    "o001",
+                    "o002",
+                    "o003",
+                    "o004",
+                    "o005"
+                  ]
+                }
+              ],
+              "filtered": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ],
+              "ids": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013",
+              "o014",
+              "o015",
+              "o016",
+              "o017",
+              "o018",
+              "o019",
+              "o020"
+            ],
+            "filters": {},
+            "operators": [
+              "all"
+            ],
+            "steps": [
+              {
+                "op": "all",
+                "ids": [
+                  "o006",
+                  "o007",
+                  "o008",
+                  "o009",
+                  "o010",
+                  "o011",
+                  "o012",
+                  "o013",
+                  "o014",
+                  "o015",
+                  "o016",
+                  "o017",
+                  "o018",
+                  "o019",
+                  "o020"
+                ]
+              }
+            ],
+            "filtered": [
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013",
+              "o014",
+              "o015",
+              "o016",
+              "o017",
+              "o018",
+              "o019",
+              "o020"
+            ],
+            "ids": [
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013",
+              "o014",
+              "o015",
+              "o016",
+              "o017",
+              "o018",
+              "o019",
+              "o020"
+            ]
+          },
+          "bindings": {},
+          "errors": {},
+          "set_bindings": {
+            "R1": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005"
+            ]
+          }
+        },
+        "bindings": {},
+        "gates": [
+          {
+            "board": "topology",
+            "mode": "set_reference",
+            "rows": [
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013",
+              "o014",
+              "o015",
+              "o016",
+              "o017",
+              "o018",
+              "o019",
+              "o020"
+            ],
+            "columns": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005"
+            ],
+            "layers": [
+              "berthed_at"
+            ]
+          }
+        ],
+        "warnings": [],
+        "set_bindings": {
+          "R1": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ]
+        }
+      },
+      "status": "needs_evidence",
+      "accepted": false,
+      "raw": {},
+      "feedback": [
+        {
+          "stage": "downstream",
+          "code": "needs_evidence",
+          "message": "Missing visual berthed_at observations; HBB overlap is candidate-only",
+          "details": {
+            "stage_name": "projection",
+            "missing": [
+              {
+                "row": "o006",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o006",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o006",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o006",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o006",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o007",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o007",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o007",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o007",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o007",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o008",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o008",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o008",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o008",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o008",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o009",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o009",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o009",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o009",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o009",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o010",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o010",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o010",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o010",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o010",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o011",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o011",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o011",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o011",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o011",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o012",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o012",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o012",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o012",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o012",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o013",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o013",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o013",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o013",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o013",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o014",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o014",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o014",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o014",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o014",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o015",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o015",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o015",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o015",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o015",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o016",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o016",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o016",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o016",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o016",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o017",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o017",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o017",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o017",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o017",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o018",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o018",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o018",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o018",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o018",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o019",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o019",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o019",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o019",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o019",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o020",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o020",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o020",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o020",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o020",
+                "column": "o005",
+                "layer": "berthed_at"
+              }
+            ],
+            "candidate_leaders": [
+              "o004"
+            ],
+            "unobserved_pairs": 75
+          }
+        }
+      ],
+      "matrix": "### HBB 相交候选（仅供核查，不代表停靠）\n\n| 船 | 候选码头 |\n|---|---|\n| o006 | o001 |\n| o007 | o005 |\n| o008 | o005 |\n| o009 | o005 |\n| o010 | o005 |\n| o011 | o002 |\n| o012 | o002 |\n| o013 | o002 |\n| o014 | o003 |\n| o015 | o004 |\n| o016 | o004 |\n| o017 | o004 |\n| o018 | o004 |\n| o019 | o004 |\n| o020 | o004 |\n\n### topology / berthed_at\n\n| 主体 / 参照 | o001 | o002 | o003 | o004 | o005 |\n|---|---|---|---|---|---|\n| o006 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o007 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o008 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o009 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o010 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o011 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o012 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o013 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o014 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o015 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o016 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o017 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o018 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o019 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o020 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |",
+      "route": "graph_board",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 3035,
+        "kept_edges": 0,
+        "source_nodes": 20,
+        "kept_nodes": 20,
+        "retained_edge_indices": [],
+        "missing_in_source": [
+          {
+            "row": "o006",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o006",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o006",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o006",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o006",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o007",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o007",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o007",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o007",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o007",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o008",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o008",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o008",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o008",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o008",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o009",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o009",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o009",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o009",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o009",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o010",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o010",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o010",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o010",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o010",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o011",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o011",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o011",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o011",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o011",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o012",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o012",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o012",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o012",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o012",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o013",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o013",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o013",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o013",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o013",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o014",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o014",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o014",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o014",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o014",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o015",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o015",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o015",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o015",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o015",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o016",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o016",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o016",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o016",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o016",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o017",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o017",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o017",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o017",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o017",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o018",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o018",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o018",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o018",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o018",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o019",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o019",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o019",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o019",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o019",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o020",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o020",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o020",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o020",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o020",
+            "column": "o005",
+            "layer": "berthed_at"
+          }
+        ],
+        "status": "needs_evidence",
+        "berth_candidates": {
+          "rule": "HBB IoU > 0",
+          "candidates_by_ship": {
+            "o006": [
+              "o001"
+            ],
+            "o007": [
+              "o005"
+            ],
+            "o008": [
+              "o005"
+            ],
+            "o009": [
+              "o005"
+            ],
+            "o010": [
+              "o005"
+            ],
+            "o011": [
+              "o002"
+            ],
+            "o012": [
+              "o002"
+            ],
+            "o013": [
+              "o002"
+            ],
+            "o014": [
+              "o003"
+            ],
+            "o015": [
+              "o004"
+            ],
+            "o016": [
+              "o004"
+            ],
+            "o017": [
+              "o004"
+            ],
+            "o018": [
+              "o004"
+            ],
+            "o019": [
+              "o004"
+            ],
+            "o020": [
+              "o004"
+            ]
+          },
+          "candidate_leaders": [
+            "o004"
+          ],
+          "unobserved_pairs": 75,
+          "total_pairs": 75,
+          "candidate_pairs": 15,
+          "unique_candidate_counts": {
+            "o001": 1,
+            "o002": 3,
+            "o003": 1,
+            "o004": 6,
+            "o005": 4
+          },
+          "unmatched_ships": [],
+          "ambiguous_ships": [],
+          "observed_pairs": 0,
+          "observed_positive_outside_candidates": {}
+        }
+      },
+      "matched": false,
+      "source_edges": 3035,
+      "kept": 0,
+      "mode": "actual",
+      "review_plot": "views/q0008_review.svg",
+      "gate_plot": "views/q0008_gate.svg",
+      "error": "模型正确打开了 15 艘船与 5 个码头的集合 Gate。固定图缺失全部 75 对 berthed_at 观测，投影阶段停止。几何筛选的 15 个候选与参考草稿逐船一致，仍不足以确认实际停靠归属。",
+      "verified": false
+    },
+    {
+      "tool_result": null,
+      "derived": {},
+      "number": "q0010",
+      "time": {
+        "time": "2026-12-22T11:18:31.847+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C44",
+        "status": "needs_evidence",
+        "elapsed_s": 3.3526125587522984,
+        "model_s": 3.323,
+        "stages": {
+          "board_selection": 3.323
+        },
+        "folder": "run1/samples/0003_dior-spatial-C44"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 3.323,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 2064,
+          "output": 21,
+          "message": "{\"tool\":\"aggregate\",\"operation\":\"group_count\",\"category\":\"vehicle\",\"attribute\":\"attributes.bridge_side\"}"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "aggregate",
+          "operation": "group_count",
+          "category": "vehicle",
+          "attribute": "attributes.bridge_side"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "vehicle",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": []
+        },
+        "selected_boards": [],
+        "bindings": {},
+        "gates": [],
+        "error": {
+          "stage": "aggregate",
+          "reason": "Missing or invalid grouping attribute: bridge_side"
+        }
+      },
+      "status": "needs_evidence",
+      "accepted": false,
+      "raw": {},
+      "feedback": [
+        {
+          "stage": "downstream",
+          "code": "needs_evidence",
+          "message": "Missing or invalid grouping attribute: bridge_side",
+          "details": {
+            "stage_name": "aggregate"
+          }
+        }
+      ],
+      "matrix": "",
+      "route": "attribute_only",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 1426,
+        "kept_edges": 0,
+        "source_nodes": 16,
+        "kept_nodes": 16,
+        "retained_edge_indices": [],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": false,
+      "source_edges": 1426,
+      "kept": 0,
+      "mode": "skip",
+      "review_plot": "views/q0010_review.svg",
+      "gate_plot": "views/q0010_gate.svg",
+      "error": "选板轮选对了按桥侧分组的操作，但把机动车道写成 vehicle。车辆节点没有 bridge_side，工具找不到分组依据，未进入答题。",
+      "verified": false
+    },
+    {
+      "tool_result": {
+        "first_ids": [
+          "o001",
+          "o002",
+          "o003",
+          "o004",
+          "o005",
+          "o006",
+          "o007",
+          "o008",
+          "o009",
+          "o010",
+          "o011",
+          "o012",
+          "o013"
+        ],
+        "second_ids": [
+          "o016",
+          "o017",
+          "o018"
+        ],
+        "first_count": 13,
+        "second_count": 3
+      },
+      "derived": {
+        "tool_audit": {
+          "call": {
+            "tool": "aggregate",
+            "operation": "count_difference",
+            "category": "storage_tank",
+            "other_category": "baseballfield"
+          },
+          "recomputed": true
+        }
+      },
+      "number": "q0011",
+      "time": {
+        "time": "2026-12-22T11:19:46.280+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C35",
+        "status": "answered",
+        "elapsed_s": 74.43144531548023,
+        "model_s": 74.36399999999999,
+        "stages": {
+          "board_selection": 3.829,
+          "answer": 70.535
+        },
+        "folder": "run1/samples/0004_dior-spatial-C35"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 3.829,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 2057,
+          "output": 24,
+          "message": "{\"tool\":\"aggregate\",\"operation\":\"count_difference\",\"category\":\"storage_tank\",\"other_category\":\"baseballfield\"}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 70.535,
+          "status": "answered",
+          "requirements": null,
+          "prompt": 13569,
+          "output": 524,
+          "message": "{\"answer_type\":\"number\",\"answer\":10,\"unit\":\"count\",\"calculation\":{\"operation\":\"count_difference\",\"operand_ids\":[\"o001\",\"o002\",\"o003\",\"o004\",\"o005\",\"o006\",\"o007\",\"o008\",\"o009\",\"o010\",\"o011\",\"o012\",\"o013\",\"o016\",\"o017\",\"o018\"]},\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"category\",\"value\":\"storagetank\"},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"category\",\"value\":\"storagetank\"},{\"kind\":\"node\",\"object_id\":\"o003\",\"attribute\":\"category\",\"value\":\"storagetank\"},{\"kind\":\"node\",\"object_id\":\"o004\",\"attribute\":\"category\",\"value\":\"storagetank\"},{\"kind\":\"node\",\"object_id\":\"o005\",\"attribute\":\"category\",\"value\":\"storagetank\"},{\"kind\":\"node\",\"object_id\":\"o006\",\"attribute\":\"category\",\"value\":\"storagetank\"},{\"kind\":\"node\",\"object_id\":\"o007\",\"attribute\":\"category\",\"value\":\"storagetank\"},{\"kind\":\"node\",\"object_id\":\"o008\",\"attribute\":\"category\",\"value\":\"storagetank\"},{\"kind\":\"node\",\"object_id\":\"o009\",\"attribute\":\"category\",\"value\":\"storagetank\"},{\"kind\":\"node\",\"object_id\":\"o010\",\"attribute\":\"category\",\"value\":\"storagetank\"},{\"kind\":\"node\",\"object_id\":\"o011\",\"attribute\":\"category\",\"value\":\"storagetank\"},{\"kind\":\"node\",\"object_id\":\"o012\",\"attribute\":\"category\",\"value\":\"storagetank\"},{\"kind\":\"node\",\"object_id\":\"o013\",\"attribute\":\"category\",\"value\":\"storagetank\"},{\"kind\":\"node\",\"object_id\":\"o016\",\"attribute\":\"category\",\"value\":\"baseballfield\"},{\"kind\":\"node\",\"object_id\":\"o017\",\"attribute\":\"category\",\"value\":\"baseballfield\"},{\"kind\":\"node\",\"object_id\":\"o018\",\"attribute\":\"category\",\"value\":\"baseballfield\"}],\"reason\":\"There are 13 storage tanks (o001–o013) and 3 baseball fields (o016, o017, o018) in the image. The difference is 13 − 3 = 10.\"}"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "aggregate",
+          "operation": "count_difference",
+          "category": "storage_tank",
+          "other_category": "baseballfield"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "storage_tank",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": []
+        },
+        "selected_boards": [],
+        "bindings": {},
+        "gates": []
+      },
+      "status": "answered",
+      "accepted": true,
+      "raw": {
+        "answer_type": "number",
+        "answer": 10,
+        "unit": "count",
+        "calculation": {
+          "operation": "count_difference",
+          "operand_ids": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005",
+            "o006",
+            "o007",
+            "o008",
+            "o009",
+            "o010",
+            "o011",
+            "o012",
+            "o013",
+            "o016",
+            "o017",
+            "o018"
+          ]
+        },
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "category",
+            "value": "storagetank"
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "category",
+            "value": "storagetank"
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "category",
+            "value": "storagetank"
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "category",
+            "value": "storagetank"
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "category",
+            "value": "storagetank"
+          },
+          {
+            "kind": "node",
+            "object_id": "o006",
+            "attribute": "category",
+            "value": "storagetank"
+          },
+          {
+            "kind": "node",
+            "object_id": "o007",
+            "attribute": "category",
+            "value": "storagetank"
+          },
+          {
+            "kind": "node",
+            "object_id": "o008",
+            "attribute": "category",
+            "value": "storagetank"
+          },
+          {
+            "kind": "node",
+            "object_id": "o009",
+            "attribute": "category",
+            "value": "storagetank"
+          },
+          {
+            "kind": "node",
+            "object_id": "o010",
+            "attribute": "category",
+            "value": "storagetank"
+          },
+          {
+            "kind": "node",
+            "object_id": "o011",
+            "attribute": "category",
+            "value": "storagetank"
+          },
+          {
+            "kind": "node",
+            "object_id": "o012",
+            "attribute": "category",
+            "value": "storagetank"
+          },
+          {
+            "kind": "node",
+            "object_id": "o013",
+            "attribute": "category",
+            "value": "storagetank"
+          },
+          {
+            "kind": "node",
+            "object_id": "o016",
+            "attribute": "category",
+            "value": "baseballfield"
+          },
+          {
+            "kind": "node",
+            "object_id": "o017",
+            "attribute": "category",
+            "value": "baseballfield"
+          },
+          {
+            "kind": "node",
+            "object_id": "o018",
+            "attribute": "category",
+            "value": "baseballfield"
+          }
+        ],
+        "reason": "There are 13 storage tanks (o001–o013) and 3 baseball fields (o016, o017, o018) in the image. The difference is 13 − 3 = 10."
+      },
+      "feedback": [],
+      "matrix": "",
+      "route": "attribute_only",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 2415,
+        "kept_edges": 0,
+        "source_nodes": 18,
+        "kept_nodes": 18,
+        "retained_edge_indices": [],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 2415,
+      "kept": 0,
+      "mode": "skip",
+      "review_plot": "views/q0011_review.svg",
+      "gate_plot": "views/q0011_gate.svg",
+      "error": null,
+      "verified": true
+    },
+    {
+      "tool_result": {
+        "lengths_px": {
+          "o001": 400.6794229805169,
+          "o002": 193.6620768245554
+        }
+      },
+      "derived": {
+        "tool_audit": {
+          "call": {
+            "tool": "aggregate",
+            "operation": "axis_length_difference_px",
+            "category": "ship"
+          },
+          "recomputed": true
+        }
+      },
+      "number": "q0016",
+      "time": {
+        "time": "2026-12-22T11:20:40.674+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C25",
+        "status": "answered",
+        "elapsed_s": 54.3905392549932,
+        "model_s": 54.326,
+        "stages": {
+          "board_selection": 6.394,
+          "answer": 47.932
+        },
+        "folder": "run1/samples/0005_dior-spatial-C25"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 6.394,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 2067,
+          "output": 17,
+          "message": "{\"tool\":\"aggregate\",\"operation\":\"axis_length_difference_px\",\"category\":\"ship\"}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 47.932,
+          "status": "answered",
+          "requirements": null,
+          "prompt": 7850,
+          "output": 290,
+          "message": "{\"answer_type\":\"number\",\"answer\":207.02,\"unit\":\"pixel\",\"calculation\":{\"operation\":\"axis_length_difference_px\",\"operand_ids\":[\"o001\",\"o002\"]},\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"category\",\"value\":\"ship\"},{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"attributes.axis_length_px\",\"value\":400.6794229805169},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"category\",\"value\":\"ship\"},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"attributes.axis_length_px\",\"value\":193.6620768245554}],\"reason\":\"The two ships are o001 and o002. o001 has an OBB long-axis length of 400.68 px and o002 has 193.66 px. The absolute difference is 400.6794229805169 - 193.6620768245554 = 207.0173461559615, rounded to 207.02 pixels.\"}"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "aggregate",
+          "operation": "axis_length_difference_px",
+          "category": "ship"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "ship",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": []
+        },
+        "selected_boards": [],
+        "bindings": {},
+        "gates": []
+      },
+      "status": "answered",
+      "accepted": true,
+      "raw": {
+        "answer_type": "number",
+        "answer": 207.02,
+        "unit": "pixel",
+        "calculation": {
+          "operation": "axis_length_difference_px",
+          "operand_ids": [
+            "o001",
+            "o002"
+          ]
+        },
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "category",
+            "value": "ship"
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "attributes.axis_length_px",
+            "value": 400.6794229805169
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "category",
+            "value": "ship"
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "attributes.axis_length_px",
+            "value": 193.6620768245554
+          }
+        ],
+        "reason": "The two ships are o001 and o002. o001 has an OBB long-axis length of 400.68 px and o002 has 193.66 px. The absolute difference is 400.6794229805169 - 193.6620768245554 = 207.0173461559615, rounded to 207.02 pixels."
+      },
+      "feedback": [],
+      "matrix": "",
+      "route": "attribute_only",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 336,
+        "kept_edges": 0,
+        "source_nodes": 7,
+        "kept_nodes": 7,
+        "retained_edge_indices": [],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 336,
+      "kept": 0,
+      "mode": "skip",
+      "review_plot": "views/q0016_review.svg",
+      "gate_plot": "views/q0016_gate.svg",
+      "error": null,
+      "verified": true
+    },
+    {
+      "tool_result": {
+        "split_xy": [
+          400.0,
+          400.0
+        ],
+        "groups": {
+          "left": [
+            "o007"
+          ],
+          "right": [
+            "o006",
+            "o008",
+            "o009",
+            "o010"
+          ]
+        },
+        "counts": {
+          "left": 1,
+          "right": 4
+        },
+        "total": 5
+      },
+      "derived": {
+        "percentage": 80.0,
+        "tool_audit": {
+          "call": {
+            "tool": "aggregate",
+            "operation": "half_share",
+            "category": "vehicle",
+            "side": "right"
+          },
+          "recomputed": true
+        }
+      },
+      "number": "q0017",
+      "time": {
+        "time": "2026-12-22T11:21:42.111+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C37",
+        "status": "answered",
+        "elapsed_s": 61.43584633618593,
+        "model_s": 61.399,
+        "stages": {
+          "board_selection": 3.174,
+          "answer": 58.225
+        },
+        "folder": "run1/samples/0006_dior-spatial-C37"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 3.174,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 2062,
+          "output": 19,
+          "message": "{\"tool\":\"aggregate\",\"operation\":\"half_share\",\"category\":\"vehicle\",\"side\":\"right\"}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 58.225,
+          "status": "answered",
+          "requirements": null,
+          "prompt": 10001,
+          "output": 440,
+          "message": "{\"answer_type\":\"number\",\"answer\":0.8,\"unit\":\"fraction\",\"calculation\":{\"operation\":\"half_share\",\"operand_ids\":[\"o006\",\"o007\",\"o008\",\"o009\",\"o010\"]},\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o006\",\"attribute\":\"category\",\"value\":\"vehicle\"},{\"kind\":\"node\",\"object_id\":\"o006\",\"attribute\":\"center\",\"value\":[539.0,244.5]},{\"kind\":\"node\",\"object_id\":\"o007\",\"attribute\":\"category\",\"value\":\"vehicle\"},{\"kind\":\"node\",\"object_id\":\"o007\",\"attribute\":\"center\",\"value\":[280.5,701.0]},{\"kind\":\"node\",\"object_id\":\"o008\",\"attribute\":\"category\",\"value\":\"vehicle\"},{\"kind\":\"node\",\"object_id\":\"o008\",\"attribute\":\"center\",\"value\":[453.0,695.0]},{\"kind\":\"node\",\"object_id\":\"o009\",\"attribute\":\"category\",\"value\":\"vehicle\"},{\"kind\":\"node\",\"object_id\":\"o009\",\"attribute\":\"center\",\"value\":[512.0,696.5]},{\"kind\":\"node\",\"object_id\":\"o010\",\"attribute\":\"category\",\"value\":\"vehicle\"},{\"kind\":\"node\",\"object_id\":\"o010\",\"attribute\":\"center\",\"value\":[536.5,690.5]}],\"reason\":\"Image width is 800, so the vertical midline is at x=400. There are 5 vehicles total. Their center x-coordinates: o006=539 (right), o007=280.5 (left), o008=453 (right), o009=512 (right), o010=536.5 (right). 4 out of 5 vehicles have center x > 400, giving a right-half share of 4/5 = 0.8.\"}"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "aggregate",
+          "operation": "half_share",
+          "category": "vehicle",
+          "side": "right"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "vehicle",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": []
+        },
+        "selected_boards": [],
+        "bindings": {},
+        "gates": []
+      },
+      "status": "answered",
+      "accepted": true,
+      "raw": {
+        "answer_type": "number",
+        "answer": 0.8,
+        "unit": "fraction",
+        "calculation": {
+          "operation": "half_share",
+          "operand_ids": [
+            "o006",
+            "o007",
+            "o008",
+            "o009",
+            "o010"
+          ]
+        },
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o006",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o006",
+            "attribute": "center",
+            "value": [
+              539.0,
+              244.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o007",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o007",
+            "attribute": "center",
+            "value": [
+              280.5,
+              701.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o008",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o008",
+            "attribute": "center",
+            "value": [
+              453.0,
+              695.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o009",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o009",
+            "attribute": "center",
+            "value": [
+              512.0,
+              696.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o010",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o010",
+            "attribute": "center",
+            "value": [
+              536.5,
+              690.5
+            ]
+          }
+        ],
+        "reason": "Image width is 800, so the vertical midline is at x=400. There are 5 vehicles total. Their center x-coordinates: o006=539 (right), o007=280.5 (left), o008=453 (right), o009=512 (right), o010=536.5 (right). 4 out of 5 vehicles have center x > 400, giving a right-half share of 4/5 = 0.8."
+      },
+      "feedback": [],
+      "matrix": "",
+      "route": "attribute_only",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 880,
+        "kept_edges": 0,
+        "source_nodes": 11,
+        "kept_nodes": 11,
+        "retained_edge_indices": [],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 880,
+      "kept": 0,
+      "mode": "skip",
+      "review_plot": "views/q0017_review.svg",
+      "gate_plot": "views/q0017_gate.svg",
+      "error": null,
+      "verified": true
+    },
+    {
+      "tool_result": null,
+      "derived": {},
+      "number": "q0018",
+      "time": {
+        "time": "2026-12-22T11:21:52.864+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C42",
+        "status": "processing_error",
+        "elapsed_s": 10.751334019005299,
+        "model_s": 10.71,
+        "stages": {
+          "board_selection": 4.188,
+          "board_gating": 6.522
+        },
+        "folder": "run1/samples/0007_dior-spatial-C42"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 4.188,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 2058,
+          "output": 27,
+          "message": "{\"tool\":\"aggregate\",\"operation\":\"coverage\",\"category\":\"baseballfield\",\"other_category\":\"bare_soil\",\"color\":\"brown\"}"
+        },
+        {
+          "stage": "board_gating",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 6.522,
+          "status": "planned",
+          "requirements": null,
+          "prompt": 6790,
+          "output": 35,
+          "message": "{\"revision\":null,\"gates\":[{\"board\":\"topology\",\"layers\":[\"mask_coverage_fraction\"],\"mode\":\"single_reference\",\"rows\":\"target\",\"columns\":[\"R1\"]}]}"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "aggregate",
+          "operation": "coverage",
+          "category": "baseballfield",
+          "other_category": "bare_soil",
+          "color": "brown"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "baseballfield",
+            "description": "全部同类候选",
+            "operator": "unique"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "bare_soil",
+              "description": "覆盖物",
+              "operator": "unique",
+              "filters": {
+                "color": "brown"
+              }
+            }
+          ],
+          "relations": [
+            {
+              "board": "topology",
+              "subject": "target",
+              "reference": "R1",
+              "description": "主体被覆盖的面积比例"
+            }
+          ]
+        },
+        "selected_boards": [
+          "topology"
+        ],
+        "resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "r_bare_soil001"
+              ],
+              "filters": {
+                "color": "brown"
+              },
+              "operators": [
+                "unique"
+              ],
+              "steps": [
+                {
+                  "op": "unique",
+                  "ids": [
+                    "r_bare_soil001"
+                  ]
+                }
+              ],
+              "filtered": [
+                "r_bare_soil001"
+              ],
+              "ids": [
+                "r_bare_soil001"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o001"
+            ],
+            "filters": {},
+            "operators": [
+              "unique"
+            ],
+            "steps": [
+              {
+                "op": "unique",
+                "ids": [
+                  "o001"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001"
+            ],
+            "ids": [
+              "o001"
+            ]
+          },
+          "bindings": {
+            "R1": "r_bare_soil001"
+          },
+          "errors": {}
+        },
+        "revision": null,
+        "gate_expressions": [
+          {
+            "board": "topology",
+            "layers": [
+              "mask_coverage_fraction"
+            ],
+            "mode": "single_reference",
+            "rows": "target",
+            "columns": [
+              "R1"
+            ]
+          }
+        ],
+        "effective_plan": {
+          "target": {
+            "category": "baseballfield",
+            "description": "全部同类候选",
+            "operator": "unique"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "bare_soil",
+              "description": "覆盖物",
+              "operator": "unique",
+              "filters": {
+                "color": "brown"
+              }
+            }
+          ],
+          "relations": [
+            {
+              "board": "topology",
+              "subject": "target",
+              "reference": "R1",
+              "description": "主体被覆盖的面积比例"
+            }
+          ]
+        },
+        "effective_resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "r_bare_soil001"
+              ],
+              "filters": {
+                "color": "brown"
+              },
+              "operators": [
+                "unique"
+              ],
+              "steps": [
+                {
+                  "op": "unique",
+                  "ids": [
+                    "r_bare_soil001"
+                  ]
+                }
+              ],
+              "filtered": [
+                "r_bare_soil001"
+              ],
+              "ids": [
+                "r_bare_soil001"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o001"
+            ],
+            "filters": {},
+            "operators": [
+              "unique"
+            ],
+            "steps": [
+              {
+                "op": "unique",
+                "ids": [
+                  "o001"
+                ]
+              }
+            ],
+            "filtered": [
+              "o001"
+            ],
+            "ids": [
+              "o001"
+            ]
+          },
+          "bindings": {
+            "R1": "r_bare_soil001"
+          },
+          "errors": {}
+        },
+        "bindings": {
+          "R1": "r_bare_soil001"
+        },
+        "gates": [
+          {
+            "board": "topology",
+            "layers": [
+              "mask_coverage_fraction"
+            ],
+            "mode": "single_reference",
+            "rows": [
+              "o001"
+            ],
+            "columns": [
+              "r_bare_soil001"
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "status": "processing_error",
+      "accepted": false,
+      "raw": {},
+      "feedback": [
+        {
+          "stage": "downstream",
+          "code": "processing_error",
+          "message": "ValueError: Mask relation requires a valid intersection of two measured masks"
+        }
+      ],
+      "matrix": null,
+      "route": "graph_board",
+      "audit": {},
+      "matched": false,
+      "source_edges": 1033,
+      "kept": null,
+      "mode": "proposal",
+      "review_plot": "views/q0018_review.svg",
+      "gate_plot": "views/q0018_gate.svg",
+      "error": "选板和 Gate 的覆盖方向正确。投影代码只保留有向比例边，遗漏校验该比例必需的原始交集面积边。共享图校验拒绝该子图，未进入答题。",
+      "verified": false
+    },
+    {
+      "tool_result": {
+        "visible_shapes": {
+          "o002": "square"
+        }
+      },
+      "derived": {
+        "attribute": "square",
+        "tool_audit": {
+          "call": {
+            "tool": "aggregate",
+            "operation": "visible_shape",
+            "category": "baseballfield"
+          },
+          "recomputed": true
+        }
+      },
+      "number": "q0020",
+      "time": {
+        "time": "2026-12-22T11:22:40.878+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C50",
+        "status": "answered",
+        "elapsed_s": 48.012989953160286,
+        "model_s": 47.977,
+        "stages": {
+          "board_selection": 2.876,
+          "answer": 45.101
+        },
+        "folder": "run1/samples/0008_dior-spatial-C50"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 2.876,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 2061,
+          "output": 17,
+          "message": "{\"tool\":\"aggregate\",\"operation\":\"visible_shape\",\"category\":\"baseballfield\"}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 45.101,
+          "status": "answered",
+          "requirements": null,
+          "prompt": 11502,
+          "output": 324,
+          "message": "```json\n{\n  \"answer_type\": \"objects\",\n  \"answer\": [\"o002\"],\n  \"evidence\": [\n    {\"kind\": \"node\", \"object_id\": \"o002\", \"attribute\": \"category\", \"value\": \"baseballfield\"},\n    {\"kind\": \"node\", \"object_id\": \"o002\", \"attribute\": \"attributes.green_infield_visible\", \"value\": true},\n    {\"kind\": \"node\", \"object_id\": \"o002\", \"attribute\": \"attributes.infield_shape\", \"value\": \"square\"},\n    {\"kind\": \"node\", \"object_id\": \"o001\", \"attribute\": \"attributes.green_infield_visible\", \"value\": false},\n    {\"kind\": \"node\", \"object_id\": \"o003\", \"attribute\": \"attributes.green_infield_visible\", \"value\": false},\n    {\"kind\": \"node\", \"object_id\": \"o005\", \"attribute\": \"attributes.green_infield_visible\", \"value\": false}\n  ],\n  \"reference_ids\": [],\n  \"reason\": \"Among the four baseball fields, only o002 has green_infield_visible=true. Its infield_shape is annotated as 'square'. The other three baseball fields (o001, o003, o005) have green_infield_visible=false, so they are excluded. The green infield of the baseball field is closer to a square in shape.\"\n}\n```"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "aggregate",
+          "operation": "visible_shape",
+          "category": "baseballfield"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "baseballfield",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": []
+        },
+        "selected_boards": [],
+        "bindings": {},
+        "gates": []
+      },
+      "status": "answered",
+      "accepted": true,
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o002"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "category",
+            "value": "baseballfield"
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "attributes.green_infield_visible",
+            "value": true
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "attributes.infield_shape",
+            "value": "square"
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "attributes.green_infield_visible",
+            "value": false
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "attributes.green_infield_visible",
+            "value": false
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "attributes.green_infield_visible",
+            "value": false
+          }
+        ],
+        "reference_ids": [],
+        "reason": "Among the four baseball fields, only o002 has green_infield_visible=true. Its infield_shape is annotated as 'square'. The other three baseball fields (o001, o003, o005) have green_infield_visible=false, so they are excluded. The green infield of the baseball field is closer to a square in shape."
+      },
+      "feedback": [],
+      "matrix": "",
+      "route": "attribute_only",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 1248,
+        "kept_edges": 0,
+        "source_nodes": 13,
+        "kept_nodes": 13,
+        "retained_edge_indices": [],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 1248,
+      "kept": 0,
+      "mode": "skip",
+      "review_plot": "views/q0020_review.svg",
+      "gate_plot": "views/q0020_gate.svg",
+      "error": null,
+      "verified": true
+    },
+    {
+      "tool_result": {
+        "split_xy": [
+          400,
+          400
+        ],
+        "groups": {
+          "upper_left": [],
+          "upper_right": [
+            "o013",
+            "o014",
+            "o015",
+            "o016"
+          ],
+          "lower_left": [
+            "o006",
+            "o007",
+            "o008",
+            "o009",
+            "o010"
+          ],
+          "lower_right": [
+            "o011",
+            "o012"
+          ]
+        },
+        "counts": {
+          "upper_left": 0,
+          "upper_right": 4,
+          "lower_left": 5,
+          "lower_right": 2
+        },
+        "total": 11
+      },
+      "derived": {
+        "counts": {
+          "upper_left": 0,
+          "upper_right": 4,
+          "lower_left": 5,
+          "lower_right": 2
+        },
+        "quadrant": "lower_left",
+        "tool_audit": {
+          "call": {
+            "tool": "aggregate",
+            "operation": "quadrant_max",
+            "category": "vehicle"
+          },
+          "recomputed": true
+        }
+      },
+      "number": "q0021",
+      "time": {
+        "time": "2026-12-22T11:24:29.194+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C36",
+        "status": "answered",
+        "elapsed_s": 108.3137442022562,
+        "model_s": 108.242,
+        "stages": {
+          "board_selection": 3.381,
+          "answer": 104.861
+        },
+        "folder": "run1/samples/0009_dior-spatial-C36"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 3.381,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 2072,
+          "output": 17,
+          "message": "{\"tool\":\"aggregate\",\"operation\":\"quadrant_max\",\"category\":\"vehicle\"}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 104.861,
+          "status": "answered",
+          "requirements": null,
+          "prompt": 13455,
+          "output": 782,
+          "message": "{\"answer_type\":\"objects\",\"answer\":[\"o006\",\"o007\",\"o008\",\"o009\",\"o010\"],\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o006\",\"attribute\":\"category\",\"value\":\"vehicle\"},{\"kind\":\"node\",\"object_id\":\"o006\",\"attribute\":\"center\",\"value\":[55.5,605.5]},{\"kind\":\"node\",\"object_id\":\"o007\",\"attribute\":\"category\",\"value\":\"vehicle\"},{\"kind\":\"node\",\"object_id\":\"o007\",\"attribute\":\"center\",\"value\":[140.0,643.0]},{\"kind\":\"node\",\"object_id\":\"o008\",\"attribute\":\"category\",\"value\":\"vehicle\"},{\"kind\":\"node\",\"object_id\":\"o008\",\"attribute\":\"center\",\"value\":[317.0,711.5]},{\"kind\":\"node\",\"object_id\":\"o009\",\"attribute\":\"category\",\"value\":\"vehicle\"},{\"kind\":\"node\",\"object_id\":\"o009\",\"attribute\":\"center\",\"value\":[361.5,729.0]},{\"kind\":\"node\",\"object_id\":\"o010\",\"attribute\":\"category\",\"value\":\"vehicle\"},{\"kind\":\"node\",\"object_id\":\"o010\",\"attribute\":\"center\",\"value\":[223.0,521.0]},{\"kind\":\"node\",\"object_id\":\"o013\",\"attribute\":\"category\",\"value\":\"vehicle\"},{\"kind\":\"node\",\"object_id\":\"o013\",\"attribute\":\"center\",\"value\":[672.0,140.5]},{\"kind\":\"node\",\"object_id\":\"o014\",\"attribute\":\"category\",\"value\":\"vehicle\"},{\"kind\":\"node\",\"object_id\":\"o014\",\"attribute\":\"center\",\"value\":[666.5,173.5]},{\"kind\":\"node\",\"object_id\":\"o015\",\"attribute\":\"category\",\"value\":\"vehicle\"},{\"kind\":\"node\",\"object_id\":\"o015\",\"attribute\":\"center\",\"value\":[769.0,203.5]},{\"kind\":\"node\",\"object_id\":\"o016\",\"attribute\":\"category\",\"value\":\"vehicle\"},{\"kind\":\"node\",\"object_id\":\"o016\",\"attribute\":\"center\",\"value\":[735.5,274.0]},{\"kind\":\"node\",\"object_id\":\"o011\",\"attribute\":\"category\",\"value\":\"vehicle\"},{\"kind\":\"node\",\"object_id\":\"o011\",\"attribute\":\"center\",\"value\":[623.5,577.0]},{\"kind\":\"node\",\"object_id\":\"o012\",\"attribute\":\"category\",\"value\":\"vehicle\"},{\"kind\":\"node\",\"object_id\":\"o012\",\"attribute\":\"center\",\"value\":[616.0,605.0]}],\"reason\":\"Dividing the 800×800 image at (400,400) yields four quadrants. Counting vehicle-category HBB centers: upper-left (x<400, y<400) has 0 vehicles; upper-right (x≥400, y<400) has 4 vehicles (o013, o014, o015, o016); lower-left (x<400, y≥400) has 5 vehicles (o006, o007, o008, o009, o010); lower-right (x≥400, y≥400) has 2 vehicles (o011, o012). The lower-left quadrant contains the most with 5 vehicles.\"}"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "aggregate",
+          "operation": "quadrant_max",
+          "category": "vehicle"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "vehicle",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": []
+        },
+        "selected_boards": [],
+        "bindings": {},
+        "gates": []
+      },
+      "status": "answered",
+      "accepted": true,
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o006",
+          "o007",
+          "o008",
+          "o009",
+          "o010"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o006",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o006",
+            "attribute": "center",
+            "value": [
+              55.5,
+              605.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o007",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o007",
+            "attribute": "center",
+            "value": [
+              140.0,
+              643.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o008",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o008",
+            "attribute": "center",
+            "value": [
+              317.0,
+              711.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o009",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o009",
+            "attribute": "center",
+            "value": [
+              361.5,
+              729.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o010",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o010",
+            "attribute": "center",
+            "value": [
+              223.0,
+              521.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o013",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o013",
+            "attribute": "center",
+            "value": [
+              672.0,
+              140.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o014",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o014",
+            "attribute": "center",
+            "value": [
+              666.5,
+              173.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o015",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o015",
+            "attribute": "center",
+            "value": [
+              769.0,
+              203.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o016",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o016",
+            "attribute": "center",
+            "value": [
+              735.5,
+              274.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o011",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o011",
+            "attribute": "center",
+            "value": [
+              623.5,
+              577.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o012",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o012",
+            "attribute": "center",
+            "value": [
+              616.0,
+              605.0
+            ]
+          }
+        ],
+        "reason": "Dividing the 800×800 image at (400,400) yields four quadrants. Counting vehicle-category HBB centers: upper-left (x<400, y<400) has 0 vehicles; upper-right (x≥400, y<400) has 4 vehicles (o013, o014, o015, o016); lower-left (x<400, y≥400) has 5 vehicles (o006, o007, o008, o009, o010); lower-right (x≥400, y≥400) has 2 vehicles (o011, o012). The lower-left quadrant contains the most with 5 vehicles."
+      },
+      "feedback": [],
+      "matrix": "",
+      "route": "attribute_only",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 1918,
+        "kept_edges": 0,
+        "source_nodes": 16,
+        "kept_nodes": 16,
+        "retained_edge_indices": [],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 1918,
+      "kept": 0,
+      "mode": "skip",
+      "review_plot": "views/q0021_review.svg",
+      "gate_plot": "views/q0021_gate.svg",
+      "error": null,
+      "verified": true
+    },
+    {
+      "tool_result": {
+        "region": "r_water001",
+        "points_xy": [
+          [
+            510,
+            490
+          ],
+          [
+            180,
+            712
+          ]
+        ],
+        "connectivity": 4,
+        "components": [
+          2,
+          2
+        ],
+        "area_px2": 321701
+      },
+      "derived": {},
+      "number": "q0027",
+      "time": {
+        "time": "2026-12-22T11:25:10.348+08:00",
+        "event": "finish",
+        "sample_id": "dior-difficult-D1-02",
+        "status": "answer_conflict",
+        "elapsed_s": 41.152791406959295,
+        "model_s": 41.083000000000006,
+        "stages": {
+          "board_selection": 2.694,
+          "answer": 38.389
+        },
+        "folder": "run1/samples/0010_dior-difficult-D1-02"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 2.694,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 2129,
+          "output": 15,
+          "message": "{\"tool\":\"aggregate\",\"operation\":\"connected\",\"category\":\"water_surface\"}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 38.389,
+          "status": "answer_conflict",
+          "requirements": null,
+          "prompt": 4849,
+          "output": 290,
+          "message": "```json\n{\n  \"answer_type\": \"boolean\",\n  \"answer\": true,\n  \"evidence\": [\n    {\"kind\": \"node\", \"object_id\": \"r_water001\", \"attribute\": \"attributes.mask_components_4\", \"value\": [{\"component\": 1, \"area_px2\": 151146, \"mask_bbox\": [54, 0, 633, 439]}, {\"component\": 2, \"area_px2\": 170555, \"mask_bbox\": [0, 368, 745, 800]}]},\n    {\"kind\": \"node\", \"object_id\": \"r_water001\", \"attribute\": \"attributes.area_px2\", \"value\": 321701}\n  ],\n  \"reason\": \"Point A (180, 712) and point B (510, 490) both fall within the water mask r_water001. The connectivity check confirms that both points belong to the same 4-connected component (component 2, area 170555 px²). Therefore, it is possible to reach B from A by moving only through visible water pixels using up, down, left, or right moves.\"\n}\n```"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "aggregate",
+          "operation": "connected",
+          "category": "water_surface"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "water_surface",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": []
+        },
+        "selected_boards": [],
+        "bindings": {},
+        "gates": []
+      },
+      "status": "answer_conflict",
+      "accepted": false,
+      "raw": {
+        "answer_type": "boolean",
+        "answer": true,
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "r_water001",
+            "attribute": "attributes.mask_components_4",
+            "value": [
+              {
+                "component": 1,
+                "area_px2": 151146,
+                "mask_bbox": [
+                  54,
+                  0,
+                  633,
+                  439
+                ]
+              },
+              {
+                "component": 2,
+                "area_px2": 170555,
+                "mask_bbox": [
+                  0,
+                  368,
+                  745,
+                  800
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "r_water001",
+            "attribute": "attributes.area_px2",
+            "value": 321701
+          }
+        ],
+        "reason": "Point A (180, 712) and point B (510, 490) both fall within the water mask r_water001. The connectivity check confirms that both points belong to the same 4-connected component (component 2, area 170555 px²). Therefore, it is possible to reach B from A by moving only through visible water pixels using up, down, left, or right moves."
+      },
+      "feedback": [
+        {
+          "stage": "spatial_evidence",
+          "code": "attribute_value_conflict",
+          "message": "模型引用的属性值与当前图不一致。"
+        }
+      ],
+      "matrix": "",
+      "route": "attribute_only",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 7,
+        "kept_edges": 0,
+        "source_nodes": 2,
+        "kept_nodes": 2,
+        "retained_edge_indices": [],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 7,
+      "kept": 0,
+      "mode": "skip",
+      "review_plot": "views/q0027_review.svg",
+      "gate_plot": "views/q0027_gate.svg",
+      "error": "连通工具算出两个点同属分量 2，模型也返回 true。答题时额外复制了 mask_components_4，却遗漏两项 image_borders，证据与原图不一致，整题未通过。",
+      "verified": false
+    }
+  ]
+}

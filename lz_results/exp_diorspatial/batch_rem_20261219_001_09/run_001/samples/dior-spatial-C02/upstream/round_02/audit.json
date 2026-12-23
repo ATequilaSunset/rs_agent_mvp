@@ -1,0 +1,51 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004"
+      ],
+      "attributes": [
+        "color"
+      ],
+      "fallback_reason": "HBB/OBB 仅提供类别与框，不提供颜色或机翼标记外观，需对全部飞机候选做自身视觉取证"
+    },
+    "evidence_sufficient": false,
+    "reason": "四架飞机候选框已具备，题目限定机翼红色标记，需对全部候选批量取证颜色外观，不能只查猜测对象。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox",
+        "color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o001",
+      "o002",
+      "o003",
+      "o004"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

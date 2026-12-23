@@ -1,0 +1,112 @@
+{
+  "sample_id": "dior-spatial-SR09",
+  "task_id": "SR09",
+  "image_id": "07674",
+  "source_dataset": "pilot27",
+  "answer_kind": "boolean",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "position",
+    "direction",
+    "overlap"
+  ],
+  "requires_masks": true,
+  "answer_available": true,
+  "answer_status": "user_confirmed_answer",
+  "human_review_status": "approved",
+  "image_categories": {
+    "bridge": 2,
+    "dam": 1
+  },
+  "source_labels": {
+    "task_id": "SR09",
+    "image_id": "07674",
+    "question": "Does the bridge below and to the right of the dam partially overlap the river region below and to the right of the dam?",
+    "expression": {
+      "op": "boolean_partial",
+      "a": {
+        "op": "unique",
+        "items": {
+          "op": "filter_direction",
+          "items": {
+            "op": "category",
+            "category": "bridge"
+          },
+          "reference": {
+            "op": "unique",
+            "items": {
+              "op": "category",
+              "category": "dam"
+            }
+          },
+          "direction": "right+below"
+        }
+      },
+      "b": {
+        "op": "unique",
+        "items": {
+          "op": "filter_direction",
+          "items": {
+            "op": "category",
+            "category": "river_corridor"
+          },
+          "reference": {
+            "op": "unique",
+            "items": {
+              "op": "category",
+              "category": "dam"
+            }
+          },
+          "direction": "right+below"
+        }
+      }
+    },
+    "answer_kind": "boolean",
+    "source_review_file": "questions_modified.jsonl",
+    "sample_id": "dior-spatial-SR09",
+    "branches": [
+      "semantic",
+      "position",
+      "direction",
+      "overlap"
+    ],
+    "required_mask_ids": [
+      "o001",
+      "o003",
+      "r001"
+    ],
+    "reference_id": "o002",
+    "target_ids": [
+      "o003",
+      "r001"
+    ],
+    "relation": "partial_overlap"
+  },
+  "required_masks": [
+    {
+      "object_id": "o001",
+      "path": "masks/instance_gt/07674/o001.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "o003",
+      "path": "masks/instance_gt/07674/o003.png",
+      "status": "approved"
+    },
+    {
+      "object_id": "r001",
+      "path": "preannotations/20261218_river_completion/07674/r001.png",
+      "status": "pending"
+    }
+  ],
+  "independent_masks_available": 3,
+  "independent_masks_required": 3,
+  "id_semantics": "annotations/07674/id_semantics.json",
+  "label_origin": "user-confirmed answer and corrected river geometry",
+  "image_mask_review_status": "partial",
+  "gt_mask_review_status": "pending",
+  "gt_mask_review_record": "provenance/question_reviews/20261218_001/review.json",
+  "question_revision_record": "provenance/question_reviews/20261218_001/review.json",
+  "independent_masks_approved": 2
+}

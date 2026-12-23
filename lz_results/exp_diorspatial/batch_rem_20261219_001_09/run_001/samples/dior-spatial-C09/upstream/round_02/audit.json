@@ -1,0 +1,49 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o008",
+        "o009",
+        "o010"
+      ],
+      "attributes": [
+        "color"
+      ],
+      "fallback_reason": "HBB 仅提供 category/bbox/center，题目需要按白色与深色区分车辆，工具无颜色能力"
+    },
+    "evidence_sufficient": false,
+    "reason": "三辆车辆候选已具备 bbox 与 center，但题目按颜色限定，需对全部候选批量取证 color 以区分白色与深色车辆。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox",
+        "color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o008",
+      "o009",
+      "o010"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

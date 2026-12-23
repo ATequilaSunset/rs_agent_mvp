@@ -1,0 +1,135 @@
+{
+  "tool": "hbb_detect",
+  "backend": "lae_dino",
+  "status": "ok",
+  "image_size": {
+    "width": 1280,
+    "height": 685
+  },
+  "model_path": "/data/lz/pythonProjects/LAE-DINO/weights/lae_dino_swint_lae1m-28ca3a15.pth",
+  "model_sha256": "f7eb68d62fc4e2f038ec247fb83ba8a4cf09f9a4703a284d82a1ad1260b7a96f",
+  "model_config": "/data/lz/pythonProjects/LAE-DINO/mmdetection_lae/configs/lae_dino/lae_dino_swin-t_pretrain_LAE-1M.py",
+  "config_sha256": "279c12cc37e917845d79a0b9bf380c4001bb956711fee0b228ca6f7c22183809",
+  "bert_dir": "/data/lz/pythonProjects/LAE-DINO/weights/bert-base-uncased",
+  "vocabulary_mode": "open_vocabulary",
+  "vocabulary_version": "dior20_plus_river_experimental_v1",
+  "vocabulary_sha256": "da88a85e8bf2ae555433cf44f3308a05f4cee2bac2e1dfc66ce93a0f072c7717",
+  "resize_policy": "model-config pipeline; no imgsz argument; return original-image xyxy",
+  "raw_names": {
+    "0": "house",
+    "1": "vehicle"
+  },
+  "category_mapping": {
+    "0": "house",
+    "1": "vehicle"
+  },
+  "text_prompt": "house . vehicle .",
+  "custom_entities": true,
+  "request_vocabulary_sha256": "24f97f7935342a2c2896036afde5db59dccc7505cff256072cc707f32177ce98",
+  "supported_categories": [
+    "house",
+    "vehicle"
+  ],
+  "hbb_planner_contract": "required_open_vocabulary_categories_v1",
+  "parameters": {
+    "categories": [
+      "house",
+      "vehicle"
+    ],
+    "conf": 0.2,
+    "max_det": 300
+  },
+  "score_filter": "score > conf",
+  "detections": [
+    {
+      "source_id": "hbb_detect:0",
+      "raw_class_id": 1,
+      "raw_class_name": "vehicle",
+      "category": "vehicle",
+      "bbox": [
+        448.54132080078125,
+        256.40399169921875,
+        537.0267944335938,
+        317.07037353515625
+      ],
+      "confidence": 0.4126381278038025
+    },
+    {
+      "source_id": "hbb_detect:1",
+      "raw_class_id": 1,
+      "raw_class_name": "vehicle",
+      "category": "vehicle",
+      "bbox": [
+        836.3903198242188,
+        59.05794143676758,
+        910.0096435546875,
+        125.55362701416016
+      ],
+      "confidence": 0.36862537264823914
+    },
+    {
+      "source_id": "hbb_detect:2",
+      "raw_class_id": 1,
+      "raw_class_name": "vehicle",
+      "category": "vehicle",
+      "bbox": [
+        421.31744384765625,
+        548.5787963867188,
+        496.5983581542969,
+        596.0781860351562
+      ],
+      "confidence": 0.3600357174873352
+    },
+    {
+      "source_id": "hbb_detect:3",
+      "raw_class_id": 1,
+      "raw_class_name": "vehicle",
+      "category": "vehicle",
+      "bbox": [
+        880.2265625,
+        582.9696655273438,
+        959.673583984375,
+        643.3079833984375
+      ],
+      "confidence": 0.3432345986366272
+    }
+  ],
+  "raw_prediction_count": 300,
+  "raw_predictions_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0220_q0306_q0364_q0405_q0429/q0364_schema_fix_001/run_002/samples/thinkgeo_q0364/upstream/round_01/tool/raw_predictions.json",
+  "worker_runtime": {
+    "python": "/data/wgq/anaconda3/envs/lae/bin/python3.8",
+    "python_version": "3.8.20",
+    "packages": {
+      "torch": "1.10.0+cu113",
+      "torchvision": "0.11.1+cu113",
+      "transformers": "4.46.3",
+      "numpy": "1.24.4",
+      "mmdet": "3.3.0",
+      "mmcv": "2.2.0",
+      "mmengine": "0.10.7"
+    },
+    "mmdet_source": "/data/lz/pythonProjects/LAE-DINO/mmdetection_lae/mmdet/__init__.py",
+    "cuda_visible_devices": "3,6,2,1,7,4",
+    "device": "cuda:1",
+    "seed": 0,
+    "model_type": "LAEDINO",
+    "resolved_config_sha256": "394cc1da6b46ca8bfbeafe5c4b44bfb18bdcf6d11fd0956301d8a586e69fd69d",
+    "resize_transforms": [
+      {
+        "type": "FixScaleResize",
+        "scale": [
+          800,
+          1333
+        ],
+        "keep_ratio": true
+      }
+    ],
+    "annotation_loading": false
+  },
+  "worker_log": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0220_q0306_q0364_q0405_q0429/q0364_schema_fix_001/run_002/samples/thinkgeo_q0364/upstream/round_01/tool/worker_stderr.log",
+  "warnings": [
+    "Requested open vocabulary does not certify detection accuracy or completeness.",
+    "HBB does not measure a rotated long axis, head/tail or semantic inside."
+  ],
+  "latency_seconds": 56.817405
+}

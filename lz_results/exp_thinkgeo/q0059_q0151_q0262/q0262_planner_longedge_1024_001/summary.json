@@ -1,0 +1,161 @@
+{
+  "sample_id": "thinkgeo_q0262",
+  "upstream_status": "completed",
+  "graph_generated": true,
+  "native_validation": {
+    "passed": true,
+    "errors": [],
+    "cases": 1,
+    "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+  },
+  "trajectory": [
+    "hbb_detect",
+    "finish"
+  ],
+  "errors": [],
+  "status": {
+    "sample_id": "thinkgeo_q0262",
+    "status": "completed",
+    "requirements": [
+      {
+        "category": "swimming_pool",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "missing_evidence": [],
+    "failure": null,
+    "counters": {
+      "acquisition_slots_used": 1,
+      "action_attempts": 1,
+      "actions_executed": 1,
+      "main_decision_requests": 2,
+      "vision_generation_requests": 0,
+      "external_tool_calls": 1,
+      "processed_images": 3,
+      "input_tokens": 8459,
+      "output_tokens": 113,
+      "backend_generation_requests": 2,
+      "backend_elapsed_seconds": 20.337768718600273
+    },
+    "elapsed_seconds": 81.453,
+    "objects": 5,
+    "coverage": "unknown",
+    "downstream_called": false
+  },
+  "decisions": [
+    {
+      "round": "round_01",
+      "input_tokens": 3403,
+      "image_tokens": 672,
+      "output_reserve": 1024,
+      "total_required": 4427,
+      "budget": 16384,
+      "image_preprocessing": {
+        "original_image_size": [
+          4592,
+          3072
+        ],
+        "presented_image_size": [
+          1024,
+          685
+        ],
+        "decision_image_longest_edge": 1024,
+        "resize_applied": true,
+        "resize_method": "PIL.thumbnail/LANCZOS",
+        "preview_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0059_q0151_q0262/q0262_planner_longedge_1024_001/run_001/samples/thinkgeo_q0262/upstream/round_01/decision/planner_preview.png",
+        "preview_sha256": "f13c9d399eca980741824dd59cc3a528137c42343407e6b5c51294f2a0b507fd"
+      },
+      "request_image_size": [
+        1024,
+        685
+      ]
+    },
+    {
+      "round": "round_02",
+      "input_tokens": 5056,
+      "image_tokens": 672,
+      "output_reserve": 1024,
+      "total_required": 6080,
+      "budget": 16384,
+      "image_preprocessing": {
+        "original_image_size": [
+          4592,
+          3072
+        ],
+        "presented_image_size": [
+          1024,
+          685
+        ],
+        "decision_image_longest_edge": 1024,
+        "resize_applied": true,
+        "resize_method": "PIL.thumbnail/LANCZOS",
+        "preview_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0059_q0151_q0262/q0262_planner_longedge_1024_001/run_001/samples/thinkgeo_q0262/upstream/round_02/decision/planner_preview.png",
+        "preview_sha256": "f13c9d399eca980741824dd59cc3a528137c42343407e6b5c51294f2a0b507fd"
+      },
+      "request_image_size": [
+        1024,
+        685
+      ]
+    }
+  ],
+  "original_tool_image_checks": [
+    {
+      "path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0059_q0151_q0262/q0262_planner_longedge_1024_001/run_001/samples/thinkgeo_q0262/upstream/round_01/tool/worker_request.json",
+      "image": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0059_q0151_q0262/q0262_planner_longedge_1024_001/inputs/images/q0262.jpg",
+      "image_size": {
+        "width": 4592,
+        "height": 3072
+      }
+    }
+  ],
+  "object_count": 5,
+  "diagnostic_pool_center_half_counts": {
+    "upper": 4,
+    "lower": 1
+  },
+  "diagnostic_counts_are_not_a_downstream_model_answer": true,
+  "reference_counts_for_postrun_review_only": {
+    "upper": 4,
+    "lower": 1
+  },
+  "reference_used_in_inference": false,
+  "baseline_status": "failed",
+  "baseline_first_input_tokens": 16537,
+  "offline_tests_passed": 258,
+  "downstream_model_calls": 0,
+  "preservation_checks": {
+    "changed_existing_source_files": [
+      "src/rs_agent/vlm_backend.py"
+    ],
+    "allowed_upstream_change_only": true,
+    "historical_files_checked": 177,
+    "historical_files_changed": [],
+    "downstream_geometry_tools_prompts_and_existing_configs_unchanged": true,
+    "passed": true
+  },
+  "manual_visual_review": {
+    "method": "post-run assistant visual review of original image, overlay and exact candidate crop; not GT-box evaluation",
+    "finding": "o005 covers a roof with solar panels instead of a swimming pool; visible pool to its right is unboxed",
+    "object_id": "o005",
+    "reported_category": "swimming_pool",
+    "bbox": [
+      3143.111572265625,
+      2319.594970703125,
+      3634.122314453125,
+      2800.7177734375
+    ],
+    "evidence_files": [
+      "objects_overview.png",
+      "lower_candidate_crop.png"
+    ],
+    "diagnostic_center_counts": {
+      "upper": 4,
+      "lower": 1
+    },
+    "count_agreement_does_not_validate_object_localization": true,
+    "not_written_to_extractions_or_graph": true,
+    "caused_by_1024_preview": "not established: no successful original-resolution inference baseline exists, and HBB read original pixels"
+  }
+}

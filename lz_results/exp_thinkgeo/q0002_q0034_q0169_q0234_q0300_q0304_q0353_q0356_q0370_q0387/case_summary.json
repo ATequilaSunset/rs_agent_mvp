@@ -1,0 +1,1704 @@
+[
+  {
+    "sample_id": "thinkgeo_q0002",
+    "status": {
+      "sample_id": "thinkgeo_q0002",
+      "status": "failed",
+      "requirements": [
+        {
+          "category": "helicopter",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        }
+      ],
+      "category_policy": {
+        "mapping": {
+          "car": "vehicle",
+          "truck": "vehicle",
+          "bus": "vehicle"
+        },
+        "fine_classification": false,
+        "requirement_merge": "union_of_required_attributes",
+        "appearance": "only_when_required_by_question",
+        "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+      },
+      "missing_evidence": [
+        {
+          "code": "category_evidence_missing",
+          "category": "helicopter",
+          "searches": [
+            {
+              "observation_id": "obs_02",
+              "tool": "hbb_detect",
+              "status": "unsupported",
+              "reason": "category_outside_fixed_full_vocabulary"
+            },
+            {
+              "observation_id": "vlm_002",
+              "tool": "vlm_perception",
+              "status": "no_detections"
+            }
+          ]
+        }
+      ],
+      "failure": "budget_exhausted_with_incomplete_evidence",
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 2,
+        "actions_executed": 2,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 1,
+        "external_tool_calls": 1,
+        "processed_images": 6,
+        "input_tokens": 32324,
+        "output_tokens": 404,
+        "backend_generation_requests": 5,
+        "backend_elapsed_seconds": 73.9855204820633
+      },
+      "elapsed_seconds": 151.143,
+      "objects": 9,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "transition_passed": false
+    },
+    "object_counts": {
+      "airplane": 5,
+      "vehicle": 4
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "invalid_output",
+        "mode": null,
+        "arguments": {},
+        "reason": "直升机不在HBB/OBB/SAM3支持类别中，且预算已耗尽，无法通过自身detect补检。",
+        "error": "ValueError: Evidence incomplete: continue acquisition before the budget is exhausted",
+        "evidence_sufficient": false
+      },
+      {
+        "round": 2,
+        "action": "hbb_detect",
+        "mode": null,
+        "arguments": {},
+        "reason": "需要检测直升机位置。直升机不在HBB词表中，但先尝试全词表检测，看是否能检出相关目标或airplane类别中包含直升机。",
+        "error": null,
+        "evidence_sufficient": false
+      },
+      {
+        "round": 3,
+        "action": "perceive",
+        "mode": "detect",
+        "arguments": {
+          "mode": "detect",
+          "categories": [
+            "helicopter"
+          ],
+          "fallback_reason": "helicopter不在HBB/OBB/SAM3支持类别中，HBB全词表调用未检出helicopter，需自身视觉检测补检"
+        },
+        "reason": "HBB词表不含helicopter且全词表调用未检出直升机候选，需通过自身detect模式补检直升机位置",
+        "error": null,
+        "evidence_sufficient": false
+      },
+      {
+        "round": 4,
+        "action": "finish_failed",
+        "mode": null,
+        "arguments": {},
+        "reason": "Budget exhausted (read_only=true). Helicopter is outside HBB/OBB/SAM3 supported categories. HBB full-vocabulary call did not detect helicopter. Self-perception detect mode returned 0 detections. No helicopter candidates with bbox/center are available. Evidence is insufficient to proceed.",
+        "error": null,
+        "evidence_sufficient": false
+      }
+    ],
+    "invalid_output_count": 1,
+    "observations": [
+      {
+        "tool": "hbb_detect",
+        "counts": {
+          "airplane": 5,
+          "vehicle": 4
+        },
+        "parameters": {
+          "categories": [
+            "airplane",
+            "airport",
+            "groundtrackfield",
+            "harbor",
+            "baseballfield",
+            "overpass",
+            "basketballcourt",
+            "ship",
+            "bridge",
+            "stadium",
+            "storagetank",
+            "tenniscourt",
+            "expressway service area",
+            "trainstation",
+            "expressway toll station",
+            "vehicle",
+            "golffield",
+            "windmill",
+            "chimney",
+            "dam",
+            "river channel",
+            "house"
+          ],
+          "conf": 0.2,
+          "max_det": 300
+        },
+        "visual_evidence_prefix": "",
+        "source": "run_001/samples/thinkgeo_q0002/upstream/round_02/observation.json"
+      },
+      {
+        "tool": "vlm_perception",
+        "counts": {},
+        "parameters": null,
+        "visual_evidence_prefix": "The image displays an aerial view of an airport tarmac. Visible aircraft include three large, four-engine fixed-wing airplanes (likely maritime patrol aircraft) and two smaller aircraft at the bottom which appear to be fixed-wing planes or ",
+        "source": "run_001/samples/thinkgeo_q0002/upstream/round_03/perception/observation.json"
+      }
+    ],
+    "available_axes": 0,
+    "available_masks": 0,
+    "notes": [
+      "本题后续需要基于全部相关候选的中心坐标进行距离计算及 GSD 换算。本轮只取对象事实和生成现有图，没有提交最近目标选择或米制最终答案。",
+      "本轮 helicopter 候选少于2个，缺少直接计算直升机之间距离的成对输入；即使声明需求检查完成，也不能据此证明题目已解答。"
+    ],
+    "failure_category": "incomplete_evidence"
+  },
+  {
+    "sample_id": "thinkgeo_q0034",
+    "status": {
+      "sample_id": "thinkgeo_q0034",
+      "status": "failed",
+      "requirements": [
+        {
+          "category": "construction_waste",
+          "attributes": [
+            "bbox"
+          ]
+        },
+        {
+          "category": "tree",
+          "attributes": [
+            "bbox",
+            "visible_condition"
+          ]
+        }
+      ],
+      "category_policy": {
+        "mapping": {
+          "car": "vehicle",
+          "truck": "vehicle",
+          "bus": "vehicle"
+        },
+        "fine_classification": false,
+        "requirement_merge": "union_of_required_attributes",
+        "appearance": "only_when_required_by_question",
+        "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+      },
+      "missing_evidence": [
+        {
+          "code": "category_evidence_missing",
+          "category": "construction_waste",
+          "searches": [
+            {
+              "observation_id": "obs_01",
+              "tool": "hbb_detect",
+              "status": "unsupported",
+              "reason": "category_outside_fixed_full_vocabulary"
+            },
+            {
+              "observation_id": "vlm_002",
+              "tool": "vlm_perception",
+              "status": "no_detections"
+            }
+          ]
+        },
+        {
+          "code": "category_evidence_missing",
+          "category": "tree",
+          "searches": [
+            {
+              "observation_id": "obs_01",
+              "tool": "hbb_detect",
+              "status": "unsupported",
+              "reason": "category_outside_fixed_full_vocabulary"
+            },
+            {
+              "observation_id": "vlm_002",
+              "tool": "vlm_perception",
+              "status": "no_detections"
+            }
+          ]
+        }
+      ],
+      "failure": "budget_exhausted_with_incomplete_evidence",
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 2,
+        "actions_executed": 2,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 1,
+        "external_tool_calls": 1,
+        "processed_images": 6,
+        "input_tokens": 31049,
+        "output_tokens": 493,
+        "backend_generation_requests": 5,
+        "backend_elapsed_seconds": 70.65443359315395
+      },
+      "elapsed_seconds": 71.741,
+      "objects": 5,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "transition_passed": false
+    },
+    "object_counts": {
+      "stadium": 1,
+      "tenniscourt": 2,
+      "vehicle": 2
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "hbb_detect",
+        "mode": null,
+        "arguments": {},
+        "reason": "Need to detect construction waste and trees to assess their spatial relationship and impact. HBB will be used to find all candidates for these categories.",
+        "error": null,
+        "evidence_sufficient": false
+      },
+      {
+        "round": 2,
+        "action": "perceive",
+        "mode": "detect",
+        "arguments": {
+          "mode": "detect",
+          "categories": [
+            "construction_waste",
+            "tree"
+          ],
+          "fallback_reason": "construction_waste and tree are outside HBB fixed vocabulary; need self-perception detection"
+        },
+        "reason": "HBB does not support construction_waste or tree categories. Using self-perception detect mode to find candidates for both categories.",
+        "error": null,
+        "evidence_sufficient": false
+      },
+      {
+        "round": 3,
+        "action": "invalid_output",
+        "mode": null,
+        "arguments": {},
+        "reason": "Budget exhausted. Both construction_waste and tree categories are outside HBB vocabulary and VLM self-perception detect returned no detections. No candidates exist for either category, so bbox and visible_condition attributes cannot be obtained. Evidence is insufficient to assess impact of construction waste on tree growth.",
+        "error": "ValueError: Evidence incomplete: continue acquisition before the budget is exhausted",
+        "evidence_sufficient": false
+      },
+      {
+        "round": 4,
+        "action": "finish_failed",
+        "mode": null,
+        "arguments": {},
+        "reason": "Budget exhausted (read_only=true). Both construction_waste and tree are outside HBB fixed vocabulary. VLM self-perception detect in round 2 returned 0 detections for both categories. No candidates exist, so bbox and visible_condition attributes cannot be obtained. Evidence is insufficient to assess whether construction waste severely affects tree growth.",
+        "error": null,
+        "evidence_sufficient": false
+      }
+    ],
+    "invalid_output_count": 1,
+    "observations": [
+      {
+        "tool": "hbb_detect",
+        "counts": {
+          "tenniscourt": 2,
+          "vehicle": 2,
+          "stadium": 1
+        },
+        "parameters": {
+          "categories": [
+            "airplane",
+            "airport",
+            "groundtrackfield",
+            "harbor",
+            "baseballfield",
+            "overpass",
+            "basketballcourt",
+            "ship",
+            "bridge",
+            "stadium",
+            "storagetank",
+            "tenniscourt",
+            "expressway service area",
+            "trainstation",
+            "expressway toll station",
+            "vehicle",
+            "golffield",
+            "windmill",
+            "chimney",
+            "dam",
+            "river channel",
+            "house"
+          ],
+          "conf": 0.2,
+          "max_det": 300
+        },
+        "visual_evidence_prefix": "",
+        "source": "run_001/samples/thinkgeo_q0034/upstream/round_01/observation.json"
+      },
+      {
+        "tool": "vlm_perception",
+        "counts": {},
+        "parameters": null,
+        "visual_evidence_prefix": "The user wants to locate 'construction_waste' and 'tree'. However, the provided JSON output is empty, indicating that no instances of these categories were detected or returned in the analysis. This suggests either the image does not contai",
+        "source": "run_001/samples/thinkgeo_q0034/upstream/round_02/perception/observation.json"
+      }
+    ],
+    "available_axes": 0,
+    "available_masks": 0,
+    "notes": [
+      "建筑垃圾、树木和可见状况属于取证输入；静态图像中的候选框或外观描述不能单独证明其对树木生长的因果影响与严重程度。本轮没有最终影响判断评分。"
+    ],
+    "failure_category": "incomplete_evidence"
+  },
+  {
+    "sample_id": "thinkgeo_q0169",
+    "status": {
+      "sample_id": "thinkgeo_q0169",
+      "status": "failed",
+      "requirements": [
+        {
+          "category": "roundabout",
+          "attributes": [
+            "bbox"
+          ]
+        },
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "category_policy": {
+        "mapping": {
+          "car": "vehicle",
+          "truck": "vehicle",
+          "bus": "vehicle"
+        },
+        "fine_classification": false,
+        "requirement_merge": "union_of_required_attributes",
+        "appearance": "only_when_required_by_question",
+        "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+      },
+      "missing_evidence": [
+        {
+          "code": "category_evidence_missing",
+          "category": "roundabout",
+          "searches": [
+            {
+              "observation_id": "obs_03",
+              "tool": "hbb_detect",
+              "status": "unsupported",
+              "reason": "category_outside_fixed_full_vocabulary"
+            }
+          ]
+        }
+      ],
+      "failure": "budget_exhausted_with_incomplete_evidence",
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 1,
+        "actions_executed": 1,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 1,
+        "processed_images": 5,
+        "input_tokens": 23733,
+        "output_tokens": 309,
+        "backend_generation_requests": 4,
+        "backend_elapsed_seconds": 45.34082357957959
+      },
+      "elapsed_seconds": 46.295,
+      "objects": 5,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "transition_passed": false
+    },
+    "object_counts": {
+      "vehicle": 5
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "invalid_output",
+        "mode": null,
+        "arguments": {},
+        "reason": "Need to detect all vehicles and the roundabout to determine spatial relationships. HBB full vocabulary call will detect vehicles and potentially the roundabout structure.",
+        "error": "ValueError: requirements must be a nonempty list",
+        "evidence_sufficient": false
+      },
+      {
+        "round": 2,
+        "action": "invalid_output",
+        "mode": null,
+        "arguments": {},
+        "reason": "Need to detect all vehicles and the roundabout to determine spatial relationships. HBB full vocabulary call will detect vehicles and potentially the roundabout structure.",
+        "error": "ValueError: requirements must be a nonempty list",
+        "evidence_sufficient": false
+      },
+      {
+        "round": 3,
+        "action": "hbb_detect",
+        "mode": null,
+        "arguments": {},
+        "reason": "Need to detect vehicles and roundabout to determine spatial relationships. HBB full vocabulary call will detect vehicles; roundabout is not in supported_categories so will need self-detect afterward.",
+        "error": null,
+        "evidence_sufficient": false
+      },
+      {
+        "round": 4,
+        "action": "finish_failed",
+        "mode": null,
+        "arguments": {},
+        "reason": "Budget exhausted (read_only=true). Roundabout bbox is missing because 'roundabout' is outside the HBB fixed vocabulary and no self-detect was executed to acquire it. 5 vehicle candidates with bbox are available from HBB. Downstream cannot compute 20m-radius spatial filter without the roundabout center/bbox.",
+        "error": null,
+        "evidence_sufficient": false
+      }
+    ],
+    "invalid_output_count": 2,
+    "observations": [
+      {
+        "tool": "hbb_detect",
+        "counts": {
+          "vehicle": 5
+        },
+        "parameters": {
+          "categories": [
+            "airplane",
+            "airport",
+            "groundtrackfield",
+            "harbor",
+            "baseballfield",
+            "overpass",
+            "basketballcourt",
+            "ship",
+            "bridge",
+            "stadium",
+            "storagetank",
+            "tenniscourt",
+            "expressway service area",
+            "trainstation",
+            "expressway toll station",
+            "vehicle",
+            "golffield",
+            "windmill",
+            "chimney",
+            "dam",
+            "river channel",
+            "house"
+          ],
+          "conf": 0.2,
+          "max_det": 300
+        },
+        "visual_evidence_prefix": "",
+        "source": "run_001/samples/thinkgeo_q0169/upstream/round_03/observation.json"
+      }
+    ],
+    "available_axes": 0,
+    "available_masks": 0,
+    "notes": [
+      "本轮有 2 次空 requirements 被拒绝，错误同样消耗取证预算，后续可执行动作的机会随之减少。",
+      "原题限定 small vehicles，本轮实际声明的是粗类 vehicle；因此当前事实没有单独交付小型/大型车辆区分证据。"
+    ],
+    "failure_category": "incomplete_evidence"
+  },
+  {
+    "sample_id": "thinkgeo_q0234",
+    "status": {
+      "sample_id": "thinkgeo_q0234",
+      "status": "completed",
+      "requirements": [
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox",
+            "center"
+          ]
+        }
+      ],
+      "category_policy": {
+        "mapping": {
+          "car": "vehicle",
+          "truck": "vehicle",
+          "bus": "vehicle"
+        },
+        "fine_classification": false,
+        "requirement_merge": "union_of_required_attributes",
+        "appearance": "only_when_required_by_question",
+        "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+      },
+      "missing_evidence": [],
+      "failure": null,
+      "counters": {
+        "acquisition_slots_used": 1,
+        "action_attempts": 1,
+        "actions_executed": 1,
+        "main_decision_requests": 2,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 1,
+        "processed_images": 3,
+        "input_tokens": 14912,
+        "output_tokens": 124,
+        "backend_generation_requests": 2,
+        "backend_elapsed_seconds": 19.278158742934465
+      },
+      "elapsed_seconds": 20.383,
+      "objects": 16,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "transition_passed": true
+    },
+    "object_counts": {
+      "harbor": 13,
+      "vehicle": 3
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "hbb_detect",
+        "mode": null,
+        "arguments": {},
+        "reason": "需要检测所有车辆候选以获取其位置和中心点，进而由下游计算最近距离。",
+        "error": null,
+        "evidence_sufficient": false
+      },
+      {
+        "round": 2,
+        "action": "finish",
+        "mode": null,
+        "arguments": {},
+        "reason": "已检出所有车辆候选（o014, o015, o016）及其 bbox 和 center，missing_evidence 为空，证据齐全。",
+        "error": null,
+        "evidence_sufficient": true
+      }
+    ],
+    "invalid_output_count": 0,
+    "observations": [
+      {
+        "tool": "hbb_detect",
+        "counts": {
+          "harbor": 13,
+          "vehicle": 3
+        },
+        "parameters": {
+          "categories": [
+            "airplane",
+            "airport",
+            "groundtrackfield",
+            "harbor",
+            "baseballfield",
+            "overpass",
+            "basketballcourt",
+            "ship",
+            "bridge",
+            "stadium",
+            "storagetank",
+            "tenniscourt",
+            "expressway service area",
+            "trainstation",
+            "expressway toll station",
+            "vehicle",
+            "golffield",
+            "windmill",
+            "chimney",
+            "dam",
+            "river channel",
+            "house"
+          ],
+          "conf": 0.2,
+          "max_det": 300
+        },
+        "visual_evidence_prefix": "",
+        "source": "run_001/samples/thinkgeo_q0234/upstream/round_01/observation.json"
+      }
+    ],
+    "available_axes": 0,
+    "available_masks": 0,
+    "notes": [
+      "本题后续需要基于全部相关候选的中心坐标进行距离计算及 GSD 换算。本轮只取对象事实和生成现有图，没有提交最近目标选择或米制最终答案。"
+    ],
+    "failure_category": "completed"
+  },
+  {
+    "sample_id": "thinkgeo_q0300",
+    "status": {
+      "sample_id": "thinkgeo_q0300",
+      "status": "failed",
+      "requirements": [
+        {
+          "category": "baseballfield",
+          "attributes": [
+            "area_px2",
+            "bbox",
+            "mask"
+          ]
+        },
+        {
+          "category": "dirt",
+          "attributes": [
+            "area_px2",
+            "bbox",
+            "mask"
+          ]
+        },
+        {
+          "category": "grass",
+          "attributes": [
+            "area_px2",
+            "bbox",
+            "mask"
+          ]
+        }
+      ],
+      "category_policy": {
+        "mapping": {
+          "car": "vehicle",
+          "truck": "vehicle",
+          "bus": "vehicle"
+        },
+        "fine_classification": false,
+        "requirement_merge": "union_of_required_attributes",
+        "appearance": "only_when_required_by_question",
+        "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+      },
+      "missing_evidence": [
+        {
+          "code": "category_evidence_missing",
+          "category": "dirt",
+          "searches": [
+            {
+              "observation_id": "obs_02",
+              "tool": "hbb_detect",
+              "status": "unsupported",
+              "reason": "category_outside_fixed_full_vocabulary"
+            }
+          ]
+        },
+        {
+          "code": "category_evidence_missing",
+          "category": "grass",
+          "searches": [
+            {
+              "observation_id": "obs_02",
+              "tool": "hbb_detect",
+              "status": "unsupported",
+              "reason": "category_outside_fixed_full_vocabulary"
+            }
+          ]
+        }
+      ],
+      "failure": "budget_exhausted_with_incomplete_evidence",
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 2,
+        "actions_executed": 2,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 2,
+        "processed_images": 6,
+        "input_tokens": 25124,
+        "output_tokens": 402,
+        "backend_generation_requests": 4,
+        "backend_elapsed_seconds": 57.489911671727896
+      },
+      "elapsed_seconds": 104.284,
+      "objects": 4,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "transition_passed": false
+    },
+    "object_counts": {
+      "baseballfield": 2,
+      "overpass": 1,
+      "stadium": 1
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "invalid_output",
+        "mode": null,
+        "arguments": {},
+        "reason": "Need to detect the baseball diamond in the image to analyze its region for dirt vs grass proportion.",
+        "error": "ValueError: requirements must be a nonempty list",
+        "evidence_sufficient": false
+      },
+      {
+        "round": 2,
+        "action": "hbb_detect",
+        "mode": null,
+        "arguments": {},
+        "reason": "Need to detect the baseball diamond and potential dirt/grass regions to calculate their areas and compare proportions.",
+        "error": null,
+        "evidence_sufficient": false
+      },
+      {
+        "round": 3,
+        "action": "segment_objects",
+        "mode": null,
+        "arguments": {
+          "categories": [
+            "baseballfield"
+          ]
+        },
+        "reason": "Need to segment the baseballfield to obtain its mask and area_px2. Dirt and grass are outside HBB vocabulary and cannot be segmented via SAM3 without HBB boxes, so their area evidence will remain missing.",
+        "error": null,
+        "evidence_sufficient": false
+      },
+      {
+        "round": 4,
+        "action": "finish_failed",
+        "mode": null,
+        "arguments": {},
+        "reason": "Budget exhausted (read_only=true). Baseballfield masks and areas are available (o001, o004), but dirt and grass categories are outside the HBB fixed vocabulary and were never detected, so their masks and area_px2 remain missing. Cannot compare dirt vs grass proportions without their measured areas.",
+        "error": null,
+        "evidence_sufficient": false
+      }
+    ],
+    "invalid_output_count": 1,
+    "observations": [
+      {
+        "tool": "hbb_detect",
+        "counts": {
+          "stadium": 1,
+          "overpass": 1,
+          "baseballfield": 1
+        },
+        "parameters": {
+          "categories": [
+            "airplane",
+            "airport",
+            "groundtrackfield",
+            "harbor",
+            "baseballfield",
+            "overpass",
+            "basketballcourt",
+            "ship",
+            "bridge",
+            "stadium",
+            "storagetank",
+            "tenniscourt",
+            "expressway service area",
+            "trainstation",
+            "expressway toll station",
+            "vehicle",
+            "golffield",
+            "windmill",
+            "chimney",
+            "dam",
+            "river channel",
+            "house"
+          ],
+          "conf": 0.2,
+          "max_det": 300
+        },
+        "visual_evidence_prefix": "",
+        "source": "run_001/samples/thinkgeo_q0300/upstream/round_02/observation.json"
+      },
+      {
+        "tool": "segment_objects",
+        "counts": {
+          "baseballfield": 2
+        },
+        "parameters": {
+          "categories": [
+            "baseballfield"
+          ],
+          "box_prompts": [
+            {
+              "category": "baseballfield",
+              "bbox": [
+                324.410400390625,
+                259.15283203125,
+                429.1666564941406,
+                364.3935241699219
+              ],
+              "source_tool": "hbb_detect",
+              "source_id": "hbb_detect:2"
+            }
+          ]
+        },
+        "visual_evidence_prefix": "",
+        "source": "run_001/samples/thinkgeo_q0300/upstream/round_03/observation.json"
+      }
+    ],
+    "available_axes": 0,
+    "available_masks": 2,
+    "notes": [
+      "本轮有 1 次空 requirements 被拒绝，错误同样消耗取证预算，后续可执行动作的机会随之减少。",
+      "泥土与草地比例需要明确区域及可复核的组成证据；material/外观文字、整块场地框或完成状态不能自动等同于已测得两类面积比例。"
+    ],
+    "failure_category": "incomplete_evidence"
+  },
+  {
+    "sample_id": "thinkgeo_q0304",
+    "status": {
+      "sample_id": "thinkgeo_q0304",
+      "status": "failed",
+      "requirements": [
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "category_policy": {
+        "mapping": {
+          "car": "vehicle",
+          "truck": "vehicle",
+          "bus": "vehicle"
+        },
+        "fine_classification": false,
+        "requirement_merge": "union_of_required_attributes",
+        "appearance": "only_when_required_by_question",
+        "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+      },
+      "missing_evidence": [],
+      "failure": "ValueError: Full multimodal context exceeds budget; candidates were not truncated",
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 1,
+        "actions_executed": 1,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 1,
+        "processed_images": 5,
+        "input_tokens": 10195,
+        "output_tokens": 151,
+        "backend_generation_requests": 2,
+        "backend_elapsed_seconds": 21.070401433855295
+      },
+      "elapsed_seconds": 23.366,
+      "objects": 43,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "transition_passed": false
+    },
+    "object_counts": {
+      "vehicle": 43
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "invalid_output",
+        "mode": null,
+        "arguments": {},
+        "reason": "The question asks for the number of small vehicles within the roundabout's circulatory roadway. I need to detect all vehicles in the image to identify those located on the roundabout. HBB is the appropriate first step to get bounding boxes for all vehicles.",
+        "error": "ValueError: requirements must be a nonempty list",
+        "evidence_sufficient": false
+      },
+      {
+        "round": 2,
+        "action": "hbb_detect",
+        "mode": null,
+        "arguments": {},
+        "reason": "Need to detect all vehicles in the image to identify those within the roundabout's circulatory roadway. HBB full-vocabulary call will detect vehicles.",
+        "error": null,
+        "evidence_sufficient": false
+      },
+      {
+        "round": 3,
+        "action": "invalid_output",
+        "mode": null,
+        "arguments": {},
+        "reason": null,
+        "error": "ValueError: Full multimodal context exceeds budget; candidates were not truncated",
+        "evidence_sufficient": null
+      },
+      {
+        "round": 4,
+        "action": "invalid_output",
+        "mode": null,
+        "arguments": {},
+        "reason": null,
+        "error": "ValueError: Full multimodal context exceeds budget; candidates were not truncated",
+        "evidence_sufficient": null
+      }
+    ],
+    "invalid_output_count": 3,
+    "observations": [
+      {
+        "tool": "hbb_detect",
+        "counts": {
+          "vehicle": 43
+        },
+        "parameters": {
+          "categories": [
+            "airplane",
+            "airport",
+            "groundtrackfield",
+            "harbor",
+            "baseballfield",
+            "overpass",
+            "basketballcourt",
+            "ship",
+            "bridge",
+            "stadium",
+            "storagetank",
+            "tenniscourt",
+            "expressway service area",
+            "trainstation",
+            "expressway toll station",
+            "vehicle",
+            "golffield",
+            "windmill",
+            "chimney",
+            "dam",
+            "river channel",
+            "house"
+          ],
+          "conf": 0.2,
+          "max_det": 300
+        },
+        "visual_evidence_prefix": "",
+        "source": "run_001/samples/thinkgeo_q0304/upstream/round_02/observation.json"
+      }
+    ],
+    "available_axes": 0,
+    "available_masks": 0,
+    "notes": [
+      "本轮失败发生在完整多模态上下文的长度检查：候选保留后无法继续向 Planner 提交请求。该异常不是模型返回了非法 JSON，也不是规范化层删除了候选；已有所需字段不等于 Planner 已成功 finish。",
+      "本轮有 1 次空 requirements 被拒绝，错误同样消耗取证预算，后续可执行动作的机会随之减少。",
+      "原题限定 small vehicles，本轮实际声明的是粗类 vehicle；因此当前事实没有单独交付小型/大型车辆区分证据。",
+      "环形车道内的车辆计数还需要环岛/车道区域及归属证据。没有相关区域取证时，不能把整图车辆数量当作题目答案。"
+    ],
+    "failure_category": "context_overflow"
+  },
+  {
+    "sample_id": "thinkgeo_q0353",
+    "status": {
+      "sample_id": "thinkgeo_q0353",
+      "status": "completed",
+      "requirements": [
+        {
+          "category": "vehicle",
+          "attributes": [
+            "area_px2",
+            "bbox"
+          ]
+        }
+      ],
+      "category_policy": {
+        "mapping": {
+          "car": "vehicle",
+          "truck": "vehicle",
+          "bus": "vehicle"
+        },
+        "fine_classification": false,
+        "requirement_merge": "union_of_required_attributes",
+        "appearance": "only_when_required_by_question",
+        "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+      },
+      "missing_evidence": [],
+      "failure": null,
+      "counters": {
+        "acquisition_slots_used": 2,
+        "action_attempts": 2,
+        "actions_executed": 2,
+        "main_decision_requests": 3,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 2,
+        "processed_images": 5,
+        "input_tokens": 18464,
+        "output_tokens": 244,
+        "backend_generation_requests": 3,
+        "backend_elapsed_seconds": 34.52974693477154
+      },
+      "elapsed_seconds": 36.656,
+      "objects": 3,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "transition_passed": true
+    },
+    "object_counts": {
+      "vehicle": 3
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "hbb_detect",
+        "mode": null,
+        "arguments": {},
+        "reason": "需要先检测所有车辆候选，获取bbox，后续通过SAM3获取area_px2以比较占用面积",
+        "error": null,
+        "evidence_sufficient": false
+      },
+      {
+        "round": 2,
+        "action": "segment_objects",
+        "mode": null,
+        "arguments": {
+          "categories": [
+            "vehicle"
+          ]
+        },
+        "reason": "已检出3个vehicle候选，需要SAM3分割获取每个车辆的mask和area_px2，以比较各车占用面积是否相同",
+        "error": null,
+        "evidence_sufficient": false
+      },
+      {
+        "round": 3,
+        "action": "finish",
+        "mode": null,
+        "arguments": {},
+        "reason": "All 3 vehicle candidates have been detected via HBB and segmented via SAM3. Each vehicle has bbox and area_px2 (o001: 1714 px², o002: 1218 px², o003: 1219 px²) with clear sources. All required attributes are available for downstream comparison.",
+        "error": null,
+        "evidence_sufficient": true
+      }
+    ],
+    "invalid_output_count": 0,
+    "observations": [
+      {
+        "tool": "hbb_detect",
+        "counts": {
+          "vehicle": 3
+        },
+        "parameters": {
+          "categories": [
+            "airplane",
+            "airport",
+            "groundtrackfield",
+            "harbor",
+            "baseballfield",
+            "overpass",
+            "basketballcourt",
+            "ship",
+            "bridge",
+            "stadium",
+            "storagetank",
+            "tenniscourt",
+            "expressway service area",
+            "trainstation",
+            "expressway toll station",
+            "vehicle",
+            "golffield",
+            "windmill",
+            "chimney",
+            "dam",
+            "river channel",
+            "house"
+          ],
+          "conf": 0.2,
+          "max_det": 300
+        },
+        "visual_evidence_prefix": "",
+        "source": "run_001/samples/thinkgeo_q0353/upstream/round_01/observation.json"
+      },
+      {
+        "tool": "segment_objects",
+        "counts": {
+          "vehicle": 3
+        },
+        "parameters": {
+          "categories": [
+            "vehicle"
+          ],
+          "box_prompts": [
+            {
+              "category": "vehicle",
+              "bbox": [
+                70.08267211914062,
+                279.30157470703125,
+                136.84182739257812,
+                320.468017578125
+              ],
+              "source_tool": "hbb_detect",
+              "source_id": "hbb_detect:0"
+            },
+            {
+              "category": "vehicle",
+              "bbox": [
+                635.5372924804688,
+                409.61639404296875,
+                691.4525146484375,
+                438.71429443359375
+              ],
+              "source_tool": "hbb_detect",
+              "source_id": "hbb_detect:1"
+            },
+            {
+              "category": "vehicle",
+              "bbox": [
+                969.5568237304688,
+                392.6253662109375,
+                998.0407104492188,
+                446.9347229003906
+              ],
+              "source_tool": "hbb_detect",
+              "source_id": "hbb_detect:2"
+            }
+          ]
+        },
+        "visual_evidence_prefix": "",
+        "source": "run_001/samples/thinkgeo_q0353/upstream/round_02/observation.json"
+      }
+    ],
+    "available_axes": 0,
+    "available_masks": 3,
+    "notes": [
+      "实测车辆轮廓面积需要真实分割 mask，HBB 框面积不能替代。面积相近也不能单独证明车辆属于同一车型；本轮没有车型真值或下游答案评分。",
+      "当前题库仍包含这道车辆面积推断车型题，本轮按已固定的随机抽样保留，没有修改题库或替换样本。"
+    ],
+    "failure_category": "completed"
+  },
+  {
+    "sample_id": "thinkgeo_q0356",
+    "status": {
+      "sample_id": "thinkgeo_q0356",
+      "status": "failed",
+      "requirements": [
+        {
+          "category": "umbrella",
+          "attributes": [
+            "bbox",
+            "color",
+            "shape"
+          ]
+        }
+      ],
+      "category_policy": {
+        "mapping": {
+          "car": "vehicle",
+          "truck": "vehicle",
+          "bus": "vehicle"
+        },
+        "fine_classification": false,
+        "requirement_merge": "union_of_required_attributes",
+        "appearance": "only_when_required_by_question",
+        "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+      },
+      "missing_evidence": [
+        {
+          "code": "attribute_missing",
+          "object_id": "o015",
+          "attribute": "color",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o015",
+          "attribute": "shape",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o016",
+          "attribute": "color",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o016",
+          "attribute": "shape",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o017",
+          "attribute": "color",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o017",
+          "attribute": "shape",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o018",
+          "attribute": "color",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o018",
+          "attribute": "shape",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o019",
+          "attribute": "color",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o019",
+          "attribute": "shape",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o020",
+          "attribute": "color",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o020",
+          "attribute": "shape",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o021",
+          "attribute": "color",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o021",
+          "attribute": "shape",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o022",
+          "attribute": "color",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o022",
+          "attribute": "shape",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o023",
+          "attribute": "color",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o023",
+          "attribute": "shape",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o024",
+          "attribute": "color",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o024",
+          "attribute": "shape",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o025",
+          "attribute": "color",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o025",
+          "attribute": "shape",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o026",
+          "attribute": "color",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o026",
+          "attribute": "shape",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o027",
+          "attribute": "color",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o027",
+          "attribute": "shape",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o028",
+          "attribute": "color",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o028",
+          "attribute": "shape",
+          "status": "unknown"
+        }
+      ],
+      "failure": "OutOfMemoryError: CUDA out of memory. Tried to allocate 226.00 MiB. GPU 1 has a total capacity of 39.38 GiB of which 13.19 MiB is free. Process 3504104 has 11.91 GiB memory in use. Including non-PyTorch memory, this process has 19.11 GiB memory in use. Process 3818391 has 3.64 GiB memory in use. Process 3826099 has 4.67 GiB memory in use. Of the allocated memory 18.34 GiB is allocated by PyTorch, and 278.42 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 2,
+        "actions_executed": 2,
+        "main_decision_requests": 3,
+        "vision_generation_requests": 1,
+        "external_tool_calls": 1,
+        "processed_images": 5,
+        "input_tokens": 30906,
+        "output_tokens": 646,
+        "backend_generation_requests": 4,
+        "backend_elapsed_seconds": 92.09974891319871
+      },
+      "elapsed_seconds": 93.866,
+      "objects": 28,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "transition_passed": false
+    },
+    "object_counts": {
+      "stadium": 1,
+      "tenniscourt": 4,
+      "vehicle": 9,
+      "umbrella": 14
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "hbb_detect",
+        "mode": null,
+        "arguments": {},
+        "reason": "Need to detect all umbrella candidates in the image first. HBB full vocabulary call will not include umbrellas but may detect pool area context. Umbrella detection will require self-perception detect mode afterward.",
+        "error": null,
+        "evidence_sufficient": false
+      },
+      {
+        "round": 2,
+        "action": "perceive",
+        "mode": "detect",
+        "arguments": {
+          "mode": "detect",
+          "categories": [
+            "umbrella"
+          ],
+          "fallback_reason": "umbrella is outside HBB fixed full vocabulary; need self-perception detect to find umbrella candidates in the pool area"
+        },
+        "reason": "HBB does not support umbrella category. Using self-perception detect mode to locate all umbrella candidates in the image, particularly around the pool areas.",
+        "error": null,
+        "evidence_sufficient": false
+      },
+      {
+        "round": 3,
+        "action": "invalid_output",
+        "mode": null,
+        "arguments": {},
+        "reason": null,
+        "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 226.00 MiB. GPU 1 has a total capacity of 39.38 GiB of which 13.19 MiB is free. Process 3504104 has 11.91 GiB memory in use. Including non-PyTorch memory, this process has 19.11 GiB memory in use. Process 3818391 has 3.64 GiB memory in use. Process 3826099 has 4.67 GiB memory in use. Of the allocated memory 18.34 GiB is allocated by PyTorch, and 278.42 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+        "evidence_sufficient": null
+      }
+    ],
+    "invalid_output_count": 1,
+    "observations": [
+      {
+        "tool": "hbb_detect",
+        "counts": {
+          "vehicle": 9,
+          "tenniscourt": 4,
+          "stadium": 1
+        },
+        "parameters": {
+          "categories": [
+            "airplane",
+            "airport",
+            "groundtrackfield",
+            "harbor",
+            "baseballfield",
+            "overpass",
+            "basketballcourt",
+            "ship",
+            "bridge",
+            "stadium",
+            "storagetank",
+            "tenniscourt",
+            "expressway service area",
+            "trainstation",
+            "expressway toll station",
+            "vehicle",
+            "golffield",
+            "windmill",
+            "chimney",
+            "dam",
+            "river channel",
+            "house"
+          ],
+          "conf": 0.2,
+          "max_det": 300
+        },
+        "visual_evidence_prefix": "",
+        "source": "run_001/samples/thinkgeo_q0356/upstream/round_01/observation.json"
+      },
+      {
+        "tool": "vlm_perception",
+        "counts": {
+          "umbrella": 14
+        },
+        "parameters": null,
+        "visual_evidence_prefix": "An aerial view of a recreational complex showing a swimming pool area and tennis courts. Numerous green umbrellas are visible around the pool perimeter, lining the deck, and clustered near the pool edges and cabanas. One large green umbrell",
+        "source": "run_001/samples/thinkgeo_q0356/upstream/round_02/perception/observation.json"
+      }
+    ],
+    "available_axes": 0,
+    "available_masks": 0,
+    "notes": [
+      "本轮失败原因为真实 CUDA 显存不足。日志 GPU 1 是当前进程的逻辑卡号，对应 CUDA_VISIBLE_DEVICES 中的物理 GPU6；日志显示该卡上已有任务与多个工具进程常驻。此结果不能当作目标检测或颜色/形状识别能力不足，本轮没有改部署参数或单独复跑来替换失败。",
+      "需分别取得伞的形状、颜色，以及泳池区域的归属输入。不能只检查看起来像答案的绿色伞，也不能把图中全部伞当成泳池范围内的伞。",
+      "本轮实际 requirements 没有声明泳池区域；即使伞的外观齐全，也不能据此认为区域归属已验证。",
+      "本轮 Observe 已交付14个 umbrella 候选，第三轮 Planner 决策因 OOM 中断，尚未执行伞的颜色/形状属性动作。"
+    ],
+    "failure_category": "cuda_oom"
+  },
+  {
+    "sample_id": "thinkgeo_q0370",
+    "status": {
+      "sample_id": "thinkgeo_q0370",
+      "status": "completed",
+      "requirements": [
+        {
+          "category": "vehicle",
+          "attributes": [
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "category_policy": {
+        "mapping": {
+          "car": "vehicle",
+          "truck": "vehicle",
+          "bus": "vehicle"
+        },
+        "fine_classification": false,
+        "requirement_merge": "union_of_required_attributes",
+        "appearance": "only_when_required_by_question",
+        "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+      },
+      "missing_evidence": [],
+      "failure": null,
+      "counters": {
+        "acquisition_slots_used": 1,
+        "action_attempts": 1,
+        "actions_executed": 1,
+        "main_decision_requests": 2,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 1,
+        "processed_images": 3,
+        "input_tokens": 11431,
+        "output_tokens": 186,
+        "backend_generation_requests": 2,
+        "backend_elapsed_seconds": 26.50135026499629
+      },
+      "elapsed_seconds": 61.689,
+      "objects": 3,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "transition_passed": true
+    },
+    "object_counts": {
+      "vehicle": 3
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "obb_detect",
+        "mode": null,
+        "arguments": {
+          "categories": [
+            "vehicle"
+          ],
+          "conf": 0.2
+        },
+        "reason": "Question asks how many vehicles are heading in the same direction. Need to detect all vehicles and obtain their axis orientation to determine heading direction. Using OBB to get axis_orientation_deg for each vehicle.",
+        "error": null,
+        "evidence_sufficient": false
+      },
+      {
+        "round": 2,
+        "action": "finish",
+        "mode": null,
+        "arguments": {},
+        "reason": "All vehicle candidates detected via OBB with axis_orientation_deg and bbox. Three vehicles found with orientations 136.27°, 140.97°, and 164.08°. All required attributes are available from obs_01. Downstream can determine which vehicles share the same heading direction.",
+        "error": null,
+        "evidence_sufficient": true
+      }
+    ],
+    "invalid_output_count": 0,
+    "observations": [
+      {
+        "tool": "obb_detect",
+        "counts": {
+          "vehicle": 3
+        },
+        "parameters": {
+          "categories": [
+            "vehicle"
+          ],
+          "conf": 0.2,
+          "max_det": 300
+        },
+        "visual_evidence_prefix": "",
+        "source": "run_001/samples/thinkgeo_q0370/upstream/round_01/observation.json"
+      }
+    ],
+    "available_axes": 3,
+    "available_masks": 0,
+    "notes": [
+      "OBB 提供无向长轴，不能单凭它区分相反行驶方向；本轮没有新增车头/车尾或运动方向证据，也未运行下游同向计数。"
+    ],
+    "failure_category": "completed"
+  },
+  {
+    "sample_id": "thinkgeo_q0387",
+    "status": {
+      "sample_id": "thinkgeo_q0387",
+      "status": "failed",
+      "requirements": [
+        {
+          "category": "vehicle",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "category_policy": {
+        "mapping": {
+          "car": "vehicle",
+          "truck": "vehicle",
+          "bus": "vehicle"
+        },
+        "fine_classification": false,
+        "requirement_merge": "union_of_required_attributes",
+        "appearance": "only_when_required_by_question",
+        "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+      },
+      "missing_evidence": [],
+      "failure": "OutOfMemoryError: CUDA out of memory. Tried to allocate 168.00 MiB. GPU 1 has a total capacity of 39.38 GiB of which 153.62 MiB is free. Process 3504104 has 11.91 GiB memory in use. Including non-PyTorch memory, this process has 18.07 GiB memory in use. Process 3818391 has 3.64 GiB memory in use. Process 3826099 has 4.67 GiB memory in use. Process 3832305 has 918.00 MiB memory in use. Of the allocated memory 17.37 GiB is allocated by PyTorch, and 209.58 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 1,
+        "actions_executed": 1,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 1,
+        "processed_images": 5,
+        "input_tokens": 25916,
+        "output_tokens": 153,
+        "backend_generation_requests": 4,
+        "backend_elapsed_seconds": 25.290064621716738
+      },
+      "elapsed_seconds": 27.779,
+      "objects": 15,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "transition_passed": false
+    },
+    "object_counts": {
+      "overpass": 1,
+      "vehicle": 14
+    },
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "invalid_output",
+        "mode": null,
+        "arguments": {},
+        "reason": "需要检测图像中所有车辆的位置，以便后续统计各象限车辆数量。",
+        "error": "ValueError: requirements must be a nonempty list",
+        "evidence_sufficient": false
+      },
+      {
+        "round": 2,
+        "action": "invalid_output",
+        "mode": null,
+        "arguments": {},
+        "reason": "需要检测图像中所有车辆的位置，以便后续统计各象限车辆数量。",
+        "error": "ValueError: requirements must be a nonempty list",
+        "evidence_sufficient": false
+      },
+      {
+        "round": 3,
+        "action": "hbb_detect",
+        "mode": null,
+        "arguments": {},
+        "reason": "需要检测图像中所有车辆的位置（bbox），以便下游统计各象限车辆数量。",
+        "error": null,
+        "evidence_sufficient": false
+      },
+      {
+        "round": 4,
+        "action": "invalid_output",
+        "mode": null,
+        "arguments": {},
+        "reason": null,
+        "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 168.00 MiB. GPU 1 has a total capacity of 39.38 GiB of which 153.62 MiB is free. Process 3504104 has 11.91 GiB memory in use. Including non-PyTorch memory, this process has 18.07 GiB memory in use. Process 3818391 has 3.64 GiB memory in use. Process 3826099 has 4.67 GiB memory in use. Process 3832305 has 918.00 MiB memory in use. Of the allocated memory 17.37 GiB is allocated by PyTorch, and 209.58 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+        "evidence_sufficient": null
+      }
+    ],
+    "invalid_output_count": 3,
+    "observations": [
+      {
+        "tool": "hbb_detect",
+        "counts": {
+          "vehicle": 14,
+          "overpass": 1
+        },
+        "parameters": {
+          "categories": [
+            "airplane",
+            "airport",
+            "groundtrackfield",
+            "harbor",
+            "baseballfield",
+            "overpass",
+            "basketballcourt",
+            "ship",
+            "bridge",
+            "stadium",
+            "storagetank",
+            "tenniscourt",
+            "expressway service area",
+            "trainstation",
+            "expressway toll station",
+            "vehicle",
+            "golffield",
+            "windmill",
+            "chimney",
+            "dam",
+            "river channel",
+            "house"
+          ],
+          "conf": 0.2,
+          "max_det": 300
+        },
+        "visual_evidence_prefix": "",
+        "source": "run_001/samples/thinkgeo_q0387/upstream/round_03/observation.json"
+      }
+    ],
+    "available_axes": 0,
+    "available_masks": 0,
+    "notes": [
+      "本轮失败原因为真实 CUDA 显存不足。日志 GPU 1 是当前进程的逻辑卡号，对应 CUDA_VISIBLE_DEVICES 中的物理 GPU6；日志显示该卡上已有任务与多个工具进程常驻。此结果不能当作目标检测或颜色/形状识别能力不足，本轮没有改部署参数或单独复跑来替换失败。",
+      "本轮有 2 次空 requirements 被拒绝，错误同样消耗取证预算，后续可执行动作的机会随之减少。",
+      "原图实测尺寸为 1372×941。本轮只交付候选和中心，四象限最大计数没有作为下游答案提交。"
+    ],
+    "failure_category": "cuda_oom"
+  }
+]

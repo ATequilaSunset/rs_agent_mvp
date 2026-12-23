@@ -1,0 +1,322 @@
+{
+  "scope": "offline analysis and CPU-only category binding/attribute validation replay; no model calls",
+  "created_at": "2026-12-12T22:39:05.957372+08:00",
+  "question": "Detect every above-ground swimming pool, infer its shape (rectangular, oval, or circular).",
+  "question_zh": "检测图中所有地上式游泳池，并判断各自的形状：矩形、椭圆形或圆形。",
+  "native_status": {
+    "sample_id": "thinkgeo_q0393",
+    "status": "failed",
+    "requirements": [
+      {
+        "category": "above_ground_swimming_pool",
+        "attributes": [
+          "area_px2",
+          "bbox",
+          "mask"
+        ]
+      }
+    ],
+    "missing_evidence": [
+      {
+        "code": "attribute_missing",
+        "object_id": "o001",
+        "attribute": "area_px2",
+        "status": "unknown"
+      },
+      {
+        "code": "attribute_missing",
+        "object_id": "o001",
+        "attribute": "mask",
+        "status": "unknown"
+      }
+    ],
+    "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+    "counters": {
+      "acquisition_slots_used": 3,
+      "action_attempts": 3,
+      "actions_executed": 1,
+      "main_decision_requests": 4,
+      "vision_generation_requests": 0,
+      "external_tool_calls": 1,
+      "processed_images": 5,
+      "input_tokens": 11558,
+      "output_tokens": 371,
+      "backend_generation_requests": 4,
+      "backend_elapsed_seconds": 93.05504452437162
+    },
+    "elapsed_seconds": 93.641,
+    "objects": 1,
+    "coverage": "unknown",
+    "downstream_called": false
+  },
+  "native_trace": {
+    "rounds": [
+      {
+        "round": 1,
+        "read_only": false,
+        "decision": {
+          "requirements": [
+            {
+              "category": "above-ground swimming pool",
+              "attributes": [
+                "bbox",
+                "mask",
+                "area_px2"
+              ]
+            }
+          ],
+          "action": "call_tool",
+          "name": "hbb_detect",
+          "arguments": {
+            "categories": [
+              "above-ground swimming pool"
+            ]
+          },
+          "evidence_sufficient": false,
+          "reason": "Need to detect all above-ground swimming pools in the image to determine their locations and subsequently infer their shapes."
+        },
+        "slot_consumed": true,
+        "execution": "observed"
+      },
+      {
+        "round": 2,
+        "read_only": false,
+        "decision": {
+          "requirements": [
+            {
+              "category": "above_ground_swimming_pool",
+              "attributes": [
+                "area_px2",
+                "bbox",
+                "mask"
+              ]
+            }
+          ],
+          "action": "call_tool",
+          "name": "segment_objects",
+          "arguments": {
+            "categories": [
+              "above-ground swimming pool"
+            ]
+          },
+          "evidence_sufficient": false,
+          "reason": "Need to segment the detected above-ground swimming pool to obtain its mask and area, which are required to infer its shape."
+        },
+        "slot_consumed": true,
+        "error": "ValueError: HBB has no boxes for requested categories: ['above-ground swimming pool']; segmentation cannot start"
+      },
+      {
+        "round": 3,
+        "read_only": false,
+        "decision": {
+          "requirements": [
+            {
+              "category": "above_ground_swimming_pool",
+              "attributes": [
+                "area_px2",
+                "bbox",
+                "mask"
+              ]
+            }
+          ],
+          "action": "perceive",
+          "arguments": {
+            "mode": "attributes",
+            "object_ids": [
+              "o001"
+            ],
+            "attributes": [
+              "color"
+            ],
+            "fallback_reason": "现有工具不提供颜色属性，且SAM3不支持该类别分割，需通过视觉取证辅助判断形状"
+          },
+          "evidence_sufficient": false,
+          "reason": "SAM3不支持该类别分割，无法获取mask和area_px2。通过视觉取证获取对象属性，辅助下游推断形状。"
+        },
+        "slot_consumed": true,
+        "error": "ValueError: Perception must address declared evidence requirements"
+      },
+      {
+        "round": 4,
+        "read_only": true,
+        "decision": {
+          "requirements": [
+            {
+              "category": "above_ground_swimming_pool",
+              "attributes": [
+                "area_px2",
+                "bbox",
+                "mask"
+              ]
+            }
+          ],
+          "action": "finish",
+          "evidence_sufficient": false,
+          "reason": "Budget exhausted (read_only=true). HBB detected one candidate (o001) with bbox, but mask and area_px2 remain unknown because SAM3 does not support this category and previous perception attempts failed. Cannot acquire further evidence."
+        },
+        "error": "ValueError: finish must only declare evidence sufficiency, not supply new facts"
+      }
+    ],
+    "counters": {
+      "acquisition_slots_used": 3,
+      "action_attempts": 3,
+      "actions_executed": 1,
+      "main_decision_requests": 4,
+      "vision_generation_requests": 0,
+      "external_tool_calls": 1,
+      "processed_images": 5,
+      "input_tokens": 11558,
+      "output_tokens": 371,
+      "backend_generation_requests": 4,
+      "backend_elapsed_seconds": 93.05504452437162
+    }
+  },
+  "category_binding_replay": {
+    "original": {
+      "passed": false,
+      "error": "HBB has no boxes for requested categories: ['above-ground swimming pool']; segmentation cannot start"
+    },
+    "canonical_only_counterfactual": {
+      "passed": true,
+      "bound_boxes": 1
+    }
+  },
+  "canonical_category": "above_ground_swimming_pool",
+  "canonical_category_in_saved_sam3_capabilities": false,
+  "shape_requirement_validation_error": "Unknown or duplicate required object attributes",
+  "appearance_attributes": [
+    "color",
+    "fuselage_color",
+    "material",
+    "visible_condition"
+  ],
+  "allowed_required_attributes": [
+    "area_px2",
+    "axis_orientation_deg",
+    "bbox",
+    "center",
+    "color",
+    "fuselage_color",
+    "mask",
+    "material",
+    "visible_condition"
+  ],
+  "decision_generations": [
+    {
+      "round": "round_01",
+      "complete": true,
+      "actual_output_tokens": 90,
+      "max_new_tokens": 1024
+    },
+    {
+      "round": "round_02",
+      "complete": true,
+      "actual_output_tokens": 77,
+      "max_new_tokens": 1024
+    },
+    {
+      "round": "round_03",
+      "complete": true,
+      "actual_output_tokens": 108,
+      "max_new_tokens": 1024
+    },
+    {
+      "round": "round_04",
+      "complete": true,
+      "actual_output_tokens": 96,
+      "max_new_tokens": 1024
+    }
+  ],
+  "native_vlm_perception_calls": 0,
+  "native_sam3_calls": 0,
+  "transition_exists": false,
+  "downstream_called": false,
+  "manual_visual_assessment": {
+    "clearly_visible_pool_count": 1,
+    "shape_among_question_options": "oval",
+    "basis": "elongated blue pool with rounded ends; manual post-run inspection, not a Qwen4 observation",
+    "diagnostic_crop_xyxy": [
+      364,
+      215,
+      425,
+      291
+    ]
+  },
+  "source_matches_historical_run": true,
+  "source_and_historical_artifacts_unchanged": true,
+  "protected_hashes": {
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/status.json": "a58ffe8e66ba266666050cdeeeeb7f50beaaa02681a4046c22c840dc21003c28",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/extraction_results.partial.json": "078eb5d67bc7eed4b7f44c815653a686007f7e84f10450491061e1cbcc869840",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/trace.json": "6d5c07afe0a2a3e19d736dcfe53064e918a28e2d4a2fd4adddf8cb30f0aa33be",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/request.json": "c828856255e68c48ed17e121edd487da7d6e467c4a8f575b86f2394d065f061f",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/requirements.json": "600c0aaaf332b42ffc3a31a997ab4acc7a0755da8243240af15cbfac21893440",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/tool_capabilities.json": "ed8c32ac0c30c68b8d3d54afa864038b83aeb830085916ff9fb8b51f612f9990",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_03/context.json": "b66d4f09286cb7a9a04a35d423ad556e12d4bc37f84fb07d9fccec8d9805e94c",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_03/audit.json": "be0ecde500a58e91ac6224685e01a84b748922674fc09e93a534d84918ce364d",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_03/decision/request.json": "d528c21a6ded3ab557fbcdb28cef6e4c8e342e6be7471d3d1b81142ee97a96bb",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_03/decision/progress.json": "28f4827d4f728343b63e8d448af607f5a5f31d666e57b729b1235f2d354b4848",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_03/decision/response.json": "d0e752e924c2371e7971c1864857dbfe29ecf6a62c4ec1e727efbdd07d12423e",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_04/context.json": "b9d3e613267c5b498ff0ae888d28969a9cb7e7ddf74be098bd9b4c51b16b526a",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_04/audit.json": "b83d802b4934027d785ea0ea174321821840d6a9e4cd31fb05520d4598d907c2",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_04/decision/request.json": "91323cf6c1190d00b7fd95c0dcf97d7ac29cba6fad803114379476829659312c",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_04/decision/progress.json": "fdec370022552b8347229edfa612aa0cd30118556f418c47fc5837f8816549ec",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_04/decision/response.json": "d11fe0904c415f87e851994c57837cfedf1dffcdd977ecffb635d8ea9ce932dc",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_02/context.json": "41c9e46335f816b541b3a5cd98bc01ca33df9e11b4dfe2f4281494debde728a6",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_02/audit.json": "918319a7cfbe4bb98470318a2b70c8b294b88f38fb5c0aaff270417834c93f2d",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_02/decision/request.json": "75318f025ff2b1fe55fb037f4d6bd4e1a059c0116caf72ac7356f64949ef8db5",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_02/decision/progress.json": "052bc27a0a54965d65fc6f0c2874b3cc7b3944aa94ba4ee35321ec9a8ff5ea9f",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_02/decision/response.json": "8a7f0004d1b321b7c52ab435f777e2ccc4ecc4f4598cfa161fd961e3ec38bd24",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_01/observation.json": "b17ffbe25aa7d6647f1a3d76240e3ff5e3a737ac59abd40e0ef159e90ec33b87",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_01/raw_tool_observation.json": "0a948fb58bc58d0e7b34a955ba40e06e8769967395d0a356d8f4b384aeabc2c4",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_01/context.json": "632cb7b31c49152226b3905f5fd75dba36dc624788a0bee594b8d303b0c44088",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_01/audit.json": "a898e3d4adcbff745092795cfb38f77cbfab1c29658aaa755655b46aa51a5a61",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_01/tool/raw_predictions.json": "1721998fbbea488b1c706daa4ea5a5b573ceffe2cfb472d605f01e8b76cf8471",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_01/tool/worker_request.json": "2d63998e62c7edf4a7c2bb3c66e2e93af97c3d10553237e0387dc3155aafa87a",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_01/decision/request.json": "6d43ec91aead8e89c15de03cc2dd35973c8d9039024db1fc66da48caa5e05586",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_01/decision/progress.json": "aef0dd8ebb934feed496aa8990ecf5960fab0ae0551df777903bcc6a3e3a038c",
+    "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0068_q0293_q0329_q0386_q0393/run_001/samples/thinkgeo_q0393/upstream/round_01/decision/response.json": "04d09102e1e61c88785b52403bcde4d52edb6f5c818fd3c5b3795caf0dc0f0b5",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/__init__.py": "967d0a874b5e7e0049d45974b0ed69235a91389e7b6980720ac319b19d19221f",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/agent.py": "d98519b2d3ef19a8db07666b39a9fbb41a504d1d96e7f52247eb289b218ec643",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/categories.py": "94c30767e00a145b73d415707a423cb8c996b109622492a21ccc98b9cba31b85",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/cli.py": "af78f967c3b4afcaccc0c7307fe663b0633927df835ac4012882d3999d3680c1",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/data.py": "f17d8a32c3b67e02323cc2832c6ba9c73af6ff62b6892e3e81b2dfcca8d8c91e",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/downstream.py": "19154b1584288246e5658dd4ff28630a9d2622fd9a495614495b7d24a602824a",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/downstream_cli.py": "c0fe504811d7a32b669897ecc50a7319f878527fcbd08861da8bd16f809dff1e",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/evaluation.py": "0a4d040463f227e763dee4f9534d12cc9b1ce20cf00b193b47dcbae671f69e50",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/extraction.py": "c082118b4c8aa18da162546767110a8203b395b94c615f2f6ae2eecce310a9bc",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/extraction_graph.py": "509362eb8b55142e8bd13437831b70e18caa4f00ef9058ae61a0e615eaa7db32",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/extraction_pipeline.py": "7d03d37f054b451525ad3aef13f90aba7be5de98989fb66b78a6ccd98db6e5a3",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/geometry.py": "63ce3f677a217059815139c63aabb18bcd75ce5318f5141a952fbe4acda7243f",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/graph_io.py": "473e847ad35a8f50f52936e91216b3defadc769afd4353723ab762efbc853414",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/graph_qa.py": "ef870ae6a72d1178493f8b1d45e1b7f8fecbbb5a5f22c608b147a61591b2ce7c",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/lae_dino.py": "b06e297d6d060e4c411a18f9fcd8cfe4c80eb5aaff8ee37b8c6a350436f6f17f",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/lae_worker.py": "19a033ffea4bed6932a32f8a2d5c0d42fb55c3be953b4f18c4a378b3020148aa",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/multimodal_planner.py": "b66410c8e94896fabecc86d683431f19960b102831993e8e2b8f7d8306412ea3",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/planner.py": "4c2d076b8fd80282ba23205a5082ede31683b319b2ed158c14c893477e4960f6",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/query_graph.py": "7666700ad0a93ac0067b2885e72c87c7b84a217f6b8dbeada10c9618c081347e",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/sam3_backend.py": "93d7e6a980f68690e4ef7c5c501552473212b1f95c9e3e0944cad3e7b43691a7",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/sam3_worker.py": "3d069216eb75fd536c2c6ad619f46299c2300ca26359b26961bc75ee56860a87",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/spatial_downstream.py": "f21075f80a138be186b21070d5ea141d446fe88993a8324ee125b20b2fec9a06",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/spatial_graph.py": "6ed5bf460e3262da3863f8e36af9c162c465edc4225eeb80b128a6f415352679",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/tools.py": "8b06ba48c65c4f647bdec5caedbc27f40c87aa2259cfce1fcf9f744734223295",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/trace.py": "02dd6b8057d3d8fa984f1636113c22edf92d71194ed53c8bfeda03606c4738a6",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/upstream.py": "5e5b59aa8a27c8d570aed601f04b12ffcf631690c4ab23ac8505a27049e8722c",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/upstream_cli.py": "d91d28ad18db03a614846cd632a6a6b84b419ec49b1718971d25b600d16f8c8c",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/validation.py": "b0cc808c68a99e4b94009c634e2d10e3298e83babf44f8a20e993098523c8805",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/vllm_compat.py": "6be753eeef609dad96c4ca770a14a98e31de5e578f2c7a24497bb595836837de",
+    "/data/lz/pythonProjects/RS_Agent_MVP/src/rs_agent/vlm_backend.py": "76c4c29043b3a04910a5a640c067a0a9f96575af9f1c8bd1aa2b82864af06c14",
+    "/data/lz/pythonProjects/RS_Agent_MVP/prompts/downstream_spatial_system.txt": "d95422a485a28a912b52537c85233b24c7dccc499c0fef0f3bb7a870227422f9",
+    "/data/lz/pythonProjects/RS_Agent_MVP/prompts/downstream_spatial_workflow.txt": "7097feff3ef61ed8c5f8ae2dd2931cd216ca6d4e30244e5187549a2b0b98085b",
+    "/data/lz/pythonProjects/RS_Agent_MVP/prompts/downstream_system.txt": "397973c9a69575e7752bf365e9d2a0830a79ed3775524f355a94c76342087d13",
+    "/data/lz/pythonProjects/RS_Agent_MVP/prompts/downstream_workflow.txt": "0733dea452665b97edd8747dac2ef7b5853ab538aa5f427c409b4c2046b9ba5e",
+    "/data/lz/pythonProjects/RS_Agent_MVP/prompts/planner_extraction.txt": "d645b694d1782b439beb59339ad8eff0c2fa7a3c2e1668dbf18f708c5a00c924",
+    "/data/lz/pythonProjects/RS_Agent_MVP/prompts/planner_system.txt": "090ace4c999b41c14397a1f667f9ee158f7f98f1e28fac4aea63dce4ae74945d",
+    "/data/lz/pythonProjects/RS_Agent_MVP/configs/default.yaml": "38e6c4ae0175acba2fb9531d5298d2725f6cc1bf0f18727bd9235f4b032e87f2",
+    "/data/lz/pythonProjects/RS_Agent_MVP/configs/lae_dino_dior20.json": "fe98889cc7bce9906946c5552548392308636f51a0645a46d21f433baf5f9ec1",
+    "/data/lz/pythonProjects/RS_Agent_MVP/configs/lae_dino_dior20_river.json": "da88a85e8bf2ae555433cf44f3308a05f4cee2bac2e1dfc66ce93a0f072c7717",
+    "/data/lz/pythonProjects/RS_Agent_MVP/configs/react_extraction.yaml": "3e5e63b0163ccabeade33552cfa0d16f98e2d98b16ad27dd1f211c3ffc51ca79",
+    "/data/lz/pythonProjects/RS_Agent_MVP/configs/sam3_dior20.json": "e6f84c3518f2af9fca51ab28d7d071d6d0426c0a8dfc4b290022c2a677a0b917",
+    "/data/lz/pythonProjects/RS_Agent_MVP/configs/sam3_dior20_river.json": "ffa51a54e75e603a9e8994ed99c9ef548f138add53a2757e368f39ee32e69fbe",
+    "/data/lz/pythonProjects/RS_Agent_MVP/configs/spatial_v2.yaml": "becd0a09452f322e6130622052233f0fb3b7ee08056da07b8e19d48de384b52d"
+  }
+}

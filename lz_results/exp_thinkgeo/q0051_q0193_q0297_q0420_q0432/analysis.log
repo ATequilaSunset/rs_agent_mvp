@@ -1,0 +1,127 @@
+{
+  "completed": 2,
+  "failed": 3,
+  "validation": {
+    "passed": true,
+    "errors": [],
+    "cases": 5,
+    "scope": "budget, raw observation integrity, intrinsic facts, required-attribute completion, downstream integrity and deterministic spatial_v2 transition; not accuracy"
+  },
+  "cases": [
+    {
+      "sample_id": "thinkgeo_q0051",
+      "status": "completed",
+      "objects": 2,
+      "trajectory": "hbb_detect → finish",
+      "failure": null,
+      "requirements": [
+        {
+          "category": "bridge",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": []
+    },
+    {
+      "sample_id": "thinkgeo_q0193",
+      "status": "failed",
+      "objects": 2,
+      "trajectory": "obb_detect（拒绝/异常） → hbb_detect → segment_objects → finish（拒绝/异常）",
+      "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+      "requirements": [
+        {
+          "category": "airplane",
+          "attributes": [
+            "area_px2",
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": [
+        {
+          "code": "attribute_missing",
+          "object_id": "o001",
+          "attribute": "axis_orientation_deg",
+          "status": "unknown"
+        },
+        {
+          "code": "attribute_missing",
+          "object_id": "o002",
+          "attribute": "axis_orientation_deg",
+          "status": "unknown"
+        }
+      ]
+    },
+    {
+      "sample_id": "thinkgeo_q0297",
+      "status": "failed",
+      "objects": 4,
+      "trajectory": "hbb_detect → perceive:detect（拒绝/异常） → perceive:detect（拒绝/异常） → finish（拒绝/异常）",
+      "failure": "ValueError: finish must only declare evidence sufficiency, not supply new facts",
+      "requirements": [
+        {
+          "category": "building_structure",
+          "attributes": [
+            "bbox"
+          ]
+        },
+        {
+          "category": "domestic_garbage",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": [
+        {
+          "code": "category_evidence_missing",
+          "category": "domestic_garbage",
+          "searches": [
+            {
+              "observation_id": "obs_01",
+              "tool": "hbb_detect",
+              "status": "no_detections"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sample_id": "thinkgeo_q0420",
+      "status": "failed",
+      "objects": 26,
+      "trajectory": "obb_detect（拒绝/异常） → obb_detect → context_limit（拒绝/异常） → context_limit（拒绝/异常）",
+      "failure": "ValueError: Full multimodal context exceeds budget; candidates were not truncated",
+      "requirements": [
+        {
+          "category": "ship",
+          "attributes": [
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": []
+    },
+    {
+      "sample_id": "thinkgeo_q0432",
+      "status": "completed",
+      "objects": 7,
+      "trajectory": "obb_detect（拒绝/异常） → obb_detect → finish",
+      "failure": null,
+      "requirements": [
+        {
+          "category": "vehicle",
+          "attributes": [
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "missing_evidence": []
+    }
+  ]
+}

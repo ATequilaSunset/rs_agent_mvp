@@ -1,0 +1,31 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "windmill",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "conf": 0.15
+    },
+    "evidence_sufficient": false,
+    "reason": "当前切片覆盖原图右下区域(x400-800,y300-800)，该区域目标尺度小、全图检测置信度偏低，且可见疑似叶片暗线候选；降低置信度在该切片补检 windmill 以确认是否有漏检实例影响最远中心距"
+  },
+  "normalized_requirements": [
+    {
+      "category": "windmill",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

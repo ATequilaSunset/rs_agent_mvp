@@ -1,0 +1,379 @@
+{
+  "request": {
+    "sample_id": "q0129_car_truck",
+    "question": "Locate requested categories for a detector adapter check"
+  },
+  "requirements": [
+    {
+      "category": "car",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "truck",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "extraction_results": {
+    "image": {
+      "path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0010_q0080_q0081_q0099_q0129_q0279_q0311_q0328_q0379_q0408/hbb_car_query_adapter_20261216_194633/inputs/q0129.png",
+      "sha256": "764ec4049cbb4cb4873b6d032cc3a761148e49d1903b647e395d308e728f3202",
+      "width": 1178,
+      "height": 1232
+    },
+    "objects": [
+      {
+        "id": "o001",
+        "category": "vehicle",
+        "bbox": [
+          436.01336669921875,
+          318.2626037597656,
+          488.83148193359375,
+          357.1408996582031
+        ],
+        "center": [
+          462.42242431640625,
+          337.7017517089844
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.2283509224653244
+        },
+        "attribute_status": {
+          "category": "available",
+          "bbox": "available",
+          "center": "available",
+          "mask": "unknown",
+          "area_px2": "unknown",
+          "axis_orientation_deg": "unknown",
+          "axis_length_px": "unknown"
+        },
+        "attribute_sources": {
+          "category": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ],
+          "bbox": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ],
+          "center": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ]
+        }
+      },
+      {
+        "id": "o002",
+        "category": "vehicle",
+        "bbox": [
+          507.2881164550781,
+          967.8611450195312,
+          566.774169921875,
+          1019.6002807617188
+        ],
+        "center": [
+          537.0311431884766,
+          993.730712890625
+        ],
+        "attributes": {
+          "axis_status": "missing",
+          "axis_reason": "obb_corners_missing",
+          "confidence": 0.3278721570968628
+        },
+        "attribute_status": {
+          "category": "available",
+          "bbox": "available",
+          "center": "available",
+          "mask": "unknown",
+          "area_px2": "unknown",
+          "axis_orientation_deg": "unknown",
+          "axis_length_px": "unknown"
+        },
+        "attribute_sources": {
+          "category": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ],
+          "bbox": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ],
+          "center": [
+            {
+              "observation_id": "obs_01",
+              "source": "hbb_detect"
+            }
+          ]
+        }
+      }
+    ],
+    "searches": {
+      "truck": [
+        {
+          "observation_id": "obs_01",
+          "tool": "hbb_detect",
+          "status": "no_detections"
+        }
+      ],
+      "vehicle": [
+        {
+          "observation_id": "obs_01",
+          "tool": "hbb_detect",
+          "status": "detected"
+        }
+      ],
+      "car": [
+        {
+          "observation_id": "obs_01",
+          "tool": "hbb_detect",
+          "status": "coarse_candidates",
+          "queried_category": "vehicle",
+          "satisfies_subtype_requirements": false
+        }
+      ]
+    }
+  },
+  "task_evidence_policy": {},
+  "missing_evidence": [
+    {
+      "code": "category_evidence_missing",
+      "category": "car",
+      "searches": [
+        {
+          "observation_id": "obs_01",
+          "tool": "hbb_detect",
+          "status": "coarse_candidates",
+          "queried_category": "vehicle",
+          "satisfies_subtype_requirements": false
+        }
+      ]
+    },
+    {
+      "code": "category_evidence_missing",
+      "category": "truck",
+      "searches": [
+        {
+          "observation_id": "obs_01",
+          "tool": "hbb_detect",
+          "status": "no_detections"
+        }
+      ]
+    }
+  ],
+  "tools": {
+    "hbb_detect": {
+      "backend": "lae_dino",
+      "task": "detect",
+      "vocabulary_mode": "open_vocabulary",
+      "open_vocabulary": true,
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "overpass",
+        "river_corridor",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "parameters": {
+        "conf": 0.2,
+        "max_det": 300
+      },
+      "allowed_arguments": [
+        "categories",
+        "conf",
+        "max_det"
+      ],
+      "required_arguments": [
+        "categories"
+      ],
+      "query_category_adapters": {
+        "car": "vehicle"
+      },
+      "category_semantics": "HBB query adapter: car (including genuine aliases such as automobile) is prompted as vehicle. Pass the requested car category; the adapter resolves and deduplicates detector categories. Returned labels remain vehicle, a coarse candidate class; they do not establish the car subtype. Task car/truck/bus labels remain distinct; truck and bus queries are not adapted. A successful adapted HBB attempt permits VLM detection of the unresolved car subtype.",
+      "parameter_constraints": {
+        "categories": "required nonempty unique list of English noun phrases; new categories allowed; only these categories are detected; no spatial/ranking conditions",
+        "conf": "finite number in [0,1]; retain score > conf",
+        "max_det": "integer in [1,300]"
+      },
+      "coverage_note": "Open-vocabulary text-conditioned detection. supported_categories lists known canonical aliases, not an allowlist; novel English categories are accepted. Availability does not certify detection accuracy or completeness. SAM3 requires matching real HBB box guidance; OBB retains its own fixed vocabulary."
+    },
+    "obb_detect": {
+      "backend": "openrsd",
+      "task": "obb",
+      "open_vocabulary": false,
+      "vocabulary_mode": "cached_text_prompts",
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "overpass",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "coarse_category_adapters": {
+        "bus": "vehicle",
+        "car": "vehicle",
+        "large_vehicle": "vehicle",
+        "small_vehicle": "vehicle",
+        "truck": "vehicle"
+      },
+      "category_semantics": "Explicit coarse queries only. Cached vehicle observations remain vehicle; they do not satisfy car/truck/bus subtype requirements. Query HBB for subtype locations. No cross-label geometry attachment is performed.",
+      "parameters": {
+        "conf": 0.3,
+        "max_det": 300
+      },
+      "required_arguments": [
+        "categories"
+      ],
+      "allowed_arguments": [
+        "categories",
+        "conf",
+        "max_det"
+      ],
+      "parameter_constraints": {
+        "categories": "required nonempty unique list from supported_categories; known English aliases accepted; only requested categories are detected; uncached classes rejected",
+        "conf": "finite number in [0,1]; retain score > conf",
+        "max_det": "integer in [1,300]"
+      },
+      "fixed_parameters": {
+        "imgsz": 800,
+        "head": "align",
+        "prompt_type": "text",
+        "support_shot": 8,
+        "seed": 42
+      },
+      "provided_attributes": [
+        "category",
+        "bbox",
+        "center",
+        "axis_orientation_deg",
+        "axis_length_px"
+      ],
+      "coverage_note": "OpenRSD with cached text prompts only. supported_categories is an allowlist in this integration; no online new-category encoder. Requires categories. Returns original-pixel OBB corners, axis_length_px measured from the OBB major side and an undirected 0..180 degree long axis, not head/tail heading, masks or measured area. The major side is an image-plane extent, not a guaranteed semantic fuselage length. Detection completeness/accuracy is not guaranteed."
+    },
+    "segment_objects": {
+      "backend": "sam3",
+      "task": "segment",
+      "vocabulary_mode": "category_text_prompts",
+      "open_vocabulary": true,
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "overpass",
+        "river_corridor",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "allowed_arguments": [
+        "categories"
+      ],
+      "parameters": {},
+      "requires_tools": [
+        "hbb_detect"
+      ],
+      "required_arguments": [
+        "categories"
+      ],
+      "box_prompt_binding": "executor alone binds all matching detections from the latest successful HBB call on the same unchanged image with full-precision coordinates; do not supply box_prompts",
+      "fixed_parameters": {
+        "confidence_threshold": 0.5,
+        "mask_threshold": 0.5,
+        "resolution": 1008,
+        "seed": 0
+      },
+      "parameter_constraints": {
+        "categories": "unique English category names, including novel HBB categories; aliases are canonicalized; all matching HBB instances required; no spatial/ranking prompts; no text-only fallback"
+      },
+      "coverage_note": "Open-vocabulary HBB-guided segmentation. supported_categories lists known aliases, not an allowlist. Novel categories use their canonical noun phrase and all matching real HBB boxes. Correct and complete segmentation is not certified."
+    }
+  },
+  "budget": {
+    "used": 1,
+    "remaining": 2,
+    "read_only": false
+  },
+  "self_perception": {
+    "modes": [
+      "attributes",
+      "detect"
+    ],
+    "provided_attributes": [
+      "color",
+      "fuselage_color",
+      "material",
+      "shape",
+      "visible_condition"
+    ],
+    "shape_values": [
+      "circular",
+      "irregular",
+      "other",
+      "oval",
+      "rectangular",
+      "triangular"
+    ],
+    "unknown_value": null,
+    "binding": "existing object IDs and executor-bound crops"
+  },
+  "history": [],
+  "contract": "Object facts only; preserve all candidates; no final answer or pairwise relations"
+}

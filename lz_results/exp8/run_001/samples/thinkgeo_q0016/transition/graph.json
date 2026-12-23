@@ -1,0 +1,220 @@
+{
+  "schema_version": "spatial_v2",
+  "E": [
+    {
+      "id": "o001",
+      "category": "baseballfield",
+      "bbox": [
+        357.77398681640625,
+        263.7416076660156,
+        447.473388671875,
+        357.2577819824219
+      ],
+      "center": [
+        402.6236877441406,
+        310.49969482421875
+      ],
+      "attributes": {
+        "axis_status": "missing",
+        "axis_reason": "obb_corners_missing",
+        "confidence": 0.47083204984664917
+      },
+      "provenance": {
+        "tool": "hbb_detect",
+        "source_id": "obs_01:hbb_detect:0",
+        "measurements": [
+          {
+            "tool": "hbb_detect",
+            "source_id": "obs_01:hbb_detect:0",
+            "bbox": [
+              357.77398681640625,
+              263.7416076660156,
+              447.473388671875,
+              357.2577819824219
+            ],
+            "confidence": 0.47083204984664917
+          }
+        ],
+        "attribute_sources": {
+          "category": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:0",
+              "value": "baseballfield"
+            }
+          ],
+          "bbox": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:0",
+              "value": [
+                357.77398681640625,
+                263.7416076660156,
+                447.473388671875,
+                357.2577819824219
+              ]
+            }
+          ],
+          "center": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:0",
+              "value": [
+                402.6236877441406,
+                310.49969482421875
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "o002",
+      "category": "tenniscourt",
+      "bbox": [
+        481.954833984375,
+        168.15158081054688,
+        530.69482421875,
+        224.54310607910156
+      ],
+      "center": [
+        506.3248291015625,
+        196.34734344482422
+      ],
+      "attributes": {
+        "axis_status": "missing",
+        "axis_reason": "obb_corners_missing",
+        "confidence": 0.4383697211742401
+      },
+      "provenance": {
+        "tool": "hbb_detect",
+        "source_id": "obs_01:hbb_detect:1",
+        "measurements": [
+          {
+            "tool": "hbb_detect",
+            "source_id": "obs_01:hbb_detect:1",
+            "bbox": [
+              481.954833984375,
+              168.15158081054688,
+              530.69482421875,
+              224.54310607910156
+            ],
+            "confidence": 0.4383697211742401
+          }
+        ],
+        "attribute_sources": {
+          "category": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:1",
+              "value": "tenniscourt"
+            }
+          ],
+          "bbox": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:1",
+              "value": [
+                481.954833984375,
+                168.15158081054688,
+                530.69482421875,
+                224.54310607910156
+              ]
+            }
+          ],
+          "center": [
+            {
+              "observation_id": "obs_01",
+              "source_id": "obs_01:hbb_detect:1",
+              "value": [
+                506.3248291015625,
+                196.34734344482422
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "V": [
+    {
+      "source": "o001",
+      "relation": "left",
+      "target": "o002"
+    },
+    {
+      "source": "o001",
+      "relation": "below",
+      "target": "o002"
+    },
+    {
+      "source": "o001",
+      "relation": "dist_center_px",
+      "target": "o002",
+      "value": 154.222845,
+      "unit": "pixel"
+    },
+    {
+      "source": "o001",
+      "relation": "dist_box_px",
+      "target": "o002",
+      "value": 116.969936,
+      "unit": "pixel"
+    },
+    {
+      "source": "o002",
+      "relation": "right",
+      "target": "o001"
+    },
+    {
+      "source": "o002",
+      "relation": "above",
+      "target": "o001"
+    },
+    {
+      "source": "o002",
+      "relation": "dist_center_px",
+      "target": "o001",
+      "value": 154.222845,
+      "unit": "pixel"
+    },
+    {
+      "source": "o002",
+      "relation": "dist_box_px",
+      "target": "o001",
+      "value": 89.473342,
+      "unit": "pixel"
+    }
+  ],
+  "metadata": {
+    "measurement_source": "hbb_detect",
+    "measurement_sources": [
+      "hbb_detect"
+    ],
+    "graph_revision": "multi_measurement_center_v1",
+    "association": {
+      "method": "same_category_one_to_one_bbox_iou",
+      "iou_threshold": 0.5,
+      "unmatched": "retained_without_missing_measurements"
+    },
+    "bbox_priority": "segment_mask_extent > obb_envelope > hbb",
+    "scope": "all_detected_objects",
+    "axis_convention": "image x-right y-down; undirected modulo 180 degrees",
+    "direction_convention": "subject center compared strictly to reference center",
+    "distance_convention": "original-image pixels; dist_box_px is center-to-box",
+    "policy": {
+      "min_axis_aspect_ratio": 0,
+      "parallel_tolerance_deg": 10.0,
+      "perpendicular_tolerance_deg": 10.0
+    },
+    "upstream_coverage": "unknown",
+    "extraction_observations": {
+      "obs_01": {
+        "path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp8/run_001/samples/thinkgeo_q0016/upstream/round_01/observation.json",
+        "sha256": "b9e799172883f7a945c703cc644139bd985640e9dd9bb501c56c4422c47d2293",
+        "source": "hbb_detect"
+      }
+    },
+    "image_sha256": "c27c9eedeb627f3b2f5209d34cb674c176b09e7be205046a7fba21d225b35ed0"
+  }
+}

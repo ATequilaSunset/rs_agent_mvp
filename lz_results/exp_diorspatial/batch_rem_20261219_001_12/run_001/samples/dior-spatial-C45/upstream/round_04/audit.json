@@ -1,0 +1,36 @@
+{
+  "round": 4,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "storagetank",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "storagetank"
+      ],
+      "fallback_reason": "HBB 在全图与底部切片均未覆盖底部中央被图像下边缘截断的储罐（暗色阴影加部分罐顶）及左侧边缘小型罐体，用自身检测在当前切片补检该区域储罐"
+    },
+    "evidence_sufficient": false,
+    "reason": "当前切片覆盖原图左下至底部中央，可见底部中央被下边缘截断的罐体阴影与左侧边缘小型罐体，全图 15 个候选与切片 HBB 的 o016 均未覆盖，最后一次机会用于补检这些边缘储罐"
+  },
+  "normalized_requirements": [
+    {
+      "category": "storagetank",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "error": "ValueError: HBB supports this category; a valid HBB attempt must precede VLM fallback",
+  "error_code": "perception_validation_failed",
+  "error_stage": "perception_validation"
+}

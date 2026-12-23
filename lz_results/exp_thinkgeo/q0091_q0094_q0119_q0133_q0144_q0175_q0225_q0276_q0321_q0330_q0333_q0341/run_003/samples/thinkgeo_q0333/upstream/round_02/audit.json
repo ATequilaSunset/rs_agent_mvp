@@ -1,0 +1,49 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "runway_marking",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "runway_marking"
+      ],
+      "fallback_reason": "runway_marking is outside HBB fixed vocabulary; direct self-detection needed"
+    },
+    "evidence_sufficient": false,
+    "reason": "Airplane detected via HBB (o001). runway_marking is not in HBB vocabulary, so I need to self-detect it to get its bbox and center for distance calculation."
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "runway_marking",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 13
+  },
+  "execution": "observed"
+}

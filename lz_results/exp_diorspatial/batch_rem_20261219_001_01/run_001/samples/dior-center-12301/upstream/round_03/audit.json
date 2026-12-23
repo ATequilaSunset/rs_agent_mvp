@@ -1,0 +1,32 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "basketballcourt",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "conf": 0.12,
+      "max_det": 300
+    },
+    "evidence_sufficient": false,
+    "reason": "图中球场区可见约六片场地标线，当前仅检出 4 个候选，右下与中下区域可能存在漏检；用更低置信度复查同一全词表以提高球场召回，仍只需 bbox"
+  },
+  "normalized_requirements": [
+    {
+      "category": "basketballcourt",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

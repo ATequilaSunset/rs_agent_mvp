@@ -1,0 +1,41 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox",
+          "fuselage_color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "airplane"
+      ],
+      "fallback_reason": "HBB 全词表有效调用漏检了中部偏左的深色机身飞机实例，需自身检测补全该候选"
+    },
+    "evidence_sufficient": false,
+    "reason": "原图中部偏左约(190-350,390-570)处可见一架机身明显偏深灰的飞机，未被 HBB 检出；现有5架 fuselage_color 均为 white，需补检该漏检候选后再判断颜色证据。",
+    "missing_evidence": [
+      "airplane 候选不完整：中部偏左深色机身飞机未检出，其 fuselage_color 缺失"
+    ]
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox",
+        "fuselage_color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "error": "ValueError: Detection fallback is for missing categories; use attribute mode for existing objects",
+  "error_code": "perception_validation_failed",
+  "error_stage": "perception_validation"
+}

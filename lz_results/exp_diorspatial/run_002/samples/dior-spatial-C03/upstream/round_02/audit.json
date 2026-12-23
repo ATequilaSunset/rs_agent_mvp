@@ -1,0 +1,53 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox",
+          "center",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004"
+      ],
+      "attributes": [
+        "color"
+      ],
+      "fallback_reason": "现有工具不提供颜色属性，需对全部飞机候选取证机翼红色标记等外观"
+    },
+    "evidence_sufficient": false,
+    "reason": "四架飞机候选已有 bbox 与 center，但题目限定红色机翼标记，需对全部候选批量取证 color 以保留所有候选"
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox",
+        "center",
+        "color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o001",
+      "o002",
+      "o003",
+      "o004"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

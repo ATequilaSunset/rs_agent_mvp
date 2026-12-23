@@ -1,0 +1,79 @@
+{
+  "scope": "Three selected upstream tests; initial results and separate runtime-fix retest",
+  "baseline_completed": 2,
+  "baseline_cases": 3,
+  "retest_sample_id": "thinkgeo_q0138",
+  "retest_status": "completed",
+  "latest_cases": [
+    {
+      "sample_id": "thinkgeo_q0016",
+      "source_run": "run_001",
+      "status": "completed",
+      "task_evidence_passed": true
+    },
+    {
+      "sample_id": "thinkgeo_q0138",
+      "source_run": "run_002",
+      "status": "completed",
+      "task_evidence_passed": true
+    },
+    {
+      "sample_id": "thinkgeo_q0372",
+      "source_run": "run_001",
+      "status": "completed",
+      "task_evidence_passed": true
+    }
+  ],
+  "same_model_prompt_thresholds_and_public_inputs": true,
+  "runtime_source_change": "src/rs_agent/sam3_worker.py only; current CUDA binding before model construction",
+  "downstream_changed": false,
+  "downstream_model_calls": 0,
+  "baseline_summary": "summary.json",
+  "retest_summary": "retest_review/summary.json",
+  "offline_reference_checks": {
+    "scope": "post-inference diagnostics only; no downstream model answers",
+    "q0016": {
+      "distance_px": 154.222845,
+      "gsd_m_per_pixel": 0.514,
+      "distance_m": 79.27054233000001,
+      "reference_tolerance_m": [
+        69.73,
+        85.23
+      ],
+      "within_reference_tolerance": true
+    },
+    "q0138": {
+      "source_run": "run_002",
+      "area_px2": 669,
+      "gsd_m_per_pixel": 0.1403,
+      "area_m2": 13.168656210000002,
+      "reference_area_m2": 8.05079281,
+      "reference_tolerance_m2": [
+        7.25,
+        8.86
+      ],
+      "within_reference_tolerance": false,
+      "relative_deviation_from_reference": 0.6356968215158925,
+      "reference_area_px2": 409,
+      "dense_reference_mask_used": false
+    },
+    "q0372": {
+      "predicted_colors": [
+        "blue",
+        "blue"
+      ],
+      "reference_colors": [
+        "blue",
+        "blue"
+      ],
+      "matches": 2,
+      "objects": 2
+    }
+  },
+  "updated_at": "2026-12-12T16:09:43.869455+08:00",
+  "regression_tests": {
+    "sr_harness": 223,
+    "rs_agent": 223,
+    "all_passed": true
+  }
+}

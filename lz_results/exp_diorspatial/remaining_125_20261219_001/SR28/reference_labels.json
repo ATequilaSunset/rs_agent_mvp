@@ -1,0 +1,76 @@
+{
+  "sample_id": "dior-spatial-SR28",
+  "task_id": "SR28",
+  "image_id": "17162",
+  "source_dataset": "pilot27",
+  "answer_kind": "count",
+  "task_type": "multi_branch_combination",
+  "branches": [
+    "semantic",
+    "position",
+    "direction",
+    "orientation"
+  ],
+  "requires_masks": false,
+  "answer_available": true,
+  "answer_status": "computed_draft_pending_review",
+  "human_review_status": "pending",
+  "image_categories": {
+    "ship": 2,
+    "vehicle": 5
+  },
+  "source_labels": {
+    "task_id": "SR28",
+    "image_id": "17162",
+    "question": "How many vehicles have a long axis parallel to the rightmost ship and a center below it?",
+    "expression": {
+      "op": "count",
+      "items": {
+        "op": "filter_axis",
+        "items": {
+          "op": "filter_direction",
+          "items": {
+            "op": "category",
+            "category": "vehicle"
+          },
+          "reference": {
+            "op": "extreme",
+            "items": {
+              "op": "category",
+              "category": "ship"
+            },
+            "side": "right"
+          },
+          "direction": "below"
+        },
+        "reference": {
+          "op": "extreme",
+          "items": {
+            "op": "category",
+            "category": "ship"
+          },
+          "side": "right"
+        },
+        "relation": "parallel"
+      }
+    },
+    "answer_kind": "count",
+    "source_review_file": "questions_modified.jsonl",
+    "sample_id": "dior-spatial-SR28",
+    "branches": [
+      "semantic",
+      "position",
+      "direction",
+      "orientation"
+    ],
+    "required_mask_ids": []
+  },
+  "required_masks": [],
+  "independent_masks_available": 0,
+  "independent_masks_required": 0,
+  "id_semantics": "annotations/17162/id_semantics.json",
+  "label_origin": "existing annotation reference; not a new model prediction",
+  "image_mask_review_status": "approved",
+  "gt_mask_review_status": "approved",
+  "gt_mask_review_record": "provenance/gt_reviews/all55_user_approved_001/review.json"
+}

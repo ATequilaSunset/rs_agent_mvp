@@ -1,0 +1,346 @@
+[
+  {
+    "sample_id": "thinkgeo_q0071",
+    "historical_status": "failed",
+    "status": {
+      "sample_id": "thinkgeo_q0071",
+      "status": "failed",
+      "requirements": [
+        {
+          "category": "entry_road",
+          "attributes": [
+            "bbox"
+          ]
+        },
+        {
+          "category": "roundabout",
+          "attributes": [
+            "bbox"
+          ]
+        }
+      ],
+      "category_policy": {
+        "mapping": {
+          "car": "vehicle",
+          "truck": "vehicle",
+          "bus": "vehicle"
+        },
+        "fine_classification": false,
+        "requirement_merge": "union_of_required_attributes",
+        "appearance": "only_when_required_by_question",
+        "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+      },
+      "missing_evidence": [
+        {
+          "code": "category_evidence_missing",
+          "category": "entry_road",
+          "searches": [
+            {
+              "observation_id": "vlm_001",
+              "tool": "vlm_perception",
+              "status": "no_detections"
+            },
+            {
+              "observation_id": "vlm_002",
+              "tool": "vlm_perception",
+              "status": "no_detections"
+            }
+          ]
+        },
+        {
+          "code": "category_evidence_missing",
+          "category": "roundabout",
+          "searches": [
+            {
+              "observation_id": "vlm_001",
+              "tool": "vlm_perception",
+              "status": "no_detections"
+            },
+            {
+              "observation_id": "vlm_002",
+              "tool": "vlm_perception",
+              "status": "no_detections"
+            }
+          ]
+        }
+      ],
+      "failure": "budget_exhausted_with_incomplete_evidence",
+      "counters": {
+        "acquisition_slots_used": 3,
+        "action_attempts": 2,
+        "actions_executed": 2,
+        "main_decision_requests": 4,
+        "vision_generation_requests": 2,
+        "external_tool_calls": 0,
+        "processed_images": 6,
+        "input_tokens": 22050,
+        "output_tokens": 1105,
+        "backend_generation_requests": 6,
+        "backend_elapsed_seconds": 153.57767210528255
+      },
+      "elapsed_seconds": 154.568,
+      "objects": 0,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "transition_passed": false
+    },
+    "object_counts": {},
+    "vehicle_axes_available": 0,
+    "observe_calls": [
+      {
+        "round": "round_02",
+        "detections": 0,
+        "generation_complete": true,
+        "output_tokens": 301,
+        "max_new_tokens": 1024,
+        "visual_evidence_prefix": "The provided image is a top-down aerial view of a road intersection. It features a central circular traffic island surrounded by a roundabout, with multiple paved roads (entry roads) connecting to it. The scene includes landscaped medians, ",
+        "observation": "run_001/samples/thinkgeo_q0071/upstream/round_02/perception/observation.json"
+      },
+      {
+        "round": "round_03",
+        "detections": 0,
+        "generation_complete": true,
+        "output_tokens": 301,
+        "max_new_tokens": 1024,
+        "visual_evidence_prefix": "The provided image is a top-down aerial view of a road intersection. It features a central circular traffic island surrounded by a roundabout, with multiple paved roads (entry roads) connecting to it. The scene includes landscaped medians, ",
+        "observation": "run_001/samples/thinkgeo_q0071/upstream/round_03/perception/observation.json"
+      }
+    ],
+    "invalid_output_count": 1,
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "invalid_output",
+        "mode": null,
+        "arguments": {},
+        "reason": "The question asks for the number of entry roads feeding into the roundabout. This is a structural/topological property of the road network, not a count of discrete objects (like vehicles or buildings) that can be detected by the available tools (HBB, OBB, SAM3) or perceived via attributes. The tools are designed for object detection and segmentation, not for analyzing road topology or counting road branches. Therefore, the required evidence cannot be obtained with the current capabilities.",
+        "error": "ValueError: Evidence incomplete: continue acquisition before the budget is exhausted",
+        "evidence_sufficient": false,
+        "normal_failed_finish": false
+      },
+      {
+        "round": 2,
+        "action": "perceive",
+        "mode": "detect",
+        "arguments": {
+          "mode": "detect",
+          "categories": [
+            "roundabout",
+            "entry_road"
+          ],
+          "fallback_reason": "HBB vocabulary does not include roundabout or entry_road, and the question requires counting entry roads which are structural features not covered by standard object detection tools."
+        },
+        "reason": "The question asks for the number of entry roads feeding into the roundabout. Standard detection tools (HBB, OBB) do not support 'roundabout' or 'entry_road' categories. I will use self-perception to detect these structural features to count the entry roads.",
+        "error": null,
+        "evidence_sufficient": false,
+        "normal_failed_finish": false
+      },
+      {
+        "round": 3,
+        "action": "perceive",
+        "mode": "detect",
+        "arguments": {
+          "mode": "detect",
+          "categories": [
+            "roundabout",
+            "entry_road"
+          ],
+          "fallback_reason": "HBB vocabulary does not include roundabout or entry_road; previous self-perception detect returned 0 detections, retrying with explicit categories to ensure detection of road infrastructure features."
+        },
+        "reason": "Previous self-perception detect returned 0 detections for roundabout and entry_road. Retrying detection to ensure these structural road features are identified before counting entry roads.",
+        "error": null,
+        "evidence_sufficient": false,
+        "normal_failed_finish": false
+      },
+      {
+        "round": 4,
+        "action": "finish_failed",
+        "mode": null,
+        "arguments": {},
+        "reason": "Budget exhausted (read_only=true). Neither 'roundabout' nor 'entry_road' is in the HBB/OBB supported vocabulary, and two rounds of self-perception detect returned 0 detections. No bounding boxes or other evidence were obtained for either required category. The question's structural road-topology features cannot be resolved with the available detection and attribute tools.",
+        "error": null,
+        "evidence_sufficient": false,
+        "normal_failed_finish": true
+      }
+    ]
+  },
+  {
+    "sample_id": "thinkgeo_q0114",
+    "historical_status": "failed",
+    "status": {
+      "sample_id": "thinkgeo_q0114",
+      "status": "completed",
+      "requirements": [
+        {
+          "category": "vehicle",
+          "attributes": [
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "category_policy": {
+        "mapping": {
+          "car": "vehicle",
+          "truck": "vehicle",
+          "bus": "vehicle"
+        },
+        "fine_classification": false,
+        "requirement_merge": "union_of_required_attributes",
+        "appearance": "only_when_required_by_question",
+        "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+      },
+      "missing_evidence": [],
+      "failure": null,
+      "counters": {
+        "acquisition_slots_used": 1,
+        "action_attempts": 1,
+        "actions_executed": 1,
+        "main_decision_requests": 2,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 1,
+        "processed_images": 3,
+        "input_tokens": 13331,
+        "output_tokens": 123,
+        "backend_generation_requests": 2,
+        "backend_elapsed_seconds": 18.51988737285137
+      },
+      "elapsed_seconds": 53.262,
+      "objects": 6,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "transition_passed": true
+    },
+    "object_counts": {
+      "vehicle": 6
+    },
+    "vehicle_axes_available": 6,
+    "observe_calls": [],
+    "invalid_output_count": 0,
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "obb_detect",
+        "mode": null,
+        "arguments": {
+          "categories": [
+            "vehicle"
+          ],
+          "conf": 0.3
+        },
+        "reason": "需要检测所有车辆并获取其轴向角度，以判断行驶方向是否为东南。",
+        "error": null,
+        "evidence_sufficient": false,
+        "normal_failed_finish": false
+      },
+      {
+        "round": 2,
+        "action": "finish",
+        "mode": null,
+        "arguments": {},
+        "reason": "所有车辆候选均已通过OBB检测，具备bbox和axis_orientation_deg属性，足以供下游判断行驶方向。",
+        "error": null,
+        "evidence_sufficient": true,
+        "normal_failed_finish": false
+      }
+    ]
+  },
+  {
+    "sample_id": "thinkgeo_q0294",
+    "historical_status": "failed",
+    "status": {
+      "sample_id": "thinkgeo_q0294",
+      "status": "completed",
+      "requirements": [
+        {
+          "category": "bridge",
+          "attributes": [
+            "bbox"
+          ]
+        },
+        {
+          "category": "vehicle",
+          "attributes": [
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "category_policy": {
+        "mapping": {
+          "car": "vehicle",
+          "truck": "vehicle",
+          "bus": "vehicle"
+        },
+        "fine_classification": false,
+        "requirement_merge": "union_of_required_attributes",
+        "appearance": "only_when_required_by_question",
+        "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+      },
+      "missing_evidence": [],
+      "failure": null,
+      "counters": {
+        "acquisition_slots_used": 2,
+        "action_attempts": 2,
+        "actions_executed": 2,
+        "main_decision_requests": 3,
+        "vision_generation_requests": 0,
+        "external_tool_calls": 2,
+        "processed_images": 5,
+        "input_tokens": 21578,
+        "output_tokens": 229,
+        "backend_generation_requests": 3,
+        "backend_elapsed_seconds": 33.436185117810965
+      },
+      "elapsed_seconds": 103.946,
+      "objects": 6,
+      "coverage": "unknown",
+      "downstream_called": false,
+      "transition_passed": true
+    },
+    "object_counts": {
+      "vehicle": 5,
+      "bridge": 1
+    },
+    "vehicle_axes_available": 5,
+    "observe_calls": [],
+    "invalid_output_count": 0,
+    "trajectory": [
+      {
+        "round": 1,
+        "action": "obb_detect",
+        "mode": null,
+        "arguments": {
+          "categories": [
+            "vehicle"
+          ],
+          "conf": 0.2
+        },
+        "reason": "Need vehicle positions and orientation to estimate count going northeast and southwest on the bridge.",
+        "error": null,
+        "evidence_sufficient": false,
+        "normal_failed_finish": false
+      },
+      {
+        "round": 2,
+        "action": "hbb_detect",
+        "mode": null,
+        "arguments": {},
+        "reason": "Need bridge bbox to determine which vehicles are on the bridge. HBB full vocabulary includes bridge and vehicle.",
+        "error": null,
+        "evidence_sufficient": false,
+        "normal_failed_finish": false
+      },
+      {
+        "round": 3,
+        "action": "finish",
+        "mode": null,
+        "arguments": {},
+        "reason": "All 5 vehicle candidates have bbox and axis_orientation_deg from OBB, and bridge bbox is available from HBB. Downstream can determine which vehicles are on the bridge and their travel direction (NE/SW) from the undirected axis orientation.",
+        "error": null,
+        "evidence_sufficient": true,
+        "normal_failed_finish": false
+      }
+    ]
+  }
+]

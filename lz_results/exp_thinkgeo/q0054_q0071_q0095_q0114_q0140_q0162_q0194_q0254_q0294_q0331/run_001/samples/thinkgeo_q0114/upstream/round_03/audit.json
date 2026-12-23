@@ -1,0 +1,27 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "car",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "car"
+      ],
+      "fallback_reason": "OBB detected 6 vehicle coarse-category candidates but car subtype evidence is missing; need to detect car instances specifically to confirm which vehicles are cars"
+    },
+    "evidence_sufficient": false,
+    "reason": "OBB returned 6 vehicle candidates with axis_orientation_deg, but the requirement is for car category. Need to detect car specifically to satisfy the car category evidence requirement. All 6 vehicles appear to be passenger cars on a highway based on their proportions, but formal car detection is needed."
+  },
+  "slot_consumed": true,
+  "error": "ValueError: HBB supports this category; a valid HBB attempt must precede VLM fallback"
+}

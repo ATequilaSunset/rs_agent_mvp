@@ -1,0 +1,71 @@
+{
+  "sample_id": "dior-spatial-C41",
+  "status": "failed",
+  "requirements": [
+    {
+      "category": "overpass",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "mask"
+      ]
+    },
+    {
+      "category": "road",
+      "attributes": [
+        "area_px2",
+        "bbox",
+        "mask"
+      ]
+    }
+  ],
+  "category_policy": {
+    "mapping": {
+      "car": "vehicle",
+      "truck": "vehicle",
+      "bus": "vehicle"
+    },
+    "fine_classification": false,
+    "requirement_merge": "union_of_required_attributes",
+    "appearance": "only_when_required_by_question",
+    "semantic_limit": "car/truck/bus distinctions are intentionally unavailable"
+  },
+  "missing_evidence": [
+    {
+      "code": "category_evidence_missing",
+      "category": "road",
+      "searches": [
+        {
+          "observation_id": "obs_01",
+          "tool": "hbb_detect",
+          "status": "unsupported",
+          "reason": "category_outside_fixed_full_vocabulary"
+        },
+        {
+          "observation_id": "vlm_002",
+          "tool": "vlm_perception",
+          "status": "no_detections"
+        }
+      ]
+    }
+  ],
+  "failure": "budget_exhausted_with_incomplete_evidence",
+  "counters": {
+    "acquisition_slots_used": 3,
+    "action_attempts": 3,
+    "actions_executed": 3,
+    "main_decision_requests": 4,
+    "vision_generation_requests": 1,
+    "external_tool_calls": 2,
+    "processed_images": 7,
+    "input_tokens": 33873,
+    "output_tokens": 4342,
+    "zoom_slots_used": 0,
+    "backend_generation_requests": 5,
+    "backend_elapsed_seconds": 610.4704339429736
+  },
+  "elapsed_seconds": 611.931,
+  "objects": 5,
+  "coverage": "unknown",
+  "downstream_called": false
+}

@@ -1,0 +1,1643 @@
+{
+  "totals": {
+    "accepted": 0,
+    "matched": 1,
+    "verified": 0,
+    "elapsed_s": 89.88747899999998,
+    "calls": 8,
+    "constrained": 7,
+    "planning_calls": 7
+  },
+  "cases": [
+    {
+      "number": "q0007",
+      "time": {
+        "time": "2026-12-22T10:38:14.272+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-SR43",
+        "status": "unsupported_query",
+        "elapsed_s": 16.88814863190055,
+        "model_s": 16.836,
+        "stages": {
+          "board_selection": 16.836
+        },
+        "folder": "run2/samples/0001_dior-spatial-SR43"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 16.836,
+          "status": "unsupported_query",
+          "requirements": null,
+          "prompt": 1590,
+          "output": 77,
+          "message": "{\"unsupported\":\"该问题要求先识别所有连续停靠行分组，再对每个完整组计算紧凑度（成员并集面积/凸包面积），最后取最高值并在一个百分点内筛选。这涉及分组识别、面积比计算和多组排名，属于复合聚合分析，无法用 target/references/relations 的节点级定位与关系表达。\"}"
+        }
+      ],
+      "plan": {
+        "error": {
+          "stage": "board_selection",
+          "reason": "该问题要求先识别所有连续停靠行分组，再对每个完整组计算紧凑度（成员并集面积/凸包面积），最后取最高值并在一个百分点内筛选。这涉及分组识别、面积比计算和多组排名，属于复合聚合分析，无法用 target/references/relations 的节点级定位与关系表达。"
+        }
+      },
+      "status": "unsupported_query",
+      "accepted": false,
+      "raw": {},
+      "feedback": [
+        {
+          "stage": "downstream",
+          "code": "unsupported_query",
+          "message": "该问题要求先识别所有连续停靠行分组，再对每个完整组计算紧凑度（成员并集面积/凸包面积），最后取最高值并在一个百分点内筛选。这涉及分组识别、面积比计算和多组排名，属于复合聚合分析，无法用 target/references/relations 的节点级定位与关系表达。",
+          "details": {
+            "stage_name": "board_selection"
+          }
+        }
+      ],
+      "matrix": null,
+      "route": "graph_board",
+      "audit": {},
+      "matched": false,
+      "source_edges": 1250,
+      "kept": null,
+      "mode": "proposal",
+      "review_plot": "views/q0007_review.svg",
+      "gate_plot": "views/q0007_gate.svg",
+      "error": "首轮规划识别出了连续停靠行分组、掩码并集和完整组凸包面积三个要求。当前只有对象级定位和关系筛选，无法表示完整船组的凸包紧凑度，模型在选板阶段停止。船与码头的集合归属不能替代船与船的分组。",
+      "verified": false
+    },
+    {
+      "number": "q0008",
+      "time": {
+        "time": "2026-12-22T10:38:25.389+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-SR37",
+        "status": "needs_evidence",
+        "elapsed_s": 11.1162795946002,
+        "model_s": 11.058,
+        "stages": {
+          "board_selection": 1.603,
+          "board_gating": 9.455
+        },
+        "folder": "run2/samples/0002_dior-spatial-SR37"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 1.603,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 1555,
+          "output": 8,
+          "message": "{\"operation\":\"berth_rank\"}"
+        },
+        {
+          "stage": "board_gating",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 9.455,
+          "status": "planned",
+          "requirements": null,
+          "prompt": 11047,
+          "output": 35,
+          "message": "{\"revision\":null,\"gates\":[{\"board\":\"topology\",\"layers\":[\"berthed_at\"],\"mode\":\"set_reference\",\"rows\":\"target\",\"columns\":[\"R1\"]}]}"
+        }
+      ],
+      "plan": {
+        "operator": {
+          "operation": "berth_rank",
+          "answer_kind": "bboxes",
+          "cat": "ship",
+          "region": "harbor"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "ship",
+            "description": "全部船",
+            "operator": "all"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "harbor",
+              "description": "全部码头",
+              "operator": "all"
+            }
+          ],
+          "relations": [
+            {
+              "board": "topology",
+              "subject": "target",
+              "reference": "R1",
+              "description": "berth_rank"
+            }
+          ]
+        },
+        "selected_boards": [
+          "topology"
+        ],
+        "resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ],
+              "filters": {},
+              "operators": [
+                "all"
+              ],
+              "steps": [
+                {
+                  "op": "all",
+                  "ids": [
+                    "o001",
+                    "o002",
+                    "o003",
+                    "o004",
+                    "o005"
+                  ]
+                }
+              ],
+              "filtered": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ],
+              "ids": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013",
+              "o014",
+              "o015",
+              "o016",
+              "o017",
+              "o018",
+              "o019",
+              "o020"
+            ],
+            "filters": {},
+            "operators": [
+              "all"
+            ],
+            "steps": [
+              {
+                "op": "all",
+                "ids": [
+                  "o006",
+                  "o007",
+                  "o008",
+                  "o009",
+                  "o010",
+                  "o011",
+                  "o012",
+                  "o013",
+                  "o014",
+                  "o015",
+                  "o016",
+                  "o017",
+                  "o018",
+                  "o019",
+                  "o020"
+                ]
+              }
+            ],
+            "filtered": [
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013",
+              "o014",
+              "o015",
+              "o016",
+              "o017",
+              "o018",
+              "o019",
+              "o020"
+            ],
+            "ids": [
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013",
+              "o014",
+              "o015",
+              "o016",
+              "o017",
+              "o018",
+              "o019",
+              "o020"
+            ]
+          },
+          "bindings": {},
+          "errors": {},
+          "set_bindings": {
+            "R1": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005"
+            ]
+          }
+        },
+        "revision": null,
+        "gate_expressions": [
+          {
+            "board": "topology",
+            "layers": [
+              "berthed_at"
+            ],
+            "mode": "set_reference",
+            "rows": "target",
+            "columns": [
+              "R1"
+            ]
+          }
+        ],
+        "effective_plan": {
+          "target": {
+            "category": "ship",
+            "description": "全部船",
+            "operator": "all"
+          },
+          "references": [
+            {
+              "role_id": "R1",
+              "category": "harbor",
+              "description": "全部码头",
+              "operator": "all"
+            }
+          ],
+          "relations": [
+            {
+              "board": "topology",
+              "subject": "target",
+              "reference": "R1",
+              "description": "berth_rank"
+            }
+          ]
+        },
+        "effective_resolution": {
+          "references": {
+            "R1": {
+              "category": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ],
+              "filters": {},
+              "operators": [
+                "all"
+              ],
+              "steps": [
+                {
+                  "op": "all",
+                  "ids": [
+                    "o001",
+                    "o002",
+                    "o003",
+                    "o004",
+                    "o005"
+                  ]
+                }
+              ],
+              "filtered": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ],
+              "ids": [
+                "o001",
+                "o002",
+                "o003",
+                "o004",
+                "o005"
+              ]
+            }
+          },
+          "target": {
+            "category": [
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013",
+              "o014",
+              "o015",
+              "o016",
+              "o017",
+              "o018",
+              "o019",
+              "o020"
+            ],
+            "filters": {},
+            "operators": [
+              "all"
+            ],
+            "steps": [
+              {
+                "op": "all",
+                "ids": [
+                  "o006",
+                  "o007",
+                  "o008",
+                  "o009",
+                  "o010",
+                  "o011",
+                  "o012",
+                  "o013",
+                  "o014",
+                  "o015",
+                  "o016",
+                  "o017",
+                  "o018",
+                  "o019",
+                  "o020"
+                ]
+              }
+            ],
+            "filtered": [
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013",
+              "o014",
+              "o015",
+              "o016",
+              "o017",
+              "o018",
+              "o019",
+              "o020"
+            ],
+            "ids": [
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013",
+              "o014",
+              "o015",
+              "o016",
+              "o017",
+              "o018",
+              "o019",
+              "o020"
+            ]
+          },
+          "bindings": {},
+          "errors": {},
+          "set_bindings": {
+            "R1": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005"
+            ]
+          }
+        },
+        "bindings": {},
+        "gates": [
+          {
+            "board": "topology",
+            "mode": "set_reference",
+            "rows": [
+              "o006",
+              "o007",
+              "o008",
+              "o009",
+              "o010",
+              "o011",
+              "o012",
+              "o013",
+              "o014",
+              "o015",
+              "o016",
+              "o017",
+              "o018",
+              "o019",
+              "o020"
+            ],
+            "columns": [
+              "o001",
+              "o002",
+              "o003",
+              "o004",
+              "o005"
+            ],
+            "layers": [
+              "berthed_at"
+            ]
+          }
+        ],
+        "warnings": [],
+        "set_bindings": {
+          "R1": [
+            "o001",
+            "o002",
+            "o003",
+            "o004",
+            "o005"
+          ]
+        }
+      },
+      "status": "needs_evidence",
+      "accepted": false,
+      "raw": {},
+      "feedback": [
+        {
+          "stage": "downstream",
+          "code": "needs_evidence",
+          "message": "Missing visual berthed_at observations; HBB overlap is candidate-only",
+          "details": {
+            "stage_name": "projection",
+            "missing": [
+              {
+                "row": "o006",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o006",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o006",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o006",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o006",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o007",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o007",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o007",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o007",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o007",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o008",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o008",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o008",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o008",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o008",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o009",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o009",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o009",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o009",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o009",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o010",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o010",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o010",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o010",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o010",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o011",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o011",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o011",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o011",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o011",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o012",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o012",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o012",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o012",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o012",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o013",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o013",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o013",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o013",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o013",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o014",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o014",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o014",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o014",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o014",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o015",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o015",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o015",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o015",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o015",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o016",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o016",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o016",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o016",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o016",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o017",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o017",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o017",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o017",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o017",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o018",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o018",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o018",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o018",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o018",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o019",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o019",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o019",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o019",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o019",
+                "column": "o005",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o020",
+                "column": "o001",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o020",
+                "column": "o002",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o020",
+                "column": "o003",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o020",
+                "column": "o004",
+                "layer": "berthed_at"
+              },
+              {
+                "row": "o020",
+                "column": "o005",
+                "layer": "berthed_at"
+              }
+            ]
+          }
+        }
+      ],
+      "matrix": "### HBB 相交候选（仅供核查，不代表停靠）\n\n| 船 | 候选码头 |\n|---|---|\n| o006 | o001 |\n| o007 | o005 |\n| o008 | o005 |\n| o009 | o005 |\n| o010 | o005 |\n| o011 | o002 |\n| o012 | o002 |\n| o013 | o002 |\n| o014 | o003 |\n| o015 | o004 |\n| o016 | o004 |\n| o017 | o004 |\n| o018 | o004 |\n| o019 | o004 |\n| o020 | o004 |\n\n### topology / berthed_at\n\n| 主体 / 参照 | o001 | o002 | o003 | o004 | o005 |\n|---|---|---|---|---|---|\n| o006 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o007 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o008 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o009 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o010 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o011 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o012 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o013 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o014 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o015 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o016 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o017 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o018 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o019 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |\n| o020 | 缺测 | 缺测 | 缺测 | 缺测 | 缺测 |",
+      "route": "graph_board",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 3035,
+        "kept_edges": 0,
+        "source_nodes": 20,
+        "kept_nodes": 20,
+        "retained_edge_indices": [],
+        "missing_in_source": [
+          {
+            "row": "o006",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o006",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o006",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o006",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o006",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o007",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o007",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o007",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o007",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o007",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o008",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o008",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o008",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o008",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o008",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o009",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o009",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o009",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o009",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o009",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o010",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o010",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o010",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o010",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o010",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o011",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o011",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o011",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o011",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o011",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o012",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o012",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o012",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o012",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o012",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o013",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o013",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o013",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o013",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o013",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o014",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o014",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o014",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o014",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o014",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o015",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o015",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o015",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o015",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o015",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o016",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o016",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o016",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o016",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o016",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o017",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o017",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o017",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o017",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o017",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o018",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o018",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o018",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o018",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o018",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o019",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o019",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o019",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o019",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o019",
+            "column": "o005",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o020",
+            "column": "o001",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o020",
+            "column": "o002",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o020",
+            "column": "o003",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o020",
+            "column": "o004",
+            "layer": "berthed_at"
+          },
+          {
+            "row": "o020",
+            "column": "o005",
+            "layer": "berthed_at"
+          }
+        ],
+        "status": "needs_evidence",
+        "berth_candidates": {
+          "rule": "HBB IoU > 0",
+          "candidates_by_ship": {
+            "o006": [
+              "o001"
+            ],
+            "o007": [
+              "o005"
+            ],
+            "o008": [
+              "o005"
+            ],
+            "o009": [
+              "o005"
+            ],
+            "o010": [
+              "o005"
+            ],
+            "o011": [
+              "o002"
+            ],
+            "o012": [
+              "o002"
+            ],
+            "o013": [
+              "o002"
+            ],
+            "o014": [
+              "o003"
+            ],
+            "o015": [
+              "o004"
+            ],
+            "o016": [
+              "o004"
+            ],
+            "o017": [
+              "o004"
+            ],
+            "o018": [
+              "o004"
+            ],
+            "o019": [
+              "o004"
+            ],
+            "o020": [
+              "o004"
+            ]
+          },
+          "total_pairs": 75,
+          "candidate_pairs": 15,
+          "unique_candidate_counts": {
+            "o001": 1,
+            "o002": 3,
+            "o003": 1,
+            "o004": 6,
+            "o005": 4
+          },
+          "unmatched_ships": [],
+          "ambiguous_ships": [],
+          "observed_pairs": 0,
+          "observed_positive_outside_candidates": {}
+        }
+      },
+      "matched": false,
+      "source_edges": 3035,
+      "kept": 0,
+      "mode": "actual",
+      "review_plot": "views/q0008_review.svg",
+      "gate_plot": "views/q0008_gate.svg",
+      "error": "集合定位已修复。Gate 的行列覆盖全部船和码头。投影时发现 75 对都没有原始 berthed_at 观测，下游无法确认实际停靠归属，因此未调用最终答题。几何筛选成功，整题仍缺证据。",
+      "verified": false
+    },
+    {
+      "number": "q0010",
+      "time": {
+        "time": "2026-12-22T10:38:32.780+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C44",
+        "status": "unsupported_query",
+        "elapsed_s": 7.389948673546314,
+        "model_s": 7.357,
+        "stages": {
+          "board_selection": 7.357
+        },
+        "folder": "run2/samples/0003_dior-spatial-C44"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 7.357,
+          "status": "unsupported_query",
+          "requirements": null,
+          "prompt": 1555,
+          "output": 57,
+          "message": "{\"unsupported\":\"The query asks for a count of motor-vehicle lanes on each side of the bridge and a total. Lane counting is a fine-grained attribute enumeration task that is not supported by the available boards (metric, direction, topology) or the standard operator set.\"}"
+        }
+      ],
+      "plan": {
+        "error": {
+          "stage": "board_selection",
+          "reason": "The query asks for a count of motor-vehicle lanes on each side of the bridge and a total. Lane counting is a fine-grained attribute enumeration task that is not supported by the available boards (metric, direction, topology) or the standard operator set."
+        }
+      },
+      "status": "unsupported_query",
+      "accepted": false,
+      "raw": {},
+      "feedback": [
+        {
+          "stage": "downstream",
+          "code": "unsupported_query",
+          "message": "The query asks for a count of motor-vehicle lanes on each side of the bridge and a total. Lane counting is a fine-grained attribute enumeration task that is not supported by the available boards (metric, direction, topology) or the standard operator set.",
+          "details": {
+            "stage_name": "board_selection"
+          }
+        }
+      ],
+      "matrix": null,
+      "route": "graph_board",
+      "audit": {},
+      "matched": false,
+      "source_edges": 1426,
+      "kept": null,
+      "mode": "proposal",
+      "review_plot": "views/q0010_review.svg",
+      "gate_plot": "views/q0010_gate.svg",
+      "error": "模型在选板阶段将问题判为无法支持的车道计数，未读取节点。固定图已有四个车道节点及桥侧属性，但当前 read 白名单未包含 attributes.bridge_side，规划也缺少按属性分组并返回各组和总数的操作。",
+      "verified": false
+    },
+    {
+      "number": "q0016",
+      "time": {
+        "time": "2026-12-22T10:39:13.446+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C25",
+        "status": "answer_conflict",
+        "elapsed_s": 40.66438978537917,
+        "model_s": 40.636,
+        "stages": {
+          "board_selection": 3.142,
+          "answer": 37.494
+        },
+        "folder": "run2/samples/0004_dior-spatial-C25"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 3.142,
+          "status": "selected",
+          "requirements": null,
+          "prompt": 1558,
+          "output": 21,
+          "message": "{\"tool\":\"read\",\"category\":\"ship\",\"attribute\":\"attributes.axis_length_px\",\"mode\":\"max\"}"
+        },
+        {
+          "stage": "answer",
+          "decoder": null,
+          "setup_error": null,
+          "elapsed": 37.494,
+          "status": "answer_conflict",
+          "requirements": null,
+          "prompt": 7854,
+          "output": 300,
+          "message": "{\"answer_type\":\"number\",\"answer\":207.02,\"unit\":\"pixel\",\"relation\":null,\"calculation\":{\"operation\":\"axis_length_px\",\"operand_ids\":[\"o001\"]},\"evidence\":[{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"category\",\"value\":\"ship\"},{\"kind\":\"node\",\"object_id\":\"o001\",\"attribute\":\"attributes.axis_length_px\",\"value\":400.6794229805169},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"category\",\"value\":\"ship\"},{\"kind\":\"node\",\"object_id\":\"o002\",\"attribute\":\"attributes.axis_length_px\",\"value\":193.6620768245554}],\"reason\":\"There are two ships: o001 with axis_length_px 400.6794229805169 and o002 with axis_length_px 193.6620768245554. The difference is 400.6794229805169 - 193.6620768245554 = 207.0173461559615, rounded to two decimal places is 207.02.\"}"
+        }
+      ],
+      "plan": {
+        "tool_call": {
+          "tool": "read",
+          "category": "ship",
+          "attribute": "attributes.axis_length_px",
+          "mode": "max"
+        },
+        "semantic_plan": {
+          "target": {
+            "category": "ship",
+            "description": "全部同类候选",
+            "operator": "all"
+          },
+          "references": [],
+          "relations": []
+        },
+        "selected_boards": [],
+        "bindings": {},
+        "gates": []
+      },
+      "status": "answer_conflict",
+      "accepted": false,
+      "raw": {
+        "answer_type": "number",
+        "answer": 207.02,
+        "unit": "pixel",
+        "relation": null,
+        "calculation": {
+          "operation": "axis_length_px",
+          "operand_ids": [
+            "o001"
+          ]
+        },
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "category",
+            "value": "ship"
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "attributes.axis_length_px",
+            "value": 400.6794229805169
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "category",
+            "value": "ship"
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "attributes.axis_length_px",
+            "value": 193.6620768245554
+          }
+        ],
+        "reason": "There are two ships: o001 with axis_length_px 400.6794229805169 and o002 with axis_length_px 193.6620768245554. The difference is 400.6794229805169 - 193.6620768245554 = 207.0173461559615, rounded to two decimal places is 207.02."
+      },
+      "feedback": [
+        {
+          "stage": "spatial_evidence",
+          "code": "axis_length_conflict",
+          "message": "提交的长度与指定对象的 OBB 测量不符。"
+        }
+      ],
+      "matrix": "",
+      "route": "attribute_only",
+      "audit": {
+        "mode": "graph_board",
+        "source_edges": 336,
+        "kept_edges": 0,
+        "source_nodes": 7,
+        "kept_nodes": 7,
+        "retained_edge_indices": [],
+        "missing_in_source": [],
+        "status": "complete"
+      },
+      "matched": true,
+      "source_edges": 336,
+      "kept": 0,
+      "mode": "skip",
+      "review_plot": "views/q0016_review.svg",
+      "gate_plot": "views/q0016_gate.svg",
+      "error": "首轮将两船长轴长度差规划为 read 的 max。答题时模型正确做了减法，却用仅含 o001 的单对象 axis_length_px 声明计算依据。程序按该声明核对的是 o001 的长度 400.68 px，因而拒收 207.02 px。当前长轴长度操作尚不能提交双对象差值。",
+      "verified": false
+    },
+    {
+      "number": "q0018",
+      "time": {
+        "time": "2026-12-22T10:39:19.947+08:00",
+        "event": "finish",
+        "sample_id": "dior-spatial-C42",
+        "status": "unsupported_query",
+        "elapsed_s": 6.50031865760684,
+        "model_s": 6.473,
+        "stages": {
+          "board_selection": 6.473
+        },
+        "folder": "run2/samples/0005_dior-spatial-C42"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 6.473,
+          "status": "unsupported_query",
+          "requirements": null,
+          "prompt": 1549,
+          "output": 50,
+          "message": "{\"unsupported\":\"该问题要求计算同一目标（棒球场）内部不同材质区域（棕色裸土）占其掩码总面积的百分比，属于像素级颜色/材质统计，不属于度量、方向或拓扑关系中的任何一种。\"}"
+        }
+      ],
+      "plan": {
+        "error": {
+          "stage": "board_selection",
+          "reason": "该问题要求计算同一目标（棒球场）内部不同材质区域（棕色裸土）占其掩码总面积的百分比，属于像素级颜色/材质统计，不属于度量、方向或拓扑关系中的任何一种。"
+        }
+      },
+      "status": "unsupported_query",
+      "accepted": false,
+      "raw": {},
+      "feedback": [
+        {
+          "stage": "downstream",
+          "code": "unsupported_query",
+          "message": "该问题要求计算同一目标（棒球场）内部不同材质区域（棕色裸土）占其掩码总面积的百分比，属于像素级颜色/材质统计，不属于度量、方向或拓扑关系中的任何一种。",
+          "details": {
+            "stage_name": "board_selection"
+          }
+        }
+      ],
+      "matrix": null,
+      "route": "graph_board",
+      "audit": {},
+      "matched": false,
+      "source_edges": 1033,
+      "kept": null,
+      "mode": "proposal",
+      "review_plot": "views/q0018_review.svg",
+      "gate_plot": "views/q0018_gate.svg",
+      "error": "首轮只见题目和知识库摘要，模型把它当作需要重新识别颜色的像素统计，直接退出。固定图已有裸土节点、交集与覆盖率。现有拓扑层未直接列出 mask_coverage_fraction，这次也未选择相交层读取交集及节点面积。",
+      "verified": false
+    },
+    {
+      "number": "q0027",
+      "time": {
+        "time": "2026-12-22T10:39:27.277+08:00",
+        "event": "finish",
+        "sample_id": "dior-difficult-D1-02",
+        "status": "unsupported_query",
+        "elapsed_s": 7.328392297029495,
+        "model_s": 7.323,
+        "stages": {
+          "board_selection": 7.323
+        },
+        "folder": "run2/samples/0006_dior-difficult-D1-02"
+      },
+      "steps": [
+        {
+          "stage": "board_selection",
+          "decoder": "xgrammar",
+          "setup_error": null,
+          "elapsed": 7.323,
+          "status": "unsupported_query",
+          "requirements": null,
+          "prompt": 1620,
+          "output": 57,
+          "message": "{\"unsupported\":\"This is a pixel-level pathfinding/connectivity query on the image. It requires flood-fill or BFS over visible water pixels between two coordinate points, which is not expressible as object-level spatial relations (direction, metric, topology) among detected boards/objects.\"}"
+        }
+      ],
+      "plan": {
+        "error": {
+          "stage": "board_selection",
+          "reason": "This is a pixel-level pathfinding/connectivity query on the image. It requires flood-fill or BFS over visible water pixels between two coordinate points, which is not expressible as object-level spatial relations (direction, metric, topology) among detected boards/objects."
+        }
+      },
+      "status": "unsupported_query",
+      "accepted": false,
+      "raw": {},
+      "feedback": [
+        {
+          "stage": "downstream",
+          "code": "unsupported_query",
+          "message": "This is a pixel-level pathfinding/connectivity query on the image. It requires flood-fill or BFS over visible water pixels between two coordinate points, which is not expressible as object-level spatial relations (direction, metric, topology) among detected boards/objects.",
+          "details": {
+            "stage_name": "board_selection"
+          }
+        }
+      ],
+      "matrix": null,
+      "route": "graph_board",
+      "audit": {},
+      "matched": false,
+      "source_edges": 7,
+      "kept": null,
+      "mode": "proposal",
+      "review_plot": "views/q0027_review.svg",
+      "gate_plot": "views/q0027_gate.svg",
+      "error": "首轮模型识别出四邻域路径搜索要求。拓扑 Board 只处理对象间关系，未调用水面像素连通性计算，因此没有产生布尔答案。仅有水面面积或两点均在水面上的信息不足以证明连通。",
+      "verified": false
+    }
+  ]
+}

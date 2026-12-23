@@ -1,0 +1,42 @@
+{
+  "round": 4,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "storagetank",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o003"
+      ],
+      "attributes": [
+        "shape",
+        "visible_condition"
+      ],
+      "fallback_reason": "现有工具不提供形状与占用状态属性；题目涉及储油罐顶盖外观区分，需对候选补充自身可见属性以核对蓝灰顶与白顶差异"
+    },
+    "evidence_sufficient": false,
+    "reason": "四个储油罐候选已有 bbox/center，但题目以顶盖颜色限定对象，需对全部候选补取 color 以区分蓝灰顶与白顶；当前 color 记录均为 white，与右下罐可见蓝灰顶冲突，先批量复核颜色。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "storagetank",
+      "attributes": [
+        "bbox",
+        "color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "error": "ValueError: Perception must address declared evidence requirements",
+  "error_code": "perception_validation_failed",
+  "error_stage": "perception_validation"
+}

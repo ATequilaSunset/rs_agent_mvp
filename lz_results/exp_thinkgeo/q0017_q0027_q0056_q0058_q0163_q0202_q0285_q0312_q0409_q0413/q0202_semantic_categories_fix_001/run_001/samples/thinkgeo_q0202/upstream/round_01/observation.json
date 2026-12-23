@@ -1,0 +1,123 @@
+{
+  "tool": "hbb_detect",
+  "backend": "lae_dino",
+  "status": "ok",
+  "image_size": {
+    "width": 1280,
+    "height": 685
+  },
+  "model_path": "/data/lz/pythonProjects/LAE-DINO/weights/lae_dino_swint_lae1m-28ca3a15.pth",
+  "model_sha256": "f7eb68d62fc4e2f038ec247fb83ba8a4cf09f9a4703a284d82a1ad1260b7a96f",
+  "model_config": "/data/lz/pythonProjects/LAE-DINO/mmdetection_lae/configs/lae_dino/lae_dino_swin-t_pretrain_LAE-1M.py",
+  "config_sha256": "279c12cc37e917845d79a0b9bf380c4001bb956711fee0b228ca6f7c22183809",
+  "bert_dir": "/data/lz/pythonProjects/LAE-DINO/weights/bert-base-uncased",
+  "vocabulary_mode": "open_vocabulary",
+  "vocabulary_version": "dior20_plus_river_experimental_v1",
+  "vocabulary_sha256": "da88a85e8bf2ae555433cf44f3308a05f4cee2bac2e1dfc66ce93a0f072c7717",
+  "resize_policy": "model-config pipeline; no imgsz argument; return original-image xyxy",
+  "raw_names": {
+    "0": "car",
+    "1": "truck"
+  },
+  "category_mapping": {
+    "0": "car",
+    "1": "truck"
+  },
+  "text_prompt": "car . truck .",
+  "custom_entities": true,
+  "request_vocabulary_sha256": "9ebe2cd204e695095b6adb55d95b92da4fe90cfff6776aefdc5938b3a340084d",
+  "supported_categories": [
+    "car",
+    "truck"
+  ],
+  "hbb_planner_contract": "required_open_vocabulary_categories_v1",
+  "parameters": {
+    "categories": [
+      "car",
+      "truck"
+    ],
+    "conf": 0.2,
+    "max_det": 300
+  },
+  "score_filter": "score > conf",
+  "detections": [
+    {
+      "source_id": "hbb_detect:0",
+      "raw_class_id": 1,
+      "raw_class_name": "truck",
+      "category": "truck",
+      "bbox": [
+        1023.5912475585938,
+        202.81980895996094,
+        1099.0059814453125,
+        263.4796142578125
+      ],
+      "confidence": 0.23272882401943207
+    },
+    {
+      "source_id": "hbb_detect:1",
+      "raw_class_id": 1,
+      "raw_class_name": "truck",
+      "category": "truck",
+      "bbox": [
+        839.3295288085938,
+        216.57858276367188,
+        904.709716796875,
+        261.2632141113281
+      ],
+      "confidence": 0.22425322234630585
+    },
+    {
+      "source_id": "hbb_detect:2",
+      "raw_class_id": 1,
+      "raw_class_name": "truck",
+      "category": "truck",
+      "bbox": [
+        321.14617919921875,
+        379.3817443847656,
+        384.0230407714844,
+        424.75146484375
+      ],
+      "confidence": 0.20041801035404205
+    }
+  ],
+  "raw_prediction_count": 300,
+  "raw_predictions_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0017_q0027_q0056_q0058_q0163_q0202_q0285_q0312_q0409_q0413/q0202_semantic_categories_fix_001/run_001/samples/thinkgeo_q0202/upstream/round_01/tool/raw_predictions.json",
+  "worker_runtime": {
+    "python": "/data/wgq/anaconda3/envs/lae/bin/python3.8",
+    "python_version": "3.8.20",
+    "packages": {
+      "torch": "1.10.0+cu113",
+      "torchvision": "0.11.1+cu113",
+      "transformers": "4.46.3",
+      "numpy": "1.24.4",
+      "mmdet": "3.3.0",
+      "mmcv": "2.2.0",
+      "mmengine": "0.10.7"
+    },
+    "mmdet_source": "/data/lz/pythonProjects/LAE-DINO/mmdetection_lae/mmdet/__init__.py",
+    "cuda_visible_devices": "3,6,0,1,7,4",
+    "device": "cuda:1",
+    "seed": 0,
+    "model_type": "LAEDINO",
+    "resolved_config_sha256": "394cc1da6b46ca8bfbeafe5c4b44bfb18bdcf6d11fd0956301d8a586e69fd69d",
+    "resize_transforms": [
+      {
+        "type": "FixScaleResize",
+        "scale": [
+          800,
+          1333
+        ],
+        "keep_ratio": true
+      }
+    ],
+    "annotation_loading": false
+  },
+  "worker_log": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0017_q0027_q0056_q0058_q0163_q0202_q0285_q0312_q0409_q0413/q0202_semantic_categories_fix_001/run_001/samples/thinkgeo_q0202/upstream/round_01/tool/worker_stderr.log",
+  "warnings": [
+    "Requested open vocabulary does not certify detection accuracy or completeness.",
+    "HBB does not measure a rotated long axis, head/tail or semantic inside."
+  ],
+  "latency_seconds": 58.931837,
+  "image_sha256": "a141aa3877d83f81db4c5fdbeddb2f693a2adecfd131a03e356938b13e7ab706"
+}

@@ -1,0 +1,39 @@
+{
+  "round": 4,
+  "read_only": true,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "ship",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "finish",
+    "evidence_sufficient": false,
+    "reason": "Budget exhausted (3/3 used, read_only=true). HBB detected 11 ships but 0 airplanes. VLM detect returned 0 airplanes. OBB at conf=0.1 returned 2 airplane candidates (o012, o013) with very low confidence (~0.11) and extremely elongated aspect ratios (8.25, 12.27), likely false positives from ship structures rather than actual airplanes on the carrier deck. No reliable airplane detections were obtained across all three attempts. Evidence is insufficient to count airplanes on the large aircraft carrier."
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "ship",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "failed_finish_accepted": true,
+  "termination_reason": "budget_exhausted_with_incomplete_evidence"
+}

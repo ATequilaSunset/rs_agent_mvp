@@ -1,0 +1,37 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "bridge",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "car",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o007",
+        "o008"
+      ],
+      "attributes": [
+        "color"
+      ],
+      "fallback_reason": "Need to determine the orientation of the cars to count those going northeast and southwest, as OBB did not provide orientation for the refined car objects."
+    },
+    "evidence_sufficient": false,
+    "reason": "The refined car objects (o007, o008) are missing axis_orientation_deg. I will use self-perception to estimate their orientation to help count cars going northeast and southwest."
+  },
+  "slot_consumed": true,
+  "error": "ValueError: Perception must address declared evidence requirements"
+}

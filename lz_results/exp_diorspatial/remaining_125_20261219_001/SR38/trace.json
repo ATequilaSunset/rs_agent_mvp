@@ -1,0 +1,100 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "vehicle",
+            "attributes": [
+              "bbox",
+              "axis_orientation_deg"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "obb_detect",
+        "arguments": {
+          "categories": [
+            "vehicle"
+          ],
+          "conf": 0.3
+        },
+        "evidence_sufficient": false,
+        "reason": "题目需要车辆长轴方向，需对全部车辆候选取得 OBB 轴向证据"
+      },
+      "normalized_requirements": [
+        {
+          "category": "vehicle",
+          "attributes": [
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "slot_consumed": true,
+      "execution": "observed"
+    },
+    {
+      "round": 2,
+      "read_only": false,
+      "decision": {
+        "requirements": [
+          {
+            "category": "vehicle",
+            "attributes": [
+              "axis_orientation_deg",
+              "bbox"
+            ]
+          }
+        ],
+        "action": "call_tool",
+        "name": "obb_detect",
+        "arguments": {
+          "categories": [
+            "vehicle"
+          ],
+          "conf": 0.15,
+          "max_det": 300
+        },
+        "evidence_sufficient": false,
+        "reason": "全图 OBB 结果在右侧停机坪边缘（约 x745-770,y570-610 的深色与白色车）及左下角白色厢车处未见候选，疑似漏检；降低置信度在同一全图补检车辆以完善候选及其长轴方向。"
+      },
+      "normalized_requirements": [
+        {
+          "category": "vehicle",
+          "attributes": [
+            "axis_orientation_deg",
+            "bbox"
+          ]
+        }
+      ],
+      "slot_consumed": true,
+      "execution": "observed"
+    },
+    {
+      "round": 3,
+      "read_only": false,
+      "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 270.00 MiB. GPU 1 has a total capacity of 39.38 GiB of which 211.62 MiB is free. Process 3504106 has 8.86 GiB memory in use. Including non-PyTorch memory, this process has 20.68 GiB memory in use. Process 2352733 has 3.91 GiB memory in use. Process 2398438 has 4.67 GiB memory in use. Process 2404179 has 1.00 GiB memory in use. Of the allocated memory 19.44 GiB is allocated by PyTorch, and 769.01 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+      "error_code": "cuda_oom",
+      "error_stage": "decision_generation",
+      "slot_consumed": true,
+      "fatal": true
+    }
+  ],
+  "counters": {
+    "acquisition_slots_used": 3,
+    "action_attempts": 2,
+    "actions_executed": 2,
+    "main_decision_requests": 3,
+    "vision_generation_requests": 0,
+    "external_tool_calls": 2,
+    "processed_images": 5,
+    "input_tokens": 36664,
+    "output_tokens": 3034,
+    "zoom_slots_used": 0,
+    "backend_generation_requests": 3,
+    "backend_elapsed_seconds": 406.0137305036187
+  }
+}

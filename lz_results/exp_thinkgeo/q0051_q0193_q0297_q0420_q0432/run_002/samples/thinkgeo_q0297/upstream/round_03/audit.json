@@ -1,0 +1,32 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "building_structure",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "domestic_garbage",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "domestic garbage"
+      ],
+      "fallback_reason": "HBB有效调用未检出domestic garbage类别，需要自身视觉能力补检该类别候选"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB未检出domestic garbage，round 2因错误消耗，用自身视觉检测能力补检该类别"
+  },
+  "slot_consumed": true,
+  "error": "ValueError: VLM detection contains forbidden fields"
+}

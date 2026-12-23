@@ -1,0 +1,112 @@
+{
+  "tool": "obb_detect",
+  "backend": "openrsd",
+  "status": "ok",
+  "image": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0405_q0190_q0058_roi_thinking_20261218_001/run_001/samples/thinkgeo_q0405/upstream/round_02/zoom.png",
+  "image_sha256": "47f35d1966f2c7d40647e5848849fddcc98b9109e2012f0c38deaa4d979fa396",
+  "image_size": {
+    "width": 1024,
+    "height": 587
+  },
+  "model_path": "/data/lz/models/OpenRSD/epoch_24.pth",
+  "model_sha256": "097585080a4c95f23370840da546acfdcb85093480454133ad2a34876cc20bd6",
+  "model_config": "/data/lz/pythonProjects/OpenRSD/M_configs/Step3_A12_SelfTrain/A12_flex_rtm_v3_1_self_training_Labelver5.py",
+  "config_sha256": "096f172bad01c25a8864bac2a08eb1ba45fc1dbf2ec0666d81712922a616f6c0",
+  "support_path": "/data/lz/models/OpenRSD/Step5_3_Prepare_Visual_Text_DINOv2_support.pkl",
+  "support_sha256": "2110d4c329ff01995c71f0dde63351af322f1218101cbb7a391cad2ce21ac5f8",
+  "entry_sha256": "651ef98cc3c2974d371a975287ef5696362df90d0bedbf74ff4cfe246af38f6a",
+  "vocabulary_mode": "cached_text_prompts",
+  "raw_names": {
+    "0": "airplane"
+  },
+  "category_mapping": {
+    "0": "airplane"
+  },
+  "supported_categories": [
+    "airplane"
+  ],
+  "parameters": {
+    "categories": [
+      "airplane"
+    ],
+    "conf": 0.1,
+    "max_det": 300
+  },
+  "fixed_parameters": {
+    "imgsz": 800,
+    "head": "align",
+    "prompt_type": "text",
+    "support_shot": 8,
+    "seed": 42
+  },
+  "score_filter": "score > conf",
+  "raw_prediction_stage": "model NMS with requested score threshold and max_per_img; before adapter filtering",
+  "raw_prediction_count": 1,
+  "detections": [
+    {
+      "source_id": "obb_detect:0",
+      "raw_class_id": 0,
+      "raw_class_name": "airplane",
+      "category": "airplane",
+      "confidence": 0.10058174282312393,
+      "bbox": [
+        77.70497131347656,
+        0.0,
+        1024.0,
+        587.0
+      ],
+      "raw_rbox": [
+        628.3917236328125,
+        382.26702880859375,
+        1142.195068359375,
+        242.08448791503906,
+        0.5471993088722229
+      ],
+      "obb_corners": [
+        [
+          1053.1224365234375,
+          782.7759399414062
+        ],
+        [
+          1179.0784912109375,
+          576.0393676757812
+        ],
+        [
+          203.6609344482422,
+          -18.241867065429688
+        ],
+        [
+          77.70497131347656,
+          188.4946746826172
+        ]
+      ],
+      "axis_orientation_deg": 31.352208806933277,
+      "axis_length_px": 1142.1950779120195,
+      "minor_axis_length_px": 242.08449422288155,
+      "axis_orientation_ambiguous": false
+    }
+  ],
+  "raw_predictions_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0405_q0190_q0058_roi_thinking_20261218_001/run_001/samples/thinkgeo_q0405/upstream/round_03/tool/raw_predictions.json",
+  "raw_predictions_sha256": "1d90d0e805edeb90a5651ab035a5260c8235fa091e6ed5802dce3e2048fd2a72",
+  "worker_runtime": {
+    "python": "/data/wrj/sr_harness/bin/python3.11",
+    "torch": "2.6.0+cu124",
+    "torch_cuda": "12.4",
+    "device": "cuda:1",
+    "cuda_visible_devices": "3,7,1,5,6,4",
+    "cuda_current_device": 1,
+    "checkpoint_load": "strict",
+    "annotation_loading": false,
+    "sources": {
+      "mmcv": "/data/wrj/sr_harness/lib/python3.11/site-packages/mmcv/__init__.py",
+      "mmengine": "/data/lz/pythonProjects/OpenRSD/mmengine/__init__.py",
+      "mmdet": "/data/lz/pythonProjects/OpenRSD/mmdet/__init__.py",
+      "mmrotate": "/data/lz/pythonProjects/OpenRSD/mmrotate/__init__.py"
+    }
+  },
+  "worker_log": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0405_q0190_q0058_roi_thinking_20261218_001/run_001/samples/thinkgeo_q0405/upstream/round_01/tool/worker_stderr.log",
+  "warnings": [
+    "OpenRSD with cached text prompts only. supported_categories is an allowlist in this integration; no online new-category encoder. Requires categories. Returns original-pixel OBB corners, axis_length_px measured from the OBB major side and an undirected 0..180 degree long axis, not head/tail heading, masks or measured area. The major side is an image-plane extent, not a guaranteed semantic fuselage length. Detection completeness/accuracy is not guaranteed."
+  ],
+  "latency_seconds": 0.277934
+}

@@ -1,0 +1,232 @@
+{
+  "tool": "segment_objects",
+  "backend": "sam3",
+  "status": "ok",
+  "image_size": {
+    "width": 600,
+    "height": 600
+  },
+  "model_path": "/data/lz/models/sam3/sam3.pt",
+  "model_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+  "supported_categories": [
+    "airplane",
+    "airport",
+    "baseballfield",
+    "basketballcourt",
+    "bridge",
+    "chimney",
+    "dam",
+    "expressway-service-area",
+    "expressway-toll-station",
+    "golffield",
+    "groundtrackfield",
+    "harbor",
+    "overpass",
+    "river_corridor",
+    "ship",
+    "stadium",
+    "storagetank",
+    "tenniscourt",
+    "trainstation",
+    "vehicle",
+    "windmill"
+  ],
+  "vocabulary_mode": "category_text_prompts",
+  "vocabulary_version": "sam3_dior20_plus_river_experimental_v1",
+  "vocabulary_sha256": "ffa51a54e75e603a9e8994ed99c9ef548f138add53a2757e368f39ee32e69fbe",
+  "fixed_parameters": {
+    "confidence_threshold": 0.5,
+    "mask_threshold": 0.5,
+    "resolution": 1008,
+    "seed": 0
+  },
+  "bpe_sha256": "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
+  "parameters": {
+    "categories": [
+      "storagetank"
+    ],
+    "box_prompts": [
+      {
+        "category": "storagetank",
+        "bbox": [
+          131.93467712402344,
+          155.02639770507812,
+          271.7555236816406,
+          284.9289245605469
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:0"
+      },
+      {
+        "category": "storagetank",
+        "bbox": [
+          130.27101135253906,
+          334.92681884765625,
+          272.9207458496094,
+          467.8611145019531
+        ],
+        "source_tool": "hbb_detect",
+        "source_id": "hbb_detect:1"
+      }
+    ]
+  },
+  "prompts": [
+    {
+      "category": "storagetank",
+      "text": "storage tank",
+      "boxes": [
+        {
+          "category": "storagetank",
+          "bbox": [
+            131.93467712402344,
+            155.02639770507812,
+            271.7555236816406,
+            284.9289245605469
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:0",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.3364085006713867,
+            0.36662943522135416,
+            0.23303474426269533,
+            0.21650421142578125
+          ]
+        },
+        {
+          "category": "storagetank",
+          "bbox": [
+            130.27101135253906,
+            334.92681884765625,
+            272.9207458496094,
+            467.8611145019531
+          ],
+          "source_tool": "hbb_detect",
+          "source_id": "hbb_detect:1",
+          "positive": true,
+          "cxcywh_normalized": [
+            0.33599313100179035,
+            0.6689899444580079,
+            0.2377495574951172,
+            0.22155715942382812
+          ]
+        }
+      ]
+    }
+  ],
+  "detections": [
+    {
+      "source_id": "segment_objects:0:0",
+      "raw_class_id": 0,
+      "raw_class_name": "storage tank",
+      "category": "storagetank",
+      "confidence": 0.9807340502738953,
+      "bbox": [
+        132,
+        337,
+        271,
+        466
+      ],
+      "model_bbox": [
+        131.3788604736328,
+        336.1616516113281,
+        271.929443359375,
+        467.1777648925781
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0010_q0080_q0081_q0099_q0129_q0279_q0311_q0328_q0379_q0408/run_001/samples/thinkgeo_q0328/upstream/round_03/tool/masks/category_00_instance_0000.npz",
+      "mask_area_px": 14075
+    },
+    {
+      "source_id": "segment_objects:0:1",
+      "raw_class_id": 0,
+      "raw_class_name": "storage tank",
+      "category": "storagetank",
+      "confidence": 0.9822990298271179,
+      "bbox": [
+        134,
+        158,
+        270,
+        283
+      ],
+      "model_bbox": [
+        133.28233337402344,
+        156.8651885986328,
+        270.5206298828125,
+        283.497314453125
+      ],
+      "mask_path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0010_q0080_q0081_q0099_q0129_q0279_q0311_q0328_q0379_q0408/run_001/samples/thinkgeo_q0328/upstream/round_03/tool/masks/category_00_instance_0001.npz",
+      "mask_area_px": 13408
+    }
+  ],
+  "worker_runtime": {
+    "python": "/data/wgq/anaconda3/envs/rs_agent/bin/python3.10",
+    "python_version": "3.10.22",
+    "sam3_source": "/data/lz/pythonProjects/sam3/sam3/__init__.py",
+    "sam3_version": "0.1.0",
+    "packages": {
+      "torch": "2.6.0+cu124",
+      "torchvision": "0.21.0+cu124",
+      "numpy": "2.2.6",
+      "Pillow": "12.3.0"
+    },
+    "device": "cuda:1",
+    "cuda_visible_devices": "3,6,0,1,7,4",
+    "cuda_current_device": 1,
+    "checkpoint_load": "strict",
+    "checkpoint_audit": {
+      "policy": "strict_active_detector_with_audited_unused_interactive_neck",
+      "allowed_unused_prefix": "backbone.vision_backbone.sam2_convs.",
+      "detector_key_count": 1156,
+      "loaded_key_count": 1134,
+      "ignored_key_count": 22,
+      "ignored_unused_keys": [
+        "backbone.vision_backbone.sam2_convs.0.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.0.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.0.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.0.conv_3x3.weight",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_0.bias",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_0.weight",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_1.bias",
+        "backbone.vision_backbone.sam2_convs.0.dconv_2x2_1.weight",
+        "backbone.vision_backbone.sam2_convs.1.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.1.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.1.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.1.conv_3x3.weight",
+        "backbone.vision_backbone.sam2_convs.1.dconv_2x2.bias",
+        "backbone.vision_backbone.sam2_convs.1.dconv_2x2.weight",
+        "backbone.vision_backbone.sam2_convs.2.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.2.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.2.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.2.conv_3x3.weight",
+        "backbone.vision_backbone.sam2_convs.3.conv_1x1.bias",
+        "backbone.vision_backbone.sam2_convs.3.conv_1x1.weight",
+        "backbone.vision_backbone.sam2_convs.3.conv_3x3.bias",
+        "backbone.vision_backbone.sam2_convs.3.conv_3x3.weight"
+      ],
+      "missing_keys": [],
+      "unexpected_keys": []
+    },
+    "precision": "float32",
+    "seed": 0,
+    "confidence_threshold": 0.5,
+    "mask_threshold": 0.5,
+    "resolution": 1008,
+    "annotation_loading": false
+  },
+  "worker_log": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0010_q0080_q0081_q0099_q0129_q0279_q0311_q0328_q0379_q0408/run_001/samples/thinkgeo_q0080/upstream/round_02/tool/worker_stderr.log",
+  "raw_predictions_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0010_q0080_q0081_q0099_q0129_q0279_q0311_q0328_q0379_q0408/run_001/samples/thinkgeo_q0328/upstream/round_03/tool/raw_predictions.json",
+  "warnings": [
+    "Category-prompt coverage does not certify instance correctness or completeness."
+  ],
+  "latency_seconds": 0.249208,
+  "hbb_guidance": {
+    "source_tool": "hbb_detect",
+    "image": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0010_q0080_q0081_q0099_q0129_q0279_q0311_q0328_q0379_q0408/inputs/images/q0328.png",
+    "image_sha256": "6044007ad9e96d4e9c8943e94bc7792b0edce9507674a35b7880addd51691654",
+    "model_sha256": "f7eb68d62fc4e2f038ec247fb83ba8a4cf09f9a4703a284d82a1ad1260b7a96f",
+    "source_ids": [
+      "hbb_detect:0",
+      "hbb_detect:1"
+    ]
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "request": {
+    "sample_id": "thinkgeo_q0262",
+    "question": "Considering the dimension of 4592x3072, which half, upper or lower, has more swimming pools?"
+  },
+  "requirements": [],
+  "extraction_results": {
+    "image": {
+      "path": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0059_q0151_q0262/inputs/images/q0262.jpg",
+      "sha256": "b8519a80a43b483297f4805af10a255ff2d17abc55cc4cbefe7834b8d09d7808",
+      "width": 4592,
+      "height": 3072
+    },
+    "objects": [],
+    "searches": {}
+  },
+  "missing_evidence": [
+    {
+      "code": "requirements_missing"
+    },
+    {
+      "code": "valid_observation_missing"
+    }
+  ],
+  "tools": {
+    "hbb_detect": {
+      "backend": "lae_dino",
+      "task": "detect",
+      "vocabulary_mode": "open_vocabulary",
+      "open_vocabulary": true,
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "overpass",
+        "river_corridor",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "parameters": {
+        "conf": 0.2,
+        "max_det": 300
+      },
+      "allowed_arguments": [
+        "categories",
+        "conf",
+        "max_det"
+      ],
+      "required_arguments": [
+        "categories"
+      ],
+      "parameter_constraints": {
+        "categories": "required nonempty unique list of English noun phrases; new categories allowed; only these categories are detected; no spatial/ranking conditions",
+        "conf": "finite number in [0,1]; retain score > conf",
+        "max_det": "integer in [1,300]"
+      },
+      "coverage_note": "Open-vocabulary text-conditioned detection. supported_categories lists known canonical aliases, not an allowlist; novel English categories are accepted. Availability does not certify detection accuracy or completeness. SAM3 requires matching real HBB box guidance; OBB retains its own fixed vocabulary.",
+      "provided_attributes": [
+        "category",
+        "bbox",
+        "center"
+      ]
+    },
+    "obb_detect": {
+      "backend": "openrsd",
+      "task": "obb",
+      "open_vocabulary": false,
+      "vocabulary_mode": "cached_text_prompts",
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "overpass",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "parameters": {
+        "conf": 0.3,
+        "max_det": 300
+      },
+      "required_arguments": [
+        "categories"
+      ],
+      "allowed_arguments": [
+        "categories",
+        "conf",
+        "max_det"
+      ],
+      "parameter_constraints": {
+        "categories": "required nonempty unique list from supported_categories; known English aliases accepted; only requested categories are detected; uncached classes rejected",
+        "conf": "finite number in [0,1]; retain score > conf",
+        "max_det": "integer in [1,300]"
+      },
+      "fixed_parameters": {
+        "imgsz": 800,
+        "head": "align",
+        "prompt_type": "text",
+        "support_shot": 8,
+        "seed": 42
+      },
+      "provided_attributes": [
+        "category",
+        "bbox",
+        "center",
+        "axis_orientation_deg"
+      ],
+      "coverage_note": "OpenRSD with cached text prompts only. supported_categories is an allowlist in this integration; no online new-category encoder. Requires categories. Returns original-pixel OBB corners and an undirected 0..180 degree long axis, not head/tail heading, masks or measured area. Detection completeness/accuracy is not guaranteed."
+    },
+    "segment_objects": {
+      "backend": "sam3",
+      "task": "segment",
+      "vocabulary_mode": "category_text_prompts",
+      "open_vocabulary": true,
+      "supported_categories": [
+        "airplane",
+        "airport",
+        "baseballfield",
+        "basketballcourt",
+        "bridge",
+        "chimney",
+        "dam",
+        "expressway-service-area",
+        "expressway-toll-station",
+        "golffield",
+        "groundtrackfield",
+        "harbor",
+        "overpass",
+        "river_corridor",
+        "ship",
+        "stadium",
+        "storagetank",
+        "tenniscourt",
+        "trainstation",
+        "vehicle",
+        "windmill"
+      ],
+      "allowed_arguments": [
+        "categories"
+      ],
+      "parameters": {},
+      "requires_tools": [
+        "hbb_detect"
+      ],
+      "required_arguments": [
+        "categories"
+      ],
+      "box_prompt_binding": "executor alone binds all matching detections from the latest successful HBB call on the same unchanged image with full-precision coordinates; do not supply box_prompts",
+      "fixed_parameters": {
+        "confidence_threshold": 0.5,
+        "mask_threshold": 0.5,
+        "resolution": 1008,
+        "seed": 0
+      },
+      "parameter_constraints": {
+        "categories": "unique English category names, including novel HBB categories; aliases are canonicalized; all matching HBB instances required; no spatial/ranking prompts; no text-only fallback"
+      },
+      "coverage_note": "Open-vocabulary HBB-guided segmentation. supported_categories lists known aliases, not an allowlist. Novel categories use their canonical noun phrase and all matching real HBB boxes. Correct and complete segmentation is not certified.",
+      "provided_attributes": [
+        "category",
+        "bbox",
+        "center",
+        "mask",
+        "area_px2"
+      ]
+    }
+  },
+  "budget": {
+    "used": 2,
+    "remaining": 1,
+    "read_only": false
+  },
+  "self_perception": {
+    "modes": [
+      "attributes",
+      "detect"
+    ],
+    "provided_attributes": [
+      "color",
+      "fuselage_color",
+      "material",
+      "shape",
+      "visible_condition"
+    ],
+    "shape_values": [
+      "circular",
+      "irregular",
+      "other",
+      "oval",
+      "rectangular",
+      "triangular"
+    ],
+    "unknown_value": null,
+    "binding": "existing object IDs and executor-bound crops"
+  },
+  "history": [
+    {
+      "round": 1,
+      "read_only": false,
+      "error": "ValueError: Full multimodal context exceeds budget; candidates were not truncated",
+      "slot_consumed": true,
+      "action": {},
+      "audit_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0059_q0151_q0262/ngram_sharded_6gpu_001/run_001/samples/thinkgeo_q0262/upstream/round_01/audit.json"
+    },
+    {
+      "round": 2,
+      "read_only": false,
+      "error": "ValueError: Full multimodal context exceeds budget; candidates were not truncated",
+      "slot_consumed": true,
+      "action": {},
+      "audit_file": "/data/lz/pythonProjects/RS_Agent_MVP/lz_results/exp_thinkgeo/q0059_q0151_q0262/ngram_sharded_6gpu_001/run_001/samples/thinkgeo_q0262/upstream/round_02/audit.json"
+    }
+  ],
+  "contract": "Object facts only; preserve all candidates; no final answer or pairwise relations"
+}

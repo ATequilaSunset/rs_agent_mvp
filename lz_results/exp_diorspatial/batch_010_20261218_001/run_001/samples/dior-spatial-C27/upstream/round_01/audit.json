@@ -1,0 +1,36 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "tenniscourt",
+        "attributes": [
+          "bbox",
+          "axis_orientation_deg"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "tenniscourt"
+      ],
+      "conf": 0.25
+    },
+    "evidence_sufficient": false,
+    "reason": "题目需要每个网球场的长轴方向，OBB 支持 tenniscourt 且提供 axis_orientation_deg，先全图取得全部候选及轴向"
+  },
+  "normalized_requirements": [
+    {
+      "category": "tenniscourt",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

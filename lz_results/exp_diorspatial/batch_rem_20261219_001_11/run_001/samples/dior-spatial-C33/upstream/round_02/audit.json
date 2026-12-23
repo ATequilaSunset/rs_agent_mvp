@@ -1,0 +1,57 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "basketballcourt",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      },
+      {
+        "category": "tenniscourt",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001"
+      ],
+      "attributes": [
+        "color"
+      ],
+      "fallback_reason": "HBB 仅提供 category/bbox/center，题目以橙红色限定篮球场，需对已检出候选补取自身颜色"
+    },
+    "evidence_sufficient": false,
+    "reason": "网球场 7 个候选与画面上下两组场地一致，篮球场仅 1 个候选但缺少题目要求的颜色证据，对其执行自身属性取证。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "basketballcourt",
+      "attributes": [
+        "bbox",
+        "color"
+      ]
+    },
+    {
+      "category": "tenniscourt",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o001"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

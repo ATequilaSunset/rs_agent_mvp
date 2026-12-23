@@ -1,0 +1,47 @@
+{
+  "thinkgeo_q0220": {
+    "assessment": "HBB 检出 1 个泳池，HBB 与 VLM 补检均未检出 person。person 被列为必需类别，当前证据完成规则不接受用空检测完成该类别，第三轮 finish 因缺失 person 被拒绝。第四轮 evidence_sufficient=false 的 finish 再次违反结束约定。主要阻塞是负例题与现有类别完成条件的衔接，不是上下文超长；原图中泳池很小，不能仅靠未检出就证实无人。",
+    "evidence": [
+      "run_002/samples/thinkgeo_q0220/upstream/trace.json",
+      "run_002/samples/thinkgeo_q0220/upstream/status.json"
+    ]
+  },
+  "thinkgeo_q0306": {
+    "assessment": "OpenRSD 检出两架飞机并完成构图，轴角约 33.77°、34.51°，无向轴差约 0.75°。这只能支持长轴近似平行，不能区分机头同向与反向；参考答案为不同向。o001 长宽比约 1.009，tool_axis_ambiguous=true，当前既定策略仍将其作为 valid 无向测量。程序完成不能证明已解决原题的机头朝向语义；本轮保留此前暂不处理航向的边界。",
+    "axis_difference_deg": 0.7457566320120876,
+    "evidence": [
+      "objects/thinkgeo_q0306.json",
+      "run_002/samples/thinkgeo_q0306/transition/graph.json"
+    ]
+  },
+  "thinkgeo_q0364": {
+    "assessment": "HBB 仅交付 4 个 vehicle，未检出 house。两次 VLM 房屋补检均正常结束并生成 391 tokens，但内容和 token IDs 完全相同。输出包含重复 bbox_1000 键，顶层还是数组而非要求的 detections/visual_evidence 对象，且一项含 bbox_2d 字段；解析器首先在重复键处拒绝，房屋没有进入 extraction results。它是结构化交付失败，不能等同于模型没有看见房屋；重复调用同一输入并未修复格式。",
+    "checks": {
+      "q0364_output_contents_identical": true,
+      "q0364_output_token_ids_identical": true,
+      "q0364_perception_input_token_ids_identical": true,
+      "q0364_both_responses_complete": true,
+      "q0364_generated_tokens_each": 391
+    },
+    "evidence": [
+      "targeted_review_checks.json",
+      "run_002/samples/thinkgeo_q0364/upstream/round_02/perception/generation/response.json",
+      "run_002/samples/thinkgeo_q0364/upstream/round_03/perception/generation/response.json"
+    ]
+  },
+  "thinkgeo_q0405": {
+    "assessment": "首轮决策多了一个右花括号，导致 JSON Extra data，先消耗了一次机会。随后 OpenRSD 和 HBB 的 airplane 调用参数均被接受，但当前调用均为空检测。预算耗尽后没有机会执行 VLM 补检，最终没有对象交付；原图甲板上可见飞机。直接失败链路是格式错误、两次未检出与预算耗尽；即使以后检出，当前 OBB 无向轴也不能直接交付题目要求的相对北向航向。",
+    "evidence": [
+      "run_002/samples/thinkgeo_q0405/upstream/trace.json",
+      "run_002/samples/thinkgeo_q0405/upstream/round_01/decision/response.json"
+    ]
+  },
+  "thinkgeo_q0429": {
+    "assessment": "首轮声明 soccer_field，却传入 groundtrackfield，因不是已声明需求类别而被拒绝；第二轮正确改用 soccer_field 并得到 1 个场地。随后 VLM 只给出 visible_condition=good，可见依据是白线清晰、维护良好、无明显损坏。该属性描述场地物理状况，没有交付是否有人比赛/比赛进行状态的证据。虽然程序接受 finish 并构图，原题语义取证仍不足，不能把它计为已答对比赛是否进行。",
+    "visible_condition": "good",
+    "evidence": [
+      "objects/thinkgeo_q0429.json",
+      "run_002/samples/thinkgeo_q0429/upstream/round_03/perception/o001/generation/response.json"
+    ]
+  }
+}

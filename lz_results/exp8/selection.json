@@ -1,0 +1,53 @@
+{
+  "created_at": "2026-12-12T15:52:02.613524+08:00",
+  "selection_method": "purposive coverage of three different acquisition requirements, fixed before inference",
+  "source_dataset": "/data/lz/Bench/ThinkGeo/RGB_non_disaster/ThinkGeoBench.json",
+  "source_sha256": "d49dccc3f08809d34b58bdca88adccb32783822d01329d1a530b4d753723c9cf",
+  "inference_fields": [
+    "sample_id",
+    "question",
+    "image"
+  ],
+  "gt_or_reference_used_for_inference": false,
+  "physical_gpus": [
+    3,
+    6,
+    2,
+    7
+  ],
+  "config": "configs/react_extraction.yaml",
+  "upstream_code_or_prompt_changes": false,
+  "downstream_model_calls": 0,
+  "samples": [
+    {
+      "sample_id": "thinkgeo_q0016",
+      "question": "Using a ground sampling distance (GSD) of 0.514 meters per pixel, compute the center to center distance in meters between tennis court and baseball diamond",
+      "image": "images/q0016.png",
+      "source_key": "16",
+      "source_image": "/data/lz/Bench/ThinkGeo/RGB_non_disaster/image/P0150.png",
+      "image_sha256": "c27c9eedeb627f3b2f5209d34cb674c176b09e7be205046a7fba21d225b35ed0",
+      "selection_family": "multi_category_bbox",
+      "selection_reason": "网球场和棒球场候选的位置取证"
+    },
+    {
+      "sample_id": "thinkgeo_q0138",
+      "question": "A parking zone has an available area of 40 m sq. Using the vehicle's segmented pixel footprint and a GSD of 0.1403 m/pixel, determine how many such vehicles can fit into that zone, rounding down to the nearest whole number.",
+      "image": "images/q0138.png",
+      "source_key": "138",
+      "source_image": "/data/lz/Bench/ThinkGeo/RGB_non_disaster/image/P0206.png",
+      "image_sha256": "39453b56d3931f50483c3a58fbbaa2be32ea2244f065a05ada8e0c02591ec80c",
+      "selection_family": "mask_area",
+      "selection_reason": "车辆的真实掩码和像素面积取证"
+    },
+    {
+      "sample_id": "thinkgeo_q0372",
+      "question": "What are the colors of all basketball court ground?",
+      "image": "images/q0372.jpg",
+      "source_key": "372",
+      "source_image": "/data/lz/Bench/ThinkGeo/RGB_non_disaster/image/145.jpg",
+      "image_sha256": "af32ace525a9b91759b1edb6259d56ba7634725737a551c23fdc680fe1b30017",
+      "selection_family": "visible_color",
+      "selection_reason": "篮球场候选的地面颜色取证"
+    }
+  ]
+}

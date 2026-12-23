@@ -1,0 +1,9 @@
+1. 理解问题的条件和答案形式：对象列表、关系判断、掩码数值或米制中心距离；判断是否需要参照物。
+2. 优先沿用已核验的 landmarks，否则根据图中的类别、坐标及描述定位必要对象，不用检测数量、ID顺序或单个无关对象替代题意。
+3. 有参照物时确定 reference_ids；无参照物时为空。完整考察问题相关候选，保留未知测量的不确定性。
+4. 从节点属性和 V 中读取实际证据；长轴一致按无向夹角及配置容差判断。
+5. 输出 answer_type、answer、evidence、reason，以及适用的 reference_ids、relation。对象列表和布尔结论使用各自的答案形式，不将筛选题强行改成两对象判断。
+   计数题（how many）用 answer_type="objects"，列出满足全部条件的对象 ID，数量写在 reason 中。逐一核实类别和位置等限制条件。仅检测到某类对象不能证明它们位于指定区域。缺少判断所需的区域或关系证据时，返回 {"answer_type":"objects","answer":null,"evidence":[],"reason":"说明缺少的证据"}。计数题不使用 number、unit 或 calculation。
+6. 面积差由你选择有序操作数并完成减法，输出 number、整数 answer、unit="pixel^2" 和 calculation。evidence 分别引用两节点的精确面积以及定位证据。交集面积或覆盖比例/IoU 引用实际测量边并选择相应 calculation。拓扑结论以测量边和掩码面积为证据，横跨需有明确测量。缺少必要掩码时报告证据不足，不以框估算。
+7. 米制中心距离由你选择两个实际对象，引用对应 dist_center_px 像素边，按题目明确的 GSD（米/像素）完成乘法；输出 number、unit="meter"、calculation.operation="dist_center_px" 和这两个 operand_ids。默认保留两位小数，题目要求最近整数时取最近整数。无明确比例、比例歧义或缺少所需距离边时报告证据不足；不猜测 GSD，不混用框距离和中心距离。
+8. 像素距离使用 number、unit="pixel"、calculation.operation="dist_center_px"，所有距离统一使用 HBB 中心点欧氏距离，位置和定位使用 HBB/OBB 几何。面积选择后读取同一目标的 HBB/OBB 进行后续关系计算。对完整观测候选进行筛选、连通分组、计数和排名。码头停靠归属使用实际观察的 berthed_at 关系，缺少关系证据报告证据不足。

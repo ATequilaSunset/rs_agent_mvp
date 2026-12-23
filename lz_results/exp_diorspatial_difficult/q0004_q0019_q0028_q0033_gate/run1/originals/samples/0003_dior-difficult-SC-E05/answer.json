@@ -1,0 +1,220 @@
+{
+  "status": "answered",
+  "answer_schema_version": "spatial_answers_v2",
+  "answer_type": "objects",
+  "target_ids": [
+    "o003"
+  ],
+  "raw_target_ids": [
+    "o003"
+  ],
+  "reference_ids": [],
+  "reference_objects": [],
+  "relation": null,
+  "value": null,
+  "object_ids": [
+    "o003"
+  ],
+  "angle_difference_deg": null,
+  "angle_evidence": [],
+  "evidence": [
+    {
+      "kind": "node",
+      "object_id": "o001",
+      "attribute": "center",
+      "value": [
+        283.0,
+        86.0
+      ]
+    },
+    {
+      "kind": "node",
+      "object_id": "o004",
+      "attribute": "center",
+      "value": [
+        186.5,
+        536.5
+      ]
+    },
+    {
+      "kind": "node",
+      "object_id": "o003",
+      "attribute": "bbox",
+      "value": [
+        371.0,
+        327.0,
+        399.0,
+        360.0
+      ]
+    },
+    {
+      "kind": "edge",
+      "source": "o003",
+      "relation": "dist_center_px",
+      "target": "o001",
+      "value": 276.966153,
+      "unit": "pixel"
+    },
+    {
+      "kind": "edge",
+      "source": "o003",
+      "relation": "dist_center_px",
+      "target": "o004",
+      "value": 276.859621,
+      "unit": "pixel"
+    }
+  ],
+  "objects": [
+    {
+      "id": "o003",
+      "category": "windmill",
+      "bbox": [
+        371.0,
+        327.0,
+        399.0,
+        360.0
+      ],
+      "center": [
+        385.0,
+        343.5
+      ],
+      "attributes": {
+        "obb_corners": [
+          [
+            371.0,
+            327.0
+          ],
+          [
+            389.0,
+            327.0
+          ],
+          [
+            389.0,
+            363.0
+          ],
+          [
+            371.0,
+            363.0
+          ]
+        ],
+        "axis_orientation_deg": 90.0,
+        "axis_length_px": 36.0,
+        "minor_axis_length_px": 18.0,
+        "axis_aspect_ratio": 2.0,
+        "axis_status": "valid",
+        "axis_reason": null,
+        "tool_axis_ambiguous": false,
+        "confidence": 1.0
+      },
+      "provenance": {
+        "tool": "hbb_detect",
+        "source_id": "o003",
+        "measurements": [
+          {
+            "tool": "hbb_detect",
+            "source_id": "o003",
+            "bbox": [
+              371.0,
+              327.0,
+              399.0,
+              360.0
+            ],
+            "confidence": 1.0
+          },
+          {
+            "tool": "obb_detect",
+            "source_id": "native_obb:3",
+            "bbox": [
+              371.0,
+              327.0,
+              389.0,
+              363.0
+            ],
+            "confidence": 1.0
+          }
+        ]
+      }
+    }
+  ],
+  "reason": "The topmost wind turbine is o001 (center y=86.0) and the leftmost wind turbine is o004 (center x=186.5). We evaluate the absolute difference of distances from each other wind turbine to these two references. For o003: |dist(o003, o001) - dist(o003, o004)| = |276.97 - 276.86| = 0.11 pixels, which is well within the 25-pixel threshold. No other candidate satisfies the condition.",
+  "raw_answer": {
+    "answer_type": "objects",
+    "reason": "The topmost wind turbine is o001 (center y=86.0) and the leftmost wind turbine is o004 (center x=186.5). We evaluate the absolute difference of distances from each other wind turbine to these two references. For o003: |dist(o003, o001) - dist(o003, o004)| = |276.97 - 276.86| = 0.11 pixels, which is well within the 25-pixel threshold. No other candidate satisfies the condition.",
+    "answer": [
+      "o003"
+    ],
+    "evidence": [
+      {
+        "kind": "node",
+        "object_id": "o001",
+        "attribute": "center",
+        "value": [
+          283.0,
+          86.0
+        ]
+      },
+      {
+        "kind": "node",
+        "object_id": "o004",
+        "attribute": "center",
+        "value": [
+          186.5,
+          536.5
+        ]
+      },
+      {
+        "kind": "node",
+        "object_id": "o003",
+        "attribute": "bbox",
+        "value": [
+          371.0,
+          327.0,
+          399.0,
+          360.0
+        ]
+      },
+      {
+        "kind": "edge",
+        "source": "o003",
+        "relation": "dist_center_px",
+        "target": "o001",
+        "value": 276.966153,
+        "unit": "pixel"
+      },
+      {
+        "kind": "edge",
+        "source": "o003",
+        "relation": "dist_center_px",
+        "target": "o004",
+        "value": 276.859621,
+        "unit": "pixel"
+      }
+    ]
+  },
+  "finish_reason": "stop",
+  "unit": null,
+  "calculation": null,
+  "strict_json_valid": true,
+  "evidence_consistency": "consistent",
+  "checks": {
+    "ids_exist": true,
+    "evidence_matches_graph": true,
+    "declared_relation_consistent": true
+  },
+  "feedback": [],
+  "validation_scope": "graph_facts_declared_axis_mask_topology_and_mask_arithmetic",
+  "question_semantics_certified": false,
+  "selection_completeness": "not_certified",
+  "observation_coverage_certified": false,
+  "upstream_coverage": "unknown",
+  "transport_format": "json",
+  "transport_wrapper_removed": false,
+  "answer_decoder": "xgrammar",
+  "reason_before_answer": true,
+  "model_answer_format": "spatial_answers_v2",
+  "sample_id": "dior-difficult-SC-E05",
+  "model_call_count": 3,
+  "model_called": true,
+  "condition": "D_graph_board",
+  "route": "graph_board"
+}

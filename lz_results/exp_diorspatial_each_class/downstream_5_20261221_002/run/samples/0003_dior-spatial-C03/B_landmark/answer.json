@@ -1,0 +1,110 @@
+{
+  "status": "needs_evidence",
+  "answer_schema_version": "spatial_answers_v2",
+  "answer_type": "number",
+  "target_ids": null,
+  "raw_target_ids": null,
+  "reference_ids": [],
+  "reference_objects": [],
+  "relation": null,
+  "value": null,
+  "object_ids": null,
+  "angle_difference_deg": null,
+  "angle_evidence": [],
+  "evidence": [],
+  "objects": [],
+  "reason": "Only o003 and o004 have red_wing_markings_visible=true. The dist_center_px edge between them is 300.050412 pixels. Multiplying by the given GSD of 0.5 m/pixel yields 150.025206 m, rounded to 150.03 m.",
+  "raw_answer": {
+    "answer_type": "number",
+    "answer": 150.03,
+    "unit": "meter",
+    "relation": null,
+    "calculation": {
+      "operation": "dist_center_px",
+      "operand_ids": [
+        "o003",
+        "o004"
+      ],
+      "gsd_m_per_pixel": 0.5
+    },
+    "evidence": [
+      {
+        "kind": "node",
+        "object_id": "o003",
+        "attribute": "red_wing_markings_visible",
+        "value": true
+      },
+      {
+        "kind": "node",
+        "object_id": "o004",
+        "attribute": "red_wing_markings_visible",
+        "value": true
+      },
+      {
+        "kind": "node",
+        "object_id": "o001",
+        "attribute": "red_wing_markings_visible",
+        "value": false
+      },
+      {
+        "kind": "node",
+        "object_id": "o002",
+        "attribute": "red_wing_markings_visible",
+        "value": false
+      },
+      {
+        "kind": "node",
+        "object_id": "o003",
+        "attribute": "center",
+        "value": [
+          302.0,
+          638.5
+        ]
+      },
+      {
+        "kind": "node",
+        "object_id": "o004",
+        "attribute": "center",
+        "value": [
+          602.0,
+          633.0
+        ]
+      },
+      {
+        "kind": "edge",
+        "source": "o003",
+        "relation": "dist_center_px",
+        "target": "o004",
+        "value": 300.050412,
+        "unit": "pixel"
+      }
+    ],
+    "reason": "Only o003 and o004 have red_wing_markings_visible=true. The dist_center_px edge between them is 300.050412 pixels. Multiplying by the given GSD of 0.5 m/pixel yields 150.025206 m, rounded to 150.03 m."
+  },
+  "finish_reason": "stop",
+  "unit": null,
+  "calculation": null,
+  "strict_json_valid": true,
+  "evidence_consistency": "insufficient",
+  "checks": {},
+  "feedback": [
+    {
+      "stage": "spatial_evidence",
+      "code": "attribute_missing",
+      "message": "图中缺少模型引用的实体属性。"
+    }
+  ],
+  "validation_scope": "graph_facts_declared_axis_mask_topology_and_mask_arithmetic",
+  "question_semantics_certified": false,
+  "selection_completeness": "not_certified",
+  "observation_coverage_certified": false,
+  "upstream_coverage": "unknown",
+  "transport_format": "json",
+  "transport_wrapper_removed": false,
+  "model_answer_format": "spatial_answers_v2",
+  "sample_id": "dior-spatial-C03",
+  "model_call_count": 1,
+  "model_called": true,
+  "condition": "B_landmark",
+  "route": "candidate_pairs"
+}

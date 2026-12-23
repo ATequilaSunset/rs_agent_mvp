@@ -1,0 +1,36 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "bbox",
+          "axis_orientation_deg"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "airplane"
+      ],
+      "conf": 0.1
+    },
+    "evidence_sufficient": false,
+    "reason": "当前切片已放大前部飞行甲板，可见一架小型舰载机；全图 OBB 曾空检，现用更低置信度在切片上直接取 airplane 的 OBB 以获得 bbox 与无向长轴角度。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

@@ -1,0 +1,36 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "bridge",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "obb_detect",
+    "arguments": {
+      "categories": [
+        "bridge"
+      ],
+      "conf": 0.1
+    },
+    "evidence_sufficient": false,
+    "reason": "仅检出一座桥（右下跨河桥，轴向140.25°），图中左下至右上的长条道路/桥体尚未取得轴向；降低置信度重查 bridge 以补齐第二座桥的无向长轴角度"
+  },
+  "normalized_requirements": [
+    {
+      "category": "bridge",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

@@ -1,0 +1,81 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "car",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "truck",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "refine_vehicle",
+      "object_ids": [
+        "o002",
+        "o003",
+        "o004",
+        "o005",
+        "o006",
+        "o007"
+      ],
+      "attributes": [],
+      "fallback_reason": "Need to classify each vehicle candidate as car or truck to satisfy subtype requirements"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB returned coarse vehicle candidates; must refine each to determine car vs truck subtypes for distance calculation"
+  },
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o002",
+      "o003",
+      "o004",
+      "o005",
+      "o006",
+      "o007"
+    ],
+    "failed": [],
+    "refined_objects": [
+      {
+        "parent_id": "o002",
+        "vehicle_type": "car",
+        "fine_id": "o008"
+      },
+      {
+        "parent_id": "o003",
+        "vehicle_type": "car",
+        "fine_id": "o009"
+      },
+      {
+        "parent_id": "o004",
+        "vehicle_type": "car",
+        "fine_id": "o010"
+      },
+      {
+        "parent_id": "o005",
+        "vehicle_type": "car",
+        "fine_id": "o011"
+      },
+      {
+        "parent_id": "o006",
+        "vehicle_type": "truck",
+        "fine_id": "o012"
+      },
+      {
+        "parent_id": "o007",
+        "vehicle_type": "truck",
+        "fine_id": "o013"
+      }
+    ]
+  },
+  "execution": "observed"
+}

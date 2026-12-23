@@ -1,0 +1,43 @@
+{
+  "round": 1,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "area_px2"
+        ]
+      },
+      {
+        "category": "expressway-service-area",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {},
+    "evidence_sufficient": false,
+    "reason": "题目比较车辆面积，需先取得全图 vehicle 候选（含小目标）及作为空间参照的上下两处服务区位置；面积比较后续需 mask。"
+  },
+  "normalized_requirements": [
+    {
+      "category": "expressway-service-area",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "area_px2",
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

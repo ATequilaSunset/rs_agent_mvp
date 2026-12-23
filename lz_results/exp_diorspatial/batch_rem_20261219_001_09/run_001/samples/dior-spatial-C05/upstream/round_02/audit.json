@@ -1,0 +1,59 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "airplane",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox",
+          "center",
+          "fuselage_color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004",
+        "o005",
+        "o006"
+      ],
+      "attributes": [
+        "fuselage_color"
+      ],
+      "fallback_reason": "OBB 工具不提供机身颜色，需对全部飞机候选做自身外观取证"
+    },
+    "evidence_sufficient": false,
+    "reason": "六架飞机的 bbox/center/长轴已有，题目按白色与深灰色机身限定，需逐架取得 fuselage_color"
+  },
+  "normalized_requirements": [
+    {
+      "category": "airplane",
+      "attributes": [
+        "axis_orientation_deg",
+        "bbox",
+        "center",
+        "fuselage_color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005",
+      "o006"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

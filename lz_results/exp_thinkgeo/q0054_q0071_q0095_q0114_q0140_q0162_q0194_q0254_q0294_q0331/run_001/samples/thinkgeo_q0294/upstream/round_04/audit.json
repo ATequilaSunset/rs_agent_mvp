@@ -1,0 +1,25 @@
+{
+  "round": 4,
+  "read_only": true,
+  "decision": {
+    "requirements": [
+      {
+        "category": "bridge",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "car",
+        "attributes": [
+          "axis_orientation_deg",
+          "bbox"
+        ]
+      }
+    ],
+    "action": "finish",
+    "evidence_sufficient": false,
+    "reason": "Budget exhausted (read_only=true). Bridge bbox is available. Car candidates (o007-o011) have bbox but lack axis_orientation_deg. However, OBB vehicle candidates (o001-o005) provide axis_orientation_deg for the same physical locations on the bridge. Downstream can correlate vehicle OBB orientation with car identity to estimate direction counts."
+  },
+  "error": "ValueError: finish must only declare evidence sufficiency, not supply new facts"
+}

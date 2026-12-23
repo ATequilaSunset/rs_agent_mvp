@@ -1,0 +1,2130 @@
+diff --git a/src/rs_agent/downstream.py b/src/rs_agent/downstream.py
+index e5b1ec98..cd31890b 100644
+--- a/src/rs_agent/downstream.py
++++ b/src/rs_agent/downstream.py
+@@ -1,4 +1,4 @@
+-"""One live downstream engine with full, incident and task-specific relation views."""
++"""Live Graph-Board spatial question answering."""
+ from __future__ import annotations
+ 
+ import copy
+@@ -17,14 +17,10 @@ from .qwen4_downstream import (DEFAULT_PROFILE, MODEL, MODEL_PATH, Qwen4TextClie
+ 
+ 
+ from .downstream_core import board_tools, graph_board
+-from .downstream_core.locator import prepare_locator, validate_locator
+-from .downstream_core.planner import parse_spatial_query
+-from .downstream_core.projection import project
+-from .downstream_core.routing import BOARD_CONDITION, CONDITIONS, choose_route
++from .downstream_core import BOARD_CONDITION
+ from .downstream_core.transport import _response_dict, _unique_fields, _reject_constant
+ from .spatial_downstream import (ANSWER_VERSION, decode_spatial_response as decode_response,
+                                  prepare_full_graph as prepare_query_graph)
+-from .spatial_operators import operator_guidance
+ 
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+@@ -32,10 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
+ 
+ @dataclass(frozen=True)
+ class DownstreamConfig:
+-    condition: str = "C_optimized"
+-    force_subgraph: bool = False
+-    max_nodes: int = 15
+-    max_edges: int = 200
++    condition: str = BOARD_CONDITION
+     locator_max_tokens: int = 1536
+     model: str = MODEL
+     base_url: str = "local"
+@@ -55,11 +48,10 @@ class DownstreamConfig:
+     spatial_workflow_prompt_path: str = str(ROOT / "prompts/downstream_spatial_workflow.txt")
+ 
+     def validate(self):
+-        if self.condition not in CONDITIONS or type(self.force_subgraph) is not bool:
+-            raise ValueError("Invalid downstream strategy")
+-        for name in ("max_nodes", "max_edges", "locator_max_tokens"):
+-            if type(getattr(self, name)) is not int or getattr(self, name) < int(name == "locator_max_tokens"):
+-                raise ValueError("Invalid " + name)
++        if self.condition != BOARD_CONDITION:
++            raise ValueError(f"Only {BOARD_CONDITION} is supported")
++        if type(self.locator_max_tokens) is not int or self.locator_max_tokens < 1:
++            raise ValueError("Invalid locator_max_tokens")
+         if not all(isinstance(v, str) and v.strip() for v in (self.model, self.base_url, self.api_key)):
+             raise ValueError("model, base_url and api_key must be nonempty strings")
+         if self.base_url == "local" and self.model != MODEL:
+@@ -166,7 +158,7 @@ def _invoke(client, request):
+ 
+ @contextmanager
+ def _live_client(client, config, folder):
+-    """Enter owned resources only after validation and the context check."""
++    """Enter owned resources only after graph validation."""
+     if client is not None:
+         yield client
+     elif config.base_url != "local":
+@@ -193,35 +185,9 @@ def build_request(prepared, config=None):
+         raise ValueError("Expected validated spatial_v2 input")
+     system = "\n".join(Path(p).read_text(encoding="utf-8").strip() for p in
+                        (cfg.spatial_system_prompt_path, cfg.spatial_workflow_prompt_path))
+-    if cfg.condition == BOARD_CONDITION:
+-        return _request(graph_board.answer_messages(system, prepared), cfg, cfg.max_tokens)
+-    task = prepared.get("task", {})
+-    body = {"query": prepared["query"], "TEXT": prepared["TEXT_star"]}
+-    if prepared.get("operator"):
+-        body["task_scope"] = prepared["operator"]
+-        system += "\n" + operator_guidance(prepared["operator"])
+-    elif task.get("status") == "ready":
+-        body["task_scope"] = {k: task[k] for k in (
+-            "answer_kind", "roles", "constraints", "target_category", "rank", "top_k",
+-            "reference_pairs", "selection", "target_groups", "semantic_intent") if task.get(k)}
+-        if task.get("required_flags"):
+-            # The planner uses attribute keys internally. Citations, by contrast,
+-            # resolve from the root of a node in spatial_answers_v2.
+-            body["task_scope"]["required_flags"] = ["attributes." + key for key in task["required_flags"]]
+-            system += ("\n属性筛选题请原样复制 required_flags 的完整路径到节点证据的 attribute 字段，"
+-                       "保留 attributes. 前缀。引用两个操作数的布尔属性和它们之间的实测距离边。")
+-        system += """
+-按 task_scope 中 L1、L2、L3 的顺序填写 reference_ids。若给出 landmarks，直接使用已核验的定位结果。
+-bboxes、ordered_bboxes、count、direction 都输出 objects 类型的 ID 列表。direction 选出主体并引用双方中心。
+-中心距离排序或阈值筛选须为每个入选目标引用到每个相关参照的 dist_center_px 边。max_distance_px 为含等号上限，min_distance_px 为含等号下限，多个条件须全部成立。不能选入参照自身。
+-center_in_mask 按目标中心落入区域掩码的实测布尔值计数，逐一引用 source 为目标的 true 边，不填 unit，relation 设为 null。
+-area_difference_px2 按 L1 减 L2，引用两方面积和中心。distance_m 选中满足 required_flags 的两个实体后再换算米。
+-只返回一个 JSON 对象。evidence 中的节点必须有 kind=node，边必须有 kind=edge。"""
+-    if prepared.get("bindings"):
+-        body["landmarks"] = prepared["bindings"]
+-    messages = [{"role": "system", "content": system},
+-                {"role": "user", "content": json.dumps(body, ensure_ascii=False, separators=(",", ":"), allow_nan=False)}]
+-    return _request(messages, cfg, cfg.max_tokens)
++    if "board_plan" not in prepared:
++        raise ValueError("Graph-Board planning must precede answer generation")
++    return _request(graph_board.answer_messages(system, prepared), cfg, cfg.max_tokens)
+ 
+ 
+ def _tokens(request, cfg, client):
+@@ -230,25 +196,19 @@ def _tokens(request, cfg, client):
+     return _count_input_tokens(request, cfg)
+ 
+ 
+-def _call(request, stage, cfg, client, steps, shared):
++def _call(request, stage, cfg, client, steps):
+     n = _tokens(request, cfg, client)
+     step = dict(stage=stage, prompt_tokens=n, request=request, model_called=False)
+     steps.append(step)
+     if n + request["max_tokens"] > cfg.max_model_len:
+         step["status"] = "context_overflow"
+         raise _ContextOverflow(f"{stage} requires {n} input + {request['max_tokens']} output tokens")
+-    # Only identical landmark requests within the same live question can share a call.
+-    if stage == "landmark" and shared.get("request") == request:
+-        step.update(response=shared["response"], shared_from=shared["condition"], elapsed_seconds=0)
+-    else:
+-        start = time.monotonic()
+-        step.update(model_called=True, status="api_error")
+-        try:
+-            step["response"] = _response_dict(_invoke(client, request))
+-        finally:
+-            step["elapsed_seconds"] = round(time.monotonic() - start, 3)
+-        if stage == "landmark":
+-            shared.update(request=request, response=step["response"], condition=cfg.condition)
++    start = time.monotonic()
++    step.update(model_called=True, status="api_error")
++    try:
++        step["response"] = _response_dict(_invoke(client, request))
++    finally:
++        step["elapsed_seconds"] = round(time.monotonic() - start, 3)
+     step["status"] = "received"
+     return step["response"]
+ 
+@@ -264,7 +224,7 @@ def _plan_boards(prepared, cfg, client, steps):
+             request["extra_body"]["planning_schema"] = graph_board.planning_schema(
+                 stage, resolution_errors=bool(plan.get("resolution", {}).get("errors")),
+                 edit_ids=plan["resolution"]["target"].get("ids", []) if "edit_intent" in plan else None)
+-        return _call(request, stage, cfg, client, steps, {})
++        return _call(request, stage, cfg, client, steps)
+ 
+     try:
+         response = ask("board_selection", graph_board.select_messages(query))
+@@ -304,38 +264,14 @@ def _plan_boards(prepared, cfg, client, steps):
+     return None
+ 
+ 
+-def _infer(prepared, cfg, client, steps, shared):
+-    task, graph, route = prepared["task"], prepared["TEXT_star"], prepared["route"]
+-    bindings = {}
+-    if route.endswith("_landmark"):
+-        messages, audit = prepare_locator(graph, task)
+-        prepared["locator_input_audit"] = audit
+-        if messages is None:
+-            return _failure("locator_preparation_failed", audit["reason"])
+-        response = _call(_request(messages, cfg, cfg.locator_max_tokens), "landmark", cfg, client, steps, shared)
+-        status, bindings, audit = validate_locator(response, graph, task)
+-        prepared["locator_validation"] = audit
+-        steps[-1]["status"] = status
+-        if status != "found":
+-            return _failure("landmark_" + status, audit["reason"])
+-        prepared["bindings"] = bindings
+-        prepared["audit"]["reference_prebinding"] = True
+-    if cfg.condition == BOARD_CONDITION:
+-        failure = _plan_boards(prepared, cfg, client, steps)
+-        if failure:
+-            return failure
+-    elif route not in {"full", "full_fallback"}:
+-        view, audit = project(graph, task, bindings, optimized=cfg.condition == "C_optimized")
+-        prepared["projection_audit"] = audit
+-        prepared["TEXT_star"] = view
+-        prepared["audit"].update(projection=audit["mode"], graph_unchanged=view == graph and prepared["audit"]["graph_unchanged"],
+-                                 output_edge_count=len(view["V"]))
+-        if audit["missing_in_source"]:
+-            return _failure("needs_evidence", "Missing source measurements", missing=audit["missing_in_source"])
++def _infer(prepared, cfg, client, steps):
++    failure = _plan_boards(prepared, cfg, client, steps)
++    if failure:
++        return failure
+     request = build_request(prepared, cfg)
+-    if cfg.condition == BOARD_CONDITION and isinstance(client, Qwen4TextClient) and not cfg.thinking:
++    if isinstance(client, Qwen4TextClient) and not cfg.thinking:
+         request["extra_body"]["answer_schema"] = graph_board.answer_schema()
+-    response = _call(request, "answer", cfg, client, steps, shared)
++    response = _call(request, "answer", cfg, client, steps)
+     answer = decode_response(response, prepared)
+     steps[-1]["status"] = answer["status"]
+     return answer
+@@ -366,7 +302,7 @@ def extract_input(record):
+ 
+ 
+ def execute_record(record, operation="live", config=None, *, client=None, sample_id=None,
+-                   output_dir=None, shared=None):
++                   output_dir=None):
+     if operation != "live":
+         raise ValueError("Only live downstream inference is supported")
+     cfg = _config(config)
+@@ -379,25 +315,10 @@ def execute_record(record, operation="live", config=None, *, client=None, sample
+         if prepared["status"] != "ready":
+             answer = _failure(prepared["status"], prepared["feedback"][0]["message"])
+             answer["feedback"] = prepared["feedback"]
+-        elif cfg.condition == BOARD_CONDITION:
+-            prepared.update(route="graph_board", task={})
+-            with _live_client(client, cfg, folder) as live:
+-                answer = _infer(prepared, cfg, live, steps, {})
+         else:
+-            task = parse_spatial_query(prepared["query"], record.get("answer_kind"))
+-            prepared["task"] = task
+-            if task.get("operator"):
+-                prepared["operator"] = task["operator"]
+-            full_tokens = _tokens(build_request(prepared, cfg), cfg, client)
+-            route, reasons = choose_route(prepared["TEXT_star"], task, cfg, full_tokens)
+-            prepared.update(route=route, routing_reasons=reasons, full_prompt_tokens=full_tokens)
+-            if route == "unsupported":
+-                answer = _failure("unsupported_query", task.get("reason") or "Unsupported answer kind")
+-            elif route.startswith("full") and full_tokens + cfg.max_tokens > cfg.max_model_len:
+-                raise _ContextOverflow("Full graph exceeds context budget")
+-            else:
+-                with _live_client(client, cfg, folder) as live:
+-                    answer = _infer(prepared, cfg, live, steps, shared if shared is not None else {})
++            prepared["route"] = "graph_board"
++            with _live_client(client, cfg, folder) as live:
++                answer = _infer(prepared, cfg, live, steps)
+     except _ContextOverflow as exc:
+         answer = _failure("context_overflow", exc)
+     except Exception as exc:
+diff --git a/src/rs_agent/downstream_cli.py b/src/rs_agent/downstream_cli.py
+index 80fc5e4a..8d669c33 100644
+--- a/src/rs_agent/downstream_cli.py
++++ b/src/rs_agent/downstream_cli.py
+@@ -4,7 +4,6 @@ from __future__ import annotations
+ import argparse
+ from collections import Counter
+ from contextlib import ExitStack
+-from dataclasses import replace
+ import json
+ import os
+ from pathlib import Path
+@@ -12,7 +11,7 @@ import re
+ 
+ from .qwen4_downstream import standalone_client
+ from .downstream import DownstreamConfig, execute_record, _reserve_output, _save
+-from .downstream_core.routing import BOARD_CONDITION, CONDITIONS
++from .downstream_core import BOARD_CONDITION
+ from .downstream_core.transport import _unique_fields, _reject_constant
+ 
+ 
+@@ -74,10 +73,8 @@ def _parser():
+     sub.add_argument("--input", required=True, type=Path, help="spatial_v2 JSON or JSONL")
+     sub.add_argument("--sample-id", action="append", help="Repeat to select a small set in input order")
+     sub.add_argument("--output-dir", required=True, type=Path, help="New or empty output directory")
+-    sub.add_argument("--condition", action="append", choices=CONDITIONS, help="Repeat for a live comparison")
+-    sub.add_argument("--force-subgraph", action="store_true", help="Force B/C on small graphs too")
+-    sub.add_argument("--max-nodes", type=int, default=15)
+-    sub.add_argument("--max-edges", type=int, default=200)
++    sub.add_argument("--condition", choices=[BOARD_CONDITION], default=BOARD_CONDITION,
++                     help="Graph-Board is the only downstream strategy")
+     sub.add_argument("--locator-max-tokens", type=int, default=1536)
+     sub.add_argument("--config", default=DownstreamConfig.profile, help="Local Qwen4 deployment profile")
+     sub.add_argument("--base-url", default=DownstreamConfig.base_url, help="local (default) or explicit API endpoint")
+@@ -97,45 +94,37 @@ def _parser():
+ 
+ 
+ def run_records(records, responses, operation, config, output, client=None, *, conditions=None):
+-    """Share a loaded client and only identical per-question locator calls."""
++    """Process live records with one Graph-Board plan per question."""
+     if operation != "live" or not records or len(responses) != len(records) or any(r is not None for r in responses):
+         raise ValueError("Expected live input records without prior responses")
+-    conditions = conditions or [config.condition]
+-    if len(set(conditions)) != len(conditions):
+-        raise ValueError("Duplicate condition")
++    config.validate()
++    if conditions is not None and list(conditions) != [BOARD_CONDITION]:
++        raise ValueError(f"Expected only {BOARD_CONDITION}")
+     rows = []
+     for index, record in enumerate(records, 1):
+         sid = _sample_id(record, index)
+-        shared = {}
+-        for condition in conditions:
+-            folder = output if len(records) == 1 else output / "samples" / _folder_name(sid, index)
+-            if len(conditions) > 1:
+-                folder = folder / condition
+-            result = execute_record(record, operation, replace(config, condition=condition), client=client,
+-                                    sample_id=sid, output_dir=folder, shared=shared)
+-            row = {k: result.get(k) for k in ("sample_id", "condition", "route", "status", "target_ids",
+-                                             "model_called", "model_call_count", "answer_type", "value")}
+-            row.update(output_dir=str(folder.relative_to(output)),
+-                       prompt_tokens=sum(s["prompt_tokens"] for s in result["steps"]),
+-                       output_edges=result["prepared"]["audit"].get("output_edge_count"))
+-            if condition == BOARD_CONDITION:
+-                called = [s for s in result["steps"] if s["model_called"]]
+-                prep = result["prepared"]
+-                row.update(selected_boards=prep.get("board_plan", {}).get("selected_boards"),
+-                           output_edges=prep.get("projection_audit", {}).get("kept_edges"),
+-                           prompt_tokens=sum(s["prompt_tokens"] for s in called),
+-                           completion_tokens=sum(s.get("response", {}).get("usage", {}).get("completion_tokens", 0)
+-                                                 for s in called))
+-            rows.append(row)
+-            with (output / "answers.jsonl").open("a", encoding="utf-8") as stream:
+-                stream.write(json.dumps(result["answer"], ensure_ascii=False, allow_nan=False) + "\n")
+-            summary = {"operation": operation, "model": config.model, "conditions": conditions,
+-                       "sample_count": len(records), "processed_count": len(rows),
+-                       "status_counts": dict(Counter(r["status"] for r in rows)),
+-                       "model_call_count": sum(r["model_call_count"] for r in rows),
+-                       "automatic_retries": 0, "upstream_coverage": "unknown", "samples": rows}
+-            _save(output / "summary.json", summary)
+-            print(sid, condition, row["route"], row["status"], row["prompt_tokens"], flush=True)
++        folder = output if len(records) == 1 else output / "samples" / _folder_name(sid, index)
++        result = execute_record(record, operation, config, client=client, sample_id=sid, output_dir=folder)
++        row = {k: result.get(k) for k in ("sample_id", "condition", "route", "status", "target_ids",
++                                         "model_called", "model_call_count", "answer_type", "value")}
++        called = [step for step in result["steps"] if step["model_called"]]
++        prep = result["prepared"]
++        row.update(output_dir=str(folder.relative_to(output)),
++                   selected_boards=prep.get("board_plan", {}).get("selected_boards"),
++                   output_edges=prep.get("projection_audit", {}).get("kept_edges"),
++                   prompt_tokens=sum(step["prompt_tokens"] for step in called),
++                   completion_tokens=sum(step.get("response", {}).get("usage", {}).get("completion_tokens", 0)
++                                         for step in called))
++        rows.append(row)
++        with (output / "answers.jsonl").open("a", encoding="utf-8") as stream:
++            stream.write(json.dumps(result["answer"], ensure_ascii=False, allow_nan=False) + "\n")
++        summary = {"operation": operation, "model": config.model, "conditions": [config.condition],
++                   "sample_count": len(records), "processed_count": len(rows),
++                   "status_counts": dict(Counter(r["status"] for r in rows)),
++                   "model_call_count": sum(r["model_call_count"] for r in rows),
++                   "automatic_retries": 0, "upstream_coverage": "unknown", "samples": rows}
++        _save(output / "summary.json", summary)
++        print(sid, config.condition, row["route"], row["status"], row["prompt_tokens"], flush=True)
+     return summary, result
+ 
+ 
+@@ -144,12 +133,8 @@ def main(argv=None):
+     args = parser.parse_args(argv)
+     try:
+         records = _select_records(_load_inputs(args.input), args.sample_id)
+-        conditions = args.condition or [DownstreamConfig.condition]
+-        if len(set(conditions)) != len(conditions):
+-            raise ValueError("Duplicate condition")
+         output = _reserve_output(args.output_dir)
+-        config = DownstreamConfig(condition=conditions[0], force_subgraph=args.force_subgraph,
+-                                  max_nodes=args.max_nodes, max_edges=args.max_edges,
++        config = DownstreamConfig(condition=args.condition,
+                                   locator_max_tokens=args.locator_max_tokens, model=args.model,
+                                   base_url=args.base_url, profile=args.config,
+                                   api_key=os.environ.get(args.api_key_env, "EMPTY"), timeout=args.timeout,
+@@ -159,10 +144,10 @@ def main(argv=None):
+                                   tokenizer_path=args.tokenizer_path).validate()
+         with ExitStack() as stack:
+             client = None
+-            if config.base_url == "local" and len(records) * len(conditions) > 1:
++            if config.base_url == "local" and len(records) > 1:
+                 client = stack.enter_context(standalone_client(
+                     config.profile, output / "runtime", config.max_model_len, config.tokenizer_path))
+-            summary, _ = run_records(records, [None] * len(records), "live", config, output, client, conditions=conditions)
++            summary, _ = run_records(records, [None] * len(records), "live", config, output, client)
+         print(json.dumps({"output_dir": str(output), "status_counts": summary["status_counts"]}, ensure_ascii=False))
+         return int(bool(set(summary["status_counts"]) - {"answered", "needs_evidence", "excluded_ambiguous_axis"}))
+     except (OSError, ValueError) as error:
+diff --git a/src/rs_agent/downstream_core/__init__.py b/src/rs_agent/downstream_core/__init__.py
+index 23db6264..8266cf94 100644
+--- a/src/rs_agent/downstream_core/__init__.py
++++ b/src/rs_agent/downstream_core/__init__.py
+@@ -1 +1,3 @@
+-"""Query planning, landmark verification and relation selection for downstream."""
++"""Graph-Board planning, projection and tool execution."""
++
++BOARD_CONDITION = "D_graph_board"
+diff --git a/src/rs_agent/downstream_core/board_selectors.py b/src/rs_agent/downstream_core/board_selectors.py
+index a0ab9489..a703b007 100644
+--- a/src/rs_agent/downstream_core/board_selectors.py
++++ b/src/rs_agent/downstream_core/board_selectors.py
+@@ -6,7 +6,6 @@ from statistics import median
+ from ..categories import canonical_category
+ from ..spatial_graph import axis_difference, number
+ from ..spatial_operators import HORIZONTAL_TOLERANCE_DEG, MIN_AXIS_ASPECT_RATIO
+-from .locator import _extrema, _LocatorIssue
+ 
+ EXTREMA = {
+     "leftmost": ("center.0", "min"), "rightmost": ("center.0", "max"),
+@@ -105,6 +104,24 @@ def _field(node, path):
+     return value
+ 
+ 
++def _extrema(nodes, path, order):
++    """Preserve ties and reject incomplete measurements across the whole candidate set."""
++    values = []
++    for node in nodes:
++        if path == "attributes.area_px2":
++            value = _field(node, "area_px2")
++            if type(value) is not int or value <= 0 or _field(node, "area_unit") != "pixel^2":
++                raise ValueError("missing_candidate_attribute:" + path)
++        else:
++            center = node.get("center")
++            if not isinstance(center, list) or len(center) != 2 or not all(map(number, center)):
++                raise ValueError("missing_candidate_attribute:center")
++            value = center[int(path[-1])]
++        values.append(value)
++    extreme = (min if order == "min" else max)(values)
++    return [node for node, value in zip(nodes, values) if value == extreme]
++
++
+ def _ids(nodes):
+     return [n["id"] for n in nodes]
+ 
+@@ -155,9 +172,9 @@ def _evaluate(role, nodes, exclude):
+             source = result
+             for name in CORNERS.get(op, (op,)):
+                 try:
+-                    matches = _extrema(source, *EXTREMA[name], role.get("role_id", "target"))
+-                except _LocatorIssue as exc:
+-                    return dict(audit, error=exc.reason)
++                    matches = _extrema(source, *EXTREMA[name])
++                except ValueError as exc:
++                    return dict(audit, error=str(exc))
+                 matching = set(_ids(matches))
+                 result = [n for n in result if n["id"] in matching]
+         step["ids"] = _ids(result)
+diff --git a/src/rs_agent/downstream_core/claims.py b/src/rs_agent/downstream_core/claims.py
+deleted file mode 100644
+index 0e744c90..00000000
+--- a/src/rs_agent/downstream_core/claims.py
++++ /dev/null
+@@ -1,104 +0,0 @@
+-"""Bind native answer claims to the question without supplying missing answers."""
+-from ..spatial_operators import OperatorEvidenceError, OperatorFacts, verify_bound_selection
+-from .locator import validate_binding
+-
+-UNITS = {"area_px2": "pixel^2", "area_difference_px2": "pixel^2", "distance_px": "pixel", "distance_m": "meter"}
+-
+-
+-def _has_edge(evidence, a, relation, b, symmetric=False):
+-    return any(e.get("relation") == relation and
+-               ((e["source"], e["target"]) == (a, b) or symmetric and (e["source"], e["target"]) == (b, a))
+-               for e in evidence)
+-
+-
+-def _verify_witnesses(task, bindings, selection, evidence):
+-    for group, checks in zip(task.get("target_groups") or [task], selection["groups"]):
+-        for oid in checks["selected"]:
+-            for c in group.get("constraints", []):
+-                ref = bindings[c["role_id"]]
+-                if "dist_center_px" in c["relations"] and not _has_edge(evidence, oid, "dist_center_px", ref, True):
+-                    raise OperatorEvidenceError("Missing center distance citation for selected candidate and reference")
+-                if c.get("predicate") == "center_in_mask" and not _has_edge(evidence, oid, "center_in_mask", ref):
+-                    raise OperatorEvidenceError("Missing directed membership citation")
+-                if c.get("predicate") in {"parallel", "perpendicular"} and not _has_edge(evidence, oid, "axis_angle_difference", ref, True):
+-                    raise OperatorEvidenceError("Missing angle citation for selected pair")
+-                if (c.get("predicate") or "").startswith("mask_") and not _has_edge(evidence, oid, "intersection_area_px2", ref, True):
+-                    raise OperatorEvidenceError("Missing mask intersection citation")
+-
+-
+-def check_task(answer, prepared):
+-    task = prepared["task"]
+-    kind = task["answer_kind"]
+-    graph = prepared["TEXT_star"]
+-    facts = OperatorFacts(graph)
+-    expected = "number" if kind in UNITS else "boolean" if kind == "boolean" else "objects"
+-    if answer["answer_type"] != expected or (kind in UNITS and answer["unit"] != UNITS[kind]):
+-        raise ValueError("Answer type or unit does not match the question")
+-    operands = (answer.get("calculation") or {}).get("operand_ids", [])
+-    evidence = answer["evidence"]
+-    if task.get("candidate_pair_required"):
+-        ids = facts.candidates(task["target_category"])
+-        for flag in task.get("required_flags", []):
+-            if any(type(facts.attr(i, flag)) is not bool for i in ids):
+-                raise OperatorEvidenceError("Ambiguous visual attribute")
+-            ids = [i for i in ids if facts.attr(i, flag)]
+-        if len(ids) != 2:
+-            raise OperatorEvidenceError("Visual description does not identify exactly two objects")
+-        if set(ids) != set(operands):
+-            raise ValueError("Distance operands do not match the described pair")
+-        return {"pair_verified": True}
+-    roles = [r["role_id"] for r in task["roles"]]
+-    refs = answer["reference_ids"]
+-    bindings = prepared.get("bindings") or {}
+-    if roles:
+-        if not bindings:
+-            claimed = refs or (operands if kind in {"area_difference_px2", "area_px2"} else [])
+-            if len(claimed) != len(roles):
+-                raise OperatorEvidenceError("Provide each landmark in role order")
+-            status, bindings, audit = validate_binding(
+-                {"status": "found", "landmarks": dict(zip(roles, claimed))}, graph, task)
+-            if status in {"ambiguous", "insufficient_evidence"}:
+-                raise OperatorEvidenceError(audit["reason"])
+-            if status != "found":
+-                raise ValueError(audit["reason"])
+-        if refs and refs != [bindings[r] for r in roles]:
+-            raise ValueError("Answer references disagree with verified landmarks")
+-    audit = {"bindings": bindings}
+-    intent = task.get("semantic_intent") or {}
+-    if kind in {"area_px2", "area_difference_px2"}:
+-        a = bindings[intent.get("subject_role", "L1")]
+-        b = bindings[intent.get("reference_role", "L2")]
+-        subtract = kind == "area_difference_px2"
+-        if (answer["calculation"]["operation"] != ("subtract" if subtract else "intersection")
+-                or (operands != [a, b] if subtract else set(operands) != {a, b})):
+-            raise ValueError("Area operands or operation disagree with the question")
+-        return audit
+-    if kind == "boolean":
+-        a, b = bindings[intent["subject_role"]], bindings[intent["reference_role"]]
+-        relation = intent["relation"]
+-        edge = {"parallel": "axis_angle_difference", "mask_partial_overlap": "intersection_area_px2"}.get(relation, relation)
+-        if answer["relation"] != relation or not _has_edge(evidence, a, edge, b, edge != "bridge_spans_corridor"):
+-            raise ValueError("Boolean claim is about a different relation or pair")
+-        return audit
+-    selected = answer["answer"]
+-    if kind == "distance_px":
+-        ref = bindings[intent["reference_role"]]
+-        if ref not in operands:
+-            raise ValueError("Missing distance reference")
+-        selected = [i for i in operands if i != ref]
+-    if task.get("target_category") or task.get("target_groups"):
+-        selection = verify_bound_selection(graph, task, bindings, selected)
+-        if selection is None:
+-            raise OperatorEvidenceError("Cannot verify candidate coverage for this plan")
+-        _verify_witnesses(task, bindings, selection, evidence)
+-        audit["selection"] = selection
+-    if kind == "direction":
+-        if len(selected) != 1 or (intent.get("subject_role") and selected[0] != bindings[intent["subject_role"]]):
+-            raise ValueError("Wrong direction subject")
+-        x, y = facts.center(selected[0])
+-        rx, ry = facts.center(bindings[intent["reference_role"]])
+-        audit["direction"] = "_".join(d for d, present in (
+-            ("left", x < rx), ("right", x > rx), ("above", y < ry), ("below", y > ry)) if present)
+-    if kind == "count":
+-        audit["count"] = len(selected)
+-    return audit
+diff --git a/src/rs_agent/downstream_core/directions.py b/src/rs_agent/downstream_core/directions.py
+deleted file mode 100644
+index b3642315..00000000
+--- a/src/rs_agent/downstream_core/directions.py
++++ /dev/null
+@@ -1,147 +0,0 @@
+-"""Parse one or more independent direction clauses with a common target."""
+-from __future__ import annotations
+-
+-import re
+-from ..query_graph import ALIASES, QueryGraphError, parse_query
+-
+-TIE_LABELS = {"leftmost": "左", "rightmost": "右", "top": "上", "bottom": "下"}
+-_NOUNS = re.compile("|".join(re.escape(a) for a in sorted(
+-    {alias for aliases in ALIASES.values() for alias in aliases},
+-    key=lambda a: (-len(a), a))), re.I)
+-_DIRECTION = (
+-    r"(?:左上(?:方|侧)?|右上(?:方|侧)?|左下(?:方|侧)?|右下(?:方|侧)?|"
+-    r"左侧|左边|左方|右侧|右边|右方|上方|上面|上侧|下方|下面|下侧)"
+-)
+-_TIE = r"(?:[（(]以[左右上下]边为先[）)])?"
+-# Every clause must carry its own complete reference and direction. A comma
+-# or enumerative connector never licenses dropping an unparsed clause.
+-_SEPARATOR = re.compile(r"[、,，]?(?:并且|同时|以及|且|和)|[、,，]")
+-_AFTER_REFERENCE = re.compile(r"的?" + _TIE + r"的?" + _DIRECTION + r"的?")
+-_AFTER_LAST_REFERENCE = re.compile(r"的?" + _TIE + r"的?" + _DIRECTION +
+-                                   r"的?(?:所有|全部|哪些)?(?:的)?")
+-_COMMAND = r"(?:请)?(?:帮我)?(?:找到|找出|标出|标记|圈出|寻找|把|将)?(?:图中|图片中|图像中)?"
+-_TARGET_SUFFIX = re.compile(r"(?:标出来|标出|圈出来|圈出|有哪些|有哪些呢|吗|呢)?[。？?!！]*")
+-
+-
+-def _unsupported(code, message, *, original_error=None):
+-    result = {
+-        "status": "unsupported_query", "roles": [], "target_category": None,
+-        "constraints": [], "conjunction": None, "rank": None, "top_k": None,
+-        "all": None, "landmark_count": 0, "error_code": code, "error": message,
+-    }
+-    if original_error is not None:
+-        result["single_parser_error_code"] = original_error.code
+-    return result
+-
+-
+-def _role_from_spec(spec, index):
+-    expression = spec["reference_expression"]
+-    tie = spec["reference_tie_break"]
+-    if tie is not None:
+-        # Restore an explicit tie-break stripped by the
+-        # existing parser, not a target-side condition or an inferred value.
+-        expression += f"（以{TIE_LABELS[tie]}边为先）"
+-    role = {
+-        "role_id": f"L{index}", "reference_expression": expression,
+-        "reference_category": spec["reference_category"],
+-        "reference_mode": spec["reference_mode"], "reference_tie_break": tie,
+-    }
+-    constraint = {"role_id": role["role_id"], "direction": spec["direction"]}
+-    return role, constraint
+-
+-
+-def _ready(specs):
+-    roles, constraints = zip(*(_role_from_spec(spec, i) for i, spec in enumerate(specs, 1)))
+-    return {
+-        "status": "ready", "roles": list(roles), "target_category": specs[0]["target_category"],
+-        "constraints": list(constraints), "conjunction": "and" if len(specs) > 1 else None,
+-        "rank": specs[0]["rank"], "top_k": specs[0]["top_k"], "all": specs[0]["all"],
+-        "landmark_count": len(specs),
+-    }
+-
+-
+-def _strip_position_prefix(clause, first):
+-    """Accept optional '位于'/'在' before a reference, not arbitrary rewrites."""
+-    if first:
+-        match = re.match(r"^(" + _COMMAND + r")(?:位于|在)", clause)
+-        return match.group(1) + clause[match.end():] if match else clause
+-    return re.sub(r"^(?:位于|在)", "", clause)
+-
+-
+-def parse_landmark_roles(query):
+-    """Return an auditable role plan, or explicit unsupported status.
+-
+-    Examples of supported multi-reference queries:
+-      找到最上方篮球场右侧且最下方网球场左侧的所有车辆。
+-      找到最左侧篮球场右侧、最右侧篮球场左侧的所有车辆。
+-    All references must be independent unique/extremal descriptions and each
+-    must constrain the same target; rank/OR/negation/dependency/between are
+-    intentionally unsupported in this first multi-reference grammar.
+-    """
+-    try:
+-        single = parse_query(query)
+-    except QueryGraphError as error:
+-        single_error = error
+-    else:
+-        return _ready([single])
+-
+-    if not isinstance(query, str) or not query.strip():
+-        return _unsupported(single_error.code, str(single_error), original_error=single_error)
+-
+-    q = re.sub(r"\s+", "", query)
+-    clauses = _SEPARATOR.split(q)
+-    if len(clauses) < 2:
+-        return _unsupported(single_error.code, str(single_error), original_error=single_error)
+-
+-    # Exact shared target is the final category mention in the final clause.
+-    # Reject partial requests like 'A右侧的车且B左侧的船' or nested references.
+-    final_mentions = list(_NOUNS.finditer(clauses[-1]))
+-    if len(final_mentions) != 2 or not _TARGET_SUFFIX.fullmatch(clauses[-1][final_mentions[-1].end():]):
+-        return _unsupported("unsupported_multi_landmark_syntax", "多地标查询必须共享一个末尾目标类别。",
+-                            original_error=single_error)
+-    target_mention = final_mentions[-1]
+-    target_term = target_mention.group()
+-    clauses[-1] = clauses[-1][:target_mention.start()]
+-
+-    specs = []
+-    reference_keys = set()
+-    for i, raw_clause in enumerate(clauses):
+-        clause = _strip_position_prefix(raw_clause, first=(i == 0))
+-        references = list(_NOUNS.finditer(clause))
+-        if len(references) != 1:
+-            return _unsupported("unsupported_multi_landmark_syntax", f"第 {i+1} 条约束应包含一个独立地标。",
+-                                original_error=single_error)
+-        ref = references[0]
+-        after_ref = clause[ref.end():]
+-        relation_pattern = _AFTER_LAST_REFERENCE if i == len(clauses) - 1 else _AFTER_REFERENCE
+-        if not relation_pattern.fullmatch(after_ref):
+-            return _unsupported("unsupported_multi_landmark_constraint", f"第 {i+1} 条约束超出独立地标方位合取语法。",
+-                                original_error=single_error)
+-        # '距/离' can be stripped as an introductory phrase by the frozen
+-        # parser; disallow those in a multi-reference role description to
+-        # avoid pretending nested/dependent relations are independent.
+-        if any(word in clause[:ref.start()] for word in ("距", "离", "或", "不", "并非")):
+-            return _unsupported("unsupported_multi_landmark_reference", f"第 {i+1} 个地标不是独立定位描述。",
+-                                original_error=single_error)
+-        if i > 0 and re.match(r"^(?:请|帮我|找到|找出|标出|标记|圈出|寻找|把|将)", clause):
+-            return _unsupported("unsupported_multi_landmark_syntax", "不支持多个独立答题指令。",
+-                                original_error=single_error)
+-        try:
+-            spec = parse_query(clause + target_term)
+-        except QueryGraphError as error:
+-            return _unsupported("unsupported_multi_landmark_reference", f"第 {i+1} 个地标/方位无法解析：{error}",
+-                                original_error=single_error)
+-        if not spec["all"] or spec["rank"] is not None or spec["top_k"] is not None:
+-            return _unsupported("unsupported_multi_landmark_selection", "多地标版本暂不支持距离排序及数量约束。",
+-                                original_error=single_error)
+-        key = (spec["reference_category"], spec["reference_mode"], spec["reference_tie_break"])
+-        if key in reference_keys:
+-            return _unsupported("repeated_reference_description", "多个角色的定位描述等价，暂不自动合并或区分。",
+-                                original_error=single_error)
+-        reference_keys.add(key)
+-        specs.append(spec)
+-
+-    if len({spec["target_category"] for spec in specs}) != 1:
+-        return _unsupported("unsupported_multi_landmark_target", "多地标版本要求同一目标类别。",
+-                            original_error=single_error)
+-    return _ready(specs)
+diff --git a/src/rs_agent/downstream_core/english.py b/src/rs_agent/downstream_core/english.py
+deleted file mode 100644
+index 1525420b..00000000
+--- a/src/rs_agent/downstream_core/english.py
++++ /dev/null
+@@ -1,118 +0,0 @@
+-"""Bounded English grammar. Interpret the complete question before pruning."""
+-import re
+-
+-from ..categories import canonical_category
+-from . import templates as t
+-
+-_NOUN = r"[a-z]+(?:[ -][a-z]+){0,3}?"
+-_EXTREME = {
+-    "leftmost": ("center.0", "min"), "rightmost": ("center.0", "max"),
+-    "topmost": ("center.1", "min"), "bottommost": ("center.1", "max"),
+-    "upper": ("center.1", "min"), "lower": ("center.1", "max"),
+-    "largest": ("attributes.area_px2", "max"), "smallest": ("attributes.area_px2", "min"),
+-}
+-_ORDER = "|".join(_EXTREME)
+-_NUMBERS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
+-
+-
+-def _category(noun):
+-    noun = noun.replace("service area", "expressway service area") if noun.startswith("service area") else noun
+-    for spelling in (noun, noun.removesuffix("s")):
+-        category = canonical_category(spelling)
+-        if not category.startswith("unmapped:"):
+-            return category
+-    raise ValueError(f"Unknown target category {noun}")
+-
+-
+-def _role(index, noun, order, description=None, **kwargs):
+-    attribute, sense = _EXTREME[order]
+-    fields = ("area_px2",) if attribute == "attributes.area_px2" else ("center",)
+-    role = t._role(f"L{index}", _category(noun), description or f"{order} {noun}", fields)
+-    role["locator_rule"] = dict(kind="extreme", attribute=attribute, order=sense, **kwargs)
+-    return role
+-
+-
+-def _plan(*args, **kwargs):
+-    result = t._plan(*args, source="english", **kwargs)
+-    result.update(route_kind="landmarks" if result["roles"] else "candidate_pairs",
+-                  distinct_pairs=[["L1", "L2"]] if len(result["roles"]) == 2 else [])
+-    return result
+-
+-
+-def _operator(op, kind, noun, **kwargs):
+-    return dict(status="ready", route_kind="spatial_operator", roles=[], constraints=[], answer_kind=kind,
+-                operator=dict(operation=op, cat=_category(noun), answer_kind=kind, **kwargs))
+-
+-
+-def parse_english(query):
+-    q = " ".join(query.lower().split()).rstrip("?.!")
+-    m = re.fullmatch(rf"(?:find|mark|locate) (?:the )?(all|one|two|three|four|five|[1-9]\d*) ({_NOUN}) "
+-                     rf"(?:(above|below)(?: and )?)?(?:to the (left|right) of )? *the ({_ORDER}) ({_NOUN})"
+-                     r"(?: that (?:are|is) (closest|nearest|farthest) (?:to|from) it)?", q)
+-    if m:
+-        count, noun, vertical, horizontal, order, ref, rank = m.groups()
+-        if not (vertical or horizontal) or (count == "all") != (rank is None):
+-            return None
+-        k = None if count == "all" else _NUMBERS.get(count) or int(count)
+-        relations = (t.X if horizontal else ()) + (t.Y if vertical else ()) + (t.DIST if rank else ())
+-        constraint = dict(t._constraint("L1", relations), directions=[d for d in (vertical, horizontal) if d])
+-        return _plan("bboxes", [_role(1, ref, order)], _category(noun), [constraint],
+-                     rank="nearest" if rank in {"closest", "nearest"} else rank, top_k=k,
+-                     selection="top_k" if rank else "all_matching", target_attrs=("bbox", "center"))
+-
+-    m = re.fullmatch(rf"how many ({_NOUN}) are in the ((?:expressway )?service area) "
+-                     r"(?:at|in) the (upper|lower)[ -](left|right)(?: corner)?", q)
+-    if m:
+-        noun, region, vertical, horizontal = m.groups()
+-        other = dict(zip(("attribute", "order"), _EXTREME[vertical]))
+-        role = _role(1, region, horizontal + "most", f"{vertical} {horizontal} {region}", also_extreme=other)
+-        constraint = dict(t._constraint("L1", ["center_in_mask"]), predicate="center_in_mask")
+-        return _plan("count", [role], _category(noun), [constraint], target_attrs=("center",))
+-
+-    m = re.fullmatch(r"(?:assuming a ground sampling distance of \d+(?:\.\d+)? (?:meters?|metres?|m) (?:per|/) pixel, )?"
+-                     rf"what is the center-to-center distance between the two ({_NOUN})"
+-                     r"( with (?:clearly )?visible red wing markings)?,? in (meters|metres|pixels)"
+-                     r"(?:\? round to (?:two decimal places|the nearest integer))?", q)
+-    if m:
+-        noun, marking, unit = m.groups()
+-        attrs = ["red_wing_markings_visible"] if marking else []
+-        plan = _plan("distance_px" if unit == "pixels" else "distance_m", [], _category(noun),
+-                     target_attrs=["center", *attrs], candidate_pair_required=True, selection="measured_pair")
+-        plan["required_flags"] = attrs
+-        return plan
+-
+-    m = re.fullmatch(rf"by how many square pixels is the (lower|upper) ({_NOUN}) larger than the (upper|lower) \2", q)
+-    if m and m[1] != m[3]:
+-        roles = [_role(i, m[2], side, category_count=2) for i, side in enumerate((m[1], m[3]), 1)]
+-        return _plan("area_difference_px2", roles, pairs=[t._pair("L1", "L2", t.AREA)],
+-                     selection="reference_pair_measurement")
+-
+-    m = re.fullmatch(rf"use the ({_ORDER}) ({_NOUN}) in the (upper|lower|left|right) half "
+-                     rf"\(center ([xy]) ([<>]) (\d+(?:\.\d+)?)\) and the ({_ORDER}) ({_NOUN}) "
+-                     rf"in the entire image as references\. which other ({_NOUN}) is (at most|at least) "
+-                     r"(\d+(?:\.\d+)?) pixels from each reference"
+-                     r"(?:\? use euclidean distances between horizontal bounding box centers)?"
+-                     r"(?:\. return its horizontal bounding box as \[xmin, ymin, xmax, ymax\])?", q)
+-    if m:
+-        first, a, half, axis, sign, cutoff, second, b, target, bound, radius = m.groups()
+-        if axis + sign != {"upper": "y<", "lower": "y>", "left": "x<", "right": "x>"}[half]:
+-            raise ValueError("Contradictory half and center filter")
+-        region = dict(attribute="center." + str("xy".index(axis)), op=sign, value=float(cutoff))
+-        roles = [_role(1, a, first, f"{first} {a} with center {axis} {sign} {cutoff}", filter=region),
+-                 _role(2, b, second, f"{second} {b} in the entire image")]
+-        key = "max_distance_px" if bound == "at most" else "min_distance_px"
+-        constraints = [{**t._constraint(r["role_id"], t.DIST), key: float(radius)} for r in roles]
+-        return _plan("bboxes", roles, _category(target), constraints, target_attrs=("center", "bbox"),
+-                     selection="unique_matching")
+-
+-    m = re.fullmatch(rf"(?:find|mark|locate) the (largest|smallest) ({_NOUN})(?: by (?:mask )?area)?", q)
+-    if m:
+-        return _operator("area_extreme", "bboxes", m[2], order="最大" if m[1] == "largest" else "最小")
+-    m = re.fullmatch(rf"how many ({_NOUN}) are (?:there )?in the image", q)
+-    if m:
+-        return _operator("class_count", "count", m[1])
+-    m = re.fullmatch(rf"(?:find|calculate|what is) the center-to-center distance between the largest and "
+-                     rf"(?:the )?smallest ({_NOUN})(?: by (?:mask )?area)? in pixels", q)
+-    if m:
+-        return _operator("extrema_distance", "distance_px", m[1], metric="dist_center_px")
+-    return None
+diff --git a/src/rs_agent/downstream_core/locator.py b/src/rs_agent/downstream_core/locator.py
+deleted file mode 100644
+index 46bc3206..00000000
+--- a/src/rs_agent/downstream_core/locator.py
++++ /dev/null
+@@ -1,425 +0,0 @@
+-"""Verify model bindings on observed candidates without correcting IDs."""
+-from __future__ import annotations
+-
+-import copy
+-import json
+-import math
+-
+-from ..categories import canonical_category
+-from ..spatial_graph import validate_spatial_graph
+-from .transport import parse_content
+-
+-LOCATOR_SYSTEM = """你是地标实体定位助手，只处理下面每个 role_id 的参照定位描述、定位规则及该类别的观测候选。候选仅按类别筛选，未替你判断极值或方位。role_candidates 给出候选 ID，请在 TEXT.E 读取属性；候选顺序不代表空间或距离顺序。没有最终目标、原问题或 V，不回答任何后续任务。
+-先核对角色类别及定位规则；图像 x 向右、y 向下，center.0 是中心 x，center.1 是中心 y。min/max 表示最小/最大，category_count 若提供则要求该类别候选数恰好相等；tie_break 仅在主极值并列时使用。真实 attributes.area_px2 是掩膜前景像素面积，缺失不可用框面积猜测。id_order 仅用于对明确要求两座同类物体的对称关系角色命名。若规则依赖另一角色，先定位依赖角色，再按指定的中心相对方向及欧氏距离定位当前角色，other_of 指同类中的另一座。distinct_pairs 的角色必须不同。
+-filter 是取极值前必须满足的坐标条件，also_extreme 必须同时在全部同类中满足另一轴的唯一极值。未映射类别数也有单独标记；无法从观测确证唯一绑定、类别集合不确定、并列无有效判据或缺少依赖证据时不要补造属性或猜测 ID。所有已要求角色均唯一确定时立刻输出严格 JSON：{"status":"found","landmarks":{"角色ID":"候选对象ID"}}；任一角色不明确输出 {"status":"ambiguous","landmarks":{}}。不得输出最终目标、推理过程或 Markdown。"""
+-
+-_EXTREME_FIELDS = {"center.0", "center.1", "attributes.area_px2"}
+-_DIRECTIONS = {"left", "right", "above", "below"}
+-_DEPENDENT = {"other_of", "dependent_unique_direction", "dependent_nearest_direction"}
+-_RULE_TYPES = {"unique", "extreme", "other_of", "dependent_unique_direction",
+-               "dependent_nearest_direction", "id_order"}
+-_RETAINABLE = {"id", "category", "center", "bbox", "attributes.area_px2", "attributes.axis_status",
+-               "attributes.axis_orientation_deg"}
+-_MISSING = object()
+-
+-
+-class _LocatorIssue(ValueError):
+-    def __init__(self, status, reason, role_id=None):
+-        super().__init__(reason)
+-        self.status, self.reason, self.role_id = status, reason, role_id
+-
+-
+-def _raise(status, reason, role_id=None):
+-    raise _LocatorIssue(status, reason, role_id)
+-
+-
+-def _category(label):
+-    if not isinstance(label, str) or not label.strip():
+-        return None
+-    value = canonical_category(label)
+-    return None if value.startswith("unmapped:") else value
+-
+-
+-def _field_path(field):
+-    # A coordinate component is exposed as the original center vector; never
+-    # synthesize an altered center, area, direction, distance or bounding box.
+-    if field in {"center.0", "center.1"}:
+-        return "center"
+-    if field in {"area_px2", "axis_status", "axis_orientation_deg"}:
+-        return "attributes." + field
+-    if field not in _RETAINABLE:
+-        _raise("unsupported_rule", "unknown_required_attribute:" + str(field))
+-    return field
+-
+-
+-def _value(obj, path):
+-    for key in path.split("."):
+-        if isinstance(obj, dict) and key in obj:
+-            obj = obj[key]
+-        elif isinstance(obj, list) and key in ("0", "1") and int(key) < len(obj):
+-            obj = obj[int(key)]
+-        else:
+-            return _MISSING
+-    return obj
+-
+-
+-def _finite(value):
+-    return (not isinstance(value, bool) and isinstance(value, (int, float))
+-            and math.isfinite(value))
+-
+-
+-def _available(node, path):
+-    value = _value(node, path)
+-    if value is _MISSING or value is None:
+-        return False
+-    if path in ("id", "category"):
+-        return isinstance(value, str) and bool(value.strip())
+-    if path == "center":
+-        return isinstance(value, list) and len(value) == 2 and all(_finite(x) for x in value)
+-    if path == "bbox":
+-        return (isinstance(value, list) and len(value) == 4 and all(_finite(x) for x in value)
+-                and value[0] < value[2] and value[1] < value[3])
+-    if path == "attributes.area_px2":
+-        return type(value) is int and value > 0 and _value(node, "attributes.area_unit") == "pixel^2"
+-    if path == "attributes.axis_status":
+-        return value == "valid"
+-    if path == "attributes.axis_orientation_deg":
+-        return (_finite(value) and 0 <= value < 180
+-                and _value(node, "attributes.axis_status") == "valid")
+-    return False
+-
+-
+-def _graph_entities(graph):
+-    # The caller has validated the source graph. Binding checks only inspect E.
+-    if not isinstance(graph, dict) or not isinstance(graph.get("E"), list):
+-        _raise("invalid_graph", "missing_entity_list")
+-    nodes, unmapped = {}, []
+-    for node in graph["E"]:
+-        if (not isinstance(node, dict) or not isinstance(node.get("id"), str)
+-                or not node["id"].strip() or node["id"] in nodes):
+-            _raise("invalid_graph", "invalid_or_duplicate_entity_id")
+-        nodes[node["id"]] = node
+-        if _category(node.get("category")) is None:
+-            unmapped.append(node)
+-    return nodes, unmapped
+-
+-
+-def _rule_schema(role, roles):
+-    rid, rule = role["role_id"], role.get("locator_rule")
+-    if not isinstance(rule, dict) or rule.get("kind") not in _RULE_TYPES:
+-        _raise("unsupported_rule", "unknown_locator_rule", rid)
+-    kind = rule["kind"]
+-    allowed = {"kind", "category_count"}
+-    if "category_count" in rule and (type(rule["category_count"]) is not int or rule["category_count"] < 1):
+-        _raise("unsupported_rule", "invalid_category_count", rid)
+-    if kind == "unique" and rule.get("category_count", 1) != 1:
+-        _raise("unsupported_rule", "unique_requires_one_candidate", rid)
+-    if kind == "extreme":
+-        allowed |= {"attribute", "order", "tie_break", "filter", "also_extreme"}
+-        if "filter" in rule:
+-            f = rule["filter"]
+-            if (f.get("attribute") not in {"center.0", "center.1"} or f.get("op") not in {"<", ">"}
+-                    or not _finite(f.get("value"))):
+-                _raise("unsupported_rule", "invalid_center_filter", rid)
+-        if "also_extreme" in rule:
+-            other = rule["also_extreme"]
+-            if other.get("attribute") not in {"center.0", "center.1"} or other.get("order") not in {"min", "max"}:
+-                _raise("unsupported_rule", "invalid_second_extreme", rid)
+-        if rule.get("attribute") not in _EXTREME_FIELDS or rule.get("order") not in {"min", "max"}:
+-            _raise("unsupported_rule", "invalid_extremum_rule", rid)
+-        if "tie_break" in rule:
+-            tie = rule["tie_break"]
+-            if (not isinstance(tie, dict) or set(tie) != {"attribute", "order"}
+-                    or tie["attribute"] not in _EXTREME_FIELDS or tie["order"] not in {"min", "max"}):
+-                _raise("unsupported_rule", "invalid_tie_break", rid)
+-    elif kind == "id_order":
+-        allowed.add("order")
+-        if rule.get("order") not in {"min", "max"} or rule.get("category_count") != 2:
+-            _raise("unsupported_rule", "id_order_only_for_explicit_pair", rid)
+-    elif kind in _DEPENDENT:
+-        allowed.add("reference_role")
+-        ref = rule.get("reference_role")
+-        if not isinstance(ref, str) or ref == rid or ref not in roles or ref not in role["depends_on"]:
+-            _raise("unsupported_rule", "unresolved_role_dependency", rid)
+-        if kind == "other_of":
+-            if (_category(role["category"]) != _category(roles[ref]["category"])
+-                    or rule.get("category_count", 2) != 2):
+-                _raise("unsupported_rule", "other_requires_same_category_pair", rid)
+-        else:
+-            allowed.add("directions")
+-            dirs = rule.get("directions")
+-            if (not isinstance(dirs, list) or not dirs or any(d not in _DIRECTIONS for d in dirs)
+-                    or len(dirs) != len(set(dirs)) or len(set(dirs) & {"left", "right"}) > 1
+-                    or len(set(dirs) & {"above", "below"}) > 1):
+-                _raise("unsupported_rule", "invalid_direction_dependencies", rid)
+-    if set(rule) - allowed:
+-        _raise("unsupported_rule", "unexpected_locator_rule_fields", rid)
+-    if kind not in _DEPENDENT and role["depends_on"]:
+-        _raise("unsupported_rule", "unexpected_dependencies_for_independent_rule", rid)
+-    if kind in _DEPENDENT and role["depends_on"] != [rule["reference_role"]]:
+-        _raise("unsupported_rule", "dependency_list_not_equal_to_rule", rid)
+-
+-
+-def _task_roles(task):
+-    if (not isinstance(task, dict) or task.get("status") != "ready"
+-            or not isinstance(task.get("roles"), list) or not task["roles"]):
+-        _raise("unsupported_rule", "missing_ready_landmark_roles")
+-    roles = {}
+-    for role in task["roles"]:
+-        if not isinstance(role, dict):
+-            _raise("unsupported_rule", "invalid_role")
+-        rid = role.get("role_id")
+-        if (not isinstance(rid, str) or not rid.strip() or rid in roles
+-                or not _category(role.get("category")) or not isinstance(role.get("description"), str)
+-                or not role["description"].strip()):
+-            _raise("unsupported_rule", "invalid_or_duplicate_role", rid)
+-        deps = role.get("depends_on", [])
+-        if not isinstance(deps, list) or any(not isinstance(d, str) for d in deps) or len(deps) != len(set(deps)):
+-            _raise("unsupported_rule", "bad_dependency_list", rid)
+-        roles[rid] = {**role, "depends_on": deps}
+-    for role in roles.values():
+-        _rule_schema(role, roles)
+-    complete, visiting = set(), set()
+-    def visit(rid):
+-        if rid in visiting:
+-            _raise("unsupported_rule", "cyclic_role_dependency", rid)
+-        if rid in complete:
+-            return
+-        visiting.add(rid)
+-        for ref in roles[rid]["depends_on"]:
+-            if ref not in roles:
+-                _raise("unsupported_rule", "unknown_role_dependency", rid)
+-            visit(ref)
+-        visiting.remove(rid)
+-        complete.add(rid)
+-    for rid in roles:
+-        visit(rid)
+-    pairs = task.get("distinct_pairs", [])
+-    if (not isinstance(pairs, list) or any(not isinstance(p, list) or len(p) != 2
+-            or any(not isinstance(r, str) or r not in roles for r in p) or p[0] == p[1] for p in pairs)):
+-        _raise("unsupported_rule", "bad_distinct_role_pairs")
+-    return roles, pairs
+-
+-
+-def _role_fields(roles):
+-    fields = {}
+-    for rid, role in roles.items():
+-        declared = role.get("required_attributes", [])
+-        if not isinstance(declared, list) or any(not isinstance(x, str) for x in declared):
+-            _raise("unsupported_rule", "bad_required_attributes", rid)
+-        fields[rid] = list(dict.fromkeys(["id", "category", *(_field_path(x) for x in declared)]))
+-    def add(role, field):
+-        field = _field_path(field)
+-        if field not in fields[role]:
+-            fields[role].append(field)
+-    for rid, role in roles.items():
+-        rule = role["locator_rule"]
+-        if rule["kind"] == "extreme":
+-            add(rid, rule["attribute"])
+-            if "filter" in rule or "also_extreme" in rule:
+-                add(rid, "center")
+-            if "tie_break" in rule:
+-                add(rid, rule["tie_break"]["attribute"])
+-        if rule["kind"] in {"dependent_unique_direction", "dependent_nearest_direction"}:
+-            add(rid, "center")
+-            add(rule["reference_role"], "center")
+-    return fields
+-
+-
+-def _candidates(nodes, role):
+-    return [node for node in nodes.values() if _category(node.get("category")) == _category(role["category"])]
+-
+-
+-def prepare_locator(graph, task):
+-    """Expose a native edge-free view and all candidate IDs for each role."""
+-    try:
+-        nodes, unmapped = _graph_entities(graph)
+-        roles, pairs = _task_roles(task)
+-        fields = _role_fields(roles)
+-        role_specs, groups, coverage = [], {}, {}
+-        for rid, role in roles.items():
+-            role_specs.append({"role_id": rid, "description": role["description"],
+-                               "category": _category(role["category"]), "depends_on": copy.deepcopy(role["depends_on"]),
+-                               "locator_rule": copy.deepcopy(role["locator_rule"]),
+-                               "required_attributes": list(fields[rid])})
+-            candidates = _candidates(nodes, role)
+-            groups[rid] = [n["id"] for n in candidates]
+-            missing_counts = {f: sum(not _available(n, f) for n in candidates) for f in fields[rid]}
+-            coverage[rid] = {"candidate_count": len(candidates), "required_attributes": fields[rid],
+-                             "missing_counts": {k: n for k, n in missing_counts.items() if n}}
+-        view = {**graph, "V": []}
+-        validate_spatial_graph(view)
+-        body = {"TEXT": view, "landmark_queries": role_specs, "distinct_pairs": copy.deepcopy(pairs),
+-                "role_candidates": groups, "unmapped_category_count": len(unmapped)}
+-        messages = [{"role": "system", "content": LOCATOR_SYSTEM}, {"role": "user", "content": json.dumps(body, ensure_ascii=False, separators=(",", ":"), allow_nan=False)}]
+-        return messages, {"status": "ready", "source_node_count": len(nodes), "unmapped_category_count": len(unmapped),
+-                          "roles": coverage, "target_query_exposed": False, "edges_exposed": False,
+-                          "selection_mode": "category_only_no_rank_or_direction_filter"}
+-    except _LocatorIssue as error:
+-        return None, {"status": error.status, "reason": error.reason, "role_id": error.role_id}
+-    except (TypeError, ValueError, KeyError, OverflowError) as error:
+-        return None, {"status": "unsupported_rule", "reason": type(error).__name__ + ":" + str(error)}
+-
+-
+-def _all_fields(candidates, path, rid):
+-    if any(not _available(node, path) for node in candidates):
+-        _raise("insufficient_evidence", "missing_candidate_attribute:" + path, rid)
+-
+-
+-def _unique_binding(candidates, chosen, rid, *, reason):
+-    if not candidates:
+-        _raise("insufficient_evidence", "no_observed_candidate:" + reason, rid)
+-    if len(candidates) > 1:
+-        _raise("ambiguous", "not_unique:" + reason, rid)
+-    if chosen["id"] != candidates[0]["id"]:
+-        _raise("invalid_binding", "violates_locator_rule:" + reason, rid)
+-
+-
+-def _extrema(candidates, attribute, order, rid):
+-    _all_fields(candidates, _field_path(attribute), rid)
+-    values = [_value(node, attribute) for node in candidates]
+-    if not all(_finite(v) for v in values):
+-        _raise("insufficient_evidence", "missing_extremum_measurement", rid)
+-    extreme = (min if order == "min" else max)(values)
+-    # Exact equality of the actual stored measurements. Do not change native
+-    # graph geometry by introducing a new spatial tolerance policy.
+-    return [node for node, value in zip(candidates, values) if value == extreme]
+-
+-
+-def _direction_match(node, ref, directions):
+-    x, y = node["center"]; rx, ry = ref["center"]
+-    observed = {"left": x < rx, "right": x > rx, "above": y < ry, "below": y > ry}
+-    return all(observed[d] for d in directions)
+-
+-
+-def _verify_rule(node, candidates, role, nodes, bindings):
+-    rid, rule = role["role_id"], role["locator_rule"]
+-    if not candidates:
+-        _raise("insufficient_evidence", "no_observed_category_candidate", rid)
+-    requested_count = rule.get("category_count")
+-    if requested_count is not None and len(candidates) != requested_count:
+-        _raise("insufficient_evidence" if len(candidates) < requested_count else "ambiguous",
+-               "required_category_count_not_met", rid)
+-    kind = rule["kind"]
+-    if kind == "unique":
+-        _unique_binding(candidates, node, rid, reason="unique_category")
+-    elif kind == "extreme":
+-        if "filter" in rule:
+-            f = rule["filter"]
+-            _all_fields(candidates, "center", rid)
+-            candidates = [n for n in candidates if (_value(n, f["attribute"]) < f["value"]
+-                          if f["op"] == "<" else _value(n, f["attribute"]) > f["value"])]
+-            if not candidates:
+-                _raise("insufficient_evidence", "empty_coordinate_filter", rid)
+-        if "also_extreme" in rule:
+-            other = rule["also_extreme"]
+-            _unique_binding(_extrema(candidates, other["attribute"], other["order"], rid),
+-                            node, rid, reason="second_extreme")
+-        matching = _extrema(candidates, rule["attribute"], rule["order"], rid)
+-        if len(matching) > 1 and "tie_break" in rule:
+-            tie = rule["tie_break"]
+-            matching = _extrema(matching, tie["attribute"], tie["order"], rid)
+-        _unique_binding(matching, node, rid, reason="extreme")
+-    elif kind == "id_order":
+-        expected = (min if rule["order"] == "min" else max)(n["id"] for n in candidates)
+-        if node["id"] != expected:
+-            _raise("invalid_binding", "violates_explicit_pair_naming", rid)
+-    else:
+-        ref = nodes[bindings[rule["reference_role"]]]
+-        others = [n for n in candidates if n["id"] != ref["id"]]
+-        if kind == "other_of":
+-            _unique_binding(others, node, rid, reason="other_of")
+-        else:
+-            _all_fields([ref, *others], "center", rid)
+-            matching = [n for n in others if _direction_match(n, ref, rule["directions"])]
+-            if kind == "dependent_nearest_direction" and matching:
+-                rx, ry = ref["center"]
+-                lengths = [math.hypot(n["center"][0] - rx, n["center"][1] - ry) for n in matching]
+-                best = min(lengths)
+-                matching = [n for n, value in zip(matching, lengths) if value == best]
+-            _unique_binding(matching, node, rid, reason=kind)
+-
+-
+-def validate_locator(response, graph, task):
+-    try:
+-        value, _ = parse_content(response)
+-        if response["choices"][0].get("finish_reason") != "stop":
+-            raise ValueError("Incomplete locator generation")
+-    except (ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError) as error:
+-        return "invalid_response", {}, {"reason": str(error)}
+-    return validate_binding(value, graph, task)
+-
+-
+-def validate_binding(value, graph, task):
+-    """Validate a model's claimed binding; never return a substitute binding.
+-
+-    Extrema/comparison rules are evaluated solely to test the claim on the
+-    observed E graph. The audit records the raw model map and failure reason,
+-    not an expected/corrected object ID. No task answer is computed.
+-    """
+-    audit = {"status": None, "observed_graph_only": True, "binding_corrected": False,
+-             "validated_roles": [], "raw_landmarks": None}
+-    try:
+-        nodes, unmapped = _graph_entities(graph)
+-        roles, pairs = _task_roles(task)
+-        fields = _role_fields(roles)
+-        audit["unmapped_category_count"] = len(unmapped)
+-        audit["unmapped_object_ids"] = [n["id"] for n in unmapped]
+-        audit["unmapped_role_checks"] = {}
+-        if not isinstance(value, dict) or set(value) != {"status", "landmarks"}:
+-            _raise("invalid_response", "invalid_landmark_response_envelope")
+-        status, bindings = value["status"], value["landmarks"]
+-        if isinstance(bindings, dict):
+-            audit["raw_landmarks"] = copy.deepcopy(bindings)
+-        if status in ("ambiguous", "no_landmark") and bindings == {}:
+-            audit.update(status=status, reason="model_abstained")
+-            return status, {}, audit
+-        if (status != "found" or not isinstance(bindings, dict) or set(bindings) != set(roles)
+-                or any(not isinstance(i, str) or not i.strip() for i in bindings.values())):
+-            _raise("invalid_response", "missing_or_invalid_role_mapping")
+-        for rid, role in roles.items():
+-            if bindings[rid] not in nodes:
+-                _raise("invalid_binding", "unknown_object_id", rid)
+-            selected = nodes[bindings[rid]]
+-            if _category(selected.get("category")) != _category(role["category"]):
+-                _raise("invalid_binding", "role_category_mismatch", rid)
+-            if any(not _available(selected, field) for field in fields[rid]):
+-                _raise("insufficient_evidence", "selected_required_attribute_missing", rid)
+-        for a, b in pairs:
+-            if bindings[a] == bindings[b]:
+-                _raise("invalid_binding", "required_distinct_roles_bound_to_same_object", a)
+-        verified = set()
+-        def visit(rid):
+-            if rid in verified:
+-                return
+-            role = roles[rid]
+-            for dep in role["depends_on"]:
+-                visit(dep)
+-            selected = nodes[bindings[rid]]
+-            candidates = _candidates(nodes, role)
+-            _verify_rule(selected, candidates, role, nodes, bindings)
+-            if unmapped:
+-                # Unknowns cannot supply a missing candidate or a binding. They
+-                # can only challenge an already valid claim. For these rules
+-                # adding all possible competitors covers ties, missing data,
+-                # competing extrema, dependencies and exact-count constraints.
+-                try:
+-                    _verify_rule(selected, candidates + unmapped, role, nodes, bindings)
+-                except _LocatorIssue as issue:
+-                    audit["unmapped_role_checks"][rid] = {
+-                        "status": "potential_conflict", "reason": issue.reason}
+-                    _raise("insufficient_evidence", "unmapped_observed_categories", rid)
+-                audit["unmapped_role_checks"][rid] = {"status": "binding_unchanged"}
+-            audit["validated_roles"].append(rid)
+-            verified.add(rid)
+-        for rid in roles:
+-            visit(rid)
+-        audit.update(status="found", reason="all_observed_role_rules_verified")
+-        return "found", copy.deepcopy(bindings), audit
+-    except _LocatorIssue as error:
+-        audit.update(status=error.status, reason=error.reason, role_id=error.role_id)
+-        return error.status, {}, audit
+-    except (TypeError, ValueError, KeyError, OverflowError) as error:
+-        audit.update(status="unsupported_rule", reason=type(error).__name__ + ":" + str(error))
+-        return "unsupported_rule", {}, audit
+-
+diff --git a/src/rs_agent/downstream_core/planner.py b/src/rs_agent/downstream_core/planner.py
+deleted file mode 100644
+index 2dd33dff..00000000
+--- a/src/rs_agent/downstream_core/planner.py
++++ /dev/null
+@@ -1,355 +0,0 @@
+-"""Bind text-only templates to executable localization and selection rules."""
+-from __future__ import annotations
+-
+-import copy
+-import re
+-from ..categories import canonical_category
+-from ..query_graph import ALIASES
+-from ..spatial_operators import boundary_distance_requested, operator_for_query
+-from . import templates as base
+-from .directions import parse_landmark_roles
+-from .english import parse_english
+-
+-def _norm(query):
+-    return base._normalize(query)
+-
+-
+-def _unique():
+-    return {"kind": "unique", "category_count": 1}
+-
+-
+-def _extreme(attribute, order, count=None, tie_break=None):
+-    rule = {"kind": "extreme", "attribute": attribute, "order": order}
+-    if count is not None:
+-        rule["category_count"] = count
+-    if tie_break is not None:
+-        rule["tie_break"] = tie_break
+-    return rule
+-
+-
+-def _other(reference_role):
+-    return {"kind": "other_of", "reference_role": reference_role, "category_count": 2}
+-
+-
+-def _direction(reference_role, directions, nearest=False):
+-    return {"kind": "dependent_nearest_direction" if nearest else "dependent_unique_direction",
+-            "reference_role": reference_role, "directions": list(directions)}
+-
+-
+-# Exact role-description forms emitted by the reviewed public templates.
+-# Mapping full descriptions instead of parsing a phrase by a substring keeps
+-# the new validator aligned with the original plan, incl. exact two-object
+-# cardinality constraints. If the template parser changes templates, new forms fail closed.
+-_PILOT_LOCATORS = {
+-    "仅在恰有两座储罐且中心纵坐标不相同时，定位纵坐标较大（下方）者": _extreme("center.1", "max", 2),
+-    "仅在恰有两座储罐且中心纵坐标不相同时，定位纵坐标较小（上方）者": _extreme("center.1", "min", 2),
+-    "仅在恰有两座可确认类别的储罐且都有真实掩膜面积时，定位面积较大者；不要使用框面积": _extreme("attributes.area_px2", "max", 2),
+-    "定位这两座储罐中的另一座（不是 L1）": _other("L1"),
+-    "图中唯一立交桥": _unique(),
+-    "图中唯一水坝": _unique(),
+-    "位于 L1 水坝中心上方的唯一河道区域": _direction("L1", ("above",)),
+-    "图中唯一桥梁": _unique(),
+-    "定位 L1 水坝中心右下方唯一桥梁": _direction("L1", ("right", "below")),
+-    "定位 L1 水坝中心右下方唯一河道区域": _direction("L1", ("right", "below")),
+-    "仅当图中恰有两座桥梁时，按对象 ID 字符串顺序为两桥命名，L1 为第一座；顺序仅用于对称关系绑定": {"kind": "id_order", "order": "min", "category_count": 2},
+-    "这两座桥梁中的另一座（与 L1 不同）": _other("L1"),
+-    "图中唯一田径场": _unique(),
+-    "图中唯一篮球场": _unique(),
+-    "图中中心横坐标最大的网球场": _extreme("center.0", "max"),
+-    "图中中心纵坐标最大的车辆": _extreme("center.1", "max"),
+-    "图中中心横坐标最大的储罐": _extreme("center.0", "max"),
+-    "图中中心纵坐标最大的飞机": _extreme("center.1", "max"),
+-    "图中中心纵坐标最小的飞机": _extreme("center.1", "min"),
+-    "L1 篮球场中心左下方的网球场中，按中心欧氏距离定位距 L1 最近的一块；只完成参照物定位": _direction("L1", ("left", "below"), True),
+-    "图中中心横坐标最小的风力发电机": _extreme("center.0", "min"),
+-    "图中中心横坐标最小的风车": _extreme("center.0", "min"),
+-    "图中中心横坐标最大的船": _extreme("center.0", "max"),
+-    "若恰有两个服务区且中心纵坐标不同，定位其中上方（纵坐标较小）者": _extreme("center.1", "min", 2),
+-    "若恰有两个服务区且中心纵坐标不同，定位其中下方（纵坐标较大）者": _extreme("center.1", "max", 2),
+-    "图中最左侧风力发电机": _extreme("center.0", "min"),
+-    "图中最右侧风力发电机": _extreme("center.0", "max"),
+-}
+-
+-_MODES = {
+-    "top": ("center.1", "min"), "bottom": ("center.1", "max"),
+-    "leftmost": ("center.0", "min"), "rightmost": ("center.0", "max"),
+-}
+-
+-
+-def _direction_locator(role):
+-    mode, tie = role.get("reference_mode"), role.get("reference_tie_break")
+-    if mode == "unique" and tie is None:
+-        return _unique()
+-    if mode == "unique" and tie in _MODES:
+-        # Direction grammar semantics for an otherwise non-extremal role:
+-        # the explicit tie rule is only applied if several candidates exist.
+-        # An extremum over one or more candidates is equivalent in that case.
+-        return _extreme(*_MODES[tie])
+-    if mode not in _MODES or (tie is not None and tie not in _MODES):
+-        raise ValueError("unsupported_direction_locator_mode")
+-    attr, order = _MODES[mode]
+-    tie_break = None if tie is None else {"attribute": _MODES[tie][0], "order": _MODES[tie][1]}
+-    return _extreme(attr, order, tie_break=tie_break)
+-
+-
+-def _minimal_attrs(rule):
+-    fields = ["id", "category"]
+-    for attribute in (rule.get("attribute"), (rule.get("tie_break") or {}).get("attribute")):
+-        if attribute in ("center.0", "center.1") and "center" not in fields:
+-            fields.append("center")
+-        elif attribute == "attributes.area_px2" and "area_px2" not in fields:
+-            fields.append("area_px2")
+-    if rule["kind"] in ("dependent_unique_direction", "dependent_nearest_direction"):
+-        if "center" not in fields:
+-            fields.append("center")
+-    return fields
+-
+-
+-# Each item: exact public text, role-specific target direction signs, optional
+-# required non-directional predicate. Template relations are intentionally broad
+-# (both signs for evidence selection), while `directions` carries desired signs
+-# for checking *claimed* witnesses; it does not remove candidates.
+-_PILOT_CONSTRAINTS = {}
+-
+-
+-def _constraint_form(query, forms):
+-    _PILOT_CONSTRAINTS[_norm(query)] = forms
+-
+-
+-_constraint_form("位于立交桥右上方的服务区是哪一个？", {"L1": {"directions": ["right", "above"]}})
+-_constraint_form("找到距离田径场左上方、中心距离它最近的一块棒球场", {"L1": {"directions": ["left", "above"]}})
+-_constraint_form("找到田径场左上方，面积最大的一块棒球场。", {"L1": {"directions": ["left", "above"]}})
+-_constraint_form("找到距离篮球场最近的一辆车。", {"L1": {}})
+-_constraint_form("找出与图中最右侧网球场长轴方向一致的车辆？", {"L1": {"predicate": "parallel"}})
+-_constraint_form("找到与图中篮球场长轴方向一致的车辆", {"L1": {"predicate": "parallel"}})
+-_constraint_form("图中最下方车辆的右上方有几个篮球场？", {"L1": {"directions": ["right", "above"]}})
+-_constraint_form("最右侧储罐左上方、中心距离它最远的储罐是哪一座？", {"L1": {"directions": ["left", "above"]}})
+-_constraint_form("在最右侧储罐左下方的储罐中，面积较大的一座到最右侧储罐中心的距离是多少像素？", {"L1": {"directions": ["left", "below"]}})
+-_constraint_form("找到最下方飞机右上方、中心距离它最近的另一架飞机。", {"L1": {"directions": ["right", "above"]}})
+-_constraint_form("中心距离最上方飞机最近的另一架飞机位于其哪个方向？", {"L1": {}})
+-_constraint_form("找到篮球场左下方、中心距离它最远的两块网球场，按从远到近输出边界框。", {"L1": {"directions": ["left", "below"]}})
+-_constraint_form("篮球场上方的网球场中，与篮球场左下方最近那块网球场长轴平行的有几块？", {"L1": {"directions": ["above"]}, "L2": {"predicate": "parallel"}})
+-_constraint_form("找到最左侧风力发电机右上方、中心距离它最近的两台风力发电机，按从近到远输出边界框。", {"L1": {"directions": ["right", "above"]}})
+-_constraint_form("最左侧的风车右上方的风车有多少个", {"L1": {"directions": ["right", "above"]}})
+-_constraint_form("找到最右侧那艘船上方、中心距离它最近的两辆车，按从近到远输出边界框。", {"L1": {"directions": ["above"]}})
+-_constraint_form("长轴与最右侧那艘船平行、且中心位于它下方的车辆有几辆？", {"L1": {"directions": ["below"], "predicate": "parallel"}})
+-_constraint_form("完整位于上方服务区内的车辆中，中心距离下方服务区最近的一辆车是哪辆？", {"L1": {"predicate": "mask_inside"}, "L2": {}})
+-_constraint_form("位于下方服务区之外的车辆中，面积较大的一辆车是哪辆？给出边界框。", {"L1": {"predicate": "mask_disjoint"}})
+-_constraint_form("中心距离最左侧风力发电机最近的另一台风力发电机，中心位于最右侧风力发电机的哪个方向？", {"L1": {}, "L2": {}})
+-
+-
+-def _unsupported(query, kind, reason, code="unsupported_plan"):
+-    p = base._unsupported(kind, reason, code)
+-    p.update(route_kind="unsupported", distinct_pairs=[], target_groups=[], semantic_intent=None)
+-    return p
+-
+-
+-def _attribute_plan(kind, category, rule):
+-    rank = None if rule["kind"] == "count" else "largest_area" if rule["order"] == "max" else "smallest_area"
+-    plan = base._plan(kind, [], category, [], target_attrs=() if rule["kind"] == "count" else ("area_px2", "bbox"),
+-                      rank=rank, top_k=rule.get("top_k"), selection="all_matching" if rank is None else "top_k",
+-                      source="attribute_only_grammar")
+-    plan.update(route_kind="attribute_only", attribute_rule=rule, distinct_pairs=[], target_groups=[],
+-                semantic_intent={"kind": "count", "scope": "attribute_only"} if kind == "count" else None)
+-    return plan
+-
+-
+-# Restrict newly admitted generic forms to exact category aliases and explicit
+-# category-count / physical mask-area descriptions. Except the reviewed SR15
+-# public form, never interpret vague `最大` as area by guessing.
+-_CATEGORY_ALIAS = {re.sub(r"\s+", "", alias).casefold(): canonical_category(cat)
+-                   for cat, aliases in ALIASES.items() for alias in aliases}
+-_CATEGORY_ = "(?:" + "|".join(re.escape(k) for k in sorted(_CATEGORY_ALIAS, key=lambda x: (-len(x),x))) + ")"
+-_UNITS = "[辆艘架座块个台处]"
+-_COUNT_PATTERNS = (
+-    re.compile(rf"(?:图中|图片中|图像中)(?P<category>{_CATEGORY_})(?:有)?(?:多少{_UNITS}?|几{_UNITS})", re.I),
+-    re.compile(rf"(?:图中|图片中|图像中)有(?:多少{_UNITS}?|几{_UNITS})(?P<category>{_CATEGORY_})", re.I),
+-)
+-_AREA_PATTERN = re.compile(rf"(?:请)?(?:找出|找到|标出)(?:图中|图片中|图像中)面积(?P<order>最大|最小)的(?:一{_UNITS})?(?P<category>{_CATEGORY_})", re.I)
+-
+-
+-def _parse_attribute_only(query, answer_kind):
+-    key = _norm(query)
+-    if key == _norm("找出图中最大的一艘船。"):
+-        if answer_kind not in (None, "bboxes"):
+-            return _unsupported(query, answer_kind, "公开题目与面积排序答案类型不一致。", "answer_kind_mismatch")
+-        return _attribute_plan("bboxes", "ship", {"kind": "area_extreme", "attribute": "attributes.area_px2", "order": "max", "top_k": 1})
+-    for pattern in _COUNT_PATTERNS:
+-        m = pattern.fullmatch(key)
+-        if m:
+-            if answer_kind not in (None, "count"):
+-                return _unsupported(query, answer_kind, "公开题目和计数类型不一致。", "answer_kind_mismatch")
+-            cat = _CATEGORY_ALIAS[m["category"].casefold()]
+-            return _attribute_plan("count", cat, {"kind": "count"})
+-    m = _AREA_PATTERN.fullmatch(key)
+-    if m:
+-        if answer_kind not in (None, "bboxes"):
+-            return _unsupported(query, answer_kind, "公开题目与面积排序答案类型不一致。", "answer_kind_mismatch")
+-        cat = _CATEGORY_ALIAS[m["category"].casefold()]
+-        return _attribute_plan("bboxes", cat, {"kind": "area_extreme", "attribute": "attributes.area_px2", "order": "max" if m["order"] == "最大" else "min", "top_k": 1})
+-    return None
+-
+-
+-def _append_distinct(pairs, a, b):
+-    if a != b and [a, b] not in pairs and [b, a] not in pairs:
+-        pairs.append([a, b])
+-
+-
+-def _semantic_intent(plan):
+-    """Identify claim operands without choosing the subject or evaluating it."""
+-    kind = plan["answer_kind"]
+-    if kind == "count":
+-        return {"kind": "count"}
+-    if kind == "direction":
+-        for pair in plan["reference_pairs"]:
+-            if set(pair["relations"]) & set(base.XY):
+-                return {"kind": "direction", "subject_role": pair["source_role"], "reference_role": pair["target_role"]}
+-        candidates = [c["role_id"] for c in plan["constraints"] if set(c["relations"]) & set(base.XY)]
+-        ranks = [c["role_id"] for c in plan["constraints"] if "dist_center_px" in c["relations"]]
+-        if len(candidates) == 1 and len(ranks) == 1:
+-            return {"kind": "direction", "reference_role": candidates[0], "selection_role": ranks[0]}
+-    if kind == "distance_px":
+-        refs = [c["role_id"] for c in plan["constraints"] if "dist_center_px" in c["relations"]]
+-        if len(refs) == 1:
+-            return {"kind": "distance", "reference_role": refs[0], "relation": "dist_center_px"}
+-    if kind == "boolean":
+-        for pair in plan["reference_pairs"]:
+-            relations = set(pair["relations"])
+-            relation = ("bridge_spans_corridor" if "bridge_spans_corridor" in relations else
+-                        "mask_partial_overlap" if "mask_partial_overlap" in relations else
+-                        "parallel" if "axis_angle_difference" in relations else None)
+-            if relation is not None:
+-                return {"kind": "boolean", "relation": relation, "subject_role": pair["source_role"], "reference_role": pair["target_role"]}
+-    if kind in ("area_px2", "area_difference_px2"):
+-        for pair in plan["reference_pairs"]:
+-            relations = set(pair["relations"])
+-            operation = ("intersection" if kind == "area_px2" and "intersection_area_px2" in relations else
+-                         "subtract" if kind == "area_difference_px2" and "area_greater_than" in relations else None)
+-            if operation is not None:
+-                return {"kind": "area", "operation": operation, "subject_role": pair["source_role"], "reference_role": pair["target_role"]}
+-    return None
+-
+-
+-def _attach_rules(query, original):
+-    plan = copy.deepcopy(original)
+-    directional = original.get("parser_source") == "direction_grammar"
+-    if directional:
+-        source = parse_landmark_roles(query)
+-        if source.get("status") != "ready" or len(source["roles"]) != len(plan["roles"]):
+-            raise ValueError("direction_rule_plan_mismatch")
+-        by_id = {r["role_id"]: r for r in source["roles"]}
+-        desired = {c["role_id"]: {"directions": c["direction"].split("_")} for c in source["constraints"]}
+-    else:
+-        by_id = None
+-        desired = _PILOT_CONSTRAINTS.get(_norm(query), {})
+-    for role in plan["roles"]:
+-        if directional:
+-            rule = _direction_locator(by_id[role["role_id"]])
+-        else:
+-            rule = copy.deepcopy(_PILOT_LOCATORS.get(role["description"]))
+-            if not rule:
+-                raise ValueError("unsupported_public_locator_description")
+-        role["locator_rule"] = rule
+-        role["required_attributes"] = _minimal_attrs(rule)
+-    if set(desired) != {c["role_id"] for c in plan["constraints"]}:
+-        raise ValueError("unsupported_or_incomplete_constraint_form")
+-    for constraint in plan["constraints"]:
+-        constraint.update(copy.deepcopy(desired[constraint["role_id"]]))
+-    # Dependent direction locators need both their candidate centers and the
+-    # prior bound role center; retain this on every candidate of that role.
+-    roles = {r["role_id"]: r for r in plan["roles"]}
+-    pairs = []
+-    for role in plan["roles"]:
+-        rule = role["locator_rule"]
+-        dependent = rule.get("reference_role")
+-        if dependent is not None:
+-            if rule["kind"].startswith("dependent_") and "center" not in roles[dependent]["required_attributes"]:
+-                roles[dependent]["required_attributes"].append("center")
+-            _append_distinct(pairs, role["role_id"], dependent)
+-    for pair in plan["reference_pairs"]:
+-        _append_distinct(pairs, pair["source_role"], pair["target_role"])
+-    if _norm(query) == _norm("中心距离最左侧风力发电机最近的另一台风力发电机，中心位于最右侧风力发电机的哪个方向？"):
+-        _append_distinct(pairs, "L1", "L2")
+-    plan.update(route_kind="landmarks", distinct_pairs=pairs, target_groups=[], semantic_intent=_semantic_intent(plan))
+-    return plan
+-
+-
+-def _explicit_union(query, answer_kind):
+-    """Independent full target clauses plus explicit union output only.
+-
+-    Example: 找到最左侧篮球场右侧的所有车辆；找到最右侧网球场左侧的所有船；合并输出所有目标。
+-    No implicit AND/OR, same-category unions/rank mixing or ordered combined
+-    results. Each clause must independently pass the existing direction parser.
+-    """
+-    key = _norm(query)
+-    suffix = re.search(r"[；;，,]合并输出(?:所有目标|边界框)$", key)
+-    if suffix is None:
+-        return None
+-    if answer_kind not in (None, "bboxes"):
+-        return _unsupported(query, answer_kind, "显式合并仅支持无序对象列表。", "answer_kind_mismatch")
+-    # Semicolon separates complete instructions; not a free-form split of
+-    # comma/and which may mean a conjunction on one target group.
+-    clauses = re.split(r"[；;]", key[:suffix.start()])
+-    if not 2 <= len(clauses) <= 4 or any(not c for c in clauses):
+-        return _unsupported(query, "bboxes", "合并任务要求2至4个分号分隔的完整子句。")
+-    roles, groups, pairs, seen_cats = [], [], [], set()
+-    for i, clause in enumerate(clauses, 1):
+-        if not re.match(r"^(?:请)?(?:找到|找出|标出|标记|圈出|寻找)", clause):
+-            return _unsupported(query, "bboxes", "每个合并子句必须是独立目标选择指令。")
+-        raw = base.parse_spatial_query(clause, "bboxes")
+-        if raw.get("status") != "ready" or raw.get("parser_source") != "direction_grammar" or raw["rank"] is not None or not raw.get("target_category"):
+-            return _unsupported(query, "bboxes", "仅支持完整独立、无排名的中心方位子句。")
+-        if raw["target_category"] in seen_cats:
+-            return _unsupported(query, "bboxes", "显式合并暂限不同目标类别，以免歧义合并。")
+-        seen_cats.add(raw["target_category"])
+-        part = _attach_rules(clause, raw)
+-        remap = {}
+-        for r in part["roles"]:
+-            # Equal category/predicate can be the same role across independent
+-            # clauses. This is a query-text operation, not object association.
+-            same = next((x for x in roles if x["category"] == r["category"] and x["locator_rule"] == r["locator_rule"]), None)
+-            if same is None:
+-                same = copy.deepcopy(r)
+-                same["role_id"] = f"L{len(roles)+1}"
+-                roles.append(same)
+-            remap[r["role_id"]] = same["role_id"]
+-        for a, b in part["distinct_pairs"]:
+-            _append_distinct(pairs, remap[a], remap[b])
+-        constraints = [{**c, "role_id": remap[c["role_id"]]} for c in part["constraints"]]
+-        groups.append({"target_role_id": f"T{i}", "category": part["target_category"],
+-                       "constraints": constraints, "target_required_attributes": part["target_required_attributes"],
+-                       "selection": "all_matching", "rank": None, "top_k": None})
+-    p = base._plan("bboxes", roles, selection="explicit_target_union", source="explicit_independent_union")
+-    p.update(route_kind="landmarks", distinct_pairs=pairs, target_groups=groups, semantic_intent=None)
+-    return p
+-
+-
+-def parse_spatial_query(query, answer_kind=None):
+-    """Query-only plan, with no graph access or answer computation."""
+-    try:
+-        if boundary_distance_requested(query) or re.search(
+-            r"dist_(?:mask|box)_px|(?:mask|box|boundary|edge)[ -]to[ -](?:mask|box|boundary|edge)"
+-            r"|distance between (?:the )?(?:mask |box )?(?:edges|boundaries)|mask centroid", query, re.I
+-        ):
+-            return _unsupported(query, answer_kind, "本项目距离统一采用 HBB 中心距离。", "boundary_distance_not_supported")
+-        english = parse_english(query)
+-        if english is not None:
+-            if answer_kind and english["answer_kind"] != answer_kind:
+-                return _unsupported(query, answer_kind, "Question and answer kind disagree", "answer_kind_mismatch")
+-            return english
+-        operator = operator_for_query(query, answer_kind)
+-        if operator is not None:
+-            return {"status": "ready", "route_kind": "spatial_operator", "answer_kind": operator["answer_kind"],
+-                    "operator": operator, "roles": [], "constraints": []}
+-        attribute = _parse_attribute_only(query, answer_kind)
+-        if attribute is not None:
+-            return attribute
+-        union = _explicit_union(query, answer_kind)
+-        if union is not None:
+-            return union
+-        original = base.parse_spatial_query(query, answer_kind)
+-        if original["status"] != "ready" or not original["roles"]:
+-            return _unsupported(query, original.get("answer_kind"), original.get("reason"), original.get("error_code", "unsupported_query"))
+-        return _attach_rules(query, original)
+-    except (TypeError, KeyError, ValueError) as exc:
+-        return _unsupported(query, answer_kind, f"定位/约束规则尚未以可验证方式定义：{exc}")
+diff --git a/src/rs_agent/downstream_core/projection.py b/src/rs_agent/downstream_core/projection.py
+deleted file mode 100644
+index 2ba5a062..00000000
+--- a/src/rs_agent/downstream_core/projection.py
++++ /dev/null
+@@ -1,153 +0,0 @@
+-"""Select original V rows. Every stage retains all E, schema and metadata."""
+-from collections import defaultdict
+-from itertools import combinations, product
+-
+-from ..categories import canonical_category
+-from ..spatial_graph import MASK_RELATIONS, MASK_METRICS, validate_spatial_graph
+-from ..spatial_operators import operator_relations
+-from .templates import X, Y, AREA
+-
+-DISTANCE = "dist_center_px"
+-INTERSECTION = "intersection_area_px2"
+-DEPENDENT = MASK_RELATIONS | MASK_METRICS | {"bridge_spans_corridor"}
+-
+-
+-def _requirements(graph, task, bindings):
+-    """Enumerate the entire candidate domain, independent of the projected rows."""
+-    categories = defaultdict(list)
+-    nodes = {n["id"]: n for n in graph["E"]}
+-    missing, candidates, required = [], set(), set()
+-    for oid, node in nodes.items():
+-        label = canonical_category(node["category"])
+-        if label.startswith("unmapped:"):
+-            missing.append(f"{oid}:unknown_category")
+-        categories[label].append(oid)
+-
+-    def attributes(ids, fields):
+-        for oid in ids:
+-            n = nodes[oid]
+-            for f in fields:
+-                if n.get(f, n["attributes"].get(f)) is None:
+-                    missing.append(f"{oid}:{f}")
+-
+-    def require(a, b, relations):
+-        if a == b:
+-            return
+-        relations = set(relations)
+-        # Each axis needs the observed sign, never just the favorable sign.
+-        # A tie is directly observable in E. Area comparison uses measured E.
+-        for axis, names in enumerate((X, Y)):
+-            if relations.intersection(names):
+-                relations.difference_update(names)
+-                x, y = nodes[a]["center"][axis], nodes[b]["center"][axis]
+-                if x != y:
+-                    relations.add(names[int(x > y)])
+-        if relations.intersection(AREA):
+-            attributes([a, b], ["area_px2"])
+-            relations.difference_update(AREA)
+-        if relations & DEPENDENT:
+-            relations.add(INTERSECTION)
+-            attributes([a, b], ["area_px2"])
+-            # Intersection and exact areas imply all topology predicates.
+-            relations.difference_update(MASK_RELATIONS)
+-        for name in relations:
+-            required.add((a, name, b))
+-
+-    if task.get("operator"):
+-        spec = task["operator"]
+-        ids = categories[spec["cat"]]
+-        candidates.update(ids)
+-        op = spec["operation"]
+-        relations = operator_relations(spec)
+-        if op in {"extrema_distance", "area_extreme"}:
+-            attributes(ids, ["area_px2"])
+-        if op == "horizontal_count":
+-            attributes(ids, ["axis_orientation_deg", "axis_aspect_ratio"])
+-        if "region" in spec:
+-            refs = categories[spec["region"]]
+-            if not refs:
+-                missing.append("region:no_candidates")
+-            if spec.get("membership") == "center":
+-                relations = {"center_in_mask"}
+-            pairs = product(ids, refs)
+-        else:
+-            pairs = combinations(ids, 2) if relations else ()
+-        for a, b in pairs:
+-            require(a, b, relations)
+-    elif task.get("candidate_pair_required"):
+-        ids = categories[task["target_category"]]
+-        candidates.update(ids)
+-        if len(ids) < 2:
+-            missing.append("distance_pair:too_few_candidates")
+-        attributes(ids, task["target_required_attributes"])
+-        for a, b in combinations(ids, 2):
+-            require(a, b, [DISTANCE])
+-    else:
+-        for pair in task.get("reference_pairs", []):
+-            require(bindings[pair["source_role"]], bindings[pair["target_role"]], pair["relations"])
+-        for group in task.get("target_groups") or [task]:
+-            constraints = group.get("constraints", [])
+-            refs = {bindings[c["role_id"]] for c in constraints}
+-            ids = [i for i in categories[group.get("category") or group.get("target_category")] if i not in refs]
+-            candidates.update(ids)
+-            if not ids and (group.get("rank") or group.get("selection") == "unique_matching"):
+-                missing.append("target:no_candidates")
+-            attributes(ids, group.get("target_required_attributes", []))
+-            for oid, c in product(ids, constraints):
+-                require(oid, bindings[c["role_id"]], c["relations"])
+-    return candidates, required, missing
+-
+-
+-def _index(edges):
+-    direct = {(e["source"], e["relation"], e["target"]): i for i, e in enumerate(edges)}
+-    for i, e in enumerate(edges):
+-        if e.get("symmetric") or e["relation"] == DISTANCE:
+-            direct.setdefault((e["target"], e["relation"], e["source"]), i)
+-    return direct
+-
+-
+-def _select(edges, bindings, required, optimized):
+-    if not optimized:
+-        refs = set(bindings.values())
+-        return {i for i, e in enumerate(edges) if not refs or e["source"] in refs or e["target"] in refs}
+-    keep = set()
+-    for i, e in enumerate(edges):
+-        a, r, b = e["source"], e["relation"], e["target"]
+-        if (a, r, b) in required or (e.get("symmetric") and (b, r, a) in required):
+-            keep.add(i)
+-    return keep
+-
+-
+-def project(graph, task, bindings, *, optimized):
+-    """Check the visible graph against source measurements before dispatch.
+-
+-    A missing row that exists in the source is restored verbatim. Measurements
+-    absent in the source are recorded separately and cannot yield a negative.
+-    """
+-    candidates, required, missing = _requirements(graph, task, bindings)
+-    keep = _select(graph["V"], bindings, required, optimized)
+-    source = _index(graph["V"])
+-    exposed = _index([graph["V"][i] for i in keep])
+-    unavailable = required - source.keys()
+-    omitted = required - exposed.keys() - unavailable
+-    restored = sorted({source[k] for k in omitted})
+-    keep.update(restored)
+-    indices = sorted(keep)
+-    view = {**graph, "V": [graph["V"][i] for i in indices]}
+-    validate_spatial_graph(view)
+-    uncovered = required - _index(view["V"]).keys()
+-    if uncovered != unavailable:
+-        raise ValueError("Incomplete subgraph after restoring original rows")
+-    missing.extend(f"{a}:{r}:{b}" for a, r, b in sorted(unavailable))
+-    audit = {
+-        "mode": "task_relations" if optimized else "landmark_incident" if bindings else "all_pairs_baseline",
+-        "status": "needs_evidence" if missing else "restored" if restored else "complete",
+-        "source_nodes": len(graph["E"]), "kept_nodes": len(view["E"]),
+-        "source_edges": len(graph["V"]), "kept_edges": len(indices),
+-        "candidate_ids": sorted(candidates), "retained_edge_indices": indices,
+-        "restored_edge_indices": restored, "missing_in_source": sorted(set(missing)),
+-        "required_relations": len(required), "covered_relations": len(required) - len(uncovered),
+-        "metadata_preserved": view["metadata"] == graph["metadata"],
+-        "nodes_preserved": view["E"] == graph["E"], "original_edges_only": True,
+-    }
+-    return view, audit
+diff --git a/src/rs_agent/downstream_core/routing.py b/src/rs_agent/downstream_core/routing.py
+deleted file mode 100644
+index eb32217f..00000000
+--- a/src/rs_agent/downstream_core/routing.py
++++ /dev/null
+@@ -1,40 +0,0 @@
+-"""Select an inference route without choosing objects or dropping constraints."""
+-from .templates import SUPPORTED_ANSWER_KINDS
+-
+-BOARD_CONDITION = "D_graph_board"
+-CONDITIONS = ("A_full", "B_landmark", "C_optimized", BOARD_CONDITION)
+-
+-
+-def choose_route(graph, task, config, full_tokens):
+-    reasons = []
+-    if len(graph["E"]) > config.max_nodes:
+-        reasons.append("nodes")
+-    if len(graph["V"]) > config.max_edges:
+-        reasons.append("edges")
+-    if full_tokens + config.max_tokens > config.max_model_len:
+-        reasons.append("context")
+-    roles = task.get("roles", [])
+-    # A measurement between two independent references has no second set of
+-    # targets to filter. Avoid sending the complete nodes twice on small graphs.
+-    simple_pair = (len(roles) == 2 and task.get("selection") == "reference_pair_measurement"
+-                   and not task.get("constraints") and not any(r["depends_on"] for r in roles))
+-    if (len(roles) > 1 and not simple_pair) or task.get("target_groups"):
+-        reasons.append("multiple_roles")
+-    if task.get("candidate_pair_required") or task.get("rank") or len(task.get("constraints", [])) > 1:
+-        reasons.append("compound_selection")
+-    if config.force_subgraph:
+-        reasons.append("forced")
+-    supported = task["status"] == "ready"
+-    if (task.get("answer_kind") and task["answer_kind"] not in SUPPORTED_ANSWER_KINDS
+-            or task.get("error_code") in {"boundary_distance_not_supported", "directed_heading_not_supported",
+-                                          "answer_kind_mismatch", "unsupported_answer_kind"}):
+-        return "unsupported", reasons
+-    if config.condition == "A_full" or not reasons:
+-        return "full", reasons
+-    if not supported:
+-        return ("unsupported" if config.force_subgraph else "full_fallback"), reasons
+-    if not task["roles"]:
+-        return task["route_kind"], reasons
+-    if any(role["depends_on"] for role in task["roles"]):
+-        return "dependent_landmark", reasons
+-    return ("multi_landmark" if len(task["roles"]) > 1 else "single_landmark"), reasons
+diff --git a/src/rs_agent/downstream_core/templates.py b/src/rs_agent/downstream_core/templates.py
+deleted file mode 100644
+index 45b6264a..00000000
+--- a/src/rs_agent/downstream_core/templates.py
++++ /dev/null
+@@ -1,278 +0,0 @@
+-"""Shared query plans and reviewed Chinese question forms."""
+-from __future__ import annotations
+-
+-import copy
+-import re
+-from ..categories import canonical_category
+-from .directions import parse_landmark_roles
+-
+-# Preserve both signs of every requested axis. The downstream model, not
+-# Python, determines which direction/sign actually satisfies the question.
+-X = ("left", "right")
+-Y = ("above", "below")
+-XY = X + Y
+-DIST = ("dist_center_px",)
+-AXIS = ("axis_angle_difference",)
+-AREA = ("area_greater_than", "area_less_than")
+-# Mask topology claims require observed areas and intersection evidence; a
+-# missing positive edge is not a negative/topological observation.
+-INSIDE = ("mask_inside", "mask_contains", "intersection_area_px2")
+-OUTSIDE = ("mask_disjoint", "intersection_area_px2")
+-OVERLAP = ("mask_partial_overlap", "mask_intersects", "mask_disjoint", "intersection_area_px2")
+-SUPPORTED_ANSWER_KINDS = {
+-    "bboxes", "ordered_bboxes", "count", "direction", "distance_px",
+-    "area_px2", "area_difference_px2", "boolean", "distance_m", "category",
+-}
+-
+-
+-def _normalize(query):
+-    if not isinstance(query, str):
+-        return ""
+-    # Terminal punctuation is cosmetic; punctuation inside a query can be
+-    # semantically relevant (e.g. multiple clauses), so leave it untouched.
+-    return re.sub(r"\s+", "", query).rstrip("。？！?!")
+-
+-
+-def _role(role_id, category, description, required=("center",), depends=()):
+-    label = canonical_category(category)
+-    if label.startswith("unmapped:"):
+-        raise ValueError(f"Noncanonical role category {category!r}")
+-    return {
+-        "role_id": role_id,
+-        "description": description,
+-        "category": label,
+-        "depends_on": list(depends),
+-        "required_attributes": list(dict.fromkeys(("id", "category", *required))),
+-    }
+-
+-
+-def _constraint(role_id, relations):
+-    return {"role_id": role_id, "relations": list(dict.fromkeys(relations))}
+-
+-
+-def _pair(source_role, target_role, relations):
+-    return {"roles": [source_role, target_role], "source_role": source_role,
+-            "target_role": target_role, "relations": list(dict.fromkeys(relations))}
+-
+-
+-def _plan(answer_kind, roles, target=None, constraints=(), pairs=(), *,
+-          target_attrs=(), rank=None, top_k=None, selection="all_matching",
+-          candidate_pair_required=False, source="public_template"):
+-    if answer_kind not in SUPPORTED_ANSWER_KINDS:
+-        raise ValueError(f"Unsupported answer kind {answer_kind!r}")
+-    label = canonical_category(target) if target is not None else None
+-    if label and label.startswith("unmapped:"):
+-        raise ValueError(f"Noncanonical target category {target!r}")
+-    return {
+-        "status": "ready",
+-        "reason": None,
+-        "parser_source": source,
+-        "roles": list(roles),
+-        "target_category": label,
+-        "target_required_attributes": list(dict.fromkeys(("id", "category", *target_attrs))) if label else [],
+-        "constraints": list(constraints),
+-        "reference_pairs": list(pairs),
+-        "candidate_pair_required": candidate_pair_required,
+-        "answer_kind": answer_kind,
+-        "typed_answer_kind": answer_kind,
+-        "selection": selection,
+-        "rank": rank,
+-        "top_k": top_k,
+-        "landmark_count": len(roles),
+-    }
+-
+-
+-def _unsupported(answer_kind, reason, error_code="unsupported_query"):
+-    return {
+-        "status": "unsupported_query", "reason": reason, "error_code": error_code,
+-        "parser_source": "none", "roles": [], "target_category": None,
+-        "target_required_attributes": [], "constraints": [], "reference_pairs": [],
+-        "candidate_pair_required": False, "answer_kind": answer_kind,
+-        "typed_answer_kind": answer_kind, "selection": None, "rank": None,
+-        "top_k": None, "landmark_count": 0,
+-    }
+-
+-
+-def _single(kind, reference_category, description, target_category, relations,
+-            *, rank=None, k=None, target_attrs=(), selection="all_matching", ref_attrs=("center",)):
+-    return _plan(kind, [_role("L1", reference_category, description, ref_attrs)], target_category,
+-                 [_constraint("L1", relations)], target_attrs=target_attrs,
+-                 rank=rank, top_k=k, selection=selection)
+-
+-
+-# Exact public-question forms from the active Pilot revision. Explicit rules
+-# document each role and relation family. No task IDs, dataset paths, gold or
+-# private plans are needed by parse_spatial_query().
+-_TEMPLATES = {}
+-
+-
+-def _register(query, plan):
+-    key = _normalize(query)
+-    if not key or key in _TEMPLATES:
+-        raise ValueError("Invalid or duplicate public question template")
+-    _TEMPLATES[key] = plan
+-
+-
+-_register("图中位于下方的那个储罐的面积比上方那个储罐的面积大多少平方像素？", _plan(
+-    "area_difference_px2", [
+-        _role("L1", "storagetank", "仅在恰有两座储罐且中心纵坐标不相同时，定位纵坐标较大（下方）者"),
+-        _role("L2", "storagetank", "仅在恰有两座储罐且中心纵坐标不相同时，定位纵坐标较小（上方）者"),
+-    ], pairs=[_pair("L1", "L2", AREA)], selection="reference_pair_measurement"))
+-
+-_register("面积较大的储罐中心位于另一座储罐的哪个方向？", _plan(
+-    "direction", [
+-        _role("L1", "storagetank", "仅在恰有两座可确认类别的储罐且都有真实掩膜面积时，定位面积较大者；不要使用框面积", ("area_px2",)),
+-        _role("L2", "storagetank", "定位这两座储罐中的另一座（不是 L1）", (), ("L1",)),
+-    ], pairs=[_pair("L1", "L2", XY)], selection="reference_pair_direction"))
+-
+-_register("位于立交桥右上方的服务区是哪一个？", _single(
+-    "bboxes", "overpass", "图中唯一立交桥", "expressway-service-area", XY,
+-    selection="unique_matching", target_attrs=("center", "bbox")))
+-
+-# The two river-area tasks describe the region by its center-relative position.
+-# If the above-dam region or bridge is not unique, the locator must not guess.
+-_dam = lambda: _role("L1", "dam", "图中唯一水坝")
+-_above_river = lambda: _role("L2", "river_corridor", "位于 L1 水坝中心上方的唯一河道区域", ("center",), ("L1",))
+-_bridge = lambda: _role("L3", "bridge", "图中唯一桥梁", ())
+-_register("图中的桥梁是否横跨了水坝上方的河道区域？", _plan(
+-    "boolean", [_dam(), _above_river(), _bridge()], pairs=[
+-        _pair("L2", "L1", Y),
+-        _pair("L3", "L2", ("bridge_spans_corridor", *OVERLAP)),
+-    ], selection="reference_pair_boolean"))
+-_register("水坝上方的河道范围与桥梁重叠的区域，面积是多少平方像素？", _plan(
+-    "area_px2", [_dam(), _above_river(), _bridge()], pairs=[
+-        _pair("L2", "L1", Y), _pair("L3", "L2", ("intersection_area_px2",)),
+-    ], selection="reference_pair_measurement"))
+-_register("位于水坝右下方的那座桥梁，是否与水坝右下方的河道范围部分重叠？", _plan(
+-    "boolean", [_dam(),
+-        _role("L2", "bridge", "定位 L1 水坝中心右下方唯一桥梁", ("center",), ("L1",)),
+-        _role("L3", "river_corridor", "定位 L1 水坝中心右下方唯一河道区域", ("center",), ("L1",)),
+-    ], pairs=[_pair("L2", "L1", XY), _pair("L3", "L1", XY),
+-              _pair("L2", "L3", OVERLAP)], selection="reference_pair_boolean"))
+-_register("图中的两座桥梁是平行关系么？", _plan(
+-    "boolean", [
+-        _role("L1", "bridge", "仅当图中恰有两座桥梁时，按对象 ID 字符串顺序为两桥命名，L1 为第一座；顺序仅用于对称关系绑定", ()),
+-        _role("L2", "bridge", "这两座桥梁中的另一座（与 L1 不同）", (), ("L1",)),
+-    ], pairs=[_pair("L1", "L2", AXIS)], selection="reference_pair_boolean"))
+-
+-_register("找到距离田径场左上方、中心距离它最近的一块棒球场", _single(
+-    "bboxes", "groundtrackfield", "图中唯一田径场", "baseballfield", XY + DIST,
+-    rank="nearest", k=1, selection="top_k", target_attrs=("center", "bbox")))
+-_register("找到田径场左上方，面积最大的一块棒球场。", _single(
+-    "bboxes", "groundtrackfield", "图中唯一田径场", "baseballfield", XY,
+-    rank="largest_area", k=1, selection="top_k", target_attrs=("area_px2", "bbox")))
+-_register("找到距离篮球场最近的一辆车。", _single(
+-    "bboxes", "basketballcourt", "图中唯一篮球场", "vehicle", DIST,
+-    rank="nearest", k=1, selection="top_k", target_attrs=("center", "bbox")))
+-_register("找出与图中最右侧网球场长轴方向一致的车辆？", _single(
+-    "bboxes", "tenniscourt", "图中中心横坐标最大的网球场", "vehicle", AXIS,
+-    target_attrs=("axis_status", "axis_orientation_deg", "bbox")))
+-
+-_register("找出图中最大的一艘船。", _unsupported(
+-    "bboxes", "这是没有独立地标的全局面积排序任务；不得把待选目标当作 Step1 地标。", "no_fixed_landmark"))
+-_register("找到与图中最右侧那艘船朝向一致的船", _unsupported(
+-    "bboxes", "Spatial_v2 的无向长轴不能证明船首的有向朝向；未明确约定时不能把朝向一致悄悄改成轴平行。", "directed_heading_not_supported"))
+-
+-_register("找到与图中篮球场长轴方向一致的车辆", _single(
+-    "bboxes", "basketballcourt", "图中唯一篮球场", "vehicle", AXIS,
+-    target_attrs=("axis_status", "axis_orientation_deg", "bbox")))
+-_register("图中最下方车辆的右上方有几个篮球场？", _single(
+-    "count", "vehicle", "图中中心纵坐标最大的车辆", "basketballcourt", XY,
+-    target_attrs=("center",)))
+-_register("最右侧储罐左上方、中心距离它最远的储罐是哪一座？", _single(
+-    "bboxes", "storagetank", "图中中心横坐标最大的储罐", "storagetank", XY + DIST,
+-    rank="farthest", k=1, selection="top_k", target_attrs=("bbox", "center")))
+-_register("在最右侧储罐左下方的储罐中，面积较大的一座到最右侧储罐中心的距离是多少像素？", _single(
+-    "distance_px", "storagetank", "图中中心横坐标最大的储罐", "storagetank", XY + DIST,
+-    rank="largest_area", k=1, selection="top_k_then_measure", target_attrs=("area_px2", "center")))
+-_register("找到最下方飞机右上方、中心距离它最近的另一架飞机。", _single(
+-    "bboxes", "airplane", "图中中心纵坐标最大的飞机", "airplane", XY + DIST,
+-    rank="nearest", k=1, selection="top_k", target_attrs=("bbox", "center")))
+-_register("中心距离最上方飞机最近的另一架飞机位于其哪个方向？", _single(
+-    "direction", "airplane", "图中中心纵坐标最小的飞机", "airplane", XY + DIST,
+-    rank="nearest", k=1, selection="top_k_then_direction", target_attrs=("center",)))
+-_register("找到篮球场左下方、中心距离它最远的两块网球场，按从远到近输出边界框。", _single(
+-    "ordered_bboxes", "basketballcourt", "图中唯一篮球场", "tenniscourt", XY + DIST,
+-    rank="farthest", k=2, selection="ordered_top_k", target_attrs=("bbox", "center")))
+-_register("篮球场上方的网球场中，与篮球场左下方最近那块网球场长轴平行的有几块？", _plan(
+-    "count", [_role("L1", "basketballcourt", "图中唯一篮球场"),
+-        _role("L2", "tenniscourt", "L1 篮球场中心左下方的网球场中，按中心欧氏距离定位距 L1 最近的一块；只完成参照物定位", ("center",), ("L1",))],
+-    "tenniscourt", [_constraint("L1", Y), _constraint("L2", AXIS)],
+-    [_pair("L2", "L1", XY + DIST)], target_attrs=("center", "axis_status", "axis_orientation_deg")))
+-_register("找到最左侧风力发电机右上方、中心距离它最近的两台风力发电机，按从近到远输出边界框。", _single(
+-    "ordered_bboxes", "windmill", "图中中心横坐标最小的风力发电机", "windmill", XY + DIST,
+-    rank="nearest", k=2, selection="ordered_top_k", target_attrs=("bbox", "center")))
+-_register("最左侧的风车右上方的风车有多少个", _single(
+-    "count", "windmill", "图中中心横坐标最小的风车", "windmill", XY, target_attrs=("center",)))
+-_register("找到最右侧那艘船上方、中心距离它最近的两辆车，按从近到远输出边界框。", _single(
+-    "ordered_bboxes", "ship", "图中中心横坐标最大的船", "vehicle", Y + DIST,
+-    rank="nearest", k=2, selection="ordered_top_k", target_attrs=("bbox", "center")))
+-_register("长轴与最右侧那艘船平行、且中心位于它下方的车辆有几辆？", _single(
+-    "count", "ship", "图中中心横坐标最大的船", "vehicle", Y + AXIS,
+-    target_attrs=("center", "axis_status", "axis_orientation_deg")))
+-_register("完整位于上方服务区内的车辆中，中心距离下方服务区最近的一辆车是哪辆？", _plan(
+-    "bboxes", [_role("L1", "expressway-service-area", "若恰有两个服务区且中心纵坐标不同，定位其中上方（纵坐标较小）者"),
+-               _role("L2", "expressway-service-area", "若恰有两个服务区且中心纵坐标不同，定位其中下方（纵坐标较大）者")],
+-    "vehicle", [_constraint("L1", INSIDE), _constraint("L2", DIST)],
+-    target_attrs=("area_px2", "center", "bbox"), rank="nearest", top_k=1, selection="top_k"))
+-_register("位于下方服务区之外的车辆中，面积较大的一辆车是哪辆？给出边界框。", _single(
+-    "bboxes", "expressway-service-area", "若恰有两个服务区且中心纵坐标不同，定位其中下方（纵坐标较大）者", "vehicle", OUTSIDE,
+-    rank="largest_area", k=1, selection="top_k", target_attrs=("area_px2", "bbox")))
+-
+-# Former public SR26 was a useful independent-reference direction example. Keep
+-# it as an explicit, query-only compatible form, not a stale replacement for the
+-# current SR26 counting question.
+-_register("中心距离最左侧风力发电机最近的另一台风力发电机，中心位于最右侧风力发电机的哪个方向？", _plan(
+-    "direction", [_role("L1", "windmill", "图中最左侧风力发电机"),
+-                  _role("L2", "windmill", "图中最右侧风力发电机")], "windmill",
+-    [_constraint("L1", DIST), _constraint("L2", XY)], target_attrs=("center",),
+-    rank="nearest", top_k=1, selection="top_k_then_direction"))
+-
+-
+-def _direction_plan(query, answer_kind):
+-    """Reuse the direction grammar only for compatible bbox outputs."""
+-    if answer_kind not in (None, "bboxes", "ordered_bboxes"):
+-        return _unsupported(answer_kind, "该公开题型尚无可验证的任务角色分解。")
+-    old = parse_landmark_roles(query)
+-    if old.get("status") != "ready":
+-        return _unsupported(answer_kind, old.get("error", "无法解析固定地标及必要关系。"))
+-    if not old.get("roles"):
+-        return _unsupported(answer_kind, "没有固定地标。", "no_fixed_landmark")
+-    rank, k = old.get("rank"), old.get("top_k")
+-    inferred_kind = answer_kind or "bboxes"
+-    if inferred_kind == "ordered_bboxes" and not rank:
+-        return _unsupported(answer_kind, "有序输出必须具有明确距离排序规则。")
+-    roles = [_role(r["role_id"], r["reference_category"], r["reference_expression"]) for r in old["roles"]]
+-    constraints = []
+-    for c in old.get("constraints", []):
+-        parts = set(c["direction"].split("_"))
+-        if not parts or not parts.issubset(set(XY)):
+-            return _unsupported(answer_kind, "不支持的方位轴。")
+-        relations = (() if not parts.intersection(X) else X) + (() if not parts.intersection(Y) else Y)
+-        if rank:
+-            relations += DIST
+-        constraints.append(_constraint(c["role_id"], relations))
+-    return _plan(inferred_kind, roles, old["target_category"], constraints,
+-                 target_attrs=("bbox", "center"), rank=rank, top_k=k,
+-                 selection="ordered_top_k" if inferred_kind == "ordered_bboxes" else "top_k" if rank else "all_matching",
+-                 source="direction_grammar")
+-
+-
+-def parse_spatial_query(query, answer_kind=None):
+-    """Return a query-only plan; never look up scene/answer data.
+-
+-    ``answer_kind`` is the public answer schema, not an answer. If it disagrees
+-    with a known text template, reject the projection rather than applying an
+-    inappropriate output schema. All results are newly copied objects.
+-    """
+-    key = _normalize(query)
+-    if not key:
+-        return _unsupported(answer_kind, "问题必须为非空字符串。", "invalid_query")
+-    if answer_kind is not None and answer_kind not in SUPPORTED_ANSWER_KINDS:
+-        return _unsupported(answer_kind, "未支持的公开答案类型。", "unsupported_answer_kind")
+-    if key in _TEMPLATES:
+-        plan = copy.deepcopy(_TEMPLATES[key])
+-        if answer_kind is not None and plan["answer_kind"] != answer_kind:
+-            return _unsupported(answer_kind, "已知问句与公开答案类型不一致。", "answer_kind_mismatch")
+-        return plan
+-    return _direction_plan(query, answer_kind)
+diff --git a/src/rs_agent/spatial_downstream.py b/src/rs_agent/spatial_downstream.py
+index 53364c7e..73671dc2 100644
+--- a/src/rs_agent/spatial_downstream.py
++++ b/src/rs_agent/spatial_downstream.py
+@@ -596,8 +596,7 @@ def decode_spatial_response(response, prepared):
+             evidence, covered = _verify_evidence(answer["evidence"], graph)
+         except EvidenceIssue as issue:
+             # The standalone direction checker can audit reversed endpoints.
+-            # Planned A/B/C requests always require the original citations.
+-            if issue.code != "relation_missing" or not prepared.get("query") or prepared.get("task"):
++            if issue.code != "relation_missing" or not prepared.get("query"):
+                 raise
+             grounded = _ground_reversed_directions(answer, prepared)
+             if grounded is None:
+@@ -647,7 +646,7 @@ def decode_spatial_response(response, prepared):
+             result["operator_calculation"] = calculation
+         elif (not aggregate and result.get("tool_audit", {}).get("call", {}).get("tool") != "edit"
+               and answer["answer_type"] == "objects" and answer["relation"] is None
+-              and graph["metadata"].get("direction_convention") == CENTER_DIRECTION and prepared.get("query") and not prepared.get("task", {}).get("roles")):
++              and graph["metadata"].get("direction_convention") == CENTER_DIRECTION and prepared.get("query")):
+             # Reuse the established center-query checker for recognized
+             # single-landmark direction/ranking forms after model inference.
+             try:
+@@ -666,19 +665,6 @@ def decode_spatial_response(response, prepared):
+                 if checked["status"] != "consistent":
+                     raise EvidenceIssue("answer_conflict", "center_selection_conflict", str(checked["feedback"]))
+                 result["center_selection_audit"] = checked["checks"]
+-        task = prepared.get("task", {})
+-        if task.get("status") == "ready" and not operator:
+-            from .downstream_core.claims import check_task
+-            try:
+-                result["task_audit"] = check_task(answer, prepared)
+-            except OperatorEvidenceError as exc:
+-                raise EvidenceIssue("needs_evidence", "task_evidence_missing", str(exc)) from exc
+-            except ValueError as exc:
+-                raise EvidenceIssue("answer_conflict", "task_claim_conflict", str(exc)) from exc
+-            result["selection_completeness"] = "complete_observed_candidates"
+-            for field in ("count", "direction"):
+-                if field in result["task_audit"]:
+-                    result[field] = result["task_audit"][field]
+         result.update(status="answered", relation=answer["relation"], evidence_consistency="consistent",
+                       angle_evidence=copy.deepcopy(angles),
+                       checks={"ids_exist": True, "evidence_matches_graph": True, "declared_relation_consistent": True})

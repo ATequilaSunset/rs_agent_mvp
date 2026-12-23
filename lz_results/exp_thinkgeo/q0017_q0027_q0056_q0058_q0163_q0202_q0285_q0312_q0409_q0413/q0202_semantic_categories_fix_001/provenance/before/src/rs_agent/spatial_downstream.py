@@ -1,0 +1,544 @@
+"""Full graph -> LLM -> typed answer, with graph-local evidence checks.
+
+Question interpretation, reference grounding and candidate selection belong to
+LLM inference. No reference is preselected. A reversed center-direction
+citation can be grounded after independent checks of the returned IDs.
+Checks do not certify interpretation or detection completeness.
+"""
+from __future__ import annotations
+
+import copy
+import json
+import math
+import re
+
+from .query_graph import QueryGraphError, center_bindings, check_answer
+from .spatial_graph import CENTER_DIRECTION, SCHEMA_VERSION, MASK_RELATIONS, MASK_SYMMETRIC_RELATIONS, mask_relation_values, number, validate_spatial_graph
+
+ANSWER_VERSION = "spatial_answers_v2"
+AXIS_RELATIONS = {"parallel", "perpendicular"}
+TOPOLOGY_RELATIONS = MASK_RELATIONS | {"bridge_spans_corridor"}
+MASK_OPERATIONS = {"intersection": "intersection_area_px2", "iou": "mask_iou", "coverage": "mask_coverage_fraction"}
+OPPOSITE = {"left": "right", "right": "left", "above": "below", "below": "above"}
+
+
+def _feedback(code, message, **details):
+    item = {"stage": "spatial_evidence", "code": code, "message": message}
+    if details:
+        item["details"] = details
+    return item
+
+
+def prepare_full_graph(query, graph):
+    result = {"status": "invalid_input", "query": query, "TEXT_star": None,
+              "bindings": None, "schema_version": SCHEMA_VERSION, "feedback": [],
+              "audit": {"projection": "none", "attribute_filtering": "none", "graph_unchanged": False,
+                        "answer_schema_version": ANSWER_VERSION, "reference_prebinding": False}}
+    try:
+        if not isinstance(query, str) or not query.strip():
+            raise ValueError("Question must be a nonempty string")
+        validate_spatial_graph(graph)
+    except (ValueError, TypeError, KeyError, OverflowError) as error:
+        result["feedback"].append(_feedback("invalid_spatial_graph", str(error)))
+        return result
+    result.update(status="ready", TEXT_star=copy.deepcopy(graph))
+    result["audit"].update(graph_unchanged=True, input_node_count=len(graph["E"]),
+                           input_edge_count=len(graph["V"]), output_node_count=len(graph["E"]),
+                           output_edge_count=len(graph["V"]))
+    return result
+
+
+def _ids(value, known, name):
+    if (not isinstance(value, list) or any(not isinstance(i, str) for i in value)
+            or len(value) != len(set(value)) or not set(value) <= known):
+        raise ValueError(name + " must contain unique IDs from the current graph")
+    return value
+
+
+def _parse_answer(parsed, known):
+    """Accept the new typed contract and explicitly translate old saved outputs."""
+    if not isinstance(parsed, dict):
+        raise ValueError("Final answer must be an object")
+    legacy = {"relation", "value", "object_ids", "angle_difference_deg", "reason"}
+    if set(parsed) == legacy:
+        ids = _ids(parsed["object_ids"], known, "object_ids")
+        value, angle = parsed["value"], parsed["angle_difference_deg"]
+        if parsed["relation"] not in AXIS_RELATIONS or (value is not None and type(value) is not bool):
+            raise ValueError("Invalid legacy boolean relation answer")
+        if angle is not None and (not number(angle) or not 0 <= angle <= 90):
+            raise ValueError("angle_difference_deg must be null or in [0,90]")
+        if value is not None and (len(ids) != 2 or angle is None):
+            raise ValueError("Legacy boolean answer needs two IDs and an angle")
+        evidence = []
+        if len(ids) == 2 and angle is not None:
+            evidence.append({"kind": "edge", "source": ids[0], "target": ids[1],
+                             "relation": "axis_angle_difference", "value": angle, "unit": "degree"})
+        answer = {"answer_type": "boolean", "answer": value, "reference_ids": [],
+                  "relation": parsed["relation"], "evidence": evidence, "reason": parsed["reason"]}
+        participants = ids
+        model_format = "legacy_axis_pair"
+    else:
+        required = {"answer_type", "answer", "evidence", "reason"}
+        allowed = required | {"reference_ids", "relation"}
+        if parsed.get("answer_type") == "number":
+            required |= {"unit", "calculation"}
+            allowed |= {"unit", "calculation"}
+        if not required <= set(parsed) or set(parsed) - allowed:
+            raise ValueError("Expected answer_type/answer/evidence/reason, optional reference_ids/relation")
+        answer = copy.deepcopy(parsed)
+        answer.setdefault("reference_ids", [])
+        answer.setdefault("relation", None)
+        if answer["answer_type"] not in {"objects", "boolean", "number"}:
+            raise ValueError("Supported answer types: objects, boolean, number")
+        value = answer["answer"]
+        if answer["answer_type"] == "objects":
+            if value is not None:
+                _ids(value, known, "answer")
+        elif answer["answer_type"] == "boolean" and value is not None and type(value) is not bool:
+            raise ValueError("Boolean answer must be true, false or null")
+        elif answer["answer_type"] == "number":
+            if answer["unit"] not in {"pixel^2", "fraction", "meter"} or answer["relation"] is not None:
+                raise ValueError("Numerical answers require pixel^2/fraction/meter and relation null")
+            if value is not None:
+                if answer["unit"] == "pixel^2" and type(value) is not int:
+                    raise ValueError("Pixel area answers must be integers or null")
+                if answer["unit"] == "fraction" and (not number(value) or not 0 <= value <= 1):
+                    raise ValueError("Mask ratios must be fractions in [0,1]")
+                if answer["unit"] == "meter" and (not number(value) or value < 0):
+                    raise ValueError("Meter distances must be finite nonnegative numbers or null")
+            calculation = answer["calculation"]
+            if calculation is None:
+                if value is not None:
+                    raise ValueError("A numerical answer requires calculation evidence")
+            else:
+                required_calc = {"operation", "operand_ids"}
+                if (not isinstance(calculation, dict) or not required_calc <= set(calculation)
+                        or set(calculation) - (required_calc | {"gsd_m_per_pixel"})
+                        or calculation["operation"] not in {"subtract", "dist_center_px", *MASK_OPERATIONS}):
+                    raise ValueError("Invalid numerical calculation operation")
+                distance = calculation["operation"] == "dist_center_px"
+                if "gsd_m_per_pixel" in calculation and (not distance or not number(calculation["gsd_m_per_pixel"])
+                                                         or calculation["gsd_m_per_pixel"] <= 0):
+                    raise ValueError("gsd_m_per_pixel must be a positive finite scale for a distance calculation")
+                expected_unit = "meter" if distance else "fraction" if calculation["operation"] in {"iou", "coverage"} else "pixel^2"
+                if answer["unit"] != expected_unit:
+                    raise ValueError("Calculation unit disagrees with operation")
+                operands = _ids(calculation["operand_ids"], known, "operand_ids")
+                if len(operands) != 2:
+                    raise ValueError("Numerical calculation requires two different object IDs")
+        _ids(answer["reference_ids"], known, "reference_ids")
+        relation = answer["relation"]
+        if relation is not None and (not isinstance(relation, str) or not relation.strip()):
+            raise ValueError("relation must be null or a nonempty string")
+        participants = (value or []) if answer["answer_type"] == "objects" else []
+        if answer["answer_type"] == "number" and answer["calculation"] is not None:
+            participants = answer["calculation"]["operand_ids"]
+        model_format = ANSWER_VERSION
+    if not isinstance(answer["reason"], str) or not answer["reason"].strip():
+        raise ValueError("reason must be a nonempty string")
+    if not isinstance(answer["evidence"], list):
+        raise ValueError("evidence must be a list")
+    return answer, participants, model_format
+
+
+class EvidenceIssue(ValueError):
+    def __init__(self, status, code, message):
+        super().__init__(message)
+        self.status, self.code = status, code
+
+
+def _equal(a, b):
+    if number(a) and number(b):
+        return math.isclose(a, b, rel_tol=0, abs_tol=0.05)
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, list):
+        return len(a) == len(b) and all(_equal(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict):
+        return set(a) == set(b) and all(_equal(a[k], b[k]) for k in a)
+    return a == b
+
+
+def _axis_quality(ids, nodes):
+    states = [nodes[i]["attributes"]["axis_status"] for i in ids]
+    if "ambiguous" in states:
+        raise EvidenceIssue("excluded_ambiguous_axis", "ambiguous_long_axis", "本题涉及的比较对象长轴不明确，应剔除并保留原因。")
+    if any(state != "valid" for state in states):
+        raise EvidenceIssue("needs_evidence", "axis_measurement_missing", "证据不足：参与比较的对象缺少可靠长轴。")
+
+
+def _verify_evidence(items, graph):
+    """Check claimed facts only. Never choose references or generate target IDs."""
+    nodes = {n["id"]: n for n in graph["E"]}
+    verified, covered = [], set()
+    for item in items:
+        if not isinstance(item, dict):
+            raise ValueError("Evidence items must be objects")
+        kind = item.get("kind")
+        if kind == "node":
+            if set(item) != {"kind", "object_id", "attribute", "value"}:
+                raise ValueError("Node evidence needs kind/object_id/attribute/value")
+            identifier, path = item["object_id"], item["attribute"]
+            _ids([identifier], set(nodes), "evidence object_id")
+            if not isinstance(path, str) or not path:
+                raise ValueError("Evidence attribute must be a dotted attribute name")
+            actual = nodes[identifier]
+            for key in path.split("."):
+                if not isinstance(actual, dict) or key not in actual:
+                    raise EvidenceIssue("needs_evidence", "attribute_missing", "图中缺少模型引用的实体属性。")
+                actual = actual[key]
+            area_conflict = path == "attributes.area_px2" and (type(item["value"]) is not int or item["value"] != actual)
+            if area_conflict or not _equal(item["value"], actual):
+                raise EvidenceIssue("answer_conflict", "attribute_value_conflict", "模型引用的属性值与当前图不一致。")
+            covered.add(identifier)
+            verified.append(copy.deepcopy(item))
+        elif kind == "edge":
+            required = {"kind", "source", "relation", "target"}
+            if not required <= set(item) or set(item) - (required | {"value", "unit", "symmetric"}):
+                raise ValueError("Edge evidence needs kind/source/relation/target and optional value/unit")
+            source, target, relation = item["source"], item["target"], item["relation"]
+            _ids([source, target], set(nodes), "evidence endpoints")
+            if not isinstance(relation, str) or not relation:
+                raise ValueError("Evidence relation must be a nonempty string")
+            if relation == "axis_angle_difference":
+                _axis_quality([source, target], nodes)
+            actual = next((e for e in graph["V"] if e["relation"] == relation and
+                           ((e["source"] == source and e["target"] == target) or
+                            (e.get("symmetric") is True and e["source"] == target and e["target"] == source))), None)
+            if actual is None:
+                raise EvidenceIssue("needs_evidence", "relation_missing", "图中缺少模型引用的关系证据。")
+            for key in ("value", "unit"):
+                equal = key in item and key in actual and _equal(item[key], actual[key])
+                if key == "value" and relation == "intersection_area_px2":
+                    equal = type(item.get(key)) is int and item[key] == actual[key]
+                if key == "value" and relation in {"mask_iou", "mask_coverage_fraction"}:
+                    equal = number(item.get(key)) and math.isclose(item[key], actual[key], rel_tol=0, abs_tol=.0005)
+                if key in actual and not equal:
+                    raise EvidenceIssue("answer_conflict", "relation_value_conflict", "模型引用的关系数值或单位与当前图不一致。")
+                if key in item and key not in actual:
+                    raise EvidenceIssue("answer_conflict", "invented_relation_value", "模型为图中关系添加了没有记录的值。")
+            if "symmetric" in item and item["symmetric"] != actual.get("symmetric", False):
+                raise EvidenceIssue("answer_conflict", "relation_symmetry_conflict", "关系对称性与图中记录不一致。")
+            covered.update([source, target])
+            verified.append(copy.deepcopy(item))
+        else:
+            raise ValueError("Evidence kind must be node or edge")
+    return verified, covered
+
+
+def _ground_reversed_directions(answer, prepared):
+    """Use visible edges only. Never substitute IDs, drop claims or infer missing edges."""
+    graph = prepared["TEXT_star"]
+    ids = answer["answer"]
+    if (graph["metadata"].get("direction_convention") != CENTER_DIRECTION
+            or answer["answer_type"] != "objects" or not ids or answer["relation"] is not None
+            or len(answer["reference_ids"]) != 1):
+        return None
+    try:
+        bindings = center_bindings(prepared["query"], graph["E"])
+    except QueryGraphError:
+        return None
+    if bindings["reference_ids"] != answer["reference_ids"]:
+        return None
+    selection = check_answer(ids, {**prepared, "bindings": bindings})
+    if selection["status"] != "consistent":
+        return None
+
+    ref = bindings["reference_id"]
+    candidates = set(bindings["candidate_ids"])
+    edges = {(e["source"], e["relation"], e["target"]): e for e in graph["V"]}
+    items = list(answer["evidence"])
+    changes = []
+    for index, item in enumerate(items):
+        if not isinstance(item, dict) or item.get("kind") != "edge":
+            continue
+        s, rel, t = (item.get(k) for k in ("source", "relation", "target"))
+        if not all(isinstance(x, str) for x in (s, rel, t)) or rel not in OPPOSITE or (s, rel, t) in edges:
+            continue
+        # Both directed views must exist, including for cited rejected candidates.
+        if (set(item) != {"kind", "source", "relation", "target"}
+                or not ((s == ref and t in candidates) or (t == ref and s in candidates))
+                or (s, OPPOSITE[rel], t) not in edges or (t, rel, s) not in edges):
+            return None
+        items[index] = {"kind": "edge", **edges[t, rel, s]}
+        changes.append({"index": index, "original": item, "grounded": items[index]})
+    if not changes:
+        return None
+
+    # Recheck every claim, including non-directional measurements, before adding
+    # canonical target -> reference citations. An uncited target stays invalid.
+    verified, covered = _verify_evidence(items, graph)
+    if not set(ids) <= covered:
+        return None
+    required = bindings["direction"].split("_")
+    if bindings["rank"]:
+        required.append("dist_center_px")
+    added = []
+    for identifier in ids:
+        for relation in required:
+            edge = edges.get((identifier, relation, ref))
+            if edge is None:
+                return None
+            citation = {"kind": "edge", **edge}
+            if citation not in verified:
+                added.append(citation)
+    evidence, covered = _verify_evidence(verified + added, graph)
+    return evidence, covered, {"source": "visible_graph", "changes": changes, "added": added,
+                               "selection_checks": selection["checks"]}
+
+
+def _check_area_calculation(answer, evidence, graph):
+    """Verify the LLM's ordered subtraction; never choose operands or repair it."""
+    nodes = {n["id"]: n for n in graph["E"]}
+    operands = answer["calculation"]["operand_ids"]
+    operation = answer["calculation"]["operation"]
+    if operation in MASK_OPERATIONS:
+        relation = MASK_OPERATIONS[operation]
+        edge = next((e for e in graph["V"] if e["relation"] == relation and
+                     ([e["source"], e["target"]] == operands or
+                      (e.get("symmetric") is True and [e["target"], e["source"]] == operands))), None)
+        if edge is None or not any(e["kind"] == "edge" and e["relation"] == relation and
+                                   ([e["source"], e["target"]] == operands or
+                                    (edge.get("symmetric") is True and [e["target"], e["source"]] == operands))
+                                   for e in evidence):
+            raise EvidenceIssue("needs_evidence", "mask_metric_missing", "须引用所选两个实例的实际掩码度量边。")
+        value = answer["answer"]
+        if (value != edge["value"] if operation == "intersection" else
+                not math.isclose(value, edge["value"], rel_tol=0, abs_tol=.0005)):
+            raise EvidenceIssue("answer_conflict", "mask_metric_conflict", "模型数值与图中掩码度量不一致，未改写答案。")
+        return
+    values = []
+    for identifier in operands:
+        area = nodes[identifier]["attributes"].get("area_px2")
+        if area is None:
+            raise EvidenceIssue("needs_evidence", "area_measurement_missing", "操作数缺少掩码面积测量。")
+        if not any(e["kind"] == "node" and e["object_id"] == identifier
+                   and e["attribute"] == "attributes.area_px2" for e in evidence):
+            raise EvidenceIssue("needs_evidence", "operand_area_evidence_missing", "须分别引用两个操作数的面积属性。")
+        values.append(area)
+    if answer["answer"] != values[0] - values[1]:
+        raise EvidenceIssue("answer_conflict", "area_arithmetic_conflict", "模型给出的面积差与所引用面积的减法不一致，保留原始答案，不替换数值。")
+
+
+def _check_distance_calculation(answer, evidence, graph, query):
+    """Validate the selected pair and explicit query scale, without repairing output."""
+    operands = answer["calculation"]["operand_ids"]
+    edge = next((e for e in graph["V"] if e["relation"] == "dist_center_px"
+                 and [e["source"], e["target"]] == operands), None)
+    if edge is None or not any(e["kind"] == "edge" and e["relation"] == "dist_center_px"
+                              and [e["source"], e["target"]] == operands for e in evidence):
+        raise EvidenceIssue("needs_evidence", "center_distance_evidence_missing", "须引用所选两对象的实际 dist_center_px 像素距离边。")
+    # Match an explicit length-per-pixel quantity, never a bare GSD number or
+    # a reciprocal pixels-per-meter value. Multiple differing scales are ambiguous.
+    numeric = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?"
+    unit = r"(?:meters?|metres?|m|米)\s*(?:/|per|每)\s*(?:pixels?|px|像素)"
+    scales = [float(m.group(1)) for m in re.finditer(r"(?<![0-9A-Za-z_.])(" + numeric + r")\s*" + unit + r"(?![a-z])", query, re.I)]
+    if (not scales or any(not math.isfinite(s) or s <= 0 for s in scales)
+            or any(not math.isclose(s, scales[0], rel_tol=1e-12, abs_tol=0) for s in scales)):
+        raise EvidenceIssue("needs_evidence", "gsd_missing_or_ambiguous", "题目须明确给出唯一、正值的 GSD（米/像素）；不能猜测比例或将像素/米直接相乘。")
+    gsd = scales[0]
+    declared = answer["calculation"].get("gsd_m_per_pixel")
+    if declared is not None and not math.isclose(declared, gsd, rel_tol=1e-12, abs_tol=0):
+        raise EvidenceIssue("answer_conflict", "gsd_conflict", "模型声明的 GSD 与原问题不一致。")
+    if edge.get("unit") != "pixel":
+        raise EvidenceIssue("needs_evidence", "distance_unit_missing", "中心距离边必须以原图像素计量。")
+    expected = edge["value"] * gsd
+    whole = re.search(r"nearest\s+(?:whole(?:\s+number)?|integer)|round\w*[^.;。]{0,45}\binteger\b|四舍五入[^。；]{0,15}整数|保留整数", query, re.I)
+    if whole and answer["answer"] != round(answer["answer"]):
+        raise EvidenceIssue("answer_conflict", "distance_rounding_conflict", "题目要求最近整数，模型距离未按整数舍入。")
+    tolerance = .500000001 if whole else .005000001
+    if not math.isfinite(expected) or not math.isclose(answer["answer"], expected, rel_tol=0, abs_tol=tolerance):
+        raise EvidenceIssue("answer_conflict", "distance_arithmetic_conflict", "米制距离与所引用像素距离乘题目 GSD 不一致；保留模型原答案。")
+    return {"operation": "dist_center_px", "operand_ids": copy.deepcopy(operands),
+            "distance_px": edge["value"], "gsd_m_per_pixel": gsd, "gsd_source": "query",
+            "expected_distance_m": expected, "rounding_tolerance_m": tolerance}
+
+
+def _check_topology_claim(answer, evidence, graph):
+    """Check claimed pixel-set topology, including negative Boolean answers."""
+    relation = answer["relation"]
+    nodes = {n["id"]: n for n in graph["E"]}
+    measured_relation = "bridge_spans_corridor" if relation == "bridge_spans_corridor" else "intersection_area_px2"
+    facts = [e for e in evidence if e["kind"] == "edge" and e["relation"] == measured_relation]
+    selected = set(answer["answer"] or []) if answer["answer_type"] == "objects" else set()
+    refs = set(answer["reference_ids"])
+    if answer["answer_type"] == "objects":
+        if selected & refs:
+            raise EvidenceIssue("answer_conflict", "topology_reference_returned", "参照物不能作为自身的拓扑筛选目标。")
+        if not selected:
+            return
+        # Evidence is oriented from selected subject -> reference. Symmetric
+        # relations may cite the reversed edge; inside/contains cannot.
+        symmetric = relation in MASK_SYMMETRIC_RELATIONS
+        pairs = []
+        for e in facts:
+            if e["source"] in selected and (e["target"] in refs or (not refs and e["target"] in selected)):
+                pairs.append(e)
+            elif symmetric and e["target"] in selected and e["source"] in refs:
+                pairs.append({**e, "source": e["target"], "target": e["source"]})
+        covered = {e["source"] for e in pairs}
+        if symmetric and not refs:
+            covered.update(e["target"] for e in pairs)
+        if not selected <= covered:
+            raise EvidenceIssue("needs_evidence", "target_topology_missing", "所选对象缺少与参照物的掩码关系证据。")
+        facts = pairs
+    if not facts:
+        raise EvidenceIssue("needs_evidence", "topology_pair_missing", "缺少实际掩码交集/横跨测量，不能用 bbox 代替。")
+    matches = []
+    for e in facts:
+        if relation == "bridge_spans_corridor":
+            matches.append(e["value"])
+        else:
+            a, b = (nodes[e[k]]["attributes"].get("area_px2") for k in ("source", "target"))
+            if a is None or b is None:
+                raise EvidenceIssue("needs_evidence", "mask_measurement_missing", "拓扑判断需要两个实际实例掩码。")
+            # Use the edge value from the graph, not a rounded LLM citation.
+            i = next(edge["value"] for edge in graph["V"]
+                     if edge["relation"] == measured_relation
+                     and {edge["source"], edge["target"]} == {e["source"], e["target"]})
+            matches.append(mask_relation_values(i, a, b)[relation])
+    expected = all(matches)
+    if (answer["answer_type"] == "objects" and not expected) or (answer["answer_type"] == "boolean" and answer["answer"] is not expected):
+        raise EvidenceIssue("answer_conflict", "topology_answer_conflict", "拓扑结论与掩码测量证据不一致，未改写模型答案。")
+
+
+def _check_axis_claim(answer, evidence, graph):
+    relation = answer["relation"]
+    if relation in TOPOLOGY_RELATIONS:
+        _check_topology_claim(answer, evidence, graph)
+        return []
+    if relation not in AXIS_RELATIONS:
+        if answer["answer_type"] == "boolean":
+            raise EvidenceIssue("unsupported_relation", "boolean_relation_not_implemented", "当前布尔校验支持长轴与已测量掩码拓扑关系。")
+        if relation is not None:
+            raise EvidenceIssue("unsupported_relation", "selection_relation_not_implemented", "当前显式关系筛选支持平行和垂直；其他筛选可引用节点属性与原始关系，relation 设为 null。")
+        return []
+    edges = [e for e in evidence if e["kind"] == "edge" and e["relation"] == "axis_angle_difference"]
+    if answer["answer_type"] == "objects":
+        selected, refs = set(answer["answer"]), set(answer["reference_ids"])
+        if selected & refs:
+            raise EvidenceIssue("answer_conflict", "reference_returned_as_axis_target", "参照物不应通过自身长轴一致性被返回为关系筛选目标。")
+        edges = [e for e in edges if
+                 ((e["source"] in selected and e["target"] in refs) or (e["target"] in selected and e["source"] in refs))
+                 or (not refs and e["source"] in selected and e["target"] in selected)]
+        covered = {i for e in edges for i in (e["source"], e["target"])}
+        if not selected <= covered:
+            raise EvidenceIssue("needs_evidence", "target_angle_missing", "所选对象缺少与参照物（或同组对象）的夹角证据。")
+        if not selected:
+            return []
+    if not edges:
+        raise EvidenceIssue("needs_evidence", "pair_angle_missing", "证据不足：缺少所判断对象的夹角证据。")
+    policy = graph["metadata"]["policy"]
+    matches = [(e["value"] <= policy["parallel_tolerance_deg"] if relation == "parallel"
+                else 90 - e["value"] <= policy["perpendicular_tolerance_deg"]) for e in edges]
+    expected = all(matches)
+    if (answer["answer_type"] == "objects" and not expected) or (answer["answer_type"] == "boolean" and answer["answer"] is not expected):
+        raise EvidenceIssue("answer_conflict", "axis_answer_conflict", "模型的关系结论与图中夹角及配置容差不一致，未替换模型答案。")
+    return edges
+
+
+def decode_spatial_response(response, prepared):
+    from .downstream import _response_dict, _unique_fields, _reject_constant, _finite_json
+    result = {"status": "invalid_response", "answer_schema_version": ANSWER_VERSION,
+              "answer_type": None, "target_ids": None, "raw_target_ids": None,
+              "reference_ids": [], "reference_objects": [], "relation": None, "value": None,
+              "object_ids": None, "angle_difference_deg": None, "angle_evidence": [], "evidence": [],
+              "objects": [], "reason": None, "raw_answer": None, "finish_reason": None,
+              "unit": None, "calculation": None,
+              "strict_json_valid": False, "evidence_consistency": None, "checks": {}, "feedback": [],
+              "validation_scope": "graph_facts_declared_axis_mask_topology_and_mask_arithmetic",
+              "question_semantics_certified": False, "selection_completeness": "not_certified",
+              "observation_coverage_certified": False, "upstream_coverage": "unknown"}
+    if prepared.get("status") != "ready":
+        result.update(status=prepared.get("status", "invalid_input"), feedback=copy.deepcopy(prepared.get("feedback", [])))
+        return result
+    graph = prepared["TEXT_star"]
+    nodes = {n["id"]: n for n in graph["E"]}
+    try:
+        raw = _response_dict(response)
+        choice = raw["choices"][0]
+        result["finish_reason"] = choice.get("finish_reason")
+        content = choice["message"].get("content")
+        if not isinstance(content, str):
+            raise ValueError("Final content must be text")
+        # Accept a single whole-response JSON fence as a transport wrapper only.
+        # Embedded JSON, prose, multiple blocks and altered values are rejected.
+        stripped = content.strip()
+        fenced = re.fullmatch(r"```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```", stripped, flags=re.IGNORECASE)
+        result["transport_format"] = "json_code_fence" if fenced else "json"
+        result["transport_wrapper_removed"] = fenced is not None
+        parsed = json.loads(fenced.group(1) if fenced else content,
+                            object_pairs_hook=_unique_fields, parse_constant=_reject_constant)
+        result["raw_answer"] = copy.deepcopy(parsed) if _finite_json(parsed) else None
+        if not _finite_json(parsed):
+            raise ValueError("Nonfinite answer value")
+        answer, participants, model_format = _parse_answer(parsed, set(nodes))
+        result.update(strict_json_valid=True, model_answer_format=model_format, answer_type=answer["answer_type"])
+        if answer["answer_type"] == "objects":
+            result["raw_target_ids"] = copy.deepcopy(answer["answer"])
+        if result["finish_reason"] != "stop":
+            result["feedback"].append(_feedback("incomplete_generation", "模型生成未正常结束，保留原始响应供检查。"))
+            return result
+        refs = answer["reference_ids"]
+        result.update(reference_ids=copy.deepcopy(refs), reference_objects=[copy.deepcopy(nodes[i]) for i in refs],
+                      reason=answer["reason"])
+        if answer["relation"] in AXIS_RELATIONS:
+            _axis_quality(list(dict.fromkeys(refs + participants)), nodes)
+        try:
+            evidence, covered = _verify_evidence(answer["evidence"], graph)
+        except EvidenceIssue as issue:
+            # Exp9 passes a graph-only validation context. Its original citations
+            # must stand on their own, without the phase-1 query-based correction.
+            if issue.code != "relation_missing" or not prepared.get("query"):
+                raise
+            grounded = _ground_reversed_directions(answer, prepared)
+            if grounded is None:
+                raise
+            evidence, covered, result["direction_evidence_audit"] = grounded
+            result["feedback"].append(_feedback(
+                "direction_evidence_grounded", "原始方向引用反向。参照物和目标集合经几何复核后，已从可见图中重新取证。"))
+        result["evidence"] = evidence
+        if answer["answer"] is None:
+            result.update(status="needs_evidence", evidence_consistency="insufficient")
+            result["feedback"].append(_feedback("model_reported_insufficient_evidence", answer["reason"]))
+            return result
+        if answer["answer_type"] == "objects" and not set(answer["answer"]) <= covered:
+            raise EvidenceIssue("needs_evidence", "target_evidence_missing", "返回的目标缺少可核验的实体属性或关系证据。")
+        if answer["answer_type"] == "number":
+            if answer["unit"] == "meter":
+                result["distance_conversion_audit"] = _check_distance_calculation(answer, evidence, graph, prepared["query"])
+            else:
+                _check_area_calculation(answer, evidence, graph)
+            angles = []
+        else:
+            angles = _check_axis_claim(answer, evidence, graph)
+        result.update(status="answered", relation=answer["relation"], evidence_consistency="consistent",
+                      angle_evidence=copy.deepcopy(angles),
+                      checks={"ids_exist": True, "evidence_matches_graph": True, "declared_relation_consistent": True})
+        if answer["answer_type"] == "objects":
+            ids = answer["answer"]
+            result.update(target_ids=copy.deepcopy(ids), object_ids=copy.deepcopy(ids),
+                          objects=[copy.deepcopy(nodes[i]) for i in ids])
+        elif answer["answer_type"] == "number":
+            ids = answer["calculation"]["operand_ids"]
+            result.update(value=answer["answer"], unit=answer["unit"],
+                          calculation=copy.deepcopy(answer["calculation"]), object_ids=copy.deepcopy(ids),
+                          objects=[copy.deepcopy(nodes[i]) for i in ids], selection_completeness="not_applicable")
+            result["checks"]["arithmetic_consistent"] = True
+            if answer["unit"] == "meter":
+                result["checks"]["gsd_matches_query"] = True
+                result["validation_scope"] += "_and_metric_center_distance"
+        else:
+            ids = list(dict.fromkeys([i for e in evidence for i in
+                        ([e["object_id"]] if e["kind"] == "node" else [e["source"], e["target"]])]))
+            result.update(value=answer["answer"], object_ids=ids, objects=[copy.deepcopy(nodes[i]) for i in ids],
+                          selection_completeness="not_applicable")
+        if len(angles) == 1:
+            result["angle_difference_deg"] = angles[0]["value"]
+    except EvidenceIssue as issue:
+        result.update(status=issue.status, evidence_consistency="conflicting" if issue.status == "answer_conflict" else "insufficient")
+        result["feedback"].append(_feedback(issue.code, str(issue)))
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError, OverflowError, RecursionError) as error:
+        result.update(status="invalid_response")
+        result["feedback"].append(_feedback("invalid_final_JSON", "模型输出未通过答案协议校验。", error=str(error)))
+    return result

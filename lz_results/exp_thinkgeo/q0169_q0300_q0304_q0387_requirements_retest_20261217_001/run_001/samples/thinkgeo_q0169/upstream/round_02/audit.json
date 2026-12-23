@@ -1,0 +1,53 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "roundabout",
+        "attributes": [
+          "bbox",
+          "center"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox",
+          "center"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "roundabout"
+      ],
+      "fallback_reason": "roundabout is outside HBB fixed vocabulary; need self-detect to obtain its bbox and center for distance computation"
+    },
+    "evidence_sufficient": false,
+    "reason": "Vehicle candidates detected (5 vehicles with bbox/center). Roundabout not in HBB vocabulary; must self-detect to get its center for the 20m radius spatial query."
+  },
+  "normalized_requirements": [
+    {
+      "category": "roundabout",
+      "attributes": [
+        "bbox",
+        "center"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox",
+        "center"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 0
+  },
+  "execution": "observed"
+}

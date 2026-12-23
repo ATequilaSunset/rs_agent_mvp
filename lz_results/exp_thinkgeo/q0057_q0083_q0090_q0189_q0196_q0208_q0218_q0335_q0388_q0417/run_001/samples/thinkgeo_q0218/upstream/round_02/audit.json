@@ -1,0 +1,49 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "swimming_pool",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "detect",
+      "categories": [
+        "swimming_pool"
+      ],
+      "fallback_reason": "swimming_pool is outside HBB fixed vocabulary; direct self-detection needed"
+    },
+    "evidence_sufficient": false,
+    "reason": "HBB does not support swimming_pool category. Need to detect swimming pool via self-perception to obtain its bbox for distance calculation. Vehicles already detected with bboxes."
+  },
+  "normalized_requirements": [
+    {
+      "category": "swimming_pool",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "vehicle",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "detections": 1
+  },
+  "execution": "observed"
+}

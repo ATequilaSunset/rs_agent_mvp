@@ -1,0 +1,183 @@
+{
+  "scope": "read-only post-run diagnosis; no model calls, source edits, or canonical detection repair",
+  "created_at": "2026-12-12T21:18:35.212315+08:00",
+  "question": "How many cars are currently on the road in this image?",
+  "question_zh": "图中当前道路上有多少辆汽车？",
+  "visual_assessment_count_on_road": 2,
+  "visual_assessment_basis": "Red car on upper central road and dark car on lower bend; location judgment, not inference of motion from one frame.",
+  "inspection_roi_coordinates_from": "benchmark reference boxes, matched to visible targets for post-run review",
+  "hbb_comparison": {
+    "round_01": {
+      "actual_threshold": 0.2,
+      "max_raw_score": 0.03565254062414169,
+      "raw_count": 300,
+      "retained_count": 0,
+      "reference_region_matches": [
+        {
+          "target_id": "A",
+          "reference_bbox": [
+            552.0,
+            116.0,
+            581.0,
+            168.0
+          ],
+          "highest_score_iou_ge_05": 0.031091654673218727,
+          "bbox": [
+            551.3814697265625,
+            115.26931762695312,
+            577.8916625976562,
+            166.7206268310547
+          ],
+          "iou": 0.8425003654921124,
+          "raw_label": "car",
+          "retained_at_actual_threshold": false
+        },
+        {
+          "target_id": "B",
+          "reference_bbox": [
+            745.0,
+            736.0,
+            785.0,
+            787.0
+          ],
+          "highest_score_iou_ge_05": 0.03565254062414169,
+          "bbox": [
+            747.1432495117188,
+            735.20849609375,
+            784.0958862304688,
+            784.7410278320312
+          ],
+          "iou": 0.8704173490665966,
+          "raw_label": "car",
+          "retained_at_actual_threshold": false
+        },
+        {
+          "target_id": "P",
+          "reference_bbox": [
+            80.0,
+            374.0,
+            136.0,
+            425.0
+          ],
+          "highest_score_iou_ge_05": 0.03250359371304512,
+          "bbox": [
+            82.85047912597656,
+            376.0982971191406,
+            132.72593688964844,
+            419.260009765625
+          ],
+          "iou": 0.7537500616622806,
+          "raw_label": "car",
+          "retained_at_actual_threshold": false
+        }
+      ],
+      "offline_threshold_counts": {
+        "0.2": 0,
+        "0.1": 0,
+        "0.05": 0,
+        "0.03": 3
+      }
+    },
+    "round_03": {
+      "actual_threshold": 0.1,
+      "max_raw_score": 0.14768242835998535,
+      "raw_count": 300,
+      "retained_count": 1,
+      "reference_region_matches": [
+        {
+          "target_id": "A",
+          "reference_bbox": [
+            552.0,
+            116.0,
+            581.0,
+            168.0
+          ],
+          "highest_score_iou_ge_05": 0.09805740416049957,
+          "bbox": [
+            551.3847045898438,
+            115.0991439819336,
+            577.5593872070312,
+            166.91539001464844
+          ],
+          "iou": 0.8326571234387672,
+          "raw_label": "vehicle",
+          "retained_at_actual_threshold": false
+        },
+        {
+          "target_id": "B",
+          "reference_bbox": [
+            745.0,
+            736.0,
+            785.0,
+            787.0
+          ],
+          "highest_score_iou_ge_05": 0.05301222577691078,
+          "bbox": [
+            747.3710327148438,
+            735.3546142578125,
+            783.668701171875,
+            785.2913208007812
+          ],
+          "iou": 0.867082232284063,
+          "raw_label": "vehicle",
+          "retained_at_actual_threshold": false
+        },
+        {
+          "target_id": "P",
+          "reference_bbox": [
+            80.0,
+            374.0,
+            136.0,
+            425.0
+          ],
+          "highest_score_iou_ge_05": 0.14768242835998535,
+          "bbox": [
+            83.25335693359375,
+            376.11444091796875,
+            132.59751892089844,
+            420.0453796386719
+          ],
+          "iou": 0.7590109791627209,
+          "raw_label": "vehicle",
+          "retained_at_actual_threshold": true
+        }
+      ],
+      "offline_threshold_counts": {
+        "0.2": 0,
+        "0.1": 1,
+        "0.05": 3,
+        "0.03": 5
+      }
+    }
+  },
+  "vlm_tokens": {
+    "input": 1387,
+    "max_new_tokens": 384,
+    "actual_output": 384,
+    "complete": false,
+    "context_limit": 16384,
+    "input_plus_output_budget": 1771
+  },
+  "normalized_vlm_observation_created": false,
+  "final_extraction_objects": 1,
+  "program_missing_evidence": [],
+  "last_decision": {
+    "requirements": [
+      {
+        "category": "vehicle",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "finish",
+    "evidence_sufficient": false,
+    "reason": "取证预算已用尽(read_only=true)。HBB仅检出一个低置信度车辆(o001)，位于停车场区域，明显遗漏了道路上可见的红色车辆和深色车辆。自身视觉补检因模型截断失败。当前证据不足以覆盖所有道路上的车辆。"
+  },
+  "last_error_is_misleading": true,
+  "last_error_actual_branch": "evidence_sufficient=false, not new facts supplied",
+  "requirements_coverage_issue": "vehicle bbox only; no road-region geometry for downstream spatial membership",
+  "reference_tool_road_membership_is_relation_not_object_intrinsic_attribute": true,
+  "downstream_calls": 0,
+  "source_and_raw_artifacts_unchanged": true
+}

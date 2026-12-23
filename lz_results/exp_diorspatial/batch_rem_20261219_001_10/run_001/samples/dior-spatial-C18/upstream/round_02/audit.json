@@ -1,0 +1,55 @@
+{
+  "round": 2,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "storagetank",
+        "attributes": [
+          "bbox",
+          "color"
+        ]
+      }
+    ],
+    "action": "perceive",
+    "arguments": {
+      "mode": "attributes",
+      "object_ids": [
+        "o001",
+        "o002",
+        "o003",
+        "o004",
+        "o005",
+        "o006"
+      ],
+      "attributes": [
+        "color"
+      ],
+      "fallback_reason": "HBB/OBB/SAM3 均不提供颜色属性，需对全部储罐候选逐个取证顶面颜色"
+    },
+    "evidence_sufficient": false,
+    "reason": "已检出 6 个储罐候选，题目按顶面是否深灰且无大面积浅色区分，需对每个候选批量取证 color"
+  },
+  "normalized_requirements": [
+    {
+      "category": "storagetank",
+      "attributes": [
+        "bbox",
+        "color"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "perception_results": {
+    "successful": [
+      "o001",
+      "o002",
+      "o003",
+      "o004",
+      "o005",
+      "o006"
+    ],
+    "failed": []
+  },
+  "execution": "observed"
+}

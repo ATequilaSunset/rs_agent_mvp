@@ -1,0 +1,307 @@
+{
+  "status": "answered",
+  "answer_schema_version": "spatial_answers_v2",
+  "answer_type": "number",
+  "target_ids": null,
+  "raw_target_ids": null,
+  "reference_ids": [],
+  "reference_objects": [],
+  "relation": null,
+  "value": 0.668,
+  "object_ids": [
+    "o001",
+    "r_bare_soil001"
+  ],
+  "angle_difference_deg": null,
+  "angle_evidence": [],
+  "evidence": [
+    {
+      "kind": "node",
+      "object_id": "o001",
+      "attribute": "category",
+      "value": "baseballfield"
+    },
+    {
+      "kind": "node",
+      "object_id": "o001",
+      "attribute": "attributes.area_px2",
+      "value": 44151
+    },
+    {
+      "kind": "node",
+      "object_id": "r_bare_soil001",
+      "attribute": "category",
+      "value": "bare_soil"
+    },
+    {
+      "kind": "node",
+      "object_id": "r_bare_soil001",
+      "attribute": "attributes.color",
+      "value": "brown"
+    },
+    {
+      "kind": "node",
+      "object_id": "r_bare_soil001",
+      "attribute": "attributes.area_px2",
+      "value": 29511
+    },
+    {
+      "kind": "edge",
+      "source": "o001",
+      "relation": "mask_coverage_fraction",
+      "target": "r_bare_soil001",
+      "value": 0.6684106815247672,
+      "unit": "fraction"
+    }
+  ],
+  "objects": [
+    {
+      "id": "o001",
+      "category": "baseballfield",
+      "bbox": [
+        393.0,
+        281.0,
+        634.0,
+        512.0
+      ],
+      "center": [
+        513.5,
+        396.5
+      ],
+      "attributes": {
+        "obb_corners": [
+          [
+            403.0,
+            278.0
+          ],
+          [
+            638.0,
+            285.0
+          ],
+          [
+            631.0,
+            517.0
+          ],
+          [
+            395.0,
+            509.0
+          ]
+        ],
+        "axis_orientation_deg": 1.9414863909143776,
+        "axis_length_px": 236.13555429032706,
+        "minor_axis_length_px": 231.1384866265244,
+        "axis_aspect_ratio": 1.0216193665396667,
+        "axis_status": "valid",
+        "axis_reason": null,
+        "tool_axis_ambiguous": false,
+        "area_px2": 44151,
+        "area_unit": "pixel^2",
+        "mask_path": "/data/lz/Bench/DIOR_Spatial_each_class/graphs/reviewed_hbb_obb_geometry_v4/masks/23259/o001.npz",
+        "mask_sha256": "bf344597812399d4d51ffcd2b4c69acab8305b71b08cb4b143e494525d09a87a",
+        "mask_bbox": [
+          397,
+          282,
+          634,
+          514
+        ],
+        "confidence": 1.0
+      },
+      "provenance": {
+        "tool": "hbb_detect",
+        "source_id": "o001",
+        "measurements": [
+          {
+            "tool": "hbb_detect",
+            "source_id": "o001",
+            "bbox": [
+              393.0,
+              281.0,
+              634.0,
+              512.0
+            ],
+            "confidence": 1.0
+          },
+          {
+            "tool": "obb_detect",
+            "source_id": "native_obb:1",
+            "bbox": [
+              395.0,
+              278.0,
+              638.0,
+              517.0
+            ],
+            "confidence": 1.0
+          },
+          {
+            "tool": "segment_objects",
+            "source_id": "o001",
+            "bbox": [
+              397,
+              282,
+              634,
+              514
+            ],
+            "confidence": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "r_bare_soil001",
+      "category": "bare_soil",
+      "bbox": [
+        397,
+        282,
+        634,
+        512
+      ],
+      "center": [
+        515.5,
+        397.0
+      ],
+      "attributes": {
+        "axis_status": "missing",
+        "axis_reason": "obb_corners_missing",
+        "area_px2": 29511,
+        "area_unit": "pixel^2",
+        "mask_path": "/data/lz/Bench/DIOR_Spatial_each_class/graphs/reviewed_hbb_obb_geometry_v4/masks/23259/r_bare_soil001.npz",
+        "mask_sha256": "07dd5992a2d9a784df9892ae8f59f94a9ad21203c17292b3b7e795a168bb0a09",
+        "mask_bbox": [
+          397,
+          282,
+          634,
+          512
+        ],
+        "confidence": 1.0,
+        "parent_id": "o001",
+        "color": "brown",
+        "annotation_source": "image_supported_supplemental_reference"
+      },
+      "provenance": {
+        "tool": "hbb_detect",
+        "source_id": "r_bare_soil001",
+        "measurements": [
+          {
+            "tool": "hbb_detect",
+            "source_id": "r_bare_soil001",
+            "bbox": [
+              397,
+              282,
+              634,
+              512
+            ],
+            "confidence": 1.0
+          },
+          {
+            "tool": "segment_objects",
+            "source_id": "r_bare_soil001",
+            "bbox": [
+              397,
+              282,
+              634,
+              512
+            ],
+            "confidence": 1.0
+          }
+        ]
+      }
+    }
+  ],
+  "reason": "The baseball field (o001) has a mask area of 44151 px². The brown bare soil (r_bare_soil001) is a supplemental reference within the baseball field with a mask area of 29511 px². The directed mask_coverage_fraction edge from o001 to r_bare_soil001 gives 0.6684106815247672, meaning approximately 66.8% of the baseball field mask is covered by brown bare soil.",
+  "raw_answer": {
+    "answer_type": "number",
+    "answer": 0.668,
+    "unit": "fraction",
+    "calculation": {
+      "operation": "coverage",
+      "operand_ids": [
+        "o001",
+        "r_bare_soil001"
+      ]
+    },
+    "evidence": [
+      {
+        "kind": "node",
+        "object_id": "o001",
+        "attribute": "category",
+        "value": "baseballfield"
+      },
+      {
+        "kind": "node",
+        "object_id": "o001",
+        "attribute": "attributes.area_px2",
+        "value": 44151
+      },
+      {
+        "kind": "node",
+        "object_id": "r_bare_soil001",
+        "attribute": "category",
+        "value": "bare_soil"
+      },
+      {
+        "kind": "node",
+        "object_id": "r_bare_soil001",
+        "attribute": "attributes.color",
+        "value": "brown"
+      },
+      {
+        "kind": "node",
+        "object_id": "r_bare_soil001",
+        "attribute": "attributes.area_px2",
+        "value": 29511
+      },
+      {
+        "kind": "edge",
+        "source": "o001",
+        "relation": "mask_coverage_fraction",
+        "target": "r_bare_soil001",
+        "value": 0.6684106815247672,
+        "unit": "fraction"
+      }
+    ],
+    "reason": "The baseball field (o001) has a mask area of 44151 px². The brown bare soil (r_bare_soil001) is a supplemental reference within the baseball field with a mask area of 29511 px². The directed mask_coverage_fraction edge from o001 to r_bare_soil001 gives 0.6684106815247672, meaning approximately 66.8% of the baseball field mask is covered by brown bare soil."
+  },
+  "finish_reason": "stop",
+  "unit": "fraction",
+  "calculation": {
+    "operation": "coverage",
+    "operand_ids": [
+      "o001",
+      "r_bare_soil001"
+    ]
+  },
+  "strict_json_valid": true,
+  "evidence_consistency": "consistent",
+  "checks": {
+    "ids_exist": true,
+    "evidence_matches_graph": true,
+    "declared_relation_consistent": true,
+    "arithmetic_consistent": true,
+    "tool_recomputed": true
+  },
+  "feedback": [],
+  "validation_scope": "graph_facts_declared_axis_mask_topology_and_mask_arithmetic_and_node_tool",
+  "question_semantics_certified": false,
+  "selection_completeness": "complete_observed_candidates",
+  "observation_coverage_certified": false,
+  "upstream_coverage": "unknown",
+  "transport_format": "json",
+  "transport_wrapper_removed": false,
+  "model_answer_format": "spatial_answers_v2",
+  "percentage": 66.8,
+  "tool_audit": {
+    "call": {
+      "tool": "aggregate",
+      "operation": "coverage",
+      "category": "baseballfield",
+      "other_category": "bare_soil",
+      "color": "brown"
+    },
+    "recomputed": true
+  },
+  "sample_id": "dior-spatial-C42",
+  "model_call_count": 3,
+  "model_called": true,
+  "condition": "D_graph_board",
+  "route": "graph_board"
+}

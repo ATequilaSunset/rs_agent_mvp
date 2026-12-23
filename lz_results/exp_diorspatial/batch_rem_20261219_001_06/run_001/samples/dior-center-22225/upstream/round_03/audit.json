@@ -1,0 +1,43 @@
+{
+  "round": 3,
+  "read_only": false,
+  "decision": {
+    "requirements": [
+      {
+        "category": "basketballcourt",
+        "attributes": [
+          "bbox"
+        ]
+      },
+      {
+        "category": "ship",
+        "attributes": [
+          "bbox"
+        ]
+      }
+    ],
+    "action": "call_tool",
+    "name": "hbb_detect",
+    "arguments": {
+      "conf": 0.05
+    },
+    "evidence_sufficient": false,
+    "reason": "船舶候选已有5个，但篮球场仍缺；默认conf=0.2未检出，小尺度球场可能低于阈值，降低conf重试以召回basketballcourt候选"
+  },
+  "normalized_requirements": [
+    {
+      "category": "basketballcourt",
+      "attributes": [
+        "bbox"
+      ]
+    },
+    {
+      "category": "ship",
+      "attributes": [
+        "bbox"
+      ]
+    }
+  ],
+  "slot_consumed": true,
+  "execution": "observed"
+}

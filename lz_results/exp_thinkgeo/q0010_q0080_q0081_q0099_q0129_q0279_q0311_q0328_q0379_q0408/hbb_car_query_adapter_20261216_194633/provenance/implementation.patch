@@ -1,0 +1,161 @@
+--- before/src/rs_agent/lae_dino.py
++++ after/src/rs_agent/lae_dino.py
+@@ -21,6 +21,7 @@
+ 
+ DEFAULT_PARAMETERS = {"conf": 0.2, "max_det": 300}
+ HBB_PLANNER_CONTRACT = "required_open_vocabulary_categories_v1"
++HBB_QUERY_CATEGORY_ADAPTERS = {"car": "vehicle"}
+ 
+ 
+ def hbb_parameters(arguments):
+@@ -63,6 +64,16 @@
+             "text_prompt": " . ".join(classes) + " .", "custom_entities": True,
+             "request_vocabulary_sha256": hashlib.sha256(json.dumps(classes, ensure_ascii=False,
+                                                                      separators=(",", ":")).encode()).hexdigest()}
++
++
++def resolve_hbb_query(arguments):
++    """Adapt detector prompts, without changing task labels or output semantics."""
++    requested = hbb_parameters(arguments)
++    mapping = {name: HBB_QUERY_CATEGORY_ADAPTERS.get(semantic_category(name), name)
++               for name in requested["categories"]}
++    resolved = {**requested, "categories": list(dict.fromkeys(mapping.values()))}
++    return {"requested_parameters": requested, "resolved_parameters": resolved,
++            "query_category_mapping": mapping}
+ 
+ 
+ def normalize_predictions(raw, classes, width, height, conf, max_det, category_mapping=None):
+@@ -239,7 +250,8 @@
+                 "unmapped_raw_categories": [name for name in self.classes if canonical_category(name).startswith("unmapped:")],
+                 "parameters": dict(DEFAULT_PARAMETERS), "allowed_arguments": ["categories", "conf", "max_det"],
+                 "required_arguments": ["categories"],
+-                "category_semantics": "Task subtypes are preserved: car, truck, bus, small_vehicle and large_vehicle are distinct. vehicle is a coarse parent, not a synonym. Genuine aliases such as automobile/car and lorry/truck are normalized.",
++                "query_category_adapters": dict(HBB_QUERY_CATEGORY_ADAPTERS),
++                "category_semantics": "HBB query adapter: car (including genuine aliases such as automobile) is prompted as vehicle. Pass the requested car category; the adapter resolves and deduplicates detector categories. Returned labels remain vehicle, a coarse candidate class; they do not establish the car subtype. Task car/truck/bus labels remain distinct; truck and bus queries are not adapted. A successful adapted HBB attempt permits VLM detection of the unresolved car subtype.",
+                 "parameter_constraints": {"categories": "required nonempty unique list of English noun phrases; new categories allowed; only these categories are detected; no spatial/ranking conditions",
+                                           "conf": "finite number in [0,1]; retain score > conf", "max_det": "integer in [1,300]"},
+                 "resize_policy": "model-config pipeline; no imgsz argument; return original-image xyxy",
+@@ -271,14 +283,16 @@
+ 
+     def call(self, image, width, height, parameters, artifact_dir):
+         started = time.monotonic()
+-        parameters = hbb_parameters(parameters)
++        resolution = resolve_hbb_query(parameters)
++        parameters = resolution["resolved_parameters"]
+         vocabulary = hbb_vocabulary(parameters["categories"])
+         classes = list(vocabulary["raw_names"].values())
+         artifact_dir = Path(artifact_dir).resolve()
+         artifact_dir.mkdir(parents=True, exist_ok=True)
+         capability = self.capabilities()
+         request = {"image": str(image), "image_size": {"width": width, "height": height},
+-                   **vocabulary, "parameters": parameters}
++                   **vocabulary, "parameters": parameters,
++                   **{k: resolution[k] for k in ("requested_parameters", "query_category_mapping")}}
+         save_json(artifact_dir / "worker_request.json", request)
+         try:
+             self._start(artifact_dir)
+@@ -301,6 +315,7 @@
+                 "bert_dir", "vocabulary_mode", "vocabulary_version", "vocabulary_sha256", "resize_policy")},
+             **vocabulary, "supported_categories": sorted(set(vocabulary["category_mapping"].values())),
+             "hbb_planner_contract": HBB_PLANNER_CONTRACT,
++            **{k: resolution[k] for k in ("requested_parameters", "query_category_mapping")},
+             "parameters": parameters, "score_filter": "score > conf", "detections": detections,
+             "raw_prediction_count": len(raw["scores"]), "raw_predictions_file": str(artifact_dir / "raw_predictions.json"),
+             "worker_runtime": copy.deepcopy(self._runtime), "worker_log": str(self._worker.log_path),
+--- before/src/rs_agent/upstream.py
++++ after/src/rs_agent/upstream.py
+@@ -19,7 +19,7 @@
+     keys = {"backend", "task", "supported_categories", "open_vocabulary", "vocabulary_mode", "parameters",
+             "required_arguments", "allowed_arguments", "parameter_constraints", "fixed_parameters",
+             "provided_attributes", "requires_tools", "box_prompt_binding", "coverage_note",
+-            "category_semantics", "coarse_category_adapters"}
++            "category_semantics", "coarse_category_adapters", "query_category_adapters"}
+     return {"request": {k: sample[k] for k in ("sample_id", "question")},
+             "requirements": copy.deepcopy(state.requirements), "extraction_results": state.context(),
+             "task_evidence_policy": copy.deepcopy(state.task_policy),
+@@ -102,7 +102,8 @@
+             if any(o["category"] == category for o in state.objects):
+                 raise ValueError("Detection fallback is for missing categories; use attribute mode for existing objects")
+             supported = hbb.get("open_vocabulary") or category in hbb.get("supported_categories", [])
+-            tried = any(s["tool"] == "hbb_detect" and s["status"] == "no_detections" for s in state.searches.get(category, []))
++            tried = any(s["tool"] == "hbb_detect" and s["status"] in {"no_detections", "coarse_candidates"}
++                        for s in state.searches.get(category, []))
+             if supported and not tried:
+                 raise ValueError("HBB supports this category; a valid HBB attempt must precede VLM fallback")
+     else:
+@@ -223,7 +224,7 @@
+ 
+ 
+ def _call_tool(name, arguments, image, registry, state, folder, counters):
+-    from .lae_dino import hbb_parameters
++    from .lae_dino import hbb_parameters, resolve_hbb_query
+     from .sam3_backend import resolve_planner_sam3_arguments
+     required = {r["category"] for r in state.requirements}
+     searchable = required | set(state.task_policy.get("optional_categories", []))
+@@ -279,6 +280,17 @@
+         raise ValueError("Tool returned a different image hash")
+     if observation.get("image") and Path(observation["image"]).resolve() != image:
+         raise ValueError("Tool returned a different image path")
++    if name == "hbb_detect":
++        resolution = resolve_hbb_query(arguments)
++        if (observation.get("parameters") != resolution["resolved_parameters"]
++                or observation.get("requested_parameters") != resolution["requested_parameters"]
++                or observation.get("query_category_mapping") != resolution["query_category_mapping"]):
++            raise ValueError("HBB query adaptation differs from the actual requested categories")
++        categories = resolution["resolved_parameters"]["categories"]
++        save_json(folder / "category_resolution.json", {**resolution,
++            "observed_categories_retained": categories,
++            "satisfies_subtype_requirements": False,
++            "note": "car queries use vehicle prompts; coarse observations retain vehicle labels"})
+     if name == "obb_detect":
+         # Preserve every real candidate; legacy YOLO can also return unrequested classes.
+         categories = sorted({d["category"] for d in observation["detections"]} | set(categories))
+--- before/src/rs_agent/extraction.py
++++ after/src/rs_agent/extraction.py
+@@ -6,7 +6,7 @@
+ from pathlib import Path
+ 
+ from .geometry import _iou
+-from .lae_dino import hbb_vocabulary
++from .lae_dino import hbb_vocabulary, resolve_hbb_query
+ from .spatial_graph import SHAPE_VALUES, TOOL_ORDER, axis_attributes, mask_geometry, number, policy_values
+ from .trace import sha256
+ from .task_evidence import OCCUPANCY_VALUES, is_occupancy_host
+@@ -115,6 +115,14 @@
+         if tool not in TOOL_ORDER or observation.get("status") != "ok":
+             raise ValueError("Expected successful real geometry observation")
+         requested = {category_name(x) for x in categories}
++        query_mapping = {}
++        if tool == "hbb_detect" and "query_category_mapping" in observation:
++            resolution = resolve_hbb_query(observation.get("requested_parameters"))
++            if (observation["query_category_mapping"] != resolution["query_category_mapping"]
++                    or observation.get("parameters") != resolution["resolved_parameters"]
++                    or requested != {category_name(c) for c in resolution["resolved_parameters"]["categories"]}):
++                raise ValueError("HBB observation query mapping or ingest categories disagree")
++            query_mapping = {category_name(k): category_name(v) for k, v in resolution["query_category_mapping"].items()}
+         detections = observation.get("detections")
+         if not isinstance(detections, list):
+             raise ValueError("Observation needs a detection list")
+@@ -180,6 +188,11 @@
+         for category in requested:
+             self.searches.setdefault(category, []).append({"observation_id": identifier, "tool": tool,
+                 "status": "detected" if any(d["category"] == category for d in prepared) else "no_detections"})
++        for category, actual in query_mapping.items():
++            if category != actual:
++                self.searches.setdefault(category, []).append({"observation_id": identifier, "tool": tool,
++                    "status": "coarse_candidates" if any(d["category"] == actual for d in prepared) else "no_detections",
++                    "queried_category": actual, "satisfies_subtype_requirements": False})
+ 
+     @staticmethod
+     def value(obj, name):
+--- before/prompts/planner_extraction.txt
++++ after/prompts/planner_extraction.txt
+@@ -12,6 +12,8 @@
+ 工具优先：根据工具描述判断可行性。HBB 是开放词汇检测，必须自行填写 categories，只请求问题所需的目标和参照类别。不要无关地请求整张类别表。工具具备所需检测能力且未尝试时先用工具。工具没有颜色能力时可对已有候选执行自身视觉取证。HBB 有效调用仍未检出某类别后，可以用自身视觉能力补检该类别。参数错误不等于不具备检测能力；无检测结果不等于对象不存在。
+ 
+ 类别语义：同义拼写可以规范化，例如 automobile/car、lorry/truck；car、truck、bus、small_vehicle、large_vehicle 是不同细类，不能为了统一名称合并成 vehicle。问题区分汽车和卡车时，在 requirements 分别声明 car 与 truck，并让开放词汇 HBB 检测这两类。vehicle 是粗类别；只支持 vehicle 的工具不能证明某个对象是 car 或 truck。根据 tools 中 category_semantics/coarse_category_adapters 判断：若需要粗类几何，必须显式请求工具支持的 vehicle，返回结果仍为 vehicle，不会自动绑定到细类或满足细类属性需求。只需细类位置和中心距离时，HBB 的细类框即可，无须调用粗类 OBB。不得用框长宽或对象大小自行把 vehicle 改成 truck/car。
++
++HBB 查询适配例外：tools.hbb_detect.query_category_adapters 中 car→vehicle 只改检测提示。问题要求 car 时保留 car 需求并向 HBB 传 categories=["car"]；执行器会实际查询 vehicle，car 与 vehicle 同时请求时自动去重。返回对象仍标 vehicle，保留其全部候选，不能把它们直接认定为 car，也不能改弱原需求以 finish。truck、bus 等查询保持独立。searches.car.status="coarse_candidates" 表示已真实调用 HBB 得到粗类候选，但仍缺 car 细类证据，此时允许自身 detect 模式补检 car，不必反复执行同一 HBB 查询；这不代表已有 car 已被检出，也不代表没有 car。
+ 
+ 动作只有三类，每次输出一个完整 JSON 对象，不添加解释或代码围栏。必含 requirements、action、reason、evidence_sufficient；可含 missing_evidence。reason 简短说明本次决策，不输出完整思维过程。
+ 

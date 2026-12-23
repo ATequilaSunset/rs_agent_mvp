@@ -1,0 +1,39 @@
+{
+  "normalization_fix_passed": true,
+  "subtype_and_truck_extent_visual_pass": false,
+  "end_to_end_answer_tested": false,
+  "assessment": "原来的检测前 car/truck 重名冲突已消除：首轮 requirements 保留 car 与 truck，真实 HBB 请求 category_mapping 为 0→car、1→truck；没有 Duplicate requirement category，HBB 已执行。随后 VLM 补检获得 4 个 car 候选，位置对应原图四辆小汽车，原生上游完成并生成保留两类名称的 spatial_v2 图。但 HBB 返回的 3 个 truck 标签中，o001、o002 实为小汽车，分别与 VLM 的 o005、o007 指向同一实体；o003 只覆盖真正长卡车的驾驶室，没有包括货厢/拖挂。故 4 car / 3 truck 只是候选标签统计，不是实际车型数量，车型和卡车几何证据仍不可靠。此次归一化修复通过，上游控制流程完成，人工车型/卡车范围复核未通过，不能认定原题已答对。",
+  "false_truck_object_ids": [
+    "o001",
+    "o002"
+  ],
+  "partial_real_truck_object_id": "o003",
+  "same_physical_vehicle_with_conflicting_labels": [
+    [
+      "o001",
+      "o005"
+    ],
+    [
+      "o002",
+      "o007"
+    ]
+  ],
+  "reference_postrun_only": {
+    "truck_bbox": [
+      850,
+      202,
+      1094,
+      324
+    ],
+    "count_region": [
+      783,
+      135,
+      1161,
+      391
+    ],
+    "reference_car_count": 1,
+    "method": "reference expands truck bbox by round(20/0.3)=67 pixels and counts cars; not center-to-center radius"
+  },
+  "coarse_adapter_real_tested": false,
+  "remaining_work": "Detector subtype precision, full-truck extent, and conflicting cross-category candidates need separate upstream work; not replaced by hand labels or reference boxes in this run."
+}

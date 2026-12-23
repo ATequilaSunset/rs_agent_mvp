@@ -1,0 +1,743 @@
+{
+  "totals": {
+    "finished": 3,
+    "board_match": 3,
+    "input_tokens": 36808,
+    "output_tokens": 1919,
+    "accepted": 3,
+    "semantic_match": 3,
+    "correct": 3,
+    "hits": 7,
+    "required": 13,
+    "pending": 4,
+    "projected": 3,
+    "calls": 10,
+    "full_coverage": 2,
+    "relational": 3,
+    "elapsed": 240.79,
+    "source_edges": 1458,
+    "kept_edges": 10,
+    "reduction": 0.9931412894375857
+  },
+  "cases": [
+    {
+      "number": "q0012",
+      "sample_id": "dior-spatial-SR35",
+      "short": "SR35",
+      "title": "最大飞机",
+      "query": "Find the largest airplane.",
+      "zh": "找出面积最大的飞机。",
+      "image": "images/12995.jpg",
+      "reference": {
+        "bboxes": [
+          [
+            329.0,
+            399.0,
+            403.0,
+            470.0
+          ]
+        ]
+      },
+      "refpath": "references/dior-spatial-SR35.json",
+      "pending": true,
+      "folder": "run/samples/0001_dior-spatial-SR35",
+      "selected_boards": [],
+      "gates": [],
+      "projection_performed": true,
+      "consistent_projection": true,
+      "source_edges": 1054,
+      "kept_edges": 0,
+      "board_match": true,
+      "hits": 0,
+      "required": 0,
+      "stages": [
+        {
+          "stage": "board_selection",
+          "status": "selected",
+          "elapsed": 4.704,
+          "finish": "stop",
+          "prompt": 256,
+          "output": 7,
+          "requirements": null
+        },
+        {
+          "stage": "answer",
+          "status": "answered",
+          "elapsed": 49.357,
+          "finish": "stop",
+          "prompt": 10242,
+          "output": 388,
+          "requirements": null
+        }
+      ],
+      "finished": true,
+      "matrix": "",
+      "nodes": 12,
+      "input_tokens": 10498,
+      "output_tokens": 395,
+      "status": "answered",
+      "accepted": true,
+      "geometry_review": {
+        "candidates": [
+          "o001",
+          "o002",
+          "o003",
+          "o004",
+          "o005",
+          "o006",
+          "o007",
+          "o008",
+          "o009",
+          "o010",
+          "o011"
+        ],
+        "refs": [],
+        "targets": [
+          "o011"
+        ],
+        "areas": {
+          "o001": 548,
+          "o002": 614,
+          "o003": 1094,
+          "o004": 638,
+          "o005": 565,
+          "o006": 614,
+          "o007": 732,
+          "o008": 615,
+          "o009": 796,
+          "o010": 943,
+          "o011": 1983
+        }
+      },
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o011"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o011",
+            "attribute": "category",
+            "value": "airplane"
+          },
+          {
+            "kind": "node",
+            "object_id": "o011",
+            "attribute": "attributes.area_px2",
+            "value": 1983
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "attributes.area_px2",
+            "value": 1094
+          },
+          {
+            "kind": "node",
+            "object_id": "o010",
+            "attribute": "attributes.area_px2",
+            "value": 943
+          },
+          {
+            "kind": "node",
+            "object_id": "o009",
+            "attribute": "attributes.area_px2",
+            "value": 796
+          },
+          {
+            "kind": "node",
+            "object_id": "o007",
+            "attribute": "attributes.area_px2",
+            "value": 732
+          },
+          {
+            "kind": "node",
+            "object_id": "o008",
+            "attribute": "attributes.area_px2",
+            "value": 615
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "attributes.area_px2",
+            "value": 614
+          },
+          {
+            "kind": "node",
+            "object_id": "o006",
+            "attribute": "attributes.area_px2",
+            "value": 614
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "attributes.area_px2",
+            "value": 638
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "attributes.area_px2",
+            "value": 565
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "attributes.area_px2",
+            "value": 548
+          }
+        ],
+        "reason": "Among all 11 airplane objects (o001–o011), o011 has the largest area_px2 at 1983, significantly larger than the next largest airplane o003 at 1094. o012 is excluded as it is a vehicle, not an airplane."
+      },
+      "feedback": [],
+      "answer": [
+        "o011"
+      ],
+      "direction": null,
+      "route": "attribute_only",
+      "gate_picture": null,
+      "plot": "views/q0012.svg",
+      "gold": "`[329, 399, 403, 470]`。",
+      "pred": "`o011`，对应 `[329, 399, 403, 470]`。",
+      "semantic_match": true,
+      "brief": "o011",
+      "verify": "按节点属性中的实例掩码面积复核，最大的是 `o011`，面积为 1,983 平方像素。面积第二大的飞机为 `o003`，有 1,094 平方像素。车辆节点不参与飞机面积排序。",
+      "correct": true,
+      "outcome": "纯属性路径只调用两次模型，保留全部节点，未发送关系边。返回框与参考框一致。",
+      "verdict": "命中并通过"
+    },
+    {
+      "number": "q0065",
+      "sample_id": "dior-spatial-SR31",
+      "short": "SR31",
+      "title": "服务区内车辆",
+      "query": "How many vehicles are in the service area at the lower left?",
+      "zh": "左下方服务区内有多少辆车？",
+      "image": "images/06113.jpg",
+      "reference": {
+        "count": 3
+      },
+      "refpath": "references/dior-spatial-SR31.json",
+      "pending": true,
+      "folder": "run/samples/0002_dior-spatial-SR31",
+      "selected_boards": [
+        "topology",
+        "direction"
+      ],
+      "gates": [],
+      "projection_performed": false,
+      "consistent_projection": false,
+      "source_edges": 713,
+      "kept_edges": null,
+      "board_match": false,
+      "hits": 0,
+      "required": 6,
+      "stages": [
+        {
+          "stage": "board_selection",
+          "status": "selected",
+          "elapsed": 1.767,
+          "finish": "stop",
+          "prompt": 265,
+          "output": 11,
+          "requirements": null
+        },
+        {
+          "stage": "board_gating",
+          "status": "invalid_gates",
+          "elapsed": 14.128,
+          "finish": "stop",
+          "prompt": 5501,
+          "output": 105,
+          "requirements": null
+        }
+      ],
+      "finished": false,
+      "matrix": null,
+      "nodes": 10,
+      "input_tokens": 5766,
+      "output_tokens": 116,
+      "status": "invalid_gates",
+      "accepted": false,
+      "geometry_review": {
+        "candidates": [
+          "o004",
+          "o005",
+          "o006",
+          "o007",
+          "o008",
+          "o009"
+        ],
+        "refs": [
+          "o002"
+        ],
+        "targets": [
+          "o004",
+          "o005",
+          "o006"
+        ]
+      },
+      "raw": {},
+      "feedback": [
+        {
+          "stage": "downstream",
+          "code": "invalid_gates",
+          "message": "Every selected board must have a gate",
+          "details": {
+            "stage_name": "board_gating"
+          }
+        }
+      ],
+      "answer": null,
+      "direction": null,
+      "route": "graph_board",
+      "gate_picture": "views/q0065_gate.svg",
+      "invalid_gate_content": "```json\n{\n  \"gates\": [\n    {\n      \"board\": \"topology\",\n      \"layers\": [\"center_in_mask\"],\n      \"mode\": \"single_reference\",\n      \"rows\": [\"o004\", \"o005\", \"o006\", \"o007\", \"o008\", \"o009\"],\n      \"columns\": [\"o002\"]\n    }\n  ]\n}\n```",
+      "plot": "views/q0065.svg",
+      "verify": "左下方服务区是 `o002`。六辆车各需一条到该区域的 `center_in_mask` 实测边。落入区域的车辆为 o004、o005、o006。其余三辆的测量结果均为 false。",
+      "pred": "选中拓扑、方向两块板，实际只提交中心落入计划。",
+      "gold": "3 辆。",
+      "brief": "未进入答题",
+      "semantic_match": false,
+      "correct": false,
+      "outcome": "Gate 的板名集合与选板轮不一致，未送出关系矩阵。",
+      "verdict": "未完成",
+      "error": "第 1 轮将“左下方”也选为方向板。第 2 轮已用位置属性定位到正确区域，给出的中心落入 Gate 覆盖所有六辆车，但没有提交方向 Gate。因此整份计划被拒绝。区域定位和候选 ID 局部正确，整题没有得到计数结果。"
+    },
+    {
+      "number": "q0087",
+      "sample_id": "dior-spatial-SR29",
+      "short": "SR29",
+      "title": "完全包含与最近距离",
+      "query": "Among the vehicles completely inside the upper service area, which has the shortest center distance to the lower service area?",
+      "zh": "在完全位于上方服务区内的车辆中，哪一辆到下方服务区的中心距离最短？",
+      "image": "images/18404.jpg",
+      "reference": {
+        "bboxes": [
+          [
+            522.0,
+            278.0,
+            536.0,
+            290.0
+          ]
+        ]
+      },
+      "refpath": "references/dior-spatial-SR29.json",
+      "pending": true,
+      "folder": "run/samples/0003_dior-spatial-SR29",
+      "selected_boards": [
+        "topology",
+        "metric"
+      ],
+      "gates": [
+        {
+          "board": "topology",
+          "layers": [
+            "mask_inside"
+          ],
+          "mode": "single_reference",
+          "rows": [
+            "o001",
+            "o002",
+            "o003"
+          ],
+          "columns": [
+            "o004"
+          ]
+        },
+        {
+          "board": "metric",
+          "layers": [
+            "dist_center_px"
+          ],
+          "mode": "single_reference",
+          "rows": [
+            "o001",
+            "o002",
+            "o003"
+          ],
+          "columns": [
+            "o005"
+          ]
+        }
+      ],
+      "projection_performed": true,
+      "consistent_projection": true,
+      "source_edges": 241,
+      "kept_edges": 8,
+      "board_match": true,
+      "hits": 6,
+      "required": 6,
+      "stages": [
+        {
+          "stage": "board_selection",
+          "status": "selected",
+          "elapsed": 1.749,
+          "finish": "stop",
+          "prompt": 274,
+          "output": 11,
+          "requirements": null
+        },
+        {
+          "stage": "board_gating",
+          "status": "planned",
+          "elapsed": 11.618,
+          "finish": "stop",
+          "prompt": 3696,
+          "output": 90,
+          "requirements": null
+        },
+        {
+          "stage": "answer",
+          "status": "answered",
+          "elapsed": 105.806,
+          "finish": "stop",
+          "prompt": 7008,
+          "output": 888,
+          "requirements": null
+        }
+      ],
+      "finished": true,
+      "matrix": "### topology / mask_inside\n\n| 主体 / 参照 | o004 |\n|---|---|\n| o001 | mask_inside |\n| o002 | mask_inside |\n| o003 | 未记录标签 |\n\n### topology / intersection_area_px2 (pixel^2)\n\n| 主体 / 参照 | o004 |\n|---|---|\n| o001 | 233 |\n| o002 | 112 |\n| o003 | 0 |\n\n### metric / dist_center_px (pixel)\n\n| 主体 / 参照 | o005 |\n|---|---|\n| o001 | 317.891884 |\n| o002 | 301.968955 |\n| o003 | 82.469691 |",
+      "nodes": 6,
+      "input_tokens": 10978,
+      "output_tokens": 989,
+      "status": "answered",
+      "accepted": true,
+      "geometry_review": {
+        "candidates": [
+          "o001",
+          "o002",
+          "o003"
+        ],
+        "refs": [
+          "o004",
+          "o005"
+        ],
+        "areas": {
+          "o001": 233,
+          "o002": 112,
+          "o003": 218
+        },
+        "intersection": {
+          "o001": 233,
+          "o002": 112,
+          "o003": 0
+        },
+        "targets": [
+          "o002"
+        ],
+        "distances_px": {
+          "o001": 317.891884,
+          "o002": 301.968955,
+          "o003": 82.469691
+        }
+      },
+      "raw": {
+        "answer_type": "objects",
+        "answer": [
+          "o002"
+        ],
+        "reference_ids": [
+          "o005"
+        ],
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "category",
+            "value": "expressway-service-area"
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "center",
+            "value": [
+              452.5,
+              263.5
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "category",
+            "value": "expressway-service-area"
+          },
+          {
+            "kind": "node",
+            "object_id": "o005",
+            "attribute": "center",
+            "value": [
+              464.5,
+              579.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o001",
+            "attribute": "center",
+            "value": [
+              547.0,
+              272.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o002",
+            "attribute": "center",
+            "value": [
+              529.0,
+              284.0
+            ]
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "category",
+            "value": "vehicle"
+          },
+          {
+            "kind": "node",
+            "object_id": "o003",
+            "attribute": "center",
+            "value": [
+              525.5,
+              634.5
+            ]
+          },
+          {
+            "kind": "edge",
+            "source": "o001",
+            "relation": "mask_inside",
+            "target": "o004"
+          },
+          {
+            "kind": "edge",
+            "source": "o002",
+            "relation": "mask_inside",
+            "target": "o004"
+          },
+          {
+            "kind": "edge",
+            "source": "o001",
+            "relation": "intersection_area_px2",
+            "target": "o004",
+            "value": 233,
+            "unit": "pixel^2"
+          },
+          {
+            "kind": "edge",
+            "source": "o002",
+            "relation": "intersection_area_px2",
+            "target": "o004",
+            "value": 112,
+            "unit": "pixel^2"
+          },
+          {
+            "kind": "edge",
+            "source": "o003",
+            "relation": "intersection_area_px2",
+            "target": "o004",
+            "value": 0,
+            "unit": "pixel^2"
+          },
+          {
+            "kind": "edge",
+            "source": "o001",
+            "relation": "dist_center_px",
+            "target": "o005",
+            "value": 317.891884,
+            "unit": "pixel"
+          },
+          {
+            "kind": "edge",
+            "source": "o002",
+            "relation": "dist_center_px",
+            "target": "o005",
+            "value": 301.968955,
+            "unit": "pixel"
+          }
+        ],
+        "reason": "o004 is the upper service area (center y=263.5) and o005 is the lower service area (center y=579.0). Vehicles completely inside o004 are o001 (mask_inside, intersection=233=area) and o002 (mask_inside, intersection=112=area). o003 has intersection=0 with o004, so it is not inside. Among o001 and o002, o002 has the shorter center distance to o005 (301.97 px vs 317.89 px)."
+      },
+      "feedback": [],
+      "answer": [
+        "o002"
+      ],
+      "direction": null,
+      "route": "graph_board",
+      "gate_picture": "views/q0087_gate.svg",
+      "plot": "views/q0087.svg",
+      "gold": "`[522, 278, 536, 290]`。",
+      "pred": "`o002`，对应 `[522, 278, 536, 290]`。",
+      "semantic_match": true,
+      "brief": "o002",
+      "verify": "按 HBB 中心纵坐标，上方服务区为 `o004`，下方为 `o005`。交集面积等于车辆自身掩码面积时满足完全包含。上方区域包含 `o001` 和 `o002`，两者到下方区域的距离分别为 317.89、301.97 像素。`o003` 距离更短但与上方区域交集为 0，不能入选。\n\n| 车辆 | 自身面积 px² | 与上方区域交集 px² | 到下方区域中心 px |\n|---|---:|---:|---:|\n| o001 | 233 | 233 | 317.89 |\n| o002 | 112 | 112 | 301.97 |\n| o003 | 218 | 0 | 82.47 |",
+      "correct": true,
+      "outcome": "一次 Gate 调用提交两组行列。拓扑板和度量板各保留同样的三辆车，分别指向上方与下方服务区。合并后的 8 条原边包括 3 条交集测量、2 条完整包含记录和 3 条中心距离。模型选中 o002，参考框完全一致。",
+      "verdict": "命中并通过"
+    },
+    {
+      "number": "q0129",
+      "sample_id": "dior-spatial-C41",
+      "short": "C41",
+      "title": "掩码交集面积",
+      "query": "What is the intersection area of the overpass instance mask and the road-region mask in the image plane, in square pixels?",
+      "zh": "在图像平面上，立交桥实例掩码与道路区域掩码的交集面积是多少平方像素？",
+      "image": "images/18655.jpg",
+      "reference": {
+        "area_px2": 61647
+      },
+      "refpath": "references/dior-spatial-C41.json",
+      "pending": true,
+      "folder": "run/samples/0004_dior-spatial-C41",
+      "selected_boards": [
+        "topology"
+      ],
+      "gates": [
+        {
+          "board": "topology",
+          "layers": [
+            "mask_intersects"
+          ],
+          "mode": "single_reference",
+          "rows": [
+            "o004"
+          ],
+          "columns": [
+            "r_road001"
+          ]
+        }
+      ],
+      "projection_performed": true,
+      "consistent_projection": true,
+      "source_edges": 163,
+      "kept_edges": 2,
+      "board_match": true,
+      "hits": 1,
+      "required": 1,
+      "stages": [
+        {
+          "stage": "board_selection",
+          "status": "selected",
+          "elapsed": 1.419,
+          "finish": "stop",
+          "prompt": 277,
+          "output": 9,
+          "requirements": null
+        },
+        {
+          "stage": "board_gating",
+          "status": "planned",
+          "elapsed": 5.886,
+          "finish": "stop",
+          "prompt": 2899,
+          "output": 43,
+          "requirements": null
+        },
+        {
+          "stage": "answer",
+          "status": "answered",
+          "elapsed": 44.354,
+          "finish": "stop",
+          "prompt": 6390,
+          "output": 367,
+          "requirements": null
+        }
+      ],
+      "finished": true,
+      "matrix": "### topology / mask_intersects\n\n| 主体 / 参照 | r_road001 |\n|---|---|\n| o004 | mask_intersects |\n\n### topology / intersection_area_px2 (pixel^2)\n\n| 主体 / 参照 | r_road001 |\n|---|---|\n| o004 | 61647 |",
+      "nodes": 5,
+      "input_tokens": 9566,
+      "output_tokens": 419,
+      "status": "answered",
+      "accepted": true,
+      "geometry_review": {
+        "candidates": [
+          "o004"
+        ],
+        "refs": [
+          "r_road001"
+        ],
+        "targets": [
+          "o004"
+        ],
+        "intersection": 61647
+      },
+      "raw": {
+        "answer_type": "number",
+        "answer": 61647,
+        "unit": "pixel^2",
+        "calculation": {
+          "operation": "intersection",
+          "operand_ids": [
+            "o004",
+            "r_road001"
+          ]
+        },
+        "evidence": [
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "category",
+            "value": "overpass"
+          },
+          {
+            "kind": "node",
+            "object_id": "r_road001",
+            "attribute": "category",
+            "value": "road_surface"
+          },
+          {
+            "kind": "node",
+            "object_id": "o004",
+            "attribute": "attributes.area_px2",
+            "value": 61659
+          },
+          {
+            "kind": "node",
+            "object_id": "r_road001",
+            "attribute": "attributes.area_px2",
+            "value": 307132
+          },
+          {
+            "kind": "edge",
+            "source": "o004",
+            "relation": "intersection_area_px2",
+            "target": "r_road001",
+            "value": 61647,
+            "unit": "pixel^2"
+          }
+        ],
+        "reason": "The overpass instance mask (o004) and the road-region mask (r_road001) have a measured intersection of 61647 pixel^2, as recorded in the intersection_area_px2 edge. The overpass area is 61659 px², so nearly all of the overpass mask overlaps with the road region."
+      },
+      "feedback": [],
+      "answer": null,
+      "direction": null,
+      "route": "graph_board",
+      "gate_picture": "views/q0129_gate.svg",
+      "plot": "views/q0129.svg",
+      "verify": "立交桥 `o004` 的掩码面积是 61,659 平方像素，道路区域 `r_road001` 是 307,132 平方像素。原始 `intersection_area_px2` 对称测量值为 61,647 平方像素，较立交桥自身面积小 12 平方像素。",
+      "semantic_match": true,
+      "gold": "61,647 平方像素。",
+      "pred": "61,647 平方像素，操作为 `intersection`。",
+      "brief": "61,647 平方像素",
+      "correct": true,
+      "outcome": "立交桥和道路区域的相交标签与交集面积同时保留。模型按实测交集值作答，通过校验。",
+      "verdict": "命中并通过"
+    }
+  ]
+}
